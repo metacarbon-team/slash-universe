@@ -5,7 +5,7 @@ entries:
   - kind: component
     id: sidebar
     name: Sidebar
-    description: Slash's nav, at the left of the app shell, on its dotted gradient. The account switcher at the top, sections of items with icons, counts and the current page, and a footer. Collapsed, it's a column of icons with tooltips.
+    description: Slash's nav, at the left of the app shell, on the subtle surface. The account switcher at the top, sections of items with icons, counts and the current page, and a footer. Collapsed, it's a column of icons with tooltips.
     metadata:
       status: { status: experimental }
       since: 0.2.0
@@ -18,7 +18,7 @@ entries:
           Follows Slash's sidebar in its screens (the app sidebar, its items, the account switcher and the sidebar
           shell in its UI kit), built from scratch on Base UI's Menu, Collapsible and Tooltip. Drift: compound parts
           take the place of a nav config, and an item is a link that takes a router's Link through render; the
-          current item's icon is filled; an item's padding is even on both sides, where Slash's count and amount
+          the sidebar is the plain subtle surface, without the dotted gradient; an item's padding is even on both sides, where Slash's count and amount
           sit 8px further in; section labels are sentence case in caption medium, not uppercase; the entity menu
           is a radio group, so the current entity is announced as checked; the logo tile is the subtle fill with a
           border and a small shadow, without Slash's warm gradient, and shows initials when there's no logo;
@@ -53,7 +53,7 @@ entries:
         traitType: state
         id: active
         name: Active item
-        description: The page that's showing. Slash's light fill and border, and a filled icon.
+        description: The page that's showing. Slash's light fill and border; the icon stays regular.
       - kind: boolean
         traitType: variant
         id: count
@@ -122,7 +122,7 @@ entries:
         title: Anatomy
         items:
           - term: root
-            definition: "Sidebar.Root: 280px wide, 57px collapsed, full height, on bg-gradient-dots-subtle-left. The width eases over 200ms."
+            definition: "Sidebar.Root: 280px wide, 57px collapsed, full height, on bg-surface-subtle. The width eases over 200ms."
           - term: header
             definition: "Sidebar.Header: 12px sides, 20px over and 12px under, the switcher and the collapse button apart."
           - term: account switcher
@@ -137,6 +137,8 @@ entries:
             definition: "A count as an accent Counter, or meta in number small, neutral normal, at the item's end."
           - term: group
             definition: "Sidebar.Group: a parent item with a caret that turns when open, its items 32px in and 2px apart."
+          - term: nav
+            definition: "Sidebar.Nav: the sections, in a Scroll area with fade and no scrollbar. When they don't fit, they scroll between the header and the footer, and an edge with more to scroll fades out."
           - term: footer
             definition: "Sidebar.Footer: items at the bottom, 12px sides and 12px over."
       - kind: guidelines
@@ -163,7 +165,7 @@ entries:
           - level: must
             refines:
               - to: sidebar#one-active
-            statement: "Write an item as `<Sidebar.Item href=\"/action-center\" icon={Tray} count={3} active>Action center</Sidebar.Item>`, with `active` on the current page's item only. Pass the icon by its component; the item fills it."
+            statement: "Write an item as `<Sidebar.Item href=\"/action-center\" icon={Tray} count={3} active>Action center</Sidebar.Item>`, with `active` on the current page's item only. Pass the icon by its component; it stays regular, active or not."
           - level: must
             statement: "Put the sidebar in the shell: `<AppShell.Root sidebar={<Sidebar.Root>…</Sidebar.Root>}>`. Don't set collapsed on Sidebar.Root there; the shell holds it."
           - level: should
@@ -175,6 +177,7 @@ entries:
     uses:
       - to: badge
       - to: icon-button
+      - to: scroll-area
       - to: color.border.neutral.subtle.active
       - to: typography.body.regular
       - to: typography.title.regular

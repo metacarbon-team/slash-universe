@@ -212,6 +212,9 @@ refs:
   - href: ./components/truncate.dsds.yaml
     rel: file
     role: component
+  - href: ./components/timestamp.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/crypto-icon.dsds.yaml
     rel: file
     role: component

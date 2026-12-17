@@ -1,6 +1,6 @@
 "use client";
 
-// Sidebar: Slash's nav, at the left of the app shell, on its dotted gradient. The account switcher
+// Sidebar: Slash's nav, at the left of the app shell, on the subtle surface. The account switcher
 // and the collapse button at the top; sections of items with icons, counts and the current page;
 // a footer of items at the bottom. Collapsed, it's a column of icons, each naming itself in a
 // tooltip. Inside an AppShell.Root, the shell holds whether it's collapsed.
@@ -38,13 +38,15 @@ import { cn, tv } from "../lib/tv";
 import { Counter } from "./counter";
 import { buttonStyles } from "./button";
 import { iconButtonStyles } from "./icon-button";
+import { ScrollArea } from "./scroll-area";
 import { Tooltip } from "./tooltip";
 
 export const sidebarStyles = tv({
   slots: {
-    root: "flex h-full shrink-0 flex-col overflow-hidden bg-gradient-dots-subtle-left pb-3 transition-[width] duration-200 ease-in-out motion-reduce:transition-none",
+    root: "flex h-full shrink-0 flex-col overflow-hidden bg-surface-subtle pb-3 transition-[width] duration-200 ease-in-out motion-reduce:transition-none",
     header: "flex shrink-0 items-center justify-between gap-1 px-3 pt-5 pb-3",
-    nav: "flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto [scrollbar-width:none]",
+    // Clipped both ways: its Scroll area scrolls, never the nav, so no scrollbar of its own shows.
+    nav: "flex min-h-0 flex-1 flex-col overflow-hidden",
     section: "group/section flex flex-col px-3",
     // A rule between sections; a label before it when there's one. The first section has none.
     divider: "flex h-4 items-center px-2 group-first/section:hidden",
@@ -116,7 +118,7 @@ export type SidebarRootProps = ComponentPropsWithoutRef<"aside"> & {
   onCollapsedChange?: (collapsed: boolean) => void;
 };
 
-/** The sidebar: 280px wide, 57px collapsed, full height, on Slash's dotted gradient. */
+/** The sidebar: 280px wide, 57px collapsed, full height, on the subtle surface. */
 function Root({ collapsed: collapsedProp, defaultCollapsed = false, onCollapsedChange, className, children, ...props }: SidebarRootProps) {
   const shell = useContext(SidebarStateContext);
   const [own, setOwn] = useState(defaultCollapsed);
@@ -255,9 +257,16 @@ function AccountSwitcher({ accounts, value, defaultValue, onValueChange, user, c
 
 // ---- Nav ------------------------------------------------------------------------
 
-/** The sections, scrolling when they don't fit. */
-function Nav({ "aria-label": label = "Main", className, ...props }: ComponentPropsWithoutRef<"nav">) {
-  return <nav aria-label={label} className={sidebarStyles().nav({ className })} {...props} />;
+/** The sections, scrolling when they don't fit; an edge with more to scroll fades out. */
+function Nav({ "aria-label": label = "Main", className, children, ...props }: ComponentPropsWithoutRef<"nav">) {
+  return (
+    <nav aria-label={label} className={sidebarStyles().nav({ className })} {...props}>
+      {/* No scrollbar, as in Slash's sidebar: the fade says there's more. */}
+      <ScrollArea fade scrollbar={false} className="flex-1" contentClassName="flex flex-col">
+        {children}
+      </ScrollArea>
+    </nav>
+  );
 }
 
 export type SidebarSectionProps = ComponentPropsWithoutRef<"div"> & {
@@ -325,7 +334,7 @@ function Item({ render, icon: Icon, active = false, count, meta, className, chil
         className: s.item({ className }),
         children: (
           <>
-            {Icon ? <Icon aria-hidden weight={active ? "fill" : "regular"} className={s.icon()} /> : null}
+            {Icon ? <Icon aria-hidden className={s.icon()} /> : null}
             {/* Collapsed, the label stays for screen readers and moves to a tooltip. */}
             <span className={collapsed ? "sr-only" : s.label()}>{children}</span>
             {collapsed ? null : trailing}
@@ -381,7 +390,7 @@ function Group({ icon: Icon, label, active = false, defaultOpen, children, class
     >
       <CollapsedTooltip label={label}>
         <Collapsible.Trigger className={cn(s.item(), "group/trigger")}>
-          {Icon ? <Icon aria-hidden weight={active && (!open || collapsed) ? "fill" : "regular"} className={s.icon()} /> : null}
+          {Icon ? <Icon aria-hidden className={s.icon()} /> : null}
           <span className={collapsed ? "sr-only" : s.label()}>{label}</span>
           {collapsed ? null : <CaretDown aria-hidden className={cn(s.caret(), "group-data-panel-open/trigger:rotate-180")} />}
         </Collapsible.Trigger>

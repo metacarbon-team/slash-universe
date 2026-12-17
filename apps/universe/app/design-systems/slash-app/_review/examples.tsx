@@ -2890,6 +2890,56 @@ const TRUNCATE: Canvas[] = [
   },
 ];
 
+// Moments before now, worked out when the page loads, so relative steps show as they would. Now is
+// rounded down to the minute, so the server and the browser write the same numbers in the code.
+const MIN = 60_000;
+const NOW = Math.floor(Date.now() / MIN) * MIN;
+const ago = (ms: number) => NOW - ms;
+const STAMP = new Date(2026, 11, 17, 14, 30, 15).getTime();
+const TIMESTAMP: Canvas[] = [
+  {
+    id: "formats",
+    title: "Formats",
+    description: "The default for everything, with the time or without it; accounting's MM/DD/YYYY in even-width figures, without the time unless asked.",
+    items: [
+      { caption: "default", tree: text(h("Timestamp", { date: STAMP })) },
+      { caption: "default · time off", tree: text(h("Timestamp", { date: STAMP, time: false })) },
+      { caption: "accounting", tree: text(h("Timestamp", { date: STAMP, format: "accounting" })) },
+      { caption: "accounting · time", tree: text(h("Timestamp", { date: STAMP, format: "accounting", time: true })) },
+    ],
+  },
+  {
+    id: "relative",
+    title: "Relative",
+    description: "Minutes, hours and days, then the date from 3 days on. Hover or Tab to one for its exact time.",
+    items: [
+      { caption: "under a minute", tree: text(h("Timestamp", { date: ago(0), relative: true })) },
+      { caption: "minutes", tree: text(h("Timestamp", { date: ago(5 * MIN), relative: true })) },
+      { caption: "hours", tree: text(h("Timestamp", { date: ago(3 * 60 * MIN), relative: true })) },
+      { caption: "days", tree: text(h("Timestamp", { date: ago(2 * 24 * 60 * MIN), relative: true })) },
+      { caption: "3 days on", tree: text(h("Timestamp", { date: ago(5 * 24 * 60 * MIN), relative: true })) },
+      { caption: "in the future", tree: text(h("Timestamp", { date: ago(-2 * 60 * MIN - MIN), relative: true })) },
+    ],
+  },
+  {
+    id: "in-a-description-list",
+    title: "In a description list",
+    description: "A bill's dates: when it was created, relative; when it's due, a day; when it posted to the ledger, for accounting.",
+    items: [
+      {
+        width: 360,
+        tree: h(
+          "DescriptionList.Root",
+          { dividers: true },
+          detail("Created", h("Timestamp", { date: ago(42 * MIN), relative: true })),
+          detail("Due", h("Timestamp", { date: STAMP, time: false })),
+          detail("Posted", h("Timestamp", { date: STAMP, format: "accounting" })),
+        ),
+      },
+    ],
+  },
+];
+
 const CARD_ARTS = ["virtual", "black", "gold", "silver", "partner"] as const;
 const named = (picture: Tree, name: string) =>
   h("span", { className: "typography-body-medium text-neutral-prominent-default", style: { display: "inline-flex", alignItems: "center", gap: 8 } }, picture, name);
@@ -3934,6 +3984,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   "progress-circle": PROGRESS_CIRCLE,
   "description-list": DESCRIPTION_LIST,
   truncate: TRUNCATE,
+  timestamp: TIMESTAMP,
   "entity-icon": ENTITY_ICON,
   "page-header": PAGE_HEADER,
   "table-toolbar": TABLE_TOOLBAR,
@@ -5382,6 +5433,32 @@ function TruncatePlayground({ version }: { version: string }) {
   );
 }
 
+const TIMESTAMP_AGO: Record<string, number> = { "just now": 0, "5 minutes": 5 * MIN, "3 hours": 180 * MIN, "2 days": 2880 * MIN, "5 days": 7200 * MIN, "in 2 hours": -121 * MIN };
+const TIMESTAMP_CONTROLS = {
+  format: control.enum(["default", "accounting"], { default: "default" }),
+  relative: control.boolean({ default: false, label: "Relative (default format)" }),
+  time: control.enum(["auto", "on", "off"], { default: "auto", label: "Time" }),
+  ago: control.enum(Object.keys(TIMESTAMP_AGO), { default: "5 minutes", as: "select", label: "When" }),
+};
+
+function TimestampPlayground({ version }: { version: string }) {
+  type P = { format: string; relative: boolean; time: string; ago: string };
+  const tree = (p: P) => {
+    const accounting = p.format === "accounting";
+    return h("Timestamp", {
+      date: ago(TIMESTAMP_AGO[p.ago] ?? 0),
+      format: accounting ? "accounting" : undefined,
+      relative: p.relative && !accounting ? true : undefined,
+      time: p.time === "auto" ? undefined : p.time === "on",
+    });
+  };
+  return (
+    <Playground title="Timestamp" controls={TIMESTAMP_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Timestamp playground" items={[{ tree: text(tree(p)) }]} />}
+    </Playground>
+  );
+}
+
 const ENTITY_ICON_CONTROLS = {
   type: control.enum(["card", "card-group", "account"], { default: "card" }),
   variant: control.enum([...CARD_ARTS], { default: "virtual", as: "select", label: "Card art" }),
@@ -5511,6 +5588,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   "progress-bar": ProgressBarPlayground,
   "description-list": DescriptionListPlayground,
   truncate: TruncatePlayground,
+  timestamp: TimestampPlayground,
   "entity-icon": EntityIconPlayground,
   "page-header": PageHeaderPlayground,
   "table-toolbar": TableToolbarPlayground,

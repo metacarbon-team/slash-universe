@@ -85,6 +85,7 @@ export { Badge, badgeStyles, type BadgeProps } from "./components/badge";
 export { Counter, counterStyles, type CounterProps } from "./components/counter";
 export { PaymentCard, paymentCardStyles, type PaymentCardProps, type PaymentCardMaterial } from "./components/payment-card";
 export { Truncate, truncateStyles, type TruncateProps } from "./components/truncate";
+export { Timestamp, timestampStyles, formatDate, formatExact, formatRelative, type TimestampProps } from "./components/timestamp";
 export { RadioGroup, radioGroupStyles, type RadioGroupItemProps, type RadioGroupRootProps } from "./components/radio-group";
 export { SegmentedControl, segmentedControlStyles, type SegmentedControlItemProps, type SegmentedControlRootProps, type SegmentedControlSize } from "./components/segmented-control";
 export { Switch, switchStyles, type SwitchControlProps, type SwitchRootProps, type SwitchSize } from "./components/switch";

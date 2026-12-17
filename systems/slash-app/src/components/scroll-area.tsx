@@ -15,7 +15,9 @@ import { cn, tv } from "../lib/tv";
 export const scrollAreaStyles = tv({
   slots: {
     root: "relative flex min-h-0 min-w-0 flex-col",
-    viewport: "min-h-0 flex-1 overscroll-contain rounded-[inherit] outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus",
+    // The browser's own scrollbars never show: Base UI hides them with a style it adds at run time,
+    // which a sandboxed frame can block, so the class hides them too.
+    viewport: "min-h-0 flex-1 overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-[inherit] outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus",
     // Over the content, not beside it: 10px with 2px around a 6px thumb. It fades in while the pointer
     // is over the area or it scrolls.
     scrollbar: [

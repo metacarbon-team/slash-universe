@@ -13569,7 +13569,7 @@
     },
     {
       "path": "manifest/components/sidebar.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: sidebar\n    name: Sidebar\n    description: Slash's nav, at the left of the app shell, on its dotted gradient. The account switcher at the top, sections of items with icons, counts and the current page, and a footer. Collapsed, it's a column of icons with tooltips.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: navigation\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's sidebar in its screens (the app sidebar, its items, the account switcher and the sidebar\n          shell in its UI kit), built from scratch on Base UI's Menu, Collapsible and Tooltip. Drift: compound parts\n          take the place of a nav config, and an item is a link that takes a router's Link through render; the\n          current item's icon is filled; an item's padding is even on both sides, where Slash's count and amount\n          sit 8px further in; section labels are sentence case in caption medium, not uppercase; the entity menu\n          is a radio group, so the current entity is announced as checked; the logo tile is the subtle fill with a\n          border and a small shadow, without Slash's warm gradient, and shows initials when there's no logo;\n          collapsed, a group's parent expands the sidebar to it instead of opening a menu beside it, the collapse\n          button keeps its sidebar icon instead of swapping in the logo, and tooltips use the system's tooltip\n          look; a label stays for screen readers when collapsed. The mobile menu and the phantom item for a page\n          with no item of its own aren't here yet.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/sidebar.tsx\n    imports:\n      - platform: react\n        code: import { Sidebar } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: collapsed\n        name: Collapsed\n        description: 57px wide, icons alone. Each names itself in a tooltip at its right. Inside an AppShell.Root, the shell holds it.\n      - kind: boolean\n        traitType: variant\n        id: account-switcher\n        name: Account switcher\n        description: Sidebar.AccountSwitcher, the current entity's logo and name; a menu of who's signed in and the entities to switch to. Hidden while collapsed.\n      - kind: boolean\n        traitType: variant\n        id: section-label\n        name: Section label\n        description: A label before a section's rule, like Add-ons. Collapsed, only the rule shows.\n      - kind: boolean\n        traitType: state\n        id: active\n        name: Active item\n        description: The page that's showing. Slash's light fill and border, and a filled icon.\n      - kind: boolean\n        traitType: variant\n        id: count\n        name: Count\n        description: How many things need attention, as an accent counter at the item's end.\n      - kind: boolean\n        traitType: variant\n        id: meta\n        name: Meta\n        description: Quiet text in the number style at the item's end, like an account's balance.\n      - kind: boolean\n        traitType: variant\n        id: group\n        name: Group\n        description: Sidebar.Group, items under a parent that opens and closes them, like Payables.\n      - kind: boolean\n        traitType: variant\n        id: footer\n        name: Footer\n        description: Sidebar.Footer, items at the bottom, like Entity settings.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: The neutral wash on an item.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: The system's gold focus ring; collapsed, the item's tooltip too.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Width\n            items:\n              - { label: Collapsed, example: collapsed }\n          - label: Parts\n            items:\n              - { label: Account switcher, example: default }\n              - { label: Section label, example: default }\n              - { label: Group, example: default }\n              - { label: Footer, example: default }\n          - label: Items\n            items:\n              - { label: Active item, example: default }\n              - { label: Count, example: default }\n              - { label: Meta, example: default }\n          - label: States\n            items:\n              - { label: Hover, example: default }\n              - { label: Keyboard focus, example: collapsed }\n          - label: Keyboard\n            items:\n              - { label: \"Tab moves through the switcher, the collapse button and the items\", example: default }\n              - { label: Enter or Space opens the entity menu; arrow keys move and Enter picks, example: default }\n              - { label: Enter or Space opens and closes a group, example: default }\n              - { label: \"Collapsed, focus on an item shows its tooltip\", example: collapsed }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"Sidebar.Root: 280px wide, 57px collapsed, full height, on bg-gradient-dots-subtle-left. The width eases over 200ms.\"\n          - term: header\n            definition: \"Sidebar.Header: 12px sides, 20px over and 12px under, the switcher and the collapse button apart.\"\n          - term: account switcher\n            definition: \"Sidebar.AccountSwitcher: a 32px logo tile with 6px corners, the name in title regular, neutral prominent, and an up and down caret. Its menu lists who's signed in and the entities, the current one with a filled check in success.\"\n          - term: collapse button\n            definition: \"Sidebar.CollapseButton: a 32px ghost neutral icon button with the sidebar icon.\"\n          - term: section\n            definition: \"Sidebar.Section: 12px sides, items 4px apart. From the second on, a 16px row with a neutral muted rule above; with a label, a 32px row with the label in caption medium, neutral subtle, before the rule.\"\n          - term: item\n            definition: \"Sidebar.Item: 36px tall, 8px sides, 8px corners, a 16px icon 8px from the label in body regular, neutral prominent. The neutral wash on hover; active, the neutral subtle fill with a subtle active border.\"\n          - term: trailing\n            definition: \"A count as an accent Counter, or meta in number small, neutral normal, at the item's end.\"\n          - term: group\n            definition: \"Sidebar.Group: a parent item with a caret that turns when open, its items 32px in and 2px apart.\"\n          - term: footer\n            definition: \"Sidebar.Footer: items at the bottom, 12px sides and 12px over.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-active\n            level: must\n            statement: Mark one item active, the page that's showing. On a page with no item of its own, mark the item it sits under.\n          - level: should\n            statement: Give every top-level item an icon; the collapsed sidebar shows nothing else.\n          - level: should\n            statement: Use a count only for things that need the person, like requests to approve. Leave totals to the page.\n          - level: should\n            statement: Group items that belong to one area under a parent, like Payments, Bills and Recipients under Payables.\n          - level: should\n            statement: Put settings and documents in the footer, and keep the sections for the product's areas.\n          - level: should-not\n            statement: Put actions in the sidebar. It navigates; the page header holds the page's actions.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: sidebar#one-active\n            statement: \"Write an item as `<Sidebar.Item href=\\\"/action-center\\\" icon={Tray} count={3} active>Action center</Sidebar.Item>`, with `active` on the current page's item only. Pass the icon by its component; the item fills it.\"\n          - level: must\n            statement: \"Put the sidebar in the shell: `<AppShell.Root sidebar={<Sidebar.Root>…</Sidebar.Root>}>`. Don't set collapsed on Sidebar.Root there; the shell holds it.\"\n          - level: should\n            statement: \"Write the top as `<Sidebar.Header><Sidebar.AccountSwitcher accounts={[{ value: \\\"platinum\\\", name: \\\"Platinum Holdings\\\" }]} user={{ name, email }} /><Sidebar.CollapseButton /></Sidebar.Header>`.\"\n          - level: should\n            statement: \"Write a group as `<Sidebar.Group icon={ArrowsLeftRight} label=\\\"Payables\\\" active><Sidebar.Item href=\\\"/payments\\\" active>Payments</Sidebar.Item>…</Sidebar.Group>`, its items without icons, and `active` on the group when one of them is.\"\n          - level: should\n            statement: \"Use Phosphor icons close to Slash's: House for Home, Tray for Action center, CreditCard for Cards, ArrowsLeftRight for Transactions, Receipt for Reimbursements, Sliders for settings.\"\n    uses:\n      - to: badge\n      - to: icon-button\n      - to: color.border.neutral.subtle.active\n      - to: typography.body.regular\n      - to: typography.title.regular\n      - to: typography.caption.medium\n      - to: typography.number.small\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: sidebar\n    name: Sidebar\n    description: Slash's nav, at the left of the app shell, on the subtle surface. The account switcher at the top, sections of items with icons, counts and the current page, and a footer. Collapsed, it's a column of icons with tooltips.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: navigation\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's sidebar in its screens (the app sidebar, its items, the account switcher and the sidebar\n          shell in its UI kit), built from scratch on Base UI's Menu, Collapsible and Tooltip. Drift: compound parts\n          take the place of a nav config, and an item is a link that takes a router's Link through render; the\n          the sidebar is the plain subtle surface, without the dotted gradient; an item's padding is even on both sides, where Slash's count and amount\n          sit 8px further in; section labels are sentence case in caption medium, not uppercase; the entity menu\n          is a radio group, so the current entity is announced as checked; the logo tile is the subtle fill with a\n          border and a small shadow, without Slash's warm gradient, and shows initials when there's no logo;\n          collapsed, a group's parent expands the sidebar to it instead of opening a menu beside it, the collapse\n          button keeps its sidebar icon instead of swapping in the logo, and tooltips use the system's tooltip\n          look; a label stays for screen readers when collapsed. The mobile menu and the phantom item for a page\n          with no item of its own aren't here yet.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/sidebar.tsx\n    imports:\n      - platform: react\n        code: import { Sidebar } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: collapsed\n        name: Collapsed\n        description: 57px wide, icons alone. Each names itself in a tooltip at its right. Inside an AppShell.Root, the shell holds it.\n      - kind: boolean\n        traitType: variant\n        id: account-switcher\n        name: Account switcher\n        description: Sidebar.AccountSwitcher, the current entity's logo and name; a menu of who's signed in and the entities to switch to. Hidden while collapsed.\n      - kind: boolean\n        traitType: variant\n        id: section-label\n        name: Section label\n        description: A label before a section's rule, like Add-ons. Collapsed, only the rule shows.\n      - kind: boolean\n        traitType: state\n        id: active\n        name: Active item\n        description: The page that's showing. Slash's light fill and border; the icon stays regular.\n      - kind: boolean\n        traitType: variant\n        id: count\n        name: Count\n        description: How many things need attention, as an accent counter at the item's end.\n      - kind: boolean\n        traitType: variant\n        id: meta\n        name: Meta\n        description: Quiet text in the number style at the item's end, like an account's balance.\n      - kind: boolean\n        traitType: variant\n        id: group\n        name: Group\n        description: Sidebar.Group, items under a parent that opens and closes them, like Payables.\n      - kind: boolean\n        traitType: variant\n        id: footer\n        name: Footer\n        description: Sidebar.Footer, items at the bottom, like Entity settings.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: The neutral wash on an item.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: The system's gold focus ring; collapsed, the item's tooltip too.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Width\n            items:\n              - { label: Collapsed, example: collapsed }\n          - label: Parts\n            items:\n              - { label: Account switcher, example: default }\n              - { label: Section label, example: default }\n              - { label: Group, example: default }\n              - { label: Footer, example: default }\n          - label: Items\n            items:\n              - { label: Active item, example: default }\n              - { label: Count, example: default }\n              - { label: Meta, example: default }\n          - label: States\n            items:\n              - { label: Hover, example: default }\n              - { label: Keyboard focus, example: collapsed }\n          - label: Keyboard\n            items:\n              - { label: \"Tab moves through the switcher, the collapse button and the items\", example: default }\n              - { label: Enter or Space opens the entity menu; arrow keys move and Enter picks, example: default }\n              - { label: Enter or Space opens and closes a group, example: default }\n              - { label: \"Collapsed, focus on an item shows its tooltip\", example: collapsed }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"Sidebar.Root: 280px wide, 57px collapsed, full height, on bg-surface-subtle. The width eases over 200ms.\"\n          - term: header\n            definition: \"Sidebar.Header: 12px sides, 20px over and 12px under, the switcher and the collapse button apart.\"\n          - term: account switcher\n            definition: \"Sidebar.AccountSwitcher: a 32px logo tile with 6px corners, the name in title regular, neutral prominent, and an up and down caret. Its menu lists who's signed in and the entities, the current one with a filled check in success.\"\n          - term: collapse button\n            definition: \"Sidebar.CollapseButton: a 32px ghost neutral icon button with the sidebar icon.\"\n          - term: section\n            definition: \"Sidebar.Section: 12px sides, items 4px apart. From the second on, a 16px row with a neutral muted rule above; with a label, a 32px row with the label in caption medium, neutral subtle, before the rule.\"\n          - term: item\n            definition: \"Sidebar.Item: 36px tall, 8px sides, 8px corners, a 16px icon 8px from the label in body regular, neutral prominent. The neutral wash on hover; active, the neutral subtle fill with a subtle active border.\"\n          - term: trailing\n            definition: \"A count as an accent Counter, or meta in number small, neutral normal, at the item's end.\"\n          - term: group\n            definition: \"Sidebar.Group: a parent item with a caret that turns when open, its items 32px in and 2px apart.\"\n          - term: nav\n            definition: \"Sidebar.Nav: the sections, in a Scroll area with fade and no scrollbar. When they don't fit, they scroll between the header and the footer, and an edge with more to scroll fades out.\"\n          - term: footer\n            definition: \"Sidebar.Footer: items at the bottom, 12px sides and 12px over.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-active\n            level: must\n            statement: Mark one item active, the page that's showing. On a page with no item of its own, mark the item it sits under.\n          - level: should\n            statement: Give every top-level item an icon; the collapsed sidebar shows nothing else.\n          - level: should\n            statement: Use a count only for things that need the person, like requests to approve. Leave totals to the page.\n          - level: should\n            statement: Group items that belong to one area under a parent, like Payments, Bills and Recipients under Payables.\n          - level: should\n            statement: Put settings and documents in the footer, and keep the sections for the product's areas.\n          - level: should-not\n            statement: Put actions in the sidebar. It navigates; the page header holds the page's actions.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: sidebar#one-active\n            statement: \"Write an item as `<Sidebar.Item href=\\\"/action-center\\\" icon={Tray} count={3} active>Action center</Sidebar.Item>`, with `active` on the current page's item only. Pass the icon by its component; it stays regular, active or not.\"\n          - level: must\n            statement: \"Put the sidebar in the shell: `<AppShell.Root sidebar={<Sidebar.Root>…</Sidebar.Root>}>`. Don't set collapsed on Sidebar.Root there; the shell holds it.\"\n          - level: should\n            statement: \"Write the top as `<Sidebar.Header><Sidebar.AccountSwitcher accounts={[{ value: \\\"platinum\\\", name: \\\"Platinum Holdings\\\" }]} user={{ name, email }} /><Sidebar.CollapseButton /></Sidebar.Header>`.\"\n          - level: should\n            statement: \"Write a group as `<Sidebar.Group icon={ArrowsLeftRight} label=\\\"Payables\\\" active><Sidebar.Item href=\\\"/payments\\\" active>Payments</Sidebar.Item>…</Sidebar.Group>`, its items without icons, and `active` on the group when one of them is.\"\n          - level: should\n            statement: \"Use Phosphor icons close to Slash's: House for Home, Tray for Action center, CreditCard for Cards, ArrowsLeftRight for Transactions, Receipt for Reimbursements, Sliders for settings.\"\n    uses:\n      - to: badge\n      - to: icon-button\n      - to: scroll-area\n      - to: color.border.neutral.subtle.active\n      - to: typography.body.regular\n      - to: typography.title.regular\n      - to: typography.caption.medium\n      - to: typography.number.small\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -13578,7 +13578,7 @@
             "kind": "component",
             "id": "sidebar",
             "name": "Sidebar",
-            "description": "Slash's nav, at the left of the app shell, on its dotted gradient. The account switcher at the top, sections of items with icons, counts and the current page, and a footer. Collapsed, it's a column of icons with tooltips.",
+            "description": "Slash's nav, at the left of the app shell, on the subtle surface. The account switcher at the top, sections of items with icons, counts and the current page, and a footer. Collapsed, it's a column of icons with tooltips.",
             "metadata": {
               "status": {
                 "status": "experimental"
@@ -13591,7 +13591,7 @@
               "origin": {
                 "method": "reconstructed",
                 "author": "generated",
-                "note": "Follows Slash's sidebar in its screens (the app sidebar, its items, the account switcher and the sidebar shell in its UI kit), built from scratch on Base UI's Menu, Collapsible and Tooltip. Drift: compound parts take the place of a nav config, and an item is a link that takes a router's Link through render; the current item's icon is filled; an item's padding is even on both sides, where Slash's count and amount sit 8px further in; section labels are sentence case in caption medium, not uppercase; the entity menu is a radio group, so the current entity is announced as checked; the logo tile is the subtle fill with a border and a small shadow, without Slash's warm gradient, and shows initials when there's no logo; collapsed, a group's parent expands the sidebar to it instead of opening a menu beside it, the collapse button keeps its sidebar icon instead of swapping in the logo, and tooltips use the system's tooltip look; a label stays for screen readers when collapsed. The mobile menu and the phantom item for a page with no item of its own aren't here yet."
+                "note": "Follows Slash's sidebar in its screens (the app sidebar, its items, the account switcher and the sidebar shell in its UI kit), built from scratch on Base UI's Menu, Collapsible and Tooltip. Drift: compound parts take the place of a nav config, and an item is a link that takes a router's Link through render; the the sidebar is the plain subtle surface, without the dotted gradient; an item's padding is even on both sides, where Slash's count and amount sit 8px further in; section labels are sentence case in caption medium, not uppercase; the entity menu is a radio group, so the current entity is announced as checked; the logo tile is the subtle fill with a border and a small shadow, without Slash's warm gradient, and shows initials when there's no logo; collapsed, a group's parent expands the sidebar to it instead of opening a menu beside it, the collapse button keeps its sidebar icon instead of swapping in the logo, and tooltips use the system's tooltip look; a label stays for screen readers when collapsed. The mobile menu and the phantom item for a page with no item of its own aren't here yet."
               }
             },
             "sourceFiles": [
@@ -13634,7 +13634,7 @@
                 "traitType": "state",
                 "id": "active",
                 "name": "Active item",
-                "description": "The page that's showing. Slash's light fill and border, and a filled icon."
+                "description": "The page that's showing. Slash's light fill and border; the icon stays regular."
               },
               {
                 "kind": "boolean",
@@ -13785,7 +13785,7 @@
                 "items": [
                   {
                     "term": "root",
-                    "definition": "Sidebar.Root: 280px wide, 57px collapsed, full height, on bg-gradient-dots-subtle-left. The width eases over 200ms."
+                    "definition": "Sidebar.Root: 280px wide, 57px collapsed, full height, on bg-surface-subtle. The width eases over 200ms."
                   },
                   {
                     "term": "header",
@@ -13814,6 +13814,10 @@
                   {
                     "term": "group",
                     "definition": "Sidebar.Group: a parent item with a caret that turns when open, its items 32px in and 2px apart."
+                  },
+                  {
+                    "term": "nav",
+                    "definition": "Sidebar.Nav: the sections, in a Scroll area with fade and no scrollbar. When they don't fit, they scroll between the header and the footer, and an edge with more to scroll fades out."
                   },
                   {
                     "term": "footer",
@@ -13865,7 +13869,7 @@
                         "to": "sidebar#one-active"
                       }
                     ],
-                    "statement": "Write an item as `<Sidebar.Item href=\"/action-center\" icon={Tray} count={3} active>Action center</Sidebar.Item>`, with `active` on the current page's item only. Pass the icon by its component; the item fills it."
+                    "statement": "Write an item as `<Sidebar.Item href=\"/action-center\" icon={Tray} count={3} active>Action center</Sidebar.Item>`, with `active` on the current page's item only. Pass the icon by its component; it stays regular, active or not."
                   },
                   {
                     "level": "must",
@@ -13892,6 +13896,9 @@
               },
               {
                 "to": "icon-button"
+              },
+              {
+                "to": "scroll-area"
               },
               {
                 "to": "color.border.neutral.subtle.active"
@@ -16906,6 +16913,264 @@
               },
               {
                 "to": "shadow.sm"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "path": "manifest/components/timestamp.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: timestamp\n    name: Timestamp\n    description: One date, written the same way everywhere in the product. Absolute by default; relative for recent activity, like 5 minutes ago, with the exact time on hover; or accounting's 12/17/2026, for ledgers and statements.\n    metadata:\n      status: { status: experimental }\n      since: 2.1.0\n      group: display\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: >-\n          New: Slash writes dates differently from feature to feature, and this is the one way for all of them.\n          There's no frame for it in the UI kit; it follows the product's short month dates and Geist's relative time,\n          which keeps the exact time on hover. Relative counts minutes, hours and days, then shows the date from 3\n          days on; accounting writes MM/DD/YYYY in even-width figures, as US accounting tools do. Every date is\n          en-US, in the viewer's time zone. Not here yet: a date range, and a choice of time zone.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/timestamp.tsx\n    imports:\n      - platform: react\n        code: import { Timestamp } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: format\n        name: Format\n        description: How the date is written.\n        values:\n          - id: default\n            description: \"The default, for everything but accounting: Dec 17, 2026, 2:30 PM.\"\n          - id: accounting\n            description: \"For ledgers, statements, exports and reconciliation: 12/17/2026, in even-width figures. Always absolute; the time only with `time`.\"\n      - kind: boolean\n        traitType: variant\n        id: relative\n        name: Relative\n        description: \"How long ago, or how far off: Just now under a minute, then 5 minutes ago, 2 hours ago, 2 days ago, and the date from 3 days on. It keeps itself current. Default format only.\"\n      - kind: boolean\n        traitType: variant\n        id: time\n        name: Time\n        description: \"The time after an absolute date. On by default in the default format, off in accounting.\"\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover and focus\n        description: \"Relative only: a tooltip with the exact date and time, its seconds and time zone, like Dec 17, 2026, 2:30:15 PM GMT+1.\"\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Format\n            items:\n              - { label: default, example: formats }\n              - { label: accounting, example: formats }\n          - label: Options\n            items:\n              - { label: Relative, example: relative }\n              - { label: Time, example: formats }\n          - label: Relative steps\n            items:\n              - { label: Just now, example: relative }\n              - { label: Minutes, example: relative }\n              - { label: Hours, example: relative }\n              - { label: Days, example: relative }\n              - { label: The date from 3 days on, example: relative }\n              - { label: In the future, example: relative }\n          - label: States\n            items:\n              - { label: Hover and focus, example: relative }\n          - label: Keyboard\n            items:\n              - { label: \"Tab reaches a relative timestamp and shows its exact time\", example: relative }\n          - label: Errors\n            items:\n              - { label: \"None; an invalid date shows Invalid Date\", none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"A `<time>` with the moment in `dateTime`, on one line. It takes the text style and color around it; accounting sets tabular figures.\"\n          - term: tooltip\n            definition: \"Relative only: the system's Tooltip with the exact date and time. The timestamp takes focus, with the focus ring, so the keyboard reaches it.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-way\n            level: must\n            statement: Write every date in the product with Timestamp. Don't format a date by hand.\n          - level: should\n            statement: Use relative for activity people check for freshness, like a comment, a sync or a last login.\n          - level: should\n            statement: Use absolute for dates people act on or compare, like a due date, a card's expiry or a payment's date.\n          - level: must\n            statement: Use accounting for ledgers, statements, exports and reconciliation, and wherever an accountant matches dates against another system.\n          - level: should\n            statement: Keep one format in a column or a list. Don't mix relative and absolute rows.\n          - level: should-not\n            statement: Show the time where only the day matters, like a due date or a posting date.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: timestamp#one-way\n            statement: \"Write `<Timestamp date={bill.dueDate} time={false} />`, `<Timestamp date={comment.createdAt} relative />` or `<Timestamp date={entry.postedOn} format=\\\"accounting\\\" />`. Pass a Date, an ISO string or milliseconds.\"\n          - level: should\n            statement: \"Use `formatDate`, `formatRelative` and `formatExact` only where a string is needed, like an aria-label or a CSV; render dates with Timestamp.\"\n          - level: must-not\n            statement: \"Write `relative` with `format=\\\"accounting\\\"`; accounting is always absolute.\"\n    uses:\n      - to: tooltip\n      - to: table\n      - to: description-list\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Slash app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "timestamp",
+            "name": "Timestamp",
+            "description": "One date, written the same way everywhere in the product. Absolute by default; relative for recent activity, like 5 minutes ago, with the exact time on hover; or accounting's 12/17/2026, for ledgers and statements.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "2.1.0",
+              "group": "display",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "generated",
+                "author": "generated",
+                "note": "New: Slash writes dates differently from feature to feature, and this is the one way for all of them. There's no frame for it in the UI kit; it follows the product's short month dates and Geist's relative time, which keeps the exact time on hover. Relative counts minutes, hours and days, then shows the date from 3 days on; accounting writes MM/DD/YYYY in even-width figures, as US accounting tools do. Every date is en-US, in the viewer's time zone. Not here yet: a date range, and a choice of time zone."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/timestamp.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { Timestamp } from \"@slash-universe/slash-app\";",
+                "package": "@slash-universe/slash-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "format",
+                "name": "Format",
+                "description": "How the date is written.",
+                "values": [
+                  {
+                    "id": "default",
+                    "description": "The default, for everything but accounting: Dec 17, 2026, 2:30 PM."
+                  },
+                  {
+                    "id": "accounting",
+                    "description": "For ledgers, statements, exports and reconciliation: 12/17/2026, in even-width figures. Always absolute; the time only with `time`."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "relative",
+                "name": "Relative",
+                "description": "How long ago, or how far off: Just now under a minute, then 5 minutes ago, 2 hours ago, 2 days ago, and the date from 3 days on. It keeps itself current. Default format only."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "time",
+                "name": "Time",
+                "description": "The time after an absolute date. On by default in the default format, off in accounting."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "hover",
+                "name": "Hover and focus",
+                "description": "Relative only: a tooltip with the exact date and time, its seconds and time zone, like Dec 17, 2026, 2:30:15 PM GMT+1."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "items": [
+                  {
+                    "label": "Format",
+                    "items": [
+                      {
+                        "label": "default",
+                        "example": "formats"
+                      },
+                      {
+                        "label": "accounting",
+                        "example": "formats"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Options",
+                    "items": [
+                      {
+                        "label": "Relative",
+                        "example": "relative"
+                      },
+                      {
+                        "label": "Time",
+                        "example": "formats"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Relative steps",
+                    "items": [
+                      {
+                        "label": "Just now",
+                        "example": "relative"
+                      },
+                      {
+                        "label": "Minutes",
+                        "example": "relative"
+                      },
+                      {
+                        "label": "Hours",
+                        "example": "relative"
+                      },
+                      {
+                        "label": "Days",
+                        "example": "relative"
+                      },
+                      {
+                        "label": "The date from 3 days on",
+                        "example": "relative"
+                      },
+                      {
+                        "label": "In the future",
+                        "example": "relative"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Hover and focus",
+                        "example": "relative"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Tab reaches a relative timestamp and shows its exact time",
+                        "example": "relative"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None; an invalid date shows Invalid Date",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "root",
+                    "definition": "A `<time>` with the moment in `dateTime`, on one line. It takes the text style and color around it; accounting sets tabular figures."
+                  },
+                  {
+                    "term": "tooltip",
+                    "definition": "Relative only: the system's Tooltip with the exact date and time. The timestamp takes focus, with the focus ring, so the keyboard reaches it."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "one-way",
+                    "level": "must",
+                    "statement": "Write every date in the product with Timestamp. Don't format a date by hand."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use relative for activity people check for freshness, like a comment, a sync or a last login."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use absolute for dates people act on or compare, like a due date, a card's expiry or a payment's date."
+                  },
+                  {
+                    "level": "must",
+                    "statement": "Use accounting for ledgers, statements, exports and reconciliation, and wherever an accountant matches dates against another system."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Keep one format in a column or a list. Don't mix relative and absolute rows."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Show the time where only the day matters, like a due date or a posting date."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "timestamp#one-way"
+                      }
+                    ],
+                    "statement": "Write `<Timestamp date={bill.dueDate} time={false} />`, `<Timestamp date={comment.createdAt} relative />` or `<Timestamp date={entry.postedOn} format=\"accounting\" />`. Pass a Date, an ISO string or milliseconds."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use `formatDate`, `formatRelative` and `formatExact` only where a string is needed, like an aria-label or a CSV; render dates with Timestamp."
+                  },
+                  {
+                    "level": "must-not",
+                    "statement": "Write `relative` with `format=\"accounting\"`; accounting is always absolute."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "tooltip"
+              },
+              {
+                "to": "table"
+              },
+              {
+                "to": "description-list"
               }
             ]
           }
@@ -30564,7 +30829,7 @@
     },
     {
       "path": "manifest/slash-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 2.0.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/alert.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/app-shell.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/calendar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/card.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/chart.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/combobox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/collapsible.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/date-picker.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/filter-pill.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/flow-shell.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/form.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/upload-zone.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/page-header.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table-toolbar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/aggregations.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/drawer.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toast.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/hover-card.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/radio-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/stepper.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/sidebar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spreadsheet.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/textarea.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/counter.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/kbd.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/payment-card.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/truncate.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/crypto-icon.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/scroll-area.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/separator.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/skeleton.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spinner.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress-bar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress-circle.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/description-list.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/entity-icon.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 2.0.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/alert.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/app-shell.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/calendar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/card.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/chart.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/combobox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/collapsible.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/date-picker.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/filter-pill.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/flow-shell.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/form.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/upload-zone.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/page-header.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table-toolbar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/aggregations.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/drawer.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toast.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/hover-card.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/radio-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/stepper.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/sidebar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spreadsheet.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/textarea.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/counter.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/kbd.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/payment-card.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/truncate.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/timestamp.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/crypto-icon.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/scroll-area.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/separator.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/skeleton.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spinner.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress-bar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress-circle.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/description-list.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/entity-icon.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -30912,6 +31177,11 @@
           },
           {
             "href": "./components/truncate.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/timestamp.dsds.yaml",
             "rel": "file",
             "role": "component"
           },

@@ -1,0 +1,127 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: timestamp
+    name: Timestamp
+    description: One date, written the same way everywhere in the product. Absolute by default; relative for recent activity, like 5 minutes ago, with the exact time on hover; or accounting's 12/17/2026, for ledgers and statements.
+    metadata:
+      status: { status: experimental }
+      since: 2.1.0
+      group: display
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: >-
+          New: Slash writes dates differently from feature to feature, and this is the one way for all of them.
+          There's no frame for it in the UI kit; it follows the product's short month dates and Geist's relative time,
+          which keeps the exact time on hover. Relative counts minutes, hours and days, then shows the date from 3
+          days on; accounting writes MM/DD/YYYY in even-width figures, as US accounting tools do. Every date is
+          en-US, in the viewer's time zone. Not here yet: a date range, and a choice of time zone.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/timestamp.tsx
+    imports:
+      - platform: react
+        code: import { Timestamp } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: format
+        name: Format
+        description: How the date is written.
+        values:
+          - id: default
+            description: "The default, for everything but accounting: Dec 17, 2026, 2:30 PM."
+          - id: accounting
+            description: "For ledgers, statements, exports and reconciliation: 12/17/2026, in even-width figures. Always absolute; the time only with `time`."
+      - kind: boolean
+        traitType: variant
+        id: relative
+        name: Relative
+        description: "How long ago, or how far off: Just now under a minute, then 5 minutes ago, 2 hours ago, 2 days ago, and the date from 3 days on. It keeps itself current. Default format only."
+      - kind: boolean
+        traitType: variant
+        id: time
+        name: Time
+        description: "The time after an absolute date. On by default in the default format, off in accounting."
+      - kind: boolean
+        traitType: state
+        id: hover
+        name: Hover and focus
+        description: "Relative only: a tooltip with the exact date and time, its seconds and time zone, like Dec 17, 2026, 2:30:15 PM GMT+1."
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Format
+            items:
+              - { label: default, example: formats }
+              - { label: accounting, example: formats }
+          - label: Options
+            items:
+              - { label: Relative, example: relative }
+              - { label: Time, example: formats }
+          - label: Relative steps
+            items:
+              - { label: Just now, example: relative }
+              - { label: Minutes, example: relative }
+              - { label: Hours, example: relative }
+              - { label: Days, example: relative }
+              - { label: The date from 3 days on, example: relative }
+              - { label: In the future, example: relative }
+          - label: States
+            items:
+              - { label: Hover and focus, example: relative }
+          - label: Keyboard
+            items:
+              - { label: "Tab reaches a relative timestamp and shows its exact time", example: relative }
+          - label: Errors
+            items:
+              - { label: "None; an invalid date shows Invalid Date", none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: root
+            definition: "A `<time>` with the moment in `dateTime`, on one line. It takes the text style and color around it; accounting sets tabular figures."
+          - term: tooltip
+            definition: "Relative only: the system's Tooltip with the exact date and time. The timestamp takes focus, with the focus ring, so the keyboard reaches it."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: one-way
+            level: must
+            statement: Write every date in the product with Timestamp. Don't format a date by hand.
+          - level: should
+            statement: Use relative for activity people check for freshness, like a comment, a sync or a last login.
+          - level: should
+            statement: Use absolute for dates people act on or compare, like a due date, a card's expiry or a payment's date.
+          - level: must
+            statement: Use accounting for ledgers, statements, exports and reconciliation, and wherever an accountant matches dates against another system.
+          - level: should
+            statement: Keep one format in a column or a list. Don't mix relative and absolute rows.
+          - level: should-not
+            statement: Show the time where only the day matters, like a due date or a posting date.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: timestamp#one-way
+            statement: "Write `<Timestamp date={bill.dueDate} time={false} />`, `<Timestamp date={comment.createdAt} relative />` or `<Timestamp date={entry.postedOn} format=\"accounting\" />`. Pass a Date, an ISO string or milliseconds."
+          - level: should
+            statement: "Use `formatDate`, `formatRelative` and `formatExact` only where a string is needed, like an aria-label or a CSV; render dates with Timestamp."
+          - level: must-not
+            statement: "Write `relative` with `format=\"accounting\"`; accounting is always absolute."
+    uses:
+      - to: tooltip
+      - to: table
+      - to: description-list

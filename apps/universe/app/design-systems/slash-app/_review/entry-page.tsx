@@ -27,6 +27,7 @@ const PLAYGROUNDS = new Set([
   "date-picker",
   "description-list",
   "truncate",
+  "timestamp",
   "dialog",
   "drawer",
   "empty-state",

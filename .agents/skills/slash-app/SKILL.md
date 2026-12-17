@@ -94,6 +94,8 @@ feedback    Alert.Root (color neutral · info · success · warning · danger; l
             Slot, a whole row of anything; in a panel align="end" dividers; a Badge goes in a Value
             Truncate (position end · middle · start; keepStart, keepEnd; fill): one line of plain text cut to fit;
             in a value, cell or title, for any cut a Value's own truncate doesn't make
+            Timestamp (date; format default · accounting; relative; time): every date in the product, never
+            formatted by hand; relative for activity, accounting for ledgers and exports, never both
             EntityIcon (type card · card-group · account; variant virtual black gold silver partner for
             cards; state active paused · active disabled · selected unselected; size sm md lg; aria-hidden
             beside the name)
