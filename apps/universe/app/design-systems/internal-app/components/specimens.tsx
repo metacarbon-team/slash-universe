@@ -175,9 +175,12 @@ import {
   PropertyList,
   Property,
   type Key,
+  CanvasDirection,
+  CanvasDirectionMark,
   CanvasFrame,
   CanvasFrameCaption,
   CanvasFrameFullScreen,
+  CanvasFrameFullScreenDivider,
   CanvasFrameLabel,
   CanvasFrameScreen,
   Layer,
@@ -4366,9 +4369,10 @@ function FullScreenPage() {
   );
 }
 
-/** A frame full screen, from a button: the page fills the window, its buttons in a pill at the bottom. */
+/** A frame full screen, from a button: the page fills the window, its controls in a pill people drag to the top or bottom. */
 function FrameFullScreenDemo() {
   const [open, setOpen] = useState(false);
+  const [placement, setPlacement] = useState<"top" | "bottom">("bottom");
   return (
     <>
       <Button icon={<CornersOut />} onClick={() => setOpen(true)}>
@@ -4378,8 +4382,14 @@ function FrameFullScreenDemo() {
         open={open}
         onOpenChange={setOpen}
         title="Prototype, full screen"
+        placement={placement}
+        onPlacementChange={setPlacement}
         actions={
           <>
+            <Button variant="ghost" size="sm" icon={<FlowArrow />}>
+              Submit a receipt
+            </Button>
+            <CanvasFrameFullScreenDivider />
             <IconButton size="sm" icon={<Moon />} label="Dark theme" defaultPressed={false} />
             <IconButton size="sm" icon={<ArrowCounterClockwise />} label="Restart" />
           </>
@@ -4620,6 +4630,42 @@ function FrameSpecimen() {
               ))}
             </div>
           </div>
+        </div>
+      </Playground>
+      <Playground
+        id="example-directions"
+        title="Directions"
+        description="Two ways of solving the same thing, a row each: its letter, its title and what's different about it, then its own Prototype and flow. Directions are alternatives to one another; separate flows are different journeys."
+        code={[
+          `<div className="flex items-start gap-8">`,
+          `  <CanvasDirection mark="A" title="Bottom right" note="Strip and panel in the page's bottom right." className="w-44" />`,
+          `  <CanvasFrame className="w-40">…</CanvasFrame>`,
+          `</div>`,
+          ``,
+          `<Layer icon={<CanvasDirectionMark size="sm">A</CanvasDirectionMark>} title="Bottom right" count={3} />`,
+        ].join("\n")}
+      >
+        <div className="flex flex-col gap-8">
+          {[
+            { mark: "A", title: "Bottom right", note: "Strip and panel in the page's bottom right. Docking puts the panel on the right." },
+            { mark: "B", title: "Bottom left", note: "The same strip, just right of the sidebar. Docking puts the panel on the left." },
+          ].map((d) => (
+            <Playground.Item key={d.mark} caption={`direction ${d.mark}`}>
+              <div className="flex items-start gap-8">
+                <CanvasDirection mark={d.mark} title={d.title} note={d.note} className="w-44" />
+                <CanvasFrame className="w-40">
+                  <CanvasFrameLabel icon={<MonitorPlay />} title="Prototype" />
+                  <CanvasFrameScreen />
+                </CanvasFrame>
+              </div>
+            </Playground.Item>
+          ))}
+          <Playground.Item caption="mark sizes">
+            <div className="flex items-center gap-3">
+              <CanvasDirectionMark>A</CanvasDirectionMark>
+              <CanvasDirectionMark size="sm">B</CanvasDirectionMark>
+            </div>
+          </Playground.Item>
         </div>
       </Playground>
       <Playground

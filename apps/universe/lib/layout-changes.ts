@@ -3,7 +3,7 @@
 // nothing themselves, so they run anywhere, tests included. A refusal is a DraftProblem, whose
 // message tells Claude or the person what to change.
 
-import type { Structure, StructurePage, StructureSection } from "@/db/schema";
+import type { Structure, StructureDirection, StructurePage, StructureSection } from "@/db/schema";
 import { componentFrame, DEFAULT_PAGE, pagesOf, withPages } from "./structure";
 
 /** A refusal whose message is for Claude or the person: what to change. */
@@ -12,6 +12,10 @@ export class DraftProblem extends Error {}
 export type PageInput = { key: string; title: string; kind: StructurePage["kind"]; note?: string };
 export type TopicInput = { key: string; title: string; note?: string };
 export type SectionInput = StructureSection;
+export type DirectionInput = StructureDirection;
+
+/** Directions in one topic, A to F: more is a different question, better asked in its own topic. */
+export const DIRECTION_LIMIT = 6;
 
 const listKeys = (items: { key: string }[]) => items.map((i) => i.key).join(", ") || "none yet";
 
@@ -82,7 +86,10 @@ export function withTopicsSet(structure: Structure, topics: TopicInput[], pageKe
     // Topics named here leave the page they were on; this page's own list is replaced below.
     if (p !== page) p.topics = p.topics.filter((t) => !keys.has(t.key));
   }
-  const next = topics.map((t) => ({ key: t.key, title: t.title, ...(t.note ? { note: t.note } : {}), sections: everywhere.get(t.key)?.sections ?? [] }));
+  const next = topics.map((t) => {
+    const was = everywhere.get(t.key);
+    return { key: t.key, title: t.title, ...(t.note ? { note: t.note } : {}), ...(was?.directions?.length ? { directions: was.directions } : {}), sections: was?.sections ?? [] };
+  });
   // A topic that moved from a components page leaves its frame sizes behind: screens run in a window.
   page.topics = page.kind === "screens" ? withoutSizes(next) : next;
   return withPages(structure, pages);
@@ -92,10 +99,34 @@ export function withTopicsSet(structure: Structure, topics: TopicInput[], pageKe
  * Sets one topic's sections, in order: a Prototype section and a Flow section per flow. On a
  * components page, the Prototype is the component's playground and each Flow a row of its states,
  * and a section can set its frame's size.
+ *
+ * With directions, the topic is several ways of solving the same thing, a row each, lettered in
+ * order: every section names its direction, and each direction has at most one Prototype. Without
+ * them, the topic is one row. Section keys stay unique across the whole topic, so a frame's key
+ * doesn't change when its section moves to another direction.
  */
-export function withSectionsSet(structure: Structure, topicKey: string, sections: SectionInput[]): Structure {
+export function withSectionsSet(structure: Structure, topicKey: string, sections: SectionInput[], directions?: DirectionInput[]): Structure {
   uniqueKeys(sections, "sections", "keys are unique within a topic");
-  if (sections.filter((s) => s.kind === "prototype").length > 1) throw new DraftProblem("A topic has one Prototype section; it plays the topic's flows.");
+  const ways = directions?.length ? directions : null;
+  if (ways) {
+    if (ways.length > DIRECTION_LIMIT) throw new DraftProblem(`A topic has ${DIRECTION_LIMIT} directions at most; split the rest into another topic.`);
+    const keys = uniqueKeys(ways, "directions", "keys are unique within a topic");
+    const loose = sections.filter((s) => !s.direction || !keys.has(s.direction));
+    if (loose.length) {
+      throw new DraftProblem(
+        `With directions, every section names one (${listKeys(ways)}): ${loose.map((s) => (s.direction ? `${s.key} names ${s.direction}` : `${s.key} names none`)).join("; ")}.`,
+      );
+    }
+    for (const way of ways) {
+      if (sections.filter((s) => s.direction === way.key && s.kind === "prototype").length > 1) {
+        throw new DraftProblem(`Direction ${way.key} has more than one Prototype section; each direction has one, which plays its flows.`);
+      }
+    }
+  } else {
+    const named = sections.filter((s) => s.direction);
+    if (named.length) throw new DraftProblem(`${listKeys(named)} name a direction, but the topic has none: pass directions too, or leave direction out.`);
+    if (sections.filter((s) => s.kind === "prototype").length > 1) throw new DraftProblem("A topic has one Prototype section; it plays the topic's flows. For other ways of solving the same thing, use directions.");
+  }
   const pages = pagesOf(structure).map((p) => ({ ...p, topics: p.topics.map((t) => ({ ...t })) }));
   const page = pages.find((p) => p.topics.some((t) => t.key === topicKey));
   const topic = page?.topics.find((t) => t.key === topicKey);
@@ -109,6 +140,8 @@ export function withSectionsSet(structure: Structure, topicKey: string, sections
       `${topicKey} is on ${page.key}, a page of screens: its frames are browser windows, so ${listKeys(sized)} can't set a frame size. Sizes are for a components page.`,
     );
   }
+  if (ways) topic.directions = ways.map((d) => ({ key: d.key, title: d.title, ...(d.note ? { note: d.note } : {}) }));
+  else delete topic.directions;
   topic.sections = sections.map((s) => ({
     key: s.key,
     kind: s.kind,
@@ -116,6 +149,7 @@ export function withSectionsSet(structure: Structure, topicKey: string, sections
     flow: s.flow,
     ...(s.note ? { note: s.note } : {}),
     ...(page.kind === "components" && s.frame ? { frame: componentFrame(s.frame) } : {}),
+    ...(ways && s.direction ? { direction: s.direction } : {}),
   }));
   return withPages(structure, pages);
 }

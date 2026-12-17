@@ -20,7 +20,7 @@ entries:
         file: ../../src/components/canvas-frame.tsx
     imports:
       - platform: react
-        code: import { CanvasFrame, CanvasFrameCaption, CanvasFrameFullScreen, CanvasFrameLabel, CanvasFrameScreen } from "@slash-universe/internal-app";
+        code: import { CanvasDirection, CanvasDirectionMark, CanvasFrame, CanvasFrameCaption, CanvasFrameFullScreen, CanvasFrameFullScreenDivider, CanvasFrameLabel, CanvasFrameScreen, CanvasTopic } from "@slash-universe/internal-app";
         package: "@slash-universe/internal-app"
     traits:
       - kind: enum
@@ -57,6 +57,11 @@ entries:
         description: A screen that shows one component on its own, like a proposed one on a canvas's components page, at its window's shape in place of 8 by 5. Its playground first, then its states in rows, like a prototype and its flows.
       - kind: boolean
         traitType: variant
+        id: direction
+        name: Direction
+        description: A row that's one direction of a topic, another way of solving the same thing beside the others. CanvasDirection starts the row with its letter, its title and a note on what's different; CanvasDirectionMark is the letter alone, like a Layer's icon.
+      - kind: boolean
+        traitType: variant
         id: overlay
         name: Overlay
         description: Content over the page that isn't clipped to it, like comment pins and their popups.
@@ -84,7 +89,7 @@ entries:
         traitType: variant
         id: fullScreen
         name: Full screen
-        description: The frame's page over everything, filling the window at its real size, as it runs in a browser, with nothing of the canvas around it. Its buttons and Exit float in a small pill at the bottom. The main way to play a prototype.
+        description: The frame's page over everything, filling the window at its real size, as it runs in a browser, with nothing of the canvas around it. Its controls and Exit float in a small pill at the bottom, which people can drag to the top. The main way to play a prototype.
     sections:
       - kind: slash.spec-tree
         for: all
@@ -101,6 +106,12 @@ entries:
               - { label: Component size, example: component }
               - { label: "The screen at the component's window, not 8 by 5", example: component }
               - { label: "Play buttons: full screen first, the canvas under it", example: prototype }
+          - label: Directions
+            items:
+              - { label: Direction, example: directions }
+              - { label: "Its letter, title and a note on what's different, at the start of its row", example: directions }
+              - { label: "The letter alone, 20px or 16px, as a list row's icon", example: directions }
+              - { label: "A long note wraps; a long title truncates", example: directions }
           - label: States
             items:
               - { label: asleep, example: states }
@@ -151,6 +162,12 @@ entries:
             definition: "Part. 24px high, `rounded-sm`, `bg-primary`, `material-small`, 8px side padding, as wide as its content. A 12px icon in secondary, the title in `text-label-12-medium`, primary, and the count in `text-label-12`, tertiary, 6px apart."
           - term: label actions
             definition: "Slot on CanvasFrameLabel. A chip of its own at the right end, 8px from the tag: 24px high, `rounded-sm`, `bg-primary`, `material-small`, no padding, so xs Buttons and IconButtons fill its height. With it, the label spans the frame and the tag's title truncates first."
+          - term: CanvasTopic
+            definition: "Part. A topic's heading above its frames, its left edge on theirs: the title in `text-heading-16-semibold`, primary, and the note under it in `text-label-14`, tertiary, two lines at most. 4px apart, 640px wide at most."
+          - term: CanvasDirection
+            definition: "Part. A row's start: the mark, then the title in `text-label-13-medium`, primary, and the note under it in `text-label-12`, tertiary, wrapping. 8px between the mark and the text. The board sets its width."
+          - term: CanvasDirectionMark
+            definition: "Part. The letter on a `bg-muted` square, `rounded-sm`, primary: 20px with `text-label-12-semibold`, or at size sm 16px with `text-label-10-semibold`."
           - term: CanvasFrameScreen
             definition: "Part. 8 by 5, or with `size`, the shape of a component's window. `rounded-sm`, `bg-primary`. Asleep, `material-small`; selected or awake, `material-medium material-info`."
           - term: page
@@ -174,7 +191,11 @@ entries:
           - term: stage
             definition: "Rendered. The whole window. The page goes in it and fills it at its real size, so nothing of the app shows around it."
           - term: pill
-            definition: "Rendered. Floating 16px above the bottom, centered: `rounded-md`, `bg-primary`, `material-popover`, 4px padding, 4px between buttons. The frame's buttons, a 20px `divider-secondary` line, then Exit, all sm IconButtons."
+            definition: "Rendered. Floating 16px from the bottom, or the top with `placement=\"top\"`, centered: `rounded-md`, `bg-primary`, `material-popover`, 4px padding, 4px between controls. The handle, the controls in `actions`, a divider, then Exit: a ghost sm Button with an sm Kbd for Esc. While it's dragged it follows the pointer up and down with `material-modal`."
+          - term: handle
+            definition: "Rendered, with `onPlacementChange`. At the pill's left end: 16px wide, control-sm high, `rounded-sm`, a bold DotsSixVertical in tertiary; `bg-muted` on hover and while held. Drag it, and the pill settles at the nearer edge; a click or Enter moves it to the other."
+          - term: CanvasFrameFullScreenDivider
+            definition: "Part. A 20px `divider-secondary` line, 2px either side, between groups of the pill's controls."
       - kind: guidelines
         for: all
         title: How to use
@@ -193,7 +214,10 @@ entries:
             statement: Offer full screen as the main way to play a prototype, as the cta, and the canvas under it as the quieter way, a default Button. Full screen shows it as it runs in a browser, so feedback is on the prototype, not on the canvas around it; the canvas is for seeing it beside its steps.
           - id: full-screen-quiet
             level: should
-            statement: Keep full screen to the page and the pill. No title bar, no frame, no scaling; a width to test goes on the canvas, where the window is drawn at that width.
+            statement: Keep full screen to the page and the pill. No title bar or frame; a screen size draws the page at that width in the middle of the window, scaled down only when it's wider.
+          - id: full-screen-placement
+            level: should
+            statement: Let people drag the pill to the top or bottom, so it doesn't cover what the page shows there, and remember where they left it. Open its menus away from that edge.
           - id: hover-action
             level: should
             statement: Show a step's play buttons, like Play from here, at the screen's bottom right on hover and on keyboard focus, so the board stays quiet.
@@ -206,6 +230,9 @@ entries:
           - id: component
             level: should
             statement: Show a proposed component on its own frame, at its own size, not inside a page. Its playground goes first, labelled, and its states follow in a row, each with a caption, like a prototype and its flows.
+          - id: directions
+            level: should
+            statement: Show other ways of solving the same thing as directions, a row each under one topic, lettered A, B, C, each with a note on what's different. Keep separate flows for different journeys.
           - level: should
             statement: Show loading until the page says it's ready, not an empty white screen.
           - level: should-not
@@ -246,11 +273,11 @@ entries:
           - level: should
             refines:
               - to: canvas-frame#one-awake
-            statement: "Open `CanvasFrameFullScreen` with `open` and close it from `onOpenChange`, which also hears Escape. Put the frame awake on the canvas to sleep as it opens, so one page runs. Give it a `title` that names what's playing, and IconButtons at `size=\"sm\"` in `actions`; Exit is its own."
+            statement: "Open `CanvasFrameFullScreen` with `open` and close it from `onOpenChange`, which also hears Escape. Put the frame awake on the canvas to sleep as it opens, so one page runs. Give it a `title` that names what's playing, and in `actions` ghost Buttons and IconButtons at `size=\"sm\"`, in groups split by `CanvasFrameFullScreenDivider`; Exit is its own. Pass `placement` and `onPlacementChange` for the handle."
           - level: should
             refines:
               - to: canvas-frame#full-screen-quiet
-            statement: "Let the page in `CanvasFrameFullScreen` fill it at its real size, like an iframe at `size-full`, unscaled: the window is its width."
+            statement: "Let the page in `CanvasFrameFullScreen` fill it at its real size, like an iframe at `size-full`, unscaled: the window is its width. At a screen size, give the iframe that width and the window's height, centered on `bg-secondary` with `divider-primary` edges, and scale it down only when it's wider than the window."
           - level: should
             statement: "On a React Flow board, wrap the actions and the hover action in an element with `nodrag nopan`, and the screen of an awake frame in `nodrag nopan nowheel`, so the board doesn't pan or zoom under them. Stop the click on a play button, so the cover under it doesn't take it too."
           - level: should

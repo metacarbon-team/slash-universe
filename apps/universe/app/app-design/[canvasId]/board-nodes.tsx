@@ -7,26 +7,52 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { getSmoothStepPath, Handle, Position, type EdgeProps, type NodeProps } from "@xyflow/react";
-import { ArrowCounterClockwise, CaretDown, CornersOut, Cube, FlowArrow, MonitorPlay, Moon, Play, SquaresFour, Stop } from "@phosphor-icons/react";
+import {
+  ArrowCounterClockwise,
+  CaretDown,
+  CaretLeft,
+  CaretRight,
+  CornersOut,
+  Cube,
+  DeviceMobile,
+  DeviceTablet,
+  FlowArrow,
+  Laptop,
+  Monitor,
+  MonitorPlay,
+  Moon,
+  Play,
+  SquaresFour,
+  Stop,
+} from "@phosphor-icons/react";
 import {
   Button,
   cn,
+  CanvasDirection,
+  CanvasDirectionMark,
+  CanvasTopic,
   CanvasFrame,
   CanvasFrameCaption,
   CanvasFrameFullScreen,
+  CanvasFrameFullScreenDivider,
   CanvasFrameLabel,
   CanvasFrameScreen,
   IconButton,
   Menu,
+  MenuGroup,
   MenuGroupLabel,
+  MenuItem,
   MenuPopup,
+  MenuSeparator,
+  type CanvasFrameFullScreenPlacement,
   MenuRadioGroup,
   MenuRadioItem,
   MenuTrigger,
 } from "@slash-universe/internal-app";
 import type { FrameKey } from "@/lib/frame-keys";
 import { DEFAULT_WIDTH, PrototypeFrame, WIDTHS, type FrameMessage, type FrameSource, type FrameWidth } from "@/components/frames/prototype-frame";
-import { HANDLE_TOP, SIZES, type ConnectorEdge, type PrototypeModel, type PrototypeNode, type SectionNode, type StepNode, type TopicNode, type WaitingNode } from "./board-layout";
+import { rowOf } from "@/lib/board-model";
+import { HANDLE_TOP, SIZES, type ConnectorEdge, type DirectionNode, type TopicModel, type PrototypeModel, type PrototypeNode, type SectionNode, type StepNode, type TopicNode, type WaitingNode } from "./board-layout";
 import { FrameComments } from "./comments";
 
 // ---- The board's state -------------------------------------------------------------------
@@ -269,17 +295,104 @@ function PlayButtons({ label, onFullScreen, onCanvas, className }: { label: stri
   );
 }
 
+/** The screen sizes full screen offers: the window itself, or a device's width inside it. */
+const SCREENS = [
+  { key: "fill", title: "Fit the window", width: undefined, icon: <CornersOut /> },
+  { key: "1440", title: "Desktop", width: 1440, icon: <Monitor /> },
+  { key: "1280", title: "Laptop", width: 1280, icon: <Laptop /> },
+  { key: "768", title: "Tablet", width: 768, icon: <DeviceTablet /> },
+  { key: "375", title: "Mobile", width: 375, icon: <DeviceMobile /> },
+] as const;
+
+/** Where people last left the full-screen toolbar, top or bottom, on this computer. */
+const PLACEMENT_KEY = "universe:full-screen-toolbar";
+
+function usePlacement() {
+  const [placement, setPlacement] = useState<CanvasFrameFullScreenPlacement>(() =>
+    typeof localStorage !== "undefined" && localStorage.getItem(PLACEMENT_KEY) === "top" ? "top" : "bottom",
+  );
+  const set = useCallback((next: CanvasFrameFullScreenPlacement) => {
+    setPlacement(next);
+    try {
+      localStorage.setItem(PLACEMENT_KEY, next);
+    } catch {
+      // Storage off: it still moves, for now.
+    }
+  }, []);
+  return [placement, set] as const;
+}
+
 /**
- * A Prototype full screen: a frame of its own, over everything, from its start or a step. It fills
- * the window at its real size, as it runs in a browser, so the window is its width. Its theme is
- * the Prototype's on the canvas too; Restart starts it over from where it began.
+ * A topic's Prototype full screen: a frame of its own, over everything, from its start or a step,
+ * filling the window as it runs in a browser. Its theme is the Prototype's on the canvas too. A
+ * floating toolbar, which people drag to the top or bottom, has the
+ * direction, when the topic has several; the flow and step, to jump to any step or step through;
+ * the screen size; the theme; Restart; and Exit. Switching direction keeps the step when the other
+ * direction has one with the same key.
  */
-export function PrototypePlayer({ prototype, from, onClose }: { prototype: PrototypeModel; from?: { flow: string; step: string }; onClose: () => void }) {
+export function PrototypePlayer({ topic, prototype: first, from, onClose }: { topic: TopicModel; prototype: PrototypeModel; from?: { flow: string; step: string }; onClose: () => void }) {
   const { source, views, setView, onMessage } = useBoard();
+  const [shown, setShown] = useState<{ prototype: PrototypeModel; flow: string; step?: string }>({ prototype: first, flow: from?.flow ?? first.flow, step: from?.step });
+  const prototype = shown.prototype;
   const view = views[prototype.nodeId] ?? DEFAULT_VIEW;
   const [resets, setResets] = useState(0);
-  const startFlow = from?.flow ?? prototype.flow;
-  const handle = useCallback((m: FrameMessage) => onMessage(prototype.frameKey, m), [onMessage, prototype.frameKey]);
+  const [at, setAt] = useState<{ flow: string; step: string } | null>(from ?? null);
+  const [screen, setScreen] = useState<number | undefined>(undefined);
+  const [placement, setPlacement] = usePlacement();
+  const handle = useCallback(
+    (m: FrameMessage) => {
+      if (m.type === "ready") setAt(m.flow && m.step ? { flow: m.flow, step: m.step } : null);
+      if (m.type === "step") setAt({ flow: m.flow, step: m.step });
+      onMessage(prototype.frameKey, m);
+    },
+    [onMessage, prototype.frameKey],
+  );
+
+  const row = rowOf(topic, prototype.key) ?? topic.rows[0];
+  const ways = topic.rows.filter((r) => r.direction && r.prototype);
+  const flows = row.sections.filter((s) => s.steps.length);
+  const section = flows.find((s) => s.file === at?.flow) ?? null;
+  const index = section && at ? section.steps.findIndex((s) => s.key === at.step) : -1;
+  const step = section && index >= 0 ? section.steps[index] : null;
+  // Through the flow it's on; from the start, Next goes to the first flow's first step.
+  const prev = section && index > 0 ? { flow: section.file, step: section.steps[index - 1].key } : null;
+  const next = section ? (index < section.steps.length - 1 ? { flow: section.file, step: section.steps[index + 1].key } : null) : flows[0] ? { flow: flows[0].file, step: flows[0].steps[0].key } : null;
+  // Menus open away from the edge the toolbar is on.
+  const side = placement === "bottom" ? "top" : "bottom";
+
+  const go = (to: { prototype?: PrototypeModel; flow: string; step?: string }) => {
+    setShown({ prototype: to.prototype ?? prototype, flow: to.flow, step: to.step });
+    setAt(to.step ? { flow: to.flow, step: to.step } : null);
+    setResets((r) => r + 1);
+  };
+  const switchTo = (key: string) => {
+    const target = ways.find((r) => r.direction?.key === key);
+    if (!target?.prototype || target === row) return;
+    const same = at ? target.sections.find((s) => s.steps.some((st) => st.key === at.step)) : undefined;
+    go(same && at ? { prototype: target.prototype, flow: same.file, step: at.step } : { prototype: target.prototype, flow: target.prototype.flow });
+  };
+
+  const stepMenu = (
+    <MenuPopup side={side} className="w-72">
+      <MenuItem icon={<Play />} onClick={() => go({ flow: prototype.flow })}>
+        Play from the start
+      </MenuItem>
+      {flows.map((s) => (
+        <MenuGroup key={s.nodeId}>
+          <MenuSeparator />
+          <MenuGroupLabel>{s.title}</MenuGroupLabel>
+          <MenuRadioGroup value={at?.flow === s.file ? at.step : null} onValueChange={(key: string) => go({ flow: s.file, step: key })}>
+            {s.steps.map((st) => (
+              <MenuRadioItem key={st.key} value={st.key} icon={<span className="w-3 text-label-14 tabular-nums">{st.index + 1}</span>}>
+                {st.title}
+              </MenuRadioItem>
+            ))}
+          </MenuRadioGroup>
+        </MenuGroup>
+      ))}
+    </MenuPopup>
+  );
+  const size = SCREENS.find((s) => s.width === screen) ?? SCREENS[0];
 
   if (!source) return null;
   return (
@@ -289,21 +402,105 @@ export function PrototypePlayer({ prototype, from, onClose }: { prototype: Proto
         if (!open) onClose();
       }}
       title={`${prototype.title}, full screen`}
+      placement={placement}
+      onPlacementChange={setPlacement}
       actions={
         <>
+          {ways.length > 1 && row.direction ? (
+            <>
+              <Menu>
+                <MenuTrigger
+                  render={
+                    <Button variant="ghost" size="sm" aria-label={`Direction ${row.direction.mark}, ${row.direction.title}`} iconEnd={<CaretDown />}>
+                      <CanvasDirectionMark size="sm">{row.direction.mark}</CanvasDirectionMark>
+                    </Button>
+                  }
+                />
+                <MenuPopup side={side}>
+                  <MenuRadioGroup value={row.direction.key} onValueChange={(key: string) => switchTo(key)}>
+                    {ways.map((r) =>
+                      r.direction ? (
+                        <MenuRadioItem key={r.direction.key} value={r.direction.key} icon={<CanvasDirectionMark size="sm">{r.direction.mark}</CanvasDirectionMark>}>
+                          {r.direction.title}
+                        </MenuRadioItem>
+                      ) : null,
+                    )}
+                  </MenuRadioGroup>
+                </MenuPopup>
+              </Menu>
+              <CanvasFrameFullScreenDivider />
+            </>
+          ) : null}
+          {flows.length ? (
+            <>
+              <Menu>
+                <MenuTrigger
+                  render={
+                    <Button variant="ghost" size="sm" icon={<FlowArrow />} iconEnd={<CaretDown />}>
+                      {section?.title ?? "Flows"}
+                    </Button>
+                  }
+                />
+                {stepMenu}
+              </Menu>
+              <IconButton size="sm" icon={<CaretLeft />} label="Previous step" disabled={!prev} onClick={() => prev && go(prev)} />
+              <Menu>
+                <MenuTrigger
+                  render={
+                    <Button variant="ghost" size="sm" className="min-w-28">
+                      {step && section ? (
+                        <>
+                          <span className="text-tertiary tabular-nums">
+                            {index + 1}/{section.steps.length}
+                          </span>
+                          {step.title}
+                        </>
+                      ) : (
+                        "From the start"
+                      )}
+                    </Button>
+                  }
+                />
+                {stepMenu}
+              </Menu>
+              <IconButton size="sm" icon={<CaretRight />} label="Next step" disabled={!next} onClick={() => next && go(next)} />
+              <CanvasFrameFullScreenDivider />
+            </>
+          ) : null}
+          {prototype.frame ? null : (
+            <Menu>
+              <MenuTrigger
+                render={
+                  <Button variant="ghost" size="sm" icon={size.icon} iconEnd={<CaretDown />} aria-label={`Screen size, ${size.title}`}>
+                    {size.width ?? "Fit"}
+                  </Button>
+                }
+              />
+              <MenuPopup side={side} align="end" className="w-60">
+                <MenuRadioGroup value={size.key} onValueChange={(key: string) => setScreen(SCREENS.find((s) => s.key === key)?.width)}>
+                  {SCREENS.map((s) => (
+                    <MenuRadioItem key={s.key} value={s.key} meta={s.width}>
+                      {s.title}
+                    </MenuRadioItem>
+                  ))}
+                </MenuRadioGroup>
+              </MenuPopup>
+            </Menu>
+          )}
           <IconButton size="sm" icon={<Moon />} label="Dark theme" pressed={view.dark} onPressedChange={(dark) => setView(prototype.nodeId, { dark })} />
-          <IconButton size="sm" icon={<ArrowCounterClockwise />} label="Restart" onClick={() => setResets((r) => r + 1)} />
+          <IconButton size="sm" icon={<ArrowCounterClockwise />} label="Restart" onClick={() => go({ flow: shown.flow, step: shown.step })} />
         </>
       }
     >
       <PrototypeFrame
         source={source}
-        boot={{ mode: "prototype", flow: startFlow, ...(from?.step ? { step: from.step } : {}) }}
+        boot={{ mode: "prototype", flow: shown.flow, ...(shown.step ? { step: shown.step } : {}) }}
         interactive
         resetKey={resets}
         title={`${prototype.title}, the prototype`}
         onMessage={handle}
         width="fill"
+        screen={screen}
         // A component full screen sits in the middle of the window, at its real size.
         stage={prototype.frame ?? undefined}
         theme={view.dark ? "dark" : "light"}
@@ -318,10 +515,32 @@ export function PrototypePlayer({ prototype, from, onClose }: { prototype: Proto
 export function TopicNodeView({ data }: NodeProps<TopicNode>) {
   return (
     <div className="board-label-above flex h-full items-end [--label-gap:20px] [--label-size:1.25]">
-      <div className="flex items-baseline gap-2 whitespace-nowrap">
-        <h2 className="text-heading-16-semibold text-primary">{data.title}</h2>
-        {data.note ? <p className="max-w-170 truncate text-label-14 text-tertiary">{data.note}</p> : null}
-      </div>
+      <CanvasTopic title={data.title} note={data.note} />
+    </div>
+  );
+}
+
+/**
+ * A direction's lane: its letter, title and what's different, at the start of its row, and a rail
+ * down to the next direction's letter. The rail follows the letter's size on screen.
+ */
+export function DirectionNodeView({ data }: NodeProps<DirectionNode>) {
+  const { direction, rail } = data;
+  const { mark, railInset } = SIZES;
+  return (
+    <div className="relative h-full">
+      {rail !== null ? (
+        <div
+          aria-hidden
+          className="absolute w-0 border-l border-divider-primary"
+          style={{
+            left: `calc(${mark / 2}px * var(--label-scale, 1) - 0.5px)`,
+            top: `calc(${mark}px * var(--label-scale, 1) + ${railInset}px)`,
+            height: `calc(${rail}px - ${mark}px * var(--label-scale, 1) - ${railInset * 2}px)`,
+          }}
+        />
+      ) : null}
+      <CanvasDirection className="board-label-lane" mark={direction.mark} title={direction.title} note={direction.note} />
     </div>
   );
 }

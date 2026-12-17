@@ -29,9 +29,23 @@
       {
         "bump": "minor",
         "names": [
+          "Canvas frame"
+        ],
+        "text": "CanvasTopic, a topic's title with its note under it."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Timestamp"
         ],
         "text": "new. When something happened, relative for the last week, like 5m ago or Yesterday, then a date, with the exact time on hover."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Canvas frame"
+        ],
+        "text": "The full-screen pill has a handle to drag it to the top or bottom, CanvasFrameFullScreenDivider between its groups, and Exit with Esc."
       },
       {
         "bump": "minor",
@@ -67,6 +81,13 @@
           "Property list"
         ],
         "text": "A new component, for a label and its value on each row."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Canvas frame"
+        ],
+        "text": "CanvasDirection and CanvasDirectionMark, for a topic's directions."
       },
       {
         "bump": "minor",

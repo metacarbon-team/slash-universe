@@ -11,7 +11,7 @@ import "server-only";
 import { and, asc, eq } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import type { CanvasVersion, FileImports, RenderReport, Structure } from "@/db/schema";
-import { DraftProblem, withPagesSet, withSectionsSet, withTopicsSet, type PageInput, type SectionInput, type TopicInput } from "./layout-changes";
+import { DraftProblem, withPagesSet, withSectionsSet, withTopicsSet, type DirectionInput, type PageInput, type SectionInput, type TopicInput } from "./layout-changes";
 import type { Actor } from "./canvases";
 import { canvasPaths, putImmutable, sha256 } from "./prototypes/blob";
 import { compileDraftFile, CompileError, prototypeCss, stem } from "./prototypes/compile";
@@ -163,7 +163,7 @@ export async function removeDraftFile(canvasId: string, path: string, actor: Act
 
 // ---- Structure ---------------------------------------------------------------------------
 
-export type { PageInput, SectionInput, TopicInput } from "./layout-changes";
+export type { DirectionInput, PageInput, SectionInput, TopicInput } from "./layout-changes";
 
 async function setStructure(canvasId: string, change: (structure: Structure) => Structure, action: string, actor: Actor) {
   const { canvas, draft } = await draftFor(canvasId);
@@ -190,8 +190,8 @@ export async function setTopics(canvasId: string, topics: TopicInput[], actor: A
 }
 
 /** Sets one topic's sections, in order: lib/layout-changes.ts has the rules. */
-export async function setSections(canvasId: string, topicKey: string, sections: SectionInput[], actor: Actor) {
-  return setStructure(canvasId, (structure) => withSectionsSet(structure, topicKey, sections), "draft.sections.set", actor);
+export async function setSections(canvasId: string, topicKey: string, sections: SectionInput[], actor: Actor, directions?: DirectionInput[]) {
+  return setStructure(canvasId, (structure) => withSectionsSet(structure, topicKey, sections, directions), "draft.sections.set", actor);
 }
 
 // ---- What frames report --------------------------------------------------------------------

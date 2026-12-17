@@ -35,6 +35,7 @@ import {
   Breadcrumb,
   Breadcrumbs,
   Button,
+  CanvasDirectionMark,
   CanvasSidePanel,
   CanvasSidePanels,
   EmptyState,
@@ -62,13 +63,14 @@ import { reportRender } from "./actions";
 import type { CanvasStatus } from "@/lib/canvas-status";
 import { CanvasLinks } from "./canvas-links";
 import { ReviewPanel, type AssigneeOption } from "./canvas-status";
-import { boardElements, boardModel, layerNodes, shownPage, type BoardModel, type BoardNode, type Flows, type PageModel, type PrototypeModel } from "./board-layout";
+import { boardElements, boardModel, layerNodes, shownPage, type BoardModel, type BoardNode, type Flows, type PageModel, type PrototypeModel, type RowModel, type TopicModel } from "./board-layout";
 import { BoardComments, CanvasTools, CommentsContext, CommentsPanel, type CommentFilter, type CommentsState, type OpenComment, type Tool } from "./comments";
 import {
   BoardContext,
   BootQueue,
   ConnectorEdgeView,
   DEFAULT_VIEW,
+  DirectionNodeView,
   PrototypeNodeView,
   PrototypePlayer,
   SectionNodeView,
@@ -174,6 +176,7 @@ const NOTCH = 0.2;
 
 const nodeTypes: NodeTypes = {
   topic: TopicNodeView,
+  direction: DirectionNodeView,
   prototype: PrototypeNodeView,
   section: SectionNodeView,
   step: StepNodeView,
@@ -614,7 +617,7 @@ function Board({ canvasId, model, page, source, versionLabel, onMessage, movedRe
   const [resets, setResets] = useState<Record<string, number>>({});
   const [starts, setStarts] = useState<Record<FrameKey, Start>>({});
   const [current, setCurrent] = useState<BoardState["current"]>({});
-  const prototypes = useMemo(() => new Map(model.topics.flatMap((t) => (t.prototype ? [[t.prototype.nodeId, t.prototype] as const] : []))), [model]);
+  const prototypes = useMemo(() => new Map(model.topics.flatMap((t) => t.prototypes.map((p) => [p.nodeId, p] as const))), [model]);
 
   const zoomTo = useFocus(movedRef);
 
@@ -659,6 +662,7 @@ function Board({ canvasId, model, page, source, versionLabel, onMessage, movedRe
   // A Prototype full screen, over the board. It's a frame of its own: the one awake on the canvas
   // goes to sleep, so only one runs.
   const [presenting, setPresenting] = useState<{ prototype: PrototypeModel; from?: { flow: string; step: string } } | null>(null);
+  const presentingTopic = presenting ? model.topics.find((t) => t.prototypes.some((p) => p.nodeId === presenting.prototype.nodeId)) : undefined;
   const present = useCallback(
     (proto: PrototypeModel, from?: { flow: string; step: string }) => {
       if (awake) putToSleep(awake);
@@ -810,7 +814,9 @@ function Board({ canvasId, model, page, source, versionLabel, onMessage, movedRe
           <BoardComments />
         </ReactFlow>
       </div>
-      {presenting ? <PrototypePlayer prototype={presenting.prototype} from={presenting.from} onClose={() => setPresenting(null)} /> : null}
+      {presenting && presentingTopic ? (
+        <PrototypePlayer topic={presentingTopic} prototype={presenting.prototype} from={presenting.from} onClose={() => setPresenting(null)} />
+      ) : null}
     </BoardContext.Provider>
   );
 }
@@ -913,14 +919,50 @@ function Problems({ problems, missing }: { problems: Problem[]; missing: Record<
  */
 function BoardLayers({ model, page, movedRef }: { model: BoardModel; page: PageModel; movedRef: RefObject<boolean> }) {
   const focus = useFocus(movedRef);
-  const zoom = (layer: { topic: string; section?: string; step?: string }) => () => focus(layerNodes(model, layer));
+  const zoom = (layer: { topic: string; direction?: string; section?: string; step?: string }) => () => focus(layerNodes(model, layer));
   const [folded, setFolded] = useState<ReadonlySet<Key>>(() => new Set());
   const topics = page.topics;
-  const parents = useMemo(() => topics.flatMap((t) => [t.nodeId, ...t.sections.filter((s) => s.steps.length).map((s) => s.nodeId)]), [topics]);
+  const parents = useMemo(
+    () =>
+      topics.flatMap((t) => [
+        t.nodeId,
+        ...t.directions.map((d) => d.nodeId),
+        ...t.sections.filter((s) => s.steps.length).map((s) => s.nodeId),
+      ]),
+    [topics],
+  );
   if (!topics.length) return null;
   // On a components page a topic is a component: its playground, then rows of its states.
   const components = page.kind === "components";
   const [one, many] = components ? ["component", "components"] : ["topic", "topics"];
+  // A row's Prototype, then its flows, each with its steps.
+  const rowLayers = (topic: TopicModel, row: RowModel) => [
+    ...(row.prototype
+      ? [
+          <Layer
+            key={row.prototype.nodeId}
+            id={row.prototype.nodeId}
+            icon={components ? <Cube /> : <MonitorPlay />}
+            title={row.prototype.title}
+            onAction={zoom({ topic: topic.key, section: row.prototype.key })}
+          />,
+        ]
+      : []),
+    ...row.sections.map((section) => (
+      <Layer
+        key={section.nodeId}
+        id={section.nodeId}
+        icon={components ? <SquaresFour /> : <FlowArrow />}
+        title={section.title}
+        count={section.steps.length || undefined}
+        onAction={zoom({ topic: topic.key, section: section.key })}
+      >
+        {section.steps.map((step) => (
+          <Layer key={step.nodeId} id={step.nodeId} index={step.index + 1} title={step.title} onAction={zoom({ topic: topic.key, section: section.key, step: step.key })} />
+        ))}
+      </Layer>
+    )),
+  ];
   return (
     <CanvasSidePanel aria-label="Layers" scroll>
       <Layers
@@ -930,34 +972,22 @@ function BoardLayers({ model, page, movedRef }: { model: BoardModel; page: PageM
       >
         {topics.map((topic) => (
           <Layer key={topic.nodeId} id={topic.nodeId} icon={components ? <Cube /> : <Rows />} title={topic.title} onAction={zoom({ topic: topic.key })}>
-            {topic.prototype ? (
-              <Layer
-                id={topic.prototype.nodeId}
-                icon={components ? <Cube /> : <MonitorPlay />}
-                title={topic.prototype.title}
-                onAction={zoom({ topic: topic.key, section: topic.prototype.key })}
-              />
-            ) : null}
-            {topic.sections.map((section) => (
-              <Layer
-                key={section.nodeId}
-                id={section.nodeId}
-                icon={components ? <SquaresFour /> : <FlowArrow />}
-                title={section.title}
-                count={section.steps.length || undefined}
-                onAction={zoom({ topic: topic.key, section: section.key })}
-              >
-                {section.steps.map((step) => (
-                  <Layer
-                    key={step.nodeId}
-                    id={step.nodeId}
-                    index={step.index + 1}
-                    title={step.title}
-                    onAction={zoom({ topic: topic.key, section: section.key, step: step.key })}
-                  />
-                ))}
-              </Layer>
-            ))}
+            {topic.directions.length
+              ? topic.rows.map((row) =>
+                  row.direction ? (
+                    <Layer
+                      key={row.direction.nodeId}
+                      id={row.direction.nodeId}
+                      icon={<CanvasDirectionMark size="sm">{row.direction.mark}</CanvasDirectionMark>}
+                      title={row.direction.title}
+                      count={(row.prototype ? 1 : 0) + row.sections.reduce((n, s) => n + s.steps.length, 0) || undefined}
+                      onAction={zoom({ topic: topic.key, direction: row.direction.key })}
+                    >
+                      {rowLayers(topic, row)}
+                    </Layer>
+                  ) : null,
+                )
+              : rowLayers(topic, topic.rows[0])}
           </Layer>
         ))}
       </Layers>

@@ -71,6 +71,13 @@
   transform-origin: top left;
   translate: 0 calc(var(--label-gap, 8px) * (var(--label-scale, 1) - 1));
 }
+/* A direction's lane, at the start of its row: it grows from its top left and narrows to match, so
+   it keeps its size on screen and never reaches the frames beside it. */
+.canvas-board .board-label-lane {
+  transform: scale(var(--label-scale, 1));
+  transform-origin: top left;
+  width: calc(100% / var(--label-scale, 1));
+}
 .canvas-board .board-label-span {
   width: calc(100% / (var(--label-scale, 1) * var(--label-size, 1)));
   max-width: none;

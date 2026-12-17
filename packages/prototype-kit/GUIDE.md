@@ -121,6 +121,26 @@ sections_set  topic "approvals":
 
 A Flow section gets a frame per step of its flow. Keys are stable: never rename one that people may have commented on. Topic keys are unique across the canvas. Name a topic in another page's `topics_set` to move it there, with its sections and comments. A canvas with no pages reads as one screens page, keyed `screens`.
 
+### Directions
+
+When you try more than one way of solving the same thing, like the chat panel on the right or on the left, make them directions of one topic, not separate flows. Each direction is a row of its own, lettered A, B, C in order, with its own Prototype and flows, so reviewers compare them side by side. Separate flows in one row are different journeys through one design, like approving and rejecting a request.
+
+```
+sections_set  topic "chat-shell":
+              directions: [{ key: "right", title: "Bottom right", note: "Strip and panel in the page's bottom right. Docking puts the panel on the right." },
+                           { key: "left", title: "Bottom left", note: "The same strip, just right of the sidebar. Docking puts the panel on the left." }]
+              sections:   [{ key: "prototype-right", kind: "prototype", title: "Prototype", flow: "flows/chat-right.ts", direction: "right" },
+                           { key: "states-right", kind: "flow", title: "Chat shell", flow: "flows/chat-right.ts", direction: "right" },
+                           { key: "prototype-left", kind: "prototype", title: "Prototype", flow: "flows/chat-left.ts", direction: "left" },
+                           { key: "states-left", kind: "flow", title: "Chat shell", flow: "flows/chat-left.ts", direction: "left" }]
+```
+
+- Give each direction a note that says what's different about it in a sentence or two, not what the topic is.
+- Every section names its direction, and each direction has one Prototype. Section keys are unique across the topic, so suffix them by direction.
+- Keep the same step keys in each direction's flow where the moment is the same, like `closed` and `docked`, so the rows line up in reviewers' heads.
+- Directions work on a components page too: each is a playground and its states, like a card or an inline row.
+- Once one is picked, drop the others with `sections_set`, leaving out `directions`.
+
 ## Proposing a component
 
 When the work needs a component the system doesn't have, like a new composer, put it on a components page. Don't show its states as full pages. Build it the way you build a page: a working prototype first, then its states.
@@ -141,3 +161,4 @@ sections_set  topic "composer":
 - Size each frame to the component's real width, plus about 40px on each side, and high enough for its tallest state, open menus included. A 400px composer fits 480 by 280.
 - Group states into rows when there are many, like Typing, Replying and Errors, each a Flow section with its own title.
 - Each state is one frame. Title it by the state, like Focus, Mention open or Disabled, not by the step that got there.
+- For a few ways of building the component, make them directions of its topic (see Directions above), each with its own playground and states.

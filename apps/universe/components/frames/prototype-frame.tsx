@@ -134,13 +134,19 @@ export type PrototypeFrameProps = {
    * With width "fill", it's centered in the whole box instead.
    */
   stage?: { width: number; height: number };
+  /**
+   * With width "fill": the window's width in px instead of the box's, as tall as the box. Narrower,
+   * it stands in the box's middle on a quiet ground; wider, it's scaled down to fit. Full screen's
+   * screen sizes use it. It changes in place.
+   */
+  screen?: number;
   /** The page's theme, for systems that have a dark one. It changes in place. */
   theme?: FrameTheme;
   /** Sizes the box. On the board it's as wide as its frame, 8 by 5; to fill, give it a height too. */
   className?: string;
 };
 
-export function PrototypeFrame({ source, boot, interactive, title, onMessage, resetKey = 0, cover, onWake, width = DEFAULT_WIDTH, stage, theme = "light", className }: PrototypeFrameProps) {
+export function PrototypeFrame({ source, boot, interactive, title, onMessage, resetKey = 0, cover, onWake, width = DEFAULT_WIDTH, stage, screen, theme = "light", className }: PrototypeFrameProps) {
   const frame = useRef<HTMLIFrameElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -239,17 +245,24 @@ export function PrototypeFrame({ source, boot, interactive, title, onMessage, re
   // so it fills it. A component's stage is its own window, and the box takes its shape. Filling,
   // the window is the box itself, at its real size, like a browser's.
   const fill = width === "fill";
-  const viewport = fill ? size : (stage ?? viewportAt(width));
+  // At a screen width, filling: the window is that wide and as tall as the box, scaled down when
+  // it's wider than the box.
+  const screenScale = fill && screen && size.width ? Math.min(1, size.width / screen) : 1;
+  const sized = fill && screen !== undefined && !stage;
+  const viewport = sized ? { width: screen, height: size.height / screenScale } : fill ? size : (stage ?? viewportAt(width));
   const ratio = stage ?? VIEWPORT;
-  const scale = fill ? 1 : size.width && size.height ? Math.min(size.width / viewport.width, size.height / viewport.height) : 0;
+  const scale = sized ? screenScale : fill ? 1 : size.width && size.height ? Math.min(size.width / viewport.width, size.height / viewport.height) : 0;
   const left = (size.width - viewport.width * scale) / 2;
   const top = (size.height - viewport.height * scale) / 2;
-  const place = fill ? { inset: 0, width: "100%", height: "100%" } : { left, top, width: viewport.width, height: viewport.height, transform: `scale(${scale})` };
+  const place =
+    fill && !sized ? { inset: 0, width: "100%", height: "100%" } : { left, top, width: viewport.width, height: viewport.height, transform: `scale(${scale})` };
+  // Narrower than the box, the window stands on a quiet ground, its edges drawn.
+  const narrow = sized && screen < size.width;
 
   return (
     <div
       ref={box}
-      className={cn("relative w-full overflow-hidden bg-primary", className)}
+      className={cn("relative w-full overflow-hidden bg-primary", narrow && "bg-secondary", className)}
       style={fill ? undefined : { aspectRatio: `${ratio.width} / ${ratio.height}` }}
     >
       {scale > 0 ? (
@@ -268,7 +281,7 @@ export function PrototypeFrame({ source, boot, interactive, title, onMessage, re
           onFocus={(event) => {
             if (!awake.current) giveFocusBack(event.currentTarget);
           }}
-          className="absolute block origin-top-left border-0"
+          className={cn("absolute block origin-top-left border-0", narrow && "border-x border-divider-primary bg-primary")}
           style={place}
         />
       ) : null}

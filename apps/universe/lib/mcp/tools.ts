@@ -18,6 +18,7 @@ import { z } from "zod";
 import type { Comment } from "@/db/schema";
 import { boardFrames, boardModel, framePresence, frameSizeOf } from "../board-model";
 import { COMPONENT_FRAME, COMPONENT_FRAME_LIMITS, pagesOf } from "../structure";
+import { DIRECTION_LIMIT } from "../layout-changes";
 import {
   archiveCanvas,
   canvasLinksInput,
@@ -439,10 +440,21 @@ export function registerTools(server: McpServer, role: Role | null) {
     {
       title: "Set a topic's sections",
       description:
-        "Sets one topic's sections, in order: a Prototype section that plays a flow, then a Flow section per flow, which shows a frame for each of its steps. Each names its flow file. On a components page the Prototype is the component's playground and each Flow a row of its states; give each a frame size that fits the component with room around it.",
+        "Sets one topic's sections, in order: a Prototype section that plays a flow, then a Flow section per flow, which shows a frame for each of its steps. Each names its flow file. On a components page the Prototype is the component's playground and each Flow a row of its states; give each a frame size that fits the component with room around it. When the topic is several ways of solving the same thing, like a panel on the right or on the left, pass directions: each is a row of its own, lettered A, B, C, with its own Prototype and flows, and every section names its direction. Separate flows in one row are different journeys, never alternatives.",
       inputSchema: z.object({
         canvas_id: canvasId,
         topic: key.describe("The topic's key, from topics_set."),
+        directions: z
+          .array(
+            z.object({
+              key,
+              title: z.string().trim().min(1).max(60).describe("What it is, sentence case, like Bottom left."),
+              note: z.string().trim().max(200).optional().describe("What's different about it, in a sentence or two, like: The same strip, just right of the sidebar. Docking puts the panel on the left."),
+            }),
+          )
+          .max(DIRECTION_LIMIT)
+          .optional()
+          .describe("Ways of solving the topic, in order: A, B, C. Leave it out for one way; the topic is then one row. Keep a direction's key once people may have commented."),
         sections: z
           .array(
             z.object({
@@ -460,16 +472,17 @@ export function registerTools(server: McpServer, role: Role | null) {
                 .describe(
                   `Components pages only: the frame's window in px, the component centered in it. ${COMPONENT_FRAME.width} by ${COMPONENT_FRAME.height} when left out. A 400px panel's composer fits 480 by 280.`,
                 ),
+              direction: key.optional().describe("With directions: the direction's key this section belongs to."),
             }),
           )
-          .max(12),
+          .max(24),
       }),
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
-    async ({ canvas_id, topic, sections }, ctx) => {
+    async ({ canvas_id, topic, directions, sections }, ctx) => {
       const actor = await requireMcpRole(ctx, "builder");
       return safely(async () => {
-        const structure = await setSections(canvas_id, topic, sections, actorFor(actor));
+        const structure = await setSections(canvas_id, topic, sections, actorFor(actor), directions);
         const draft = await getDraft(canvas_id);
         const files = new Set((draft ? await listDraftFiles(draft.id) : []).map((f) => f.path));
         const missing = [...new Set(sections.map((s) => s.flow))].filter((f) => !files.has(f));
