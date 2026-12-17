@@ -60,6 +60,9 @@ action      Button (solid-cta · solid-neutral · solid-filter · solid-accent �
             variant and size on each, as its direct children, no cutoffLeft/cutoffRight
 display     Badge (type filled · outlined; color neutral accent info success warning danger muted; size xs 20 · sm 24 · md 32,
             each with its own corners; rounded for a pill; leftSlot rightSlot removable); a state, never a count
+            InlineChip (variant text · filled; leftSlot; href · onClick · preview; unavailable; selected removable
+            filled only): a reference to a thing inside text, like a card or a person; text in messages,
+            filled in a prompt; neutral, the text's size, never a state
             Counter (color neutral · accent; the number as its child): a count after a tab's or item's label
             Skeleton (shape rect · circle · text; width height size lines; loading around children): content
             still loading, in its shape; set aria-busy on the region

@@ -2,6 +2,13 @@
 
 One version line for the whole system. Tags look like `slash-app@0.1.0`. Each change adds a changeset, and `pnpm ds:version` writes them here as a release with its date. Every line starts with the entries it changes.
 
+## 2.2.0 (2026-12-17)
+
+### Minor Changes
+
+- 9a5dbce: Inline chip: New. A reference to a thing inside text, like a card or a person, at the text's size: text in an agent's message, filled in a prompt; links, previews and unavailable, with selected and removable when filled.
+- 9a5dbce: Hover card: A should rule to center it on its trigger, the default.
+
 ## 2.1.0 (2026-12-17)
 
 ### Minor Changes

@@ -16,6 +16,7 @@ const PLAYGROUNDS = new Set([
   "alert",
   "avatar",
   "badge",
+  "inline-chip",
   "breadcrumbs",
   "button",
   "counter",
