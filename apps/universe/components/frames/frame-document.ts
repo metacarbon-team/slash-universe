@@ -118,6 +118,21 @@ function themeScript(theme: FrameTheme) {
 }
 
 /**
+ * Escape in the page, when nothing in it took it: no menu, dialog or list open and not prevented. It
+ * goes to the page that holds the frame, which presses it there too, so full screen leaves.
+ */
+const ESCAPE = `(function () {
+  var open = false;
+  addEventListener("keydown", function (event) {
+    if (event.key === "Escape") open = !!document.querySelector('[data-open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [aria-expanded="true"]');
+  }, true);
+  addEventListener("keydown", function (event) {
+    if (event.key !== "Escape" || event.defaultPrevented || open) return;
+    parent.postMessage({ source: "prototype", type: "escape" }, "*");
+  });
+})();`;
+
+/**
  * One component on its own, on a components page: the screen's component sits in the middle of the
  * window, with room around it, as on a stage. Auto margins, not centering, so a component taller
  * than the window scrolls from its top instead of being cut off there.
@@ -131,7 +146,7 @@ export function prototypeDocument(raw: FrameLinks & { css: string; files: string
   return `<!doctype html>
 <html><head>
 ${head(links, nonce, raw.css, { seed: 865 })}
-<script nonce="${nonce}">${themeScript(theme)}</script>
+<script nonce="${nonce}">${themeScript(theme)}${ESCAPE}</script>
 <style>html, body { margin: 0; height: 100%; } #root { min-height: 100%; }${stage ? ` ${STAGE}` : ""}</style>
 </head><body><div id="root"></div>
 <script type="module" nonce="${nonce}">

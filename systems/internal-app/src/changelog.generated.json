@@ -76,6 +76,13 @@
         "text": "Fill, to span its container with segments sharing the width."
       },
       {
+        "bump": "minor",
+        "names": [
+          "Canvas frame"
+        ],
+        "text": "A component full screen takes any width, dragged by a resize handle on each edge."
+      },
+      {
         "bump": "patch",
         "names": [
           "Sidebar"

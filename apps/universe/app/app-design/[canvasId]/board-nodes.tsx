@@ -9,6 +9,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { getSmoothStepPath, Handle, Position, type EdgeProps, type NodeProps } from "@xyflow/react";
 import {
   ArrowCounterClockwise,
+  ArrowsHorizontal,
   CaretDown,
   CaretLeft,
   CaretRight,
@@ -304,6 +305,9 @@ const SCREENS = [
   { key: "375", title: "Mobile", width: 375, icon: <DeviceMobile /> },
 ] as const;
 
+/** The widths a component full screen offers, beside its own and any it's dragged to. */
+const COMPONENT_WIDTHS = [320, 480, 640, 960, 1280];
+
 /** Where people last left the full-screen toolbar, top or bottom, on this computer. */
 const PLACEMENT_KEY = "universe:full-screen-toolbar";
 
@@ -338,6 +342,10 @@ export function PrototypePlayer({ topic, prototype: first, from, onClose }: { to
   const [resets, setResets] = useState(0);
   const [at, setAt] = useState<{ flow: string; step: string } | null>(from ?? null);
   const [screen, setScreen] = useState<number | undefined>(undefined);
+  // A component's width, by its Prototype: its own until people pick or drag another.
+  const [widths, setWidths] = useState<Record<string, number>>({});
+  const componentWidth = widths[prototype.nodeId] ?? prototype.frame?.width ?? 0;
+  const setComponentWidth = (width: number) => setWidths((all) => ({ ...all, [prototype.nodeId]: width }));
   const [placement, setPlacement] = usePlacement();
   const handle = useCallback(
     (m: FrameMessage) => {
@@ -467,7 +475,33 @@ export function PrototypePlayer({ topic, prototype: first, from, onClose }: { to
               <CanvasFrameFullScreenDivider />
             </>
           ) : null}
-          {prototype.frame ? null : (
+          {prototype.frame ? (
+            <Menu>
+              <MenuTrigger
+                render={
+                  <Button variant="ghost" size="sm" icon={<ArrowsHorizontal />} iconEnd={<CaretDown />} aria-label={`Width, ${componentWidth}`}>
+                    <span className="tabular-nums">{componentWidth}</span>
+                  </Button>
+                }
+              />
+              <MenuPopup side={side} align="end" className="w-60">
+                <MenuRadioGroup
+                  value={componentWidth === prototype.frame.width ? "own" : String(componentWidth)}
+                  onValueChange={(key: string) => setComponentWidth(key === "own" ? prototype.frame!.width : Number(key))}
+                >
+                  <MenuRadioItem value="own" meta={prototype.frame.width}>
+                    Its own width
+                  </MenuRadioItem>
+                  <MenuSeparator />
+                  {COMPONENT_WIDTHS.filter((w) => w !== prototype.frame!.width).map((w) => (
+                    <MenuRadioItem key={w} value={String(w)} meta={w}>
+                      {w}px
+                    </MenuRadioItem>
+                  ))}
+                </MenuRadioGroup>
+              </MenuPopup>
+            </Menu>
+          ) : (
             <Menu>
               <MenuTrigger
                 render={
@@ -500,9 +534,12 @@ export function PrototypePlayer({ topic, prototype: first, from, onClose }: { to
         title={`${prototype.title}, the prototype`}
         onMessage={handle}
         width="fill"
-        screen={screen}
-        // A component full screen sits in the middle of the window, at its real size.
+        // A component full screen sits in the middle of a window as tall as the screen, at its own
+        // width or one people drag its edges to.
+        screen={prototype.frame ? componentWidth : screen}
         stage={prototype.frame ?? undefined}
+        onScreenChange={prototype.frame ? setComponentWidth : undefined}
+        onScreenReset={prototype.frame ? () => setComponentWidth(prototype.frame!.width) : undefined}
         theme={view.dark ? "dark" : "light"}
         className="h-full"
       />

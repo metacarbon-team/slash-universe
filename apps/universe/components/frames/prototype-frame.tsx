@@ -12,7 +12,7 @@
 // and keeps it, so the links refreshing never reloads a frame.
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { cn, Skeleton } from "@slash-universe/internal-app";
+import { CanvasFrameResizeHandle, cn, Skeleton } from "@slash-universe/internal-app";
 import { newNonce, prototypeDocument, type BootConfig, type FrameLinks, type FrameTheme } from "./frame-document";
 
 export type { FrameTheme } from "./frame-document";
@@ -140,13 +140,20 @@ export type PrototypeFrameProps = {
    * screen sizes use it. It changes in place.
    */
   screen?: number;
+  /**
+   * With `screen`: a handle on each edge of the window, which drags its width out from the middle,
+   * between `screenLimits`. A double-click on one, or `onScreenReset`, puts it back.
+   */
+  onScreenChange?: (width: number) => void;
+  onScreenReset?: () => void;
+  screenLimits?: { min: number; max: number };
   /** The page's theme, for systems that have a dark one. It changes in place. */
   theme?: FrameTheme;
   /** Sizes the box. On the board it's as wide as its frame, 8 by 5; to fill, give it a height too. */
   className?: string;
 };
 
-export function PrototypeFrame({ source, boot, interactive, title, onMessage, resetKey = 0, cover, onWake, width = DEFAULT_WIDTH, stage, screen, theme = "light", className }: PrototypeFrameProps) {
+export function PrototypeFrame({ source, boot, interactive, title, onMessage, resetKey = 0, cover, onWake, width = DEFAULT_WIDTH, stage, screen, onScreenChange, onScreenReset, screenLimits = { min: 160, max: 1920 }, theme = "light", className }: PrototypeFrameProps) {
   const frame = useRef<HTMLIFrameElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -229,6 +236,11 @@ export function PrototypeFrame({ source, boot, interactive, title, onMessage, re
         document.dispatchEvent(new KeyboardEvent(down ? "keydown" : "keyup", { code: "Space", key: " ", bubbles: true }));
         return;
       }
+      // Escape the page didn't use: pressed here too, so a full-screen view around the frame leaves.
+      if (data?.source === "prototype" && data.type === "escape") {
+        frame.current?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", bubbles: true }));
+        return;
+      }
       const message = asMessage(event.data);
       if (!message) return;
       if (message.type === "ready") {
@@ -246,9 +258,9 @@ export function PrototypeFrame({ source, boot, interactive, title, onMessage, re
   // the window is the box itself, at its real size, like a browser's.
   const fill = width === "fill";
   // At a screen width, filling: the window is that wide and as tall as the box, scaled down when
-  // it's wider than the box.
+  // it's wider than the box. A component's stage takes it too, still centered in it.
   const screenScale = fill && screen && size.width ? Math.min(1, size.width / screen) : 1;
-  const sized = fill && screen !== undefined && !stage;
+  const sized = fill && screen !== undefined;
   const viewport = sized ? { width: screen, height: size.height / screenScale } : fill ? size : (stage ?? viewportAt(width));
   const ratio = stage ?? VIEWPORT;
   const scale = sized ? screenScale : fill ? 1 : size.width && size.height ? Math.min(size.width / viewport.width, size.height / viewport.height) : 0;
@@ -285,6 +297,25 @@ export function PrototypeFrame({ source, boot, interactive, title, onMessage, re
           style={place}
         />
       ) : null}
+      {sized && onScreenChange && scale > 0
+        ? (["start", "end"] as const).map((side) => (
+            <CanvasFrameResizeHandle
+              key={side}
+              side={side}
+              label="Width"
+              value={screen}
+              min={screenLimits.min}
+              // No wider than the box, less the handles, so they stay in it.
+              max={Math.max(screenLimits.min, Math.min(screenLimits.max, Math.floor(size.width - 48)))}
+              // Both edges move, so the window grows by twice the pointer's move, in its own px.
+              scale={scale / 2}
+              onChange={onScreenChange}
+              onReset={onScreenReset}
+              className="absolute top-1/2 -translate-y-1/2"
+              style={side === "start" ? { left: left - 16 } : { left: left + viewport.width * scale + 4 }}
+            />
+          ))
+        : null}
       {interactive ? null : (
         <div
           className="absolute inset-0 flex items-center justify-center"

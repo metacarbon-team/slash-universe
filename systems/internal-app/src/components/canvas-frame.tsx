@@ -39,7 +39,7 @@
 
 import { Dialog as Base } from "@base-ui/react/dialog";
 import { ArrowLineDown, ArrowLineUp, Play } from "@phosphor-icons/react";
-import { useLayoutEffect, useRef, type ComponentProps, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { cn, tv } from "../lib/tv";
 import { Button } from "./button";
 import { IconButton } from "./icon-button";
@@ -88,6 +88,12 @@ export const canvasFrameStyles = tv({
     stage: "absolute inset-0",
     pill: "absolute left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-md bg-primary p-1 material-popover",
     pillDivider: "mx-0.5 h-5 shrink-0 border-l border-divider-secondary",
+    // A grip on a window's edge that drags its width: a 12px target, the grip 6 by 40 in its middle.
+    resize: "group flex h-16 w-3 cursor-ew-resize touch-none items-center justify-center rounded-sm outline-none",
+    resizeGrip:
+      "h-10 w-1.5 rounded-full border border-primary bg-primary material-small transition-colors group-hover:bg-muted group-data-dragging:bg-muted",
+    // Over everything while it's dragged, so a frame under the pointer can't take it.
+    resizeCover: "fixed inset-0 z-10 cursor-ew-resize",
   },
   variants: {
     // Awake and selected share the ring: it's the frame people are looking at.
@@ -327,6 +333,81 @@ export type CanvasFrameFullScreenProps = {
 };
 
 export type CanvasFrameFullScreenPlacement = "top" | "bottom";
+
+export type CanvasFrameResizeHandleProps = {
+  /** The edge it's on: start pulls left to widen, end pulls right. */
+  side: "start" | "end";
+  /** What it sizes, for a screen reader, like "Width". */
+  label: string;
+  /** The width now, in px. */
+  value: number;
+  min: number;
+  max: number;
+  /** The window's px per screen px of pointer move: its scale, halved when both edges move. */
+  scale?: number;
+  onChange: (value: number) => void;
+  /** A double-click: back to its own width. */
+  onReset?: () => void;
+  className?: string;
+  style?: CSSProperties;
+};
+
+/**
+ * A grip on a frame's edge that drags the window's width, for a component seen at any width. It's a
+ * separator people can focus: arrows step it by 10px, Shift by 50, Home and End go to the limits.
+ */
+export function CanvasFrameResizeHandle({ side, label, value, min, max, scale = 1, onChange, onReset, className, style }: CanvasFrameResizeHandleProps) {
+  const [dragging, setDragging] = useState(false);
+  const clamp = (n: number) => Math.round(Math.min(max, Math.max(min, n)));
+  const out = side === "end" ? 1 : -1;
+  return (
+    <>
+      {dragging ? <div aria-hidden className={s.resizeCover()} /> : null}
+      <div
+        role="separator"
+        aria-orientation="vertical"
+        aria-label={label}
+        aria-valuenow={value}
+        aria-valuemin={min}
+        aria-valuemax={max}
+        tabIndex={0}
+        className={s.resize({ className })}
+        style={style}
+        data-dragging={dragging ? "" : undefined}
+        onPointerDown={(event) => {
+          if (event.button !== 0) return;
+          event.preventDefault();
+          const start = event.clientX;
+          const from = value;
+          setDragging(true);
+          const move = (e: PointerEvent) => onChange(clamp(from + (out * (e.clientX - start)) / scale));
+          const end = () => {
+            window.removeEventListener("pointermove", move);
+            window.removeEventListener("pointerup", end);
+            window.removeEventListener("pointercancel", end);
+            window.removeEventListener("blur", end);
+            setDragging(false);
+          };
+          window.addEventListener("pointermove", move);
+          window.addEventListener("pointerup", end);
+          window.addEventListener("pointercancel", end);
+          window.addEventListener("blur", end);
+        }}
+        onDoubleClick={onReset}
+        onKeyDown={(event) => {
+          const step = event.shiftKey ? 50 : 10;
+          const next =
+            event.key === "ArrowRight" ? value + out * step : event.key === "ArrowLeft" ? value - out * step : event.key === "Home" ? min : event.key === "End" ? max : null;
+          if (next === null) return;
+          event.preventDefault();
+          onChange(clamp(next));
+        }}
+      >
+        <span aria-hidden className={s.resizeGrip()} />
+      </div>
+    </>
+  );
+}
 
 /** A line between groups of the full-screen pill's controls. */
 export function CanvasFrameFullScreenDivider({ className }: { className?: string }) {

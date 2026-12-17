@@ -26,6 +26,8 @@ export {
   CanvasFrameCaption,
   CanvasFrameFullScreen,
   CanvasFrameFullScreenDivider,
+  CanvasFrameResizeHandle,
+  type CanvasFrameResizeHandleProps,
   type CanvasFrameFullScreenPlacement,
   CanvasFrameLabel,
   CanvasFrameScreen,

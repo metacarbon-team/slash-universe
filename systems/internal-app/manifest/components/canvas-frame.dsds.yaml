@@ -20,7 +20,7 @@ entries:
         file: ../../src/components/canvas-frame.tsx
     imports:
       - platform: react
-        code: import { CanvasDirection, CanvasDirectionMark, CanvasFrame, CanvasFrameCaption, CanvasFrameFullScreen, CanvasFrameFullScreenDivider, CanvasFrameLabel, CanvasFrameScreen, CanvasTopic } from "@slash-universe/internal-app";
+        code: import { CanvasDirection, CanvasDirectionMark, CanvasFrame, CanvasFrameCaption, CanvasFrameFullScreen, CanvasFrameFullScreenDivider, CanvasFrameLabel, CanvasFrameResizeHandle, CanvasFrameScreen, CanvasTopic } from "@slash-universe/internal-app";
         package: "@slash-universe/internal-app"
     traits:
       - kind: enum
@@ -196,6 +196,8 @@ entries:
             definition: "Rendered, with `onPlacementChange`. At the pill's left end: an sm IconButton, ArrowLineUp at the bottom and ArrowLineDown at the top, labeled for where it goes. It moves the pill to the other edge, gliding there over 320ms with `ease-standard`, or at once with reduced motion."
           - term: CanvasFrameFullScreenDivider
             definition: "Part. A 20px `divider-secondary` line, 2px either side, between groups of the pill's controls."
+          - term: CanvasFrameResizeHandle
+            definition: "Part. A grip on a window's edge that drags its width: a 12 by 64px target, `cursor-ew-resize`, with a 6 by 40px `rounded-full` grip in its middle, `bg-primary`, `border-primary` and `material-small`, `bg-muted` on hover and while dragged. A focusable separator: arrows step 10px, Shift 50, Home and End go to the limits; a double-click resets."
       - kind: guidelines
         for: all
         title: How to use
@@ -218,6 +220,9 @@ entries:
           - id: full-screen-placement
             level: should
             statement: Let people move the pill to the top or bottom, so it doesn't cover what the page shows there, and remember where they left it. Open its menus away from that edge.
+          - id: component-width
+            level: should
+            statement: Show a component full screen at its own width, in a window as tall as the screen, with a `CanvasFrameResizeHandle` on each edge so people can see it at any width. Both edges move, from the middle. Put the width in the pill as a menu of its own width and a few others.
           - id: hover-action
             level: should
             statement: Show a step's play buttons, like Play from here, at the screen's bottom right on hover and on keyboard focus, so the board stays quiet.
