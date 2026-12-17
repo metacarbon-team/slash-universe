@@ -71,11 +71,17 @@ export const selectStyles = tv({
       ghost: {
         trigger: [
           // 6px between the icon, value and caret: between a button's 4px and a field's 8px.
-          "w-fit justify-start gap-1.5 text-neutral-prominent-default hover:bg-interactive-neutral-normal-hover data-[popup-open]:bg-interactive-neutral-normal-hover",
+          "gap-1.5 text-neutral-prominent-default hover:bg-interactive-neutral-normal-hover data-[popup-open]:bg-interactive-neutral-normal-hover",
           "hover:transition-none has-[:disabled]:text-neutral-normal-disabled",
         ],
-        value: "flex-none",
       },
+    },
+    // fit: as wide as its value, with the caret right after it. full: as wide as its container; the
+    // icon and value stay at the left and the caret goes to the right edge. Ghost fits by default, a
+    // field fills.
+    width: {
+      fit: { trigger: "w-fit justify-start", value: "flex-none" },
+      full: { trigger: "w-full" },
     },
   },
   compoundVariants: [
@@ -88,10 +94,12 @@ export const selectStyles = tv({
 });
 
 export type SelectVariant = "default" | "ghost";
+export type SelectWidth = "fit" | "full";
 type SelectContextValue = {
   size?: FieldSize;
   validationState?: ValidationState;
   variant?: SelectVariant;
+  width?: SelectWidth;
   /** The options with an icon or a detail. */
   options: Map<string, ListOption>;
   /** Every option, in order. */
@@ -110,18 +118,20 @@ export type SelectRootProps = ComponentProps<typeof Base.Root> & {
   validationState?: ValidationState;
   /** default: a field. ghost: no edge or fill until hovered, as wide as its value, for a picker inside text or a row, like a total's currency. */
   variant?: SelectVariant;
+  /** fit: as wide as its value, the caret right after it. full: as wide as its container, the icon and value at the left and the caret at the right edge. Ghost fits by default, the default variant fills. */
+  width?: SelectWidth;
   /** A search field at the top of the list that filters it: `true`, or what to search for, like "Search currencies". Needs `items`. For a list long enough to scroll. */
   search?: boolean | string;
 };
 
-function Root({ size, validationState, variant, search, children, ...props }: SelectRootProps) {
+function Root({ size, validationState, variant, width, search, children, ...props }: SelectRootProps) {
   const items = props.items;
   const list = useMemo(() => (Array.isArray(items) ? (items as ListOption[]) : []), [items]);
   // Options with an icon or a detail: the trigger and each item show them.
   const options = useMemo(() => new Map(list.filter((o) => o.icon || o.detail).map((o) => [o.value, o])), [list]);
   const placeholder = search ? (typeof search === "string" ? search : "Search") : null;
   return (
-    <SelectContext.Provider value={{ size, validationState, variant, options, list, search: placeholder }}>
+    <SelectContext.Provider value={{ size, validationState, variant, width, options, list, search: placeholder }}>
       {placeholder != null ? (
         <SearchRoot list={list} {...props}>
           {children}
@@ -146,7 +156,7 @@ function SearchRoot({
   required,
   name,
   children,
-}: Omit<SelectRootProps, "size" | "validationState" | "variant" | "search"> & { list: ListOption[] }) {
+}: Omit<SelectRootProps, "size" | "validationState" | "variant" | "width" | "search"> & { list: ListOption[] }) {
   const collection = useMemo(() => SearchBase.createItems<ListOption, string>(list, { getValue: (o) => o.value, getLabel: (o) => o.label }), [list]);
   // Select's handlers take Select's event details; they get the combobox's, which carry the same reason.
   const change = onValueChange as ((value: unknown, details: unknown) => void) | undefined;
@@ -187,6 +197,7 @@ const Trigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(function Trigg
   const size = ctx.size ?? field?.size ?? "lg";
   const validationState = ctx.validationState ?? field?.validationState ?? "default";
   const variant = ctx.variant ?? "default";
+  const width = ctx.width ?? (variant === "ghost" ? "fit" : "full");
   const f = fieldStyles({ size, validationState, variant });
   // With search the trigger is the combobox's: a button, with the text field in the list.
   const Trigger = (ctx.search != null ? SearchBase.Trigger : Base.Trigger) as typeof Base.Trigger;
@@ -195,7 +206,7 @@ const Trigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(function Trigg
       ref={ref}
       id={id ?? (inGroup ? undefined : field?.id)}
       aria-invalid={validationState === "error" || undefined}
-      className={cn(f.frame(), selectStyles({ size, variant }).trigger(), focusRing, className)}
+      className={cn(f.frame(), selectStyles({ size, variant, width }).trigger(), focusRing, className)}
       {...props}
     >
       <LeadIcon icon={iconLeft} className={f.icon()} />
@@ -231,8 +242,8 @@ function LeadIcon({ icon, className }: { icon?: OptionIconValue; className?: str
 
 /** The picked item's label, with its detail if it has one; or the placeholder: what to pick, like "Pick a card". */
 function Value({ placeholder, className }: { placeholder?: string; className?: string }) {
-  const { options, list, variant, search } = useContext(SelectContext);
-  const s = selectStyles({ variant });
+  const { options, list, variant, width, search } = useContext(SelectContext);
+  const s = selectStyles({ variant, width: width ?? (variant === "ghost" ? "fit" : "full") });
   if (search != null) {
     // The combobox's value renders no element of its own, so the span here takes the value's place.
     return (

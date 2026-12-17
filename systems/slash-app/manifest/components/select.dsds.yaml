@@ -38,6 +38,16 @@ entries:
             description: A field, like Input's, as wide as its container. The default, in a form.
           - id: ghost
             description: No border, fill or shadow until hovered, then the hover wash; as wide as its value, with a down caret. For a picker inside a row or a line of text, like a total's currency.
+      - kind: enum
+        traitType: variant
+        id: width
+        name: Width
+        description: How wide the trigger is, set on Select.Root. Ghost fits by default; the default variant fills.
+        values:
+          - id: fit
+            description: As wide as its value, with the caret right after it.
+          - id: full
+            description: As wide as its container. The icon and value stay at the left, and the caret goes to the right edge.
       - kind: boolean
         traitType: variant
         id: icon
@@ -121,6 +131,10 @@ entries:
             items:
               - { label: default }
               - { label: ghost, example: ghost }
+          - label: Width
+            items:
+              - { label: fit, example: width }
+              - { label: full, example: width }
           - label: Options
             items:
               - { label: Icon, example: icons }
@@ -190,6 +204,9 @@ entries:
           - id: ghost-in-context
             level: should
             statement: Use the ghost variant for a picker that's part of a row or a sentence, like the currency beside a total. In a form's fields, use the default.
+          - id: ghost-full-width
+            level: should
+            statement: Give a ghost select full width when it fills a cell or a panel's row, so its caret lines up at the edge, like a list of settings. Inside a sentence or beside a total, keep it fit.
           - level: should-not
             statement: Use a ghost select without a value. With nothing picked, it reads as plain text.
       - kind: guidelines
