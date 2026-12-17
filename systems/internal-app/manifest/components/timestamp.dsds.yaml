@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: timestamp
+    name: Timestamp
+    description: When something happened, said the way people say it. Relative for the last week, like 5m ago or Yesterday, then a date. The exact date and time show on hover.
+    metadata:
+      status: { status: experimental }
+      since: 1.2.0
+      group: display
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: One rule for every date in the app, in place of the canvas list's dates and the comments' and members' own. After Geist's relative time and GitHub's and Linear's, which turn to dates after a week or so.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/timestamp.tsx
+    imports:
+      - platform: react
+        code: import { Timestamp } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: precision
+        name: Precision
+        values:
+          - id: minute
+            description: The default. Just now under a minute, then 5m ago, 3h ago, Yesterday, 4d ago, then the date.
+          - id: day
+            description: For dates kept to the day, like when someone was last active. Today, Yesterday, 4d ago, then the date.
+        description: How exact the time it's given is.
+      - kind: boolean
+        traitType: variant
+        id: prefix
+        name: Prefix
+        description: Words before it, like Invited or changed, inside the same element. Just now, Today and Yesterday go lowercase after them.
+      - kind: boolean
+        traitType: state
+        id: hover
+        name: Hover
+        description: A tooltip with the exact date and time, like Dec 17, 2026, 2:41 PM. Not inside a menu item.
+    sections:
+      - kind: definitions
+        context: terms
+        for: all
+        title: The words
+        items:
+          - term: Under a minute
+            definition: Just now.
+          - term: Under an hour
+            definition: Minutes, like 5m ago.
+          - term: Under a day
+            definition: Hours, like 3h ago.
+          - term: The day before
+            definition: Yesterday.
+          - term: Two to six days
+            definition: Days, like 4d ago.
+          - term: A week or more
+            definition: The date, like Dec 7. In another year, with the year, like Dec 7, 2025.
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: time
+            definition: A `time` element with the exact moment in `datetime`, so screen readers and copying get the real date. Tabular numbers, and it takes the text style around it.
+          - term: tooltip
+            definition: The exact date and time, or the date with day precision.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: one-rule
+            level: must
+            statement: Show every date and time in the app with Timestamp, so they all read the same way. Don't format dates by hand.
+          - level: should
+            statement: Use day precision for dates kept to the day, so a time from this morning doesn't read as 0m ago.
+          - level: should
+            statement: Sort and filter by the moment itself, never by the words. 3d ago sorts after Yesterday, not before it.
+          - level: may
+            statement: Give it a prefix when the date needs a verb, like Invited 2d ago or changed Yesterday.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: timestamp#one-rule
+            statement: "Pass the moment, `<Timestamp date={iso} />`, not a label. For a string, like an option's meta or an aria-label, use `formatTimestamp(date, now)` with `now` from `useNow()`, so it moves on with the rest."
+          - level: should
+            statement: Send the ISO string from the server and let Timestamp say it in the browser, in the reader's time zone.
+    uses:
+      - to: tooltip
+      - to: color

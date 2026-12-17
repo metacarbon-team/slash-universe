@@ -471,7 +471,7 @@ export function TableCell({ align, nowrap, truncate, icon, avatar, caption, desc
       caption != null && caption !== "" ? (
         <span className={cn("flex min-w-0 items-baseline gap-1.5", end && "justify-end")}>
           <span className="min-w-0">{main}</span>
-          <span className="shrink-0 font-normal whitespace-nowrap text-tertiary">{caption}</span>
+          <span className="shrink-0 text-label-14 whitespace-nowrap text-tertiary">{caption}</span>
         </span>
       ) : (
         main
@@ -479,7 +479,7 @@ export function TableCell({ align, nowrap, truncate, icon, avatar, caption, desc
     const text = twoLines ? (
       <span className="flex min-w-0 flex-col">
         {first}
-        <span className="font-normal text-secondary">{cut ? <Truncated>{description}</Truncated> : description}</span>
+        <span className="text-label-14 text-tertiary">{cut ? <Truncated>{description}</Truncated> : description}</span>
       </span>
     ) : (
       first

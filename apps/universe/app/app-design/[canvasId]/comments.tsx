@@ -34,6 +34,7 @@ import {
   CanvasToolbar,
   CanvasToolbarTool,
   CanvasToolbarTools,
+  Timestamp,
 } from "@slash-universe/internal-app";
 import type { FrameInfo } from "@/lib/board-model";
 import type { FrameKey } from "@/lib/frame-keys";
@@ -79,29 +80,9 @@ function useComments() {
 
 // ---- Words ---------------------------------------------------------------------------
 
-const day = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
-const full = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short" });
-
-/** "Now", "5m", "2h", "Yesterday", "Nov 8". */
-function ago(iso: string) {
-  const at = new Date(iso);
-  const minutes = Math.floor((Date.now() - at.getTime()) / 60_000);
-  if (minutes < 1) return "Now";
-  if (minutes < 60) return `${minutes}m`;
-  if (minutes < 24 * 60) return `${Math.floor(minutes / 60)}h`;
-  const yesterday = new Date();
-  yesterday.setDate(yesterday.getDate() - 1);
-  if (at.toDateString() === yesterday.toDateString()) return "Yesterday";
-  return day.format(at);
-}
-
+/** When a comment was left, by the app's one rule for dates. */
 function When({ at }: { at: string }) {
-  // Relative to now: the server's render and the browser's can differ by a minute.
-  return (
-    <time dateTime={at} title={full.format(new Date(at))} suppressHydrationWarning>
-      {ago(at)}
-    </time>
-  );
+  return <Timestamp date={at} />;
 }
 
 const via = (c: CommentView) => (c.via === "claude" ? "via Claude" : undefined);

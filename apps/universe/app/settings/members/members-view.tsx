@@ -38,6 +38,7 @@ import {
   TableHeader,
   TableRow,
   useToast,
+  Timestamp,
   type Selection,
   type SortDescriptor,
 } from "@slash-universe/internal-app";
@@ -60,7 +61,7 @@ export type MemberRow = {
   /** None for someone waiting. An invitation may carry none, if it was sent from Clerk's dashboard. */
   role: Role | null;
   /** When a member was last active, when someone waiting signed up, or when an invitation was sent. */
-  date: { at: number; iso: string; label: string } | null;
+  date: { at: number; iso: string } | null;
   /** The Admin looking at the page. */
   you: boolean;
 };
@@ -412,9 +413,7 @@ export function MembersView({ rows }: { rows: MemberRow[] }) {
                   </TableCell>
                   <TableCell className={row.date && row.kind === "member" ? "text-secondary" : "text-tertiary"}>
                     {row.date ? (
-                      <time dateTime={row.date.iso}>
-                        {invited ? `Invited ${row.date.label}` : waiting ? `Signed up ${row.date.label}` : row.date.label}
-                      </time>
+                      <Timestamp date={row.date.iso} precision="day" prefix={invited ? "Invited" : waiting ? "Signed up" : undefined} />
                     ) : (
                       "Never"
                     )}

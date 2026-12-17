@@ -32,6 +32,8 @@ entries:
             description: The Input frame. In a form, a table row or a side panel.
           - id: ghost
             description: No border or fill at rest, a `bg-tertiary` fill on hover and `bg-muted` while open, and a medium label, like a button's. A red border when invalid. For a select that stands alone, like a switcher in a sidebar or a sort in a toolbar.
+          - id: cell
+            description: A table cell's value that changes in place, like who a canvas is assigned to. At rest it reads like the cells beside it, regular `text-label-14` with no frame, its avatar or text on the column's edge. On hover, focus and while open it takes ghost's fill and shows its caret.
         description: How much frame the trigger has.
       - kind: boolean
         traitType: variant
@@ -90,7 +92,7 @@ entries:
         title: Anatomy
         items:
           - term: trigger
-            definition: The Input frame, or none for ghost, with the value and a caret.
+            definition: The Input frame, or none for ghost and cell, with the value and a caret. A cell's caret shows on hover, focus and while open.
           - term: icon
             definition: Optional. 16px, 8px before the value; a fixed one tertiary, an option's own secondary. The trigger keeps its padding, like Input with an icon, so the two line up in a form.
           - term: avatar
@@ -110,6 +112,14 @@ entries:
           - id: ghost
             level: should
             statement: Use ghost for a select that stands alone, like a switcher between spaces or a sort in a toolbar. In a form or a table row, use the default, so it reads as a field.
+          - id: cell
+            level: should
+            statement: Use cell for a value people change straight from a table of records, like the assignee, when they'd otherwise open the record for it. Keep the rest of the row static, and show it as plain text to people who can't change it.
+          - id: cell-row
+            level: must
+            refines:
+              - to: select#cell
+            statement: "A cell select in a row that opens must not open the row: a click or a key on it, or on its list, changes the value only."
           - id: icons
             level: may
             statement: Give options icons when they help people tell them apart, like a lock for "Only me". For people or spaces, use avatars. Give all of them one, or none.

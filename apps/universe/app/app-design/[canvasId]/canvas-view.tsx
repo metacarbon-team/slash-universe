@@ -47,6 +47,7 @@ import {
   MenuRadioItem,
   MenuSeparator,
   MenuTrigger,
+  Timestamp,
   TooltipProvider,
   type Key,
 } from "@slash-universe/internal-app";
@@ -753,7 +754,6 @@ function Board({ canvasId, model, source, versionLabel, onMessage, movedRef, too
 
 // ---- The panels ---------------------------------------------------------------------------------
 
-const date = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
 
 function Summary({ data, shown }: { data: CanvasData; shown: ShownVersion | null }) {
   return (
@@ -767,7 +767,7 @@ function Summary({ data, shown }: { data: CanvasData; shown: ShownVersion | null
       <CanvasLinks canvasId={data.id} links={data.links ?? []} canEdit={data.canEditLinks ?? false} />
       {data.archivedAt ? (
         <p className="text-body-13 text-secondary">
-          Archived {date.format(new Date(data.archivedAt))}: it&apos;s out of the canvas list, and its draft takes no more changes.
+          Archived <Timestamp date={data.archivedAt} />: it&apos;s out of the canvas list, and its draft takes no more changes.
         </p>
       ) : null}
       {shown ? (
@@ -793,14 +793,14 @@ function VersionPicker({ canvasId, versions, shown }: { canvasId: string; versio
       <MenuPopup className="w-popover">
         <MenuRadioGroup value={value} onValueChange={(next: string) => router.push(`/app-design/${canvasId}?v=${next}`)}>
           {draft ? (
-            <MenuRadioItem value="draft" meta={`changed ${date.format(new Date(draft.at))}`}>
+            <MenuRadioItem value="draft" meta={<Timestamp date={draft.at} prefix="changed" noTooltip />}>
               Draft v{draft.number}
             </MenuRadioItem>
           ) : null}
           {draft && published.length ? <MenuSeparator /> : null}
           {published.length ? <MenuGroupLabel>Published</MenuGroupLabel> : null}
           {published.map((v) => (
-            <MenuRadioItem key={v.number} value={String(v.number)} meta={date.format(new Date(v.at))}>
+            <MenuRadioItem key={v.number} value={String(v.number)} meta={<Timestamp date={v.at} noTooltip />}>
               v{v.number}
             </MenuRadioItem>
           ))}

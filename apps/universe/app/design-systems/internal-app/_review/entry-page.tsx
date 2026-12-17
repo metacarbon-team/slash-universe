@@ -19,6 +19,7 @@ const PLAYGROUNDS = new Set(["button", "icon-button", "avatar", "badge", "breadc
 PLAYGROUNDS.add("canvas-frame");
 PLAYGROUNDS.add("layers");
 PLAYGROUNDS.add("canvas-side-panel");
+PLAYGROUNDS.add("timestamp");
 
 export function EntryPage({ entry, group }: { entry: Entry; group: Group }) {
   return (

@@ -15,6 +15,20 @@
       {
         "bump": "minor",
         "names": [
+          "Select"
+        ],
+        "text": "a cell variant, for a value changed in place in a table cell, like who a row is assigned to; regular text and no frame until it's hovered."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Timestamp"
+        ],
+        "text": "new. When something happened, relative for the last week, like 5m ago or Yesterday, then a date, with the exact time on hover."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Table of contents"
         ],
         "text": "new. The sections of a long page in a column beside it, marking the one being read; component pages use it."
@@ -25,6 +39,13 @@
           "Table"
         ],
         "text": "TableCell takes a caption beside its text and a description under it, for two-line rows like a canvas's title, ticket id and description."
+      },
+      {
+        "bump": "patch",
+        "names": [
+          "Table"
+        ],
+        "text": "a cell's caption and description are regular, not medium like the text before them, and the description is tertiary."
       }
     ]
   },

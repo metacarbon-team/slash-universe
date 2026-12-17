@@ -23,14 +23,17 @@ import {
   TableColumn,
   TableHeader,
   TableRow,
+  Timestamp,
   type FilterItem,
   type SortDescriptor,
 } from "@slash-universe/internal-app";
 import { useMemo, useState, type ReactNode } from "react";
 import type { CanvasLink } from "@/db/schema";
 import { CANVAS_STATUS, CANVAS_STATUS_VALUES, type CanvasStatus } from "@/lib/canvas-status";
+import type { AssigneeOption } from "../[canvasId]/canvas-status";
+import { AssigneeCell } from "./assignee-cell";
 
-type Stamp = { at: number; iso: string; label: string };
+type Stamp = { at: number; iso: string };
 type Person = { id: string; name: string; imageUrl: string | null };
 
 export type CanvasRow = {
@@ -64,7 +67,18 @@ const canvases = (n: number) => `${n} ${n === 1 ? "canvas" : "canvases"}`;
 /** In the range, counted back from now in days; no range lets every row through. */
 const within = (at: number, days: string | null, now: number) => days === null || at >= now - Number(days) * DAY;
 
-export function CanvasesView({ rows, actions, empty }: { rows: CanvasRow[]; actions: ReactNode; empty: ReactNode }) {
+export function CanvasesView({
+  rows,
+  assignable,
+  actions,
+  empty,
+}: {
+  rows: CanvasRow[];
+  /** Everyone a canvas can be assigned to, when the viewer may reassign from the list; null otherwise. */
+  assignable: AssigneeOption[] | null;
+  actions: ReactNode;
+  empty: ReactNode;
+}) {
   const [query, setQuery] = useState("");
   const [statuses, setStatuses] = useState<CanvasStatus[]>([]);
   const [assignees, setAssignees] = useState<string[]>([]);
@@ -230,16 +244,20 @@ export function CanvasesView({ rows, actions, empty }: { rows: CanvasRow[]; acti
                   <Badge dot={CANVAS_STATUS[row.status].dot}>{CANVAS_STATUS[row.status].label}</Badge>
                 </TableCell>
                 <TableCell>{row.links.length ? <LinkChips links={row.links} max={2} className="flex-nowrap" /> : <span className="text-tertiary">–</span>}</TableCell>
-                {row.assignee ? (
+                {assignable ? (
+                  <TableCell>
+                    <AssigneeCell canvasId={row.id} assignee={row.assignee} people={assignable} />
+                  </TableCell>
+                ) : row.assignee ? (
                   <TableCell avatar={{ name: row.assignee.name, src: row.assignee.imageUrl ?? undefined }}>{row.assignee.name}</TableCell>
                 ) : (
                   <TableCell className="text-tertiary">Not assigned</TableCell>
                 )}
                 <TableCell className="text-secondary">
-                  <time dateTime={row.created.iso}>{row.created.label}</time>
+                  <Timestamp date={row.created.iso} />
                 </TableCell>
                 <TableCell className="text-secondary">
-                  <time dateTime={row.updated.iso}>{row.updated.label}</time>
+                  <Timestamp date={row.updated.iso} />
                 </TableCell>
               </TableRow>
             )}

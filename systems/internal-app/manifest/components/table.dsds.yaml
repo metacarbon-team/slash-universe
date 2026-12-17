@@ -124,7 +124,7 @@ entries:
         traitType: variant
         id: description
         name: Two lines
-        description: A second line under a cell's text, regular and secondary, like a canvas's description under its title. Cut to one line in a truncated column. An avatar beside two lines grows to 32px.
+        description: A second line under a cell's text, regular and tertiary like its caption, like a canvas's description under its title. Cut to one line in a truncated column. An avatar beside two lines grows to 32px.
       - kind: boolean
         traitType: variant
         id: muted

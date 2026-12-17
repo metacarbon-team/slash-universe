@@ -25,6 +25,14 @@ const trigger = tv({
       // No border either, so an avatar's inset is even; a red one comes back when it's invalid.
       ghost:
         "border-0 bg-transparent not-data-disabled:hover:bg-tertiary data-popup-open:bg-muted data-disabled:bg-transparent aria-invalid:border",
+      // A value in a table cell that can be changed in place, like who a row is assigned to. Reads
+      // like the cells beside it: regular text, no frame, and its avatar or text on the column's
+      // edge. A fill and the caret on hover, focus and while open.
+      cell: [
+        "w-fit max-w-[calc(100%+0.5rem)] border-0 bg-transparent not-data-disabled:hover:bg-tertiary data-popup-open:bg-muted data-disabled:bg-transparent aria-invalid:border",
+        "-ml-2 has-data-[slot=avatar]:-ml-1",
+        "[&_[data-slot=caret]]:opacity-0 hover:[&_[data-slot=caret]]:opacity-100 focus-visible:[&_[data-slot=caret]]:opacity-100 data-popup-open:[&_[data-slot=caret]]:opacity-100",
+      ],
     },
     // An icon keeps Input's padding, so the two line up in a form. An avatar, 20px, sits as far
     // from the left edge as from the top and bottom.
@@ -37,6 +45,7 @@ const trigger = tv({
   compoundVariants: [
     { variant: "ghost", size: "sm", class: "text-label-13-medium" },
     { variant: "ghost", size: ["md", "lg"], class: "text-label-14-medium" },
+    { variant: "cell", class: "text-label-14" },
   ],
   defaultVariants: { variant: "default", size: "md" },
 });
@@ -67,8 +76,8 @@ export type SelectProps<V extends string = string> = {
   onValueChange?: (value: V | null) => void;
   /** Shown until something is picked. Says what to pick: "Role". */
   placeholder?: string;
-  /** Default looks like an Input; ghost has no frame until it's hovered, for a switcher or a toolbar. */
-  variant?: "default" | "ghost";
+  /** Default looks like an Input; ghost has no frame until it's hovered, for a switcher or a toolbar; cell reads like a table cell's value until it's hovered. */
+  variant?: "default" | "ghost" | "cell";
   size?: keyof typeof fieldSize;
   /** A fixed icon at the start, like a funnel for a filter. It takes the place of the options' icons and avatars on the trigger. */
   icon?: ReactNode;
@@ -145,7 +154,7 @@ export function Select<V extends string = string>({
             );
           }}
         </Base.Value>
-        <Base.Icon className="flex text-tertiary">
+        <Base.Icon data-slot="caret" className="flex text-tertiary transition-opacity">
           <CaretUpDown className="size-icon-sm" />
         </Base.Icon>
       </Base.Trigger>

@@ -103,6 +103,7 @@ import {
   Filter,
   type FilterItem,
   TableOfContents,
+  Timestamp,
   Fieldset,
   Form,
   HoverCard,
@@ -8036,6 +8037,83 @@ function TableOfContentsSpecimen() {
   );
 }
 
+const TIMESTAMP_AGES = [
+  { label: "Under a minute", ago: 20 * 1000 },
+  { label: "Under an hour", ago: 5 * 60 * 1000 },
+  { label: "Under a day", ago: 3 * 60 * 60 * 1000 },
+  { label: "The day before", ago: 30 * 60 * 60 * 1000 },
+  { label: "Two to six days", ago: 4 * 24 * 60 * 60 * 1000 },
+  { label: "A week or more", ago: 12 * 24 * 60 * 60 * 1000 },
+  { label: "Another year", ago: 400 * 24 * 60 * 60 * 1000 },
+];
+
+function TimestampSpecimen() {
+  // Counted back from when the page opened, so each row lands in its range.
+  const [opened] = useState(() => Date.now());
+  return (
+    <div className="flex flex-col gap-6">
+      <Playground
+        id="example-rule"
+        title="The words"
+        description="Relative for the last week, then a date. Hover one for the exact date and time."
+        code={`<Timestamp date={canvas.updatedAt} />`}
+      >
+        <div className="flex w-full max-w-100 flex-col">
+          {TIMESTAMP_AGES.map((age) => (
+            <div key={age.label} className="flex items-center justify-between border-b border-divider-secondary py-2 text-label-14 last:border-0">
+              <span className="text-secondary">{age.label}</span>
+              <Timestamp date={opened - age.ago} />
+            </div>
+          ))}
+        </div>
+      </Playground>
+      <Playground
+        id="example-day"
+        title="To the day, with words before it"
+        description="Day precision for dates kept to the day, like when someone was last active. A prefix for dates that need a verb."
+        code={[`<Timestamp date={member.lastActiveAt} precision="day" />`, `<Timestamp date={invitation.createdAt} precision="day" prefix="Invited" />`].join("\n")}
+      >
+        <div className="flex flex-col items-center gap-2 text-label-14 text-secondary">
+          <Timestamp date={opened - 2 * 60 * 60 * 1000} precision="day" />
+          <Timestamp date={opened - 26 * 60 * 60 * 1000} precision="day" prefix="Invited" />
+          <Timestamp date={opened - 3 * 24 * 60 * 60 * 1000} precision="day" prefix="Signed up" />
+        </div>
+      </Playground>
+    </div>
+  );
+}
+
+const TIMESTAMP_CONTROLS = {
+  age: control.enum(TIMESTAMP_AGES.map((a) => a.label), { default: "Under an hour", label: "How long ago" }),
+  precision: control.enum(["minute", "day"], { default: "minute", label: "Precision" }),
+  prefix: control.enum(["None", "Invited", "changed"], { default: "None", label: "Prefix" }),
+};
+
+function TimestampPlayground() {
+  // Counted back from when the page opened, like the examples below.
+  const [opened] = useState(() => Date.now());
+  const ago = (label: string) => TIMESTAMP_AGES.find((a) => a.label === label)?.ago ?? 0;
+  return (
+    <Playground
+      title="Timestamp"
+      controls={TIMESTAMP_CONTROLS}
+      code={(p) =>
+        `<Timestamp date={updatedAt}${p.precision === "day" ? ` precision="day"` : ""}${p.prefix === "None" ? "" : ` prefix="${p.prefix}"`} />`
+      }
+    >
+      {(p) => (
+        <span className="text-label-14">
+          <Timestamp
+            date={opened - ago(p.age)}
+            precision={p.precision as "minute" | "day"}
+            prefix={p.prefix === "None" ? undefined : p.prefix}
+          />
+        </span>
+      )}
+    </Playground>
+  );
+}
+
 const LINK_CHIP_CONTROLS = {
   count: control.enum(["1", "2", "3", "4"], { default: "4", label: "Links" }),
   max: control.enum(["2", "3", "4"], { default: "3", label: "Max" }),
@@ -9329,6 +9407,8 @@ export function EntryPlayground({ id }: { id: string }) {
       return <KbdPlayground />;
     case "link-chip":
       return <LinkChipPlayground />;
+    case "timestamp":
+      return <TimestampPlayground />;
     case "filter":
       return <FilterPlayground />;
     case "tooltip":
@@ -9421,6 +9501,8 @@ export function Specimen({ id, yaml = "" }: { id: string; yaml?: string }) {
       return <FilterSpecimen />;
     case "table-of-contents":
       return <TableOfContentsSpecimen />;
+    case "timestamp":
+      return <TimestampSpecimen />;
     case "combobox":
       return <ComboboxSpecimen />;
     case "command-menu":

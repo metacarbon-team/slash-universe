@@ -8,6 +8,7 @@ import { headers } from "next/headers";
 import type { CanvasLink } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { listCanvases } from "@/lib/canvases";
+import { listAssignable } from "@/lib/members";
 import { getPeople } from "@/lib/people";
 import { hasRole } from "@/lib/roles";
 import { CanvasesView, type CanvasRow } from "./canvases-view";
@@ -15,10 +16,9 @@ import { ConnectClaude } from "./connect-claude";
 
 export const metadata: Metadata = { title: "All canvases · App design" };
 
-const dateFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
 function stamp(date: Date) {
-  return { at: date.getTime(), iso: date.toISOString(), label: dateFormat.format(date) };
+  return { at: date.getTime(), iso: date.toISOString() };
 }
 
 /** The ticket a canvas is for, like DES-865, from its first Linear issue link. */
@@ -59,10 +59,13 @@ export default async function CanvasesPage() {
   });
 
   const canCreate = hasRole(viewer.role, "builder");
+  // Builders and up reassign straight from the list, like on the canvas page.
+  const assignable = canCreate ? await listAssignable() : null;
 
   return (
     <CanvasesView
       rows={rows}
+      assignable={assignable}
       actions={<ConnectClaude mcpUrl={url} canCreate={canCreate} />}
       empty={
         <EmptyState
