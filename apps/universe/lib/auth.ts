@@ -9,7 +9,7 @@
 import "server-only";
 import { auth, clerkClient, type User } from "@clerk/nextjs/server";
 import { notFound, redirect } from "next/navigation";
-import { hasRole, isTeamEmail, parseRole, TEAM_ROLE, type Role } from "./roles";
+import { hasRole, higherRole, parseRole, teamRole, type Role } from "./roles";
 
 export type Viewer = { userId: string; role: Role };
 
@@ -34,7 +34,7 @@ export async function requireRole(min: Role): Promise<Viewer> {
 
 /**
  * A person's role, read from Clerk rather than a session token, which can be a minute behind.
- * Someone who has never had a role and has a verified email at a team domain gets TEAM_ROLE, saved
+ * Someone who has never had a role and has a verified email at a team domain gets that domain's role (TEAM_ROLES), saved
  * on their user so their next token carries it. A role key an Admin set stays as it is, even one
  * that isn't a role, like "none": that keeps a team email out. Null for no role, or no such user.
  */
@@ -54,11 +54,13 @@ export async function lookUpRole(userId: string): Promise<Role | null> {
 
 /**
  * The role a Clerk user has, without saving anything: the role key an Admin or an invitation set,
- * even one that isn't a role, like "none"; or TEAM_ROLE for a verified team email with no key yet,
+ * even one that isn't a role, like "none"; or the highest team domain role among its verified emails with no key yet,
  * which `saved: false` marks. lookUpRole saves that one; the Members page shows it as it is.
  */
 export function roleOf(user: User): { role: Role | null; saved: boolean } {
   if (Object.hasOwn(user.publicMetadata ?? {}, "role")) return { role: parseRole(user.publicMetadata.role), saved: true };
-  const onTeam = user.emailAddresses.some((email) => email.verification?.status === "verified" && isTeamEmail(email.emailAddress));
-  return { role: onTeam ? TEAM_ROLE : null, saved: false };
+  const role = user.emailAddresses
+    .filter((email) => email.verification?.status === "verified")
+    .reduce<Role | null>((best, email) => higherRole(best, teamRole(email.emailAddress)), null);
+  return { role, saved: false };
 }

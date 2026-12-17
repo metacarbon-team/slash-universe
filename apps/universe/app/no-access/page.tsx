@@ -9,7 +9,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { SignOutButton } from "@/components/sign-out-button";
 import { lookUpRole } from "@/lib/auth";
-import { parseRole, ROLE_NAMES, TEAM_DOMAINS, TEAM_ROLE } from "@/lib/roles";
+import { parseRole, TEAM_DOMAINS } from "@/lib/roles";
 
 export const metadata: Metadata = { title: "No access yet" };
 
@@ -22,7 +22,7 @@ export default async function NoAccessPage() {
       <EmptyState
         icon={<LockSimple />}
         title="You don't have a role yet"
-        description={`People with a ${TEAM_DOMAINS.join(" or ")} email get in as a ${ROLE_NAMES[TEAM_ROLE]}. Sign in with your work email, or ask an Admin to give this account a role.`}
+        description={`People with a ${TEAM_DOMAINS.join(" or ")} email get in on their own. Sign in with your work email, or ask an Admin to give this account a role.`}
       >
         <SignOutButton />
       </EmptyState>
