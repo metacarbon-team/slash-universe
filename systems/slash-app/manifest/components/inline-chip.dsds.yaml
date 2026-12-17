@@ -1,0 +1,178 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: inline-chip
+    name: Inline chip
+    description: A reference to a thing inside text, like a card, a merchant, an account or a person, in an agent's message or a prompt. Its picture and name in medium, or filled in a prompt. It takes the text's size and sits on its line. A thing, never a state; a state is a Badge.
+    metadata:
+      status: { status: experimental }
+      since: 2.2.0
+      group: display
+      aliases: [Entity chip, Reference]
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: >-
+          New, for agentic flows: there's no inline reference in Slash's UI kit. Text follows Linear's, Notion's and
+          GitHub's inline references, a picture and a name that link and preview what they name, so a message full
+          of them still reads as a sentence. Filled follows Badge's filled neutral look, for the prompt. Both are in
+          em instead of fixed heights, so they fit body, caption or title text without making the line taller.
+          Neutral only: Badge's colors mean states. Not here yet: the prompt field that types and keeps chips, which
+          owns the arrow keys and Backspace; the chip only shows that it's selected.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/inline-chip.tsx
+    imports:
+      - platform: react
+        code: import { InlineChip } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: variant
+        name: Variant
+        description: How much it stands out from the text around it.
+        values:
+          - id: text
+            description: The default, for running text like an agent's message. The picture and the name in medium and the prominent text color, nothing around them; underlined on hover when it's a link, a button or has a preview.
+          - id: filled
+            description: For a prompt, where a chip is one piece the cursor steps over and can be selected or removed. The prominent neutral fill, like a filled Badge, with no border.
+      - kind: enum
+        traitType: variant
+        id: action
+        name: Action
+        description: What it does when clicked, from what it's given.
+        values:
+          - id: none
+            description: The default. A name to read.
+          - id: link
+            description: "`href`: opens the thing, as a link."
+          - id: button
+            description: "`onClick`, without `href`: does something with it, like opening a drawer."
+      - kind: boolean
+        traitType: variant
+        id: leftSlot
+        name: Left slot
+        description: An icon, Entity icon, Avatar or Crypto icon before the label, at the text's size.
+      - kind: boolean
+        traitType: variant
+        id: preview
+        name: Preview
+        description: More about the thing in a Hover card on hover and focus, like its balance, its owner or a status Badge.
+      - kind: boolean
+        traitType: variant
+        id: removable
+        name: Removable
+        description: Filled only. A remove button after the label, in a prompt. Removing never follows the chip's link or a row's click.
+      - kind: boolean
+        traitType: state
+        id: hover
+        name: Hover and focus
+        description: "A link, a button or a chip with a preview: text takes an underline in its own color; filled takes a darker fill. Both take the focus ring."
+      - kind: boolean
+        traitType: state
+        id: selected
+        name: Selected
+        description: Filled only. Picked in a prompt, before Backspace removes it. The accent fill.
+      - kind: boolean
+        traitType: state
+        id: unavailable
+        name: Unavailable
+        description: The thing is gone or out of reach, like a deleted card. Quieter text and a faded picture, a lighter fill when filled; no underline, link, button or preview.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Variant
+            items:
+              - { label: text, example: variants }
+              - { label: filled, example: variants }
+          - label: Action
+            items:
+              - { label: none, example: actions }
+              - { label: link, example: actions }
+              - { label: button, example: actions }
+          - label: Options
+            items:
+              - { label: Left slot, example: things }
+              - { label: Preview, example: actions }
+              - { label: Removable, example: states }
+          - label: Text sizes
+            items:
+              - { label: Caption, example: text-sizes }
+              - { label: Body, example: text-sizes }
+              - { label: Title, example: text-sizes }
+          - label: States
+            items:
+              - { label: Hover and focus, example: actions }
+              - { label: Selected, example: states }
+              - { label: Unavailable, example: states }
+          - label: Keyboard
+            items:
+              - { label: "Tab to a link, a button or a chip with a preview", example: actions }
+              - { label: Enter follows the link or clicks, example: actions }
+              - { label: "Tab to the remove button; Enter or Space removes", example: states }
+          - label: Errors
+            items:
+              - { label: "None; a thing that's gone is unavailable", none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: container
+            definition: "1.3em tall, so it stays inside the line, with 4px corners for the focus ring. Nothing around text; filled has the prominent neutral fill, with no border, and 0.3em to each side. An `<a>` with href, a `<button>` with onClick, a `<span>` otherwise."
+          - term: left slot
+            definition: Optional. An icon, Entity icon, Avatar or Crypto icon, 1em square, centered on the line.
+          - term: label
+            definition: The thing's name, in the text's own size and the prominent color; medium in text, the text's own weight in filled. One line, cut to fit at 256px, the full name on hover. In text that acts, a 1px underline 2px below on hover.
+          - term: remove
+            definition: Filled only. A 1em × after the label.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: a-thing-not-a-state
+            level: must
+            statement: Use an inline chip for a thing, like a card, a merchant, an account or a person. Show a state with a Badge, even inside text.
+          - id: text-in-messages
+            level: should
+            statement: Use text in running text, like an agent's message, and filled in a prompt, where a chip is one piece people select and remove.
+          - level: must
+            statement: Select or remove only filled chips. Text has no edge to show either.
+          - level: should
+            statement: Name the thing the way the product does, like Operations · 4821 or Northwind Supply, and give it its picture in the left slot.
+          - level: should
+            statement: Link to the thing when there's a page for it; add a preview when a figure or a status helps the reader without leaving.
+          - level: should
+            statement: Mark a thing that's gone as unavailable, rather than leaving a link that fails.
+          - level: should-not
+            statement: Put more than three chips in one sentence. Use a list or a table instead.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: inline-chip#a-thing-not-a-state
+            statement: "Write `<InlineChip leftSlot={<EntityIcon type=\"card\" variant=\"gold\" />} href={`/cards/${card.id}`}>{card.name}</InlineChip>` inside the sentence's text. Never color it with `className`; it has no color."
+          - level: should
+            refines:
+              - to: inline-chip#text-in-messages
+            statement: "Leave `variant` out in a message; write `<InlineChip variant=\"filled\" removable onRemove={…}>` in a prompt."
+          - level: should
+            statement: "Pass `preview` the Hover card's content, like `<><p className=\"typography-body-medium\">$4,210.00</p><Badge color=\"success\">Active</Badge></>`."
+          - level: must-not
+            statement: Set its size or height. It takes the text's size; to make it smaller, set a smaller text style around it.
+    uses:
+      - to: hover-card
+      - to: entity-icon
+      - to: avatar
+      - to: crypto-icon
+      - to: radius.xs
+    alternatives:
+      - to: badge

@@ -82,6 +82,7 @@ export {
 } from "./components/spreadsheet";
 export { Tabs, tabsStyles, type TabsRootProps, type TabsTabProps } from "./components/tabs";
 export { Badge, badgeStyles, type BadgeProps } from "./components/badge";
+export { InlineChip, inlineChipStyles, type InlineChipProps } from "./components/inline-chip";
 export { Counter, counterStyles, type CounterProps } from "./components/counter";
 export { PaymentCard, paymentCardStyles, type PaymentCardProps, type PaymentCardMaterial } from "./components/payment-card";
 export { Truncate, truncateStyles, type TruncateProps } from "./components/truncate";

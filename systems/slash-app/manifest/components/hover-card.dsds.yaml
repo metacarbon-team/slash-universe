@@ -131,6 +131,9 @@ entries:
             tags: [accessibility]
           - level: should
             statement: Use a tooltip for a few words, and a popover for something people open on purpose and work in.
+          - id: centered
+            level: should
+            statement: Center it on its trigger, the default. Align it to an edge only where centered would cover what people are reading or working with.
       - kind: guidelines
         for: agent
         title: React

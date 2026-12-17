@@ -197,6 +197,9 @@ refs:
   - href: ./components/badge.dsds.yaml
     rel: file
     role: component
+  - href: ./components/inline-chip.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/counter.dsds.yaml
     rel: file
     role: component

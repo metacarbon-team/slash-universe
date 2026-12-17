@@ -2940,6 +2940,134 @@ const TIMESTAMP: Canvas[] = [
   },
 ];
 
+// A sentence with chips in it, in a text style: chips take the text's size.
+const sentence = (style: string, ...children: Tree[]) => h("p", { className: `${style} text-neutral-normal-default`, style: { margin: 0, maxWidth: 440 } }, ...children);
+// A message: body text on a 24px line, so a 20px Badge in it has room above and below.
+const message = (...children: Tree[]) => h("p", { className: "typography-body-regular text-neutral-normal-default", style: { margin: 0, maxWidth: 440, lineHeight: "24px" } }, ...children);
+const chip = (props: Record<string, PropValue> | null, label: string) => h("InlineChip", props, label);
+const cardChip = (props: Record<string, PropValue> = {}) => chip({ leftSlot: h("EntityIcon", { type: "card", variant: "gold" }), ...props }, "Operations · 4821");
+const personChip = (props: Record<string, PropValue> = {}) => chip({ leftSlot: h("Avatar", { name: "Maya Chen", src: MOCK_PHOTO }), ...props }, "Maya Chen");
+const chipPreview = h(
+  "div",
+  { style: { display: "flex", flexDirection: "column", gap: 4 } },
+  h("span", { className: "typography-body-medium text-neutral-prominent-default" }, "Operations · 4821"),
+  h("span", null, "Gold card, Maya Chen. $1,240.18 of $5,000 this month."),
+  h("Badge", { color: "success", size: "xs" }, "Active"),
+);
+const filledChip = (make: (props?: Record<string, PropValue>) => Tree, props: Record<string, PropValue> = {}) => make({ variant: "filled", ...props });
+const INLINE_CHIP: Canvas[] = [
+  {
+    id: "variants",
+    title: "Variants",
+    description: "Text, the default, in running text: the picture and the name in medium, underlined on hover when it acts. Filled in a prompt, where it's one piece to select and remove.",
+    items: [
+      { caption: "text", tree: sentence("typography-body-regular", "I paused ", cardChip({ href: "#card" }), " for ", personChip(), ".") },
+      { caption: "filled", tree: sentence("typography-body-regular", "I paused ", filledChip(cardChip, { href: "#card" }), " for ", filledChip(personChip), ".") },
+    ],
+  },
+  {
+    id: "things",
+    title: "Things",
+    description: "A card, an account, a merchant, a person, a token: each with its picture at the text's size, or just its name.",
+    items: [
+      { caption: "card", tree: cardChip() },
+      { caption: "account", tree: chip({ leftSlot: h("EntityIcon", { type: "account" }) }, "Operating") },
+      { caption: "merchant", tree: chip({ leftSlot: h("Avatar", { name: "Northwind Supply" }) }, "Northwind Supply") },
+      { caption: "person", tree: personChip() },
+      { caption: "token", tree: chip({ leftSlot: h("CryptoIcon", { name: "usdc" }) }, "USDC") },
+      { caption: "name only", tree: chip(null, "Q4 travel policy") },
+    ],
+  },
+  {
+    id: "actions",
+    title: "Actions",
+    description: "A name to read; a link to the thing; a button that does something with it; a preview on hover and focus. Tab reaches the last three. On hover, text underlines what acts; filled darkens.",
+    items: [
+      { caption: "none", tree: cardChip() },
+      { caption: "href", tree: cardChip({ href: "#card" }) },
+      { caption: "onClick", tree: cardChip({ onClick: noop() }) },
+      { caption: "preview", tree: cardChip({ href: "#card", preview: chipPreview }) },
+      { caption: "filled · href", tree: filledChip(cardChip, { href: "#card" }) },
+      { caption: "filled · preview", tree: filledChip(cardChip, { href: "#card", preview: chipPreview }) },
+    ],
+    minHeight: 200,
+  },
+  {
+    id: "states",
+    title: "States",
+    description: "Selected and removable, filled only, in a prompt; unavailable when the thing is gone, with nothing to click.",
+    items: [
+      { caption: "filled · selected", tree: filledChip(personChip, { selected: true }) },
+      { caption: "filled · removable", tree: filledChip(personChip, { removable: true, onRemove: noop() }) },
+      { caption: "filled · selected · removable", tree: filledChip(personChip, { selected: true, removable: true, onRemove: noop() }) },
+      { caption: "unavailable", tree: cardChip({ unavailable: true, href: "#card" }) },
+      { caption: "filled · unavailable", tree: filledChip(cardChip, { unavailable: true, href: "#card" }) },
+    ],
+  },
+  {
+    id: "text-sizes",
+    title: "Text sizes",
+    description: "No size of its own: it takes the text's, and the line keeps its height. Caption, body and title.",
+    items: [
+      {
+        tree: h(
+          "div",
+          { style: { display: "flex", flexDirection: "column", gap: 16 } },
+          ...["typography-caption-regular", "typography-body-regular", "typography-title-regular"].map((style) =>
+            sentence(style, "Spent on ", cardChip({ href: "#card" }), " by ", personChip(), " yesterday."),
+          ),
+        ),
+      },
+    ],
+  },
+  {
+    id: "in-a-message",
+    title: "In an agent's message",
+    description: "Text chips for the things, a Badge for the state, so the message still reads as a sentence. Body text on a 24px line, so the Badge has room. The lines wrap between chips, never inside one.",
+    layout: "fill",
+    minHeight: 200,
+    items: [
+      {
+        tree: message(
+          "I paused ",
+          cardChip({ href: "#card", preview: chipPreview }),
+          " after three declined charges at ",
+          chip({ leftSlot: h("Avatar", { name: "Northwind Supply" }), href: "#merchant" }, "Northwind Supply"),
+          ". It's ",
+          h("Badge", { color: "warning", size: "xs" }, "Paused"),
+          " until ",
+          personChip({ href: "#person" }),
+          " approves it. The card it replaced, ",
+          chip({ leftSlot: h("EntityIcon", { type: "card", variant: "gold" }), unavailable: true }, "Operations · 1093"),
+          ", is closed.",
+        ),
+      },
+    ],
+  },
+  {
+    id: "in-a-prompt",
+    title: "In a prompt",
+    description: "Filled chips in what someone's writing to the agent: each one piece, selected before Backspace removes it.",
+    layout: "fill",
+    items: [
+      {
+        tree: h(
+          "div",
+          { className: "rounded-md border border-neutral-normal-default bg-surface-neutral p-3", style: { maxWidth: 440 } },
+          sentence(
+            "typography-body-regular",
+            "Raise the limit on ",
+            filledChip(cardChip),
+            " to $8,000 and tell ",
+            filledChip(personChip, { selected: true }),
+            ".",
+          ),
+        ),
+      },
+    ],
+  },
+];
+
 const CARD_ARTS = ["virtual", "black", "gold", "silver", "partner"] as const;
 const named = (picture: Tree, name: string) =>
   h("span", { className: "typography-body-medium text-neutral-prominent-default", style: { display: "inline-flex", alignItems: "center", gap: 8 } }, picture, name);
@@ -3950,6 +4078,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   checkbox: CHECKBOX,
   "icon-button": ICON_BUTTON,
   badge: BADGE,
+  "inline-chip": INLINE_CHIP,
   counter: COUNTER,
   kbd: KBD,
   "input-group": INPUT_GROUP,
@@ -4042,6 +4171,7 @@ const PREVIEW_OVERRIDES: Record<string, Preview> = {
     ),
   },
   badge: { items: one(inline(h("Badge", { color: "success" }, "Settled"), h("Badge", { color: "warning" }, "Needs approval"), h("Badge", { color: "info" }, "Processing"))) },
+  "inline-chip": { items: one(sentence("typography-body-regular", "I paused ", cardChip(), " for ", personChip(), "."), 280), scale: 1.2 },
   avatar: { items: one(inline(h("Avatar", { name: "Maya Chen", src: MOCK_PHOTO }), h("Avatar", { name: "Figma" }), h("Avatar", { name: "Operating account", icon: icon("Bank") }))), scale: 1.4 },
   "entity-icon": { items: one(inline(...CARD_ARTS.slice(0, 4).map((variant) => h("EntityIcon", { type: "card", variant: variant === "virtual" ? undefined : variant })))), scale: 1.6 },
   spinner: { items: one(inline(h("Spinner", { size: "sm" }), h("Spinner"), h("Spinner", { size: "lg" }))) },
@@ -4224,6 +4354,58 @@ function BadgePlayground({ version }: { version: string }) {
   return (
     <Playground title="Badge" controls={BADGE_CONTROLS} code={(p) => toJsx(tree(p))}>
       {(p) => <SystemFrame system={SYSTEM} version={version} title="Badge playground" items={[{ tree: tree(p) }]} />}
+    </Playground>
+  );
+}
+
+const INLINE_CHIP_SLOTS: Record<string, Tree | undefined> = {
+  none: undefined,
+  card: h("EntityIcon", { type: "card", variant: "gold" }),
+  account: h("EntityIcon", { type: "account" }),
+  person: h("Avatar", { name: "Maya Chen", src: MOCK_PHOTO }),
+  token: h("CryptoIcon", { name: "usdc" }),
+};
+const INLINE_CHIP_TEXT: Record<string, string> = { caption: "typography-caption-regular", body: "typography-body-regular", title: "typography-title-regular" };
+const INLINE_CHIP_CONTROLS = {
+  children: control.text("Operations · 4821", { label: "Label" }),
+  variant: control.enum(["text", "filled"], { default: "text" }),
+  slot: control.enum(Object.keys(INLINE_CHIP_SLOTS), { default: "card", as: "select", label: "Left slot" }),
+  action: control.enum(["none", "href", "onClick"], { default: "href", label: "Action" }),
+  preview: control.boolean({ label: "Preview" }),
+  text: control.enum(Object.keys(INLINE_CHIP_TEXT), { default: "body", label: "Text" }),
+  selected: control.boolean(),
+  removable: control.boolean(),
+  unavailable: control.boolean(),
+};
+
+function InlineChipPlayground({ version }: { version: string }) {
+  const tree = (p: { children: string; variant: string; slot: string; action: string; preview: boolean; text: string; selected: boolean; removable: boolean; unavailable: boolean }) =>
+    h(
+      "InlineChip",
+      {
+        variant: p.variant === "filled" ? "filled" : undefined,
+        leftSlot: INLINE_CHIP_SLOTS[p.slot],
+        href: p.action === "href" ? "#card" : undefined,
+        onClick: p.action === "onClick" ? noop() : undefined,
+        preview: p.preview ? chipPreview : undefined,
+        selected: p.selected || undefined,
+        removable: p.removable || undefined,
+        onRemove: p.removable ? noop() : undefined,
+        unavailable: p.unavailable || undefined,
+      },
+      p.children,
+    );
+  return (
+    <Playground title="Inline chip" controls={INLINE_CHIP_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => (
+        <SystemFrame
+          system={SYSTEM}
+          version={version}
+          title="Inline chip playground"
+          minHeight={200}
+          items={[{ tree: sentence(INLINE_CHIP_TEXT[p.text] ?? INLINE_CHIP_TEXT.body, "I paused ", tree(p), " after three declined charges.") }]}
+        />
+      )}
     </Playground>
   );
 }
@@ -5553,6 +5735,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   checkbox: CheckboxPlayground,
   "icon-button": IconButtonPlayground,
   badge: BadgePlayground,
+  "inline-chip": InlineChipPlayground,
   input: InputPlayground,
   select: SelectPlayground,
   tabs: TabsPlayground,
