@@ -379,11 +379,12 @@ function MotionExamples() {
 
 // ---- Materials --------------------------------------------------------------------------
 
-// Literal class names, so Tailwind sees them in source. Each base material with its radius.
+// Literal class names, so Tailwind sees them in source. One radius for all three: a base
+// material sets the edge and lift, not the corners, so only the shadow changes between them.
 const BASE_MATERIALS = [
-  { name: "small", className: "rounded-sm material-small", radius: "rounded-sm" },
-  { name: "medium", className: "rounded-md material-medium", radius: "rounded-md" },
-  { name: "large", className: "rounded-lg material-large", radius: "rounded-lg" },
+  { name: "small", className: "rounded-md material-small" },
+  { name: "medium", className: "rounded-md material-medium" },
+  { name: "large", className: "rounded-md material-large" },
 ];
 
 // A status ring goes with its status background, for a state only.
@@ -417,11 +418,11 @@ function MaterialExamples() {
       <Playground
         id="example-base"
         title="Base"
-        description="Surfaces that sit on the page: a ring for the edge and soft shadows for the lift, each with its radius. No border; the ring is the edge."
+        description="Surfaces that sit on the page: a ring for the edge and soft shadows for the lift. The radius comes from the surface, not the material. No border; the ring is the edge."
         code={BASE_MATERIALS.map((m) => `<div className="${m.className} bg-primary">…</div>`).join("\n")}
       >
         {BASE_MATERIALS.map((m) => (
-          <Playground.Item key={m.name} caption={`${m.name} · ${m.radius}`}>
+          <Playground.Item key={m.name} caption={m.name}>
             <MaterialCard className={`bg-primary ${m.className}`} />
           </Playground.Item>
         ))}

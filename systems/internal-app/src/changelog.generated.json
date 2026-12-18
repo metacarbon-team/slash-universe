@@ -53,6 +53,13 @@
         "text": "A plus adds a link, and each chip's dots menu edits, copies or removes it."
       },
       {
+        "bump": "minor",
+        "names": [
+          "Materials"
+        ],
+        "text": "Base materials no longer pair with a radius; a surface's size sets its radius."
+      },
+      {
         "bump": "major",
         "names": [
           "Layers",

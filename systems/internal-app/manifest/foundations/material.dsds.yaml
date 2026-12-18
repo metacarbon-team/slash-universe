@@ -22,11 +22,11 @@ entries:
         title: Materials
         items:
           - term: small
-            definition: Base. Panels and cards that sit on the page. Pairs with `rounded-sm`.
+            definition: Base. Panels and cards that sit on the page.
           - term: medium
-            definition: Base. A card that stands out a little, or a small card on hover. Pairs with `rounded-md`.
+            definition: Base. A card that stands out a little, or a small card on hover.
           - term: large
-            definition: Base. The most prominent surface on a page. Pairs with `rounded-lg`.
+            definition: Base. The most prominent surface on a page.
           - term: tooltip
             definition: Floating. Tooltips. Pairs with `rounded-sm`.
           - term: popover
@@ -46,6 +46,8 @@ entries:
             statement: Add a border to a surface that has a material. The ring is its edge.
           - level: should
             statement: Give anything that holds content a base material, and anything above the page a floating one. Borders are for inputs, badges and dividers.
+          - level: should
+            statement: Pick a base surface's radius by its size and what it holds (see Radius), not by its material. Moving a card from small to medium changes its lift, never its corners.
           - level: should
             statement: Use the floating material that matches the job, not the size of the thing. A large menu is still a popover.
           - level: should
