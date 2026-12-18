@@ -70,7 +70,7 @@ display     Badge (type filled · outlined; color neutral accent info success wa
             tallest cell; selectionMode="multiple" + selectedKeys/onSelectionChange, selection hover · always;
             virtualized for anything past 50 rows, in a parent with a fixed height, every HeaderCell with width
             or minWidth, rows from Body items={rows}; HeaderCell pin start · end, wrap; Row id (required) + onClick + current;
-            Body empty={<Table.Empty …/>}; Cell
+            Body empty={<Table.Empty …/>}; GroupRow id + label for a day's divider over its rows, sticky when virtualized; Cell
             align="end" numeric for amounts, onClick on every value but the name; one line, ellipsis, 16px visuals;
             a card: entity + last4="4021", shown Design team · 4021, never ••4021 or a CreditCard icon;
             the name prominent, values normal, subtle only for empty or unknown; amounts in body text, not mono;

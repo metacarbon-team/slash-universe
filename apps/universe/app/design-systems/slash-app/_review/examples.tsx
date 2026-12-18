@@ -635,6 +635,65 @@ const virtualTable = () =>
     ),
   );
 
+const ordinal = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th"}`;
+
+/** Transactions by day, newest first: two scheduled days, then a day's divider over each day's rows. */
+const GROUPED_TRANSACTIONS = (() => {
+  const items: ({ kind: "day"; id: string; label: string } | { kind: "row"; id: string; merchant: string; category: string; amount: string })[] = [];
+  const days = [
+    { id: "2027-01-01", label: "Scheduled for Jan 1st, 2027" },
+    { id: "2026-12-25", label: "Scheduled for Dec 25th, 2026" },
+    ...Array.from({ length: 60 }, (_, d) => {
+      const date = new Date(Date.UTC(2026, 11, 18 - d));
+      const month = date.toLocaleString("en-US", { month: "short", timeZone: "UTC" });
+      return { id: date.toISOString().slice(0, 10), label: `${month} ${ordinal(date.getUTCDate())}, ${date.getUTCFullYear()}` };
+    }),
+  ];
+  days.forEach((day, d) => {
+    items.push({ kind: "day", ...day });
+    const count = d < 2 ? 1 : 2 + ((d * 7) % 5);
+    for (let i = 0; i < count; i++) {
+      const m = (d * 3 + i) % 10;
+      const cents = ((d * 131 + i * 7919) % 90000) + 1200;
+      items.push({ kind: "row", id: `${day.id}-${i}`, merchant: LONG_MERCHANTS[m], category: LONG_CATEGORIES[m], amount: `$${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}` });
+    }
+  });
+  return items;
+})();
+
+/** Days over their transactions, virtualized: the day in view sticks under the header. */
+const groupedTable = () =>
+  h(
+    "div",
+    { style: { display: "flex", flexDirection: "column", height: 480 } },
+    h(
+      "Table.Root",
+      { "aria-label": "Transactions", virtualized: true },
+      h(
+        "Table.Header",
+        null,
+        h("Table.HeaderCell", { minWidth: 280 }, "Transaction"),
+        h("Table.HeaderCell", { width: 200 }, "Category"),
+        h("Table.HeaderCell", { width: 160, align: "end" }, "Amount"),
+      ),
+      h(
+        "Table.Body",
+        null,
+        ...GROUPED_TRANSACTIONS.map((t) =>
+          t.kind === "day"
+            ? h("Table.GroupRow", { id: t.id }, t.label)
+            : h(
+                "Table.Row",
+                { id: t.id, onClick: noop(), textValue: t.merchant },
+                h("Table.Cell", { icon: icon("Storefront"), subtitle: "Card transaction" }, t.merchant),
+                h("Table.Cell", null, t.category),
+                h("Table.Cell", { align: "end", numeric: true }, t.amount),
+              ),
+        ),
+      ),
+    ),
+  );
+
 // ---- Spreadsheet ----
 
 const LEDGER_ACCOUNTS = [
@@ -882,6 +941,13 @@ const TABLE: Canvas[] = [
     description: "virtualized: 2,000 transactions in a fixed height. Only the rows in view are drawn, so it opens, picks and sorts as fast as 25 rows. Give every column a width, since rows come and go as you scroll. Scroll it, and pick a few.",
     layout: "fill",
     items: [{ tree: virtualTable() }],
+  },
+  {
+    id: "group-rows",
+    title: "Date dividers",
+    description: "Table.GroupRow over each day's transactions: a neutral badge across every column, never picked or opened. Scroll it: the day in view sticks under the header, over its rows, until the next day pushes it up.",
+    layout: "fill",
+    items: [{ tree: groupedTable() }],
   },
   {
     id: "row-actions",

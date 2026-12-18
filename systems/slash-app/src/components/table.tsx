@@ -74,6 +74,7 @@ import {
   Virtualizer,
   type ColumnProps,
   type Key,
+  type LayoutInfo,
   type Selection,
 } from "react-aria-components";
 import {
@@ -90,6 +91,7 @@ import {
 } from "react";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { cn, tv } from "../lib/tv";
+import { Badge } from "./badge";
 import { Checkbox } from "./checkbox";
 import { EmptyState } from "./empty-state";
 import { CellValue, SectionHeader, SortCaret, nextSort, tableStyles, usePinnedColumns, type CellValueProps, type TableSort, type TableVariants } from "./html-table";
@@ -121,6 +123,7 @@ const grid = tv({
     ],
     // The same for the header's row, which React Aria draws inside the header's group.
     virtualHeader: [
+      "relative size-full border-b-0 after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:z-30 after:h-px after:bg-(--border-color-neutral-normal-default)",
       "[&_[role=row]]:flex [&_[role=row]]:size-full [&_[role=row]]:bg-inherit",
       // React Aria stacks header cells left over right; pinned ones go over every other.
       "[&_[role=row]>[role=presentation]:has(>[data-pin])]:bg-inherit [&_[role=row]>[role=presentation]:has(>[data-pin])]:z-20!",
@@ -239,6 +242,8 @@ class PinnedTableLayout<T> extends TableLayout<T> {
   protected buildTableHeader() {
     const header = super.buildTableHeader();
     header.layoutInfo.allowOverflow = true;
+    // Above a group row that sticks under it.
+    header.layoutInfo.zIndex = 3;
     return header;
   }
   protected buildRowGroup(...args: Parameters<TableLayout<T>["buildRowGroup"]>) {
@@ -255,6 +260,76 @@ class PinnedTableLayout<T> extends TableLayout<T> {
     } finally {
       self.requestedRect.width = width;
     }
+  }
+
+  // Group rows, like a day's date over its transactions: their indices in the body, found once per
+  // collection. Rows are all one height, so each one's place follows from its index.
+  private groups: { collection: unknown; indices: number[]; keys: Key[] } = { collection: null, indices: [], keys: [] };
+  private groupRows() {
+    const collection = this.virtualizer!.collection as unknown as {
+      body: { key: Key };
+      getChildren(key: Key): Iterable<{ key: Key; type: string; props?: Record<string, unknown> }>;
+    };
+    if (this.groups.collection !== collection) {
+      const indices: number[] = [];
+      const keys: Key[] = [];
+      let index = 0;
+      for (const node of collection.getChildren(collection.body.key)) {
+        if (node.type !== "item") continue;
+        if (node.props?.["data-group-row"] != null) {
+          indices.push(index);
+          keys.push(node.key);
+        }
+        index++;
+      }
+      this.groups = { collection, indices, keys };
+    }
+    return this.groups;
+  }
+
+  // The group whose rows are under the header sticks there, over them, until the next group's row
+  // pushes it up: drawn where it stuck by a transform, so its cells stay where they were laid out.
+  getVisibleLayoutInfos(rect: Parameters<TableLayout<T>["getVisibleLayoutInfos"]>[0]) {
+    const top = rect.y;
+    const infos = super.getVisibleLayoutInfos(rect);
+    const { indices, keys } = this.groupRows();
+    if (!indices.length) return infos;
+    const self = this as unknown as {
+      layoutNodes: Map<Key, { layoutInfo: LayoutInfo; children?: { layoutInfo: LayoutInfo }[] }>;
+      rowHeight?: number;
+      headingHeight?: number;
+    };
+    const collection = this.virtualizer!.collection as unknown as { body: { key: Key } };
+    const body = self.layoutNodes.get(collection.body.key)?.layoutInfo;
+    if (!body) return infos;
+    const height = this.getEstimatedRowHeight();
+    const under = top + body.rect.y; // just under the header, which sticks at the top
+    let current = -1;
+    for (let i = 0; i < indices.length; i++) {
+      if (body.rect.y + indices[i] * height < under) current = i;
+      else break;
+    }
+    if (current < 0) return infos;
+    const rowY = body.rect.y + indices[current] * height;
+    const nextY = current + 1 < indices.length ? body.rect.y + indices[current + 1] * height : Infinity;
+    const stuckY = Math.min(under, nextY - height);
+    let node = self.layoutNodes.get(keys[current]);
+    if (!node) {
+      const build = (this as unknown as { buildChild(node: unknown, x: number, y: number, parentKey: Key): unknown }).buildChild;
+      const item = (this.virtualizer!.collection as unknown as { getItem(key: Key): unknown }).getItem(keys[current]);
+      if (!item) return infos;
+      build.call(this, item, 0, rowY, collection.body.key);
+      node = self.layoutNodes.get(keys[current]);
+      if (!node) return infos;
+      node.layoutInfo.parentKey = collection.body.key;
+    }
+    const stuck = node.layoutInfo.copy();
+    stuck.transform = `translateY(${stuckY - rowY}px)`;
+    stuck.zIndex = 2;
+    const at = infos.findIndex((info) => info.key === stuck.key);
+    if (at >= 0) infos[at] = stuck;
+    else infos.push(stuck, ...(node.children ?? []).map((child) => child.layoutInfo));
+    return infos;
   }
 }
 
@@ -545,6 +620,45 @@ function Row({ id, onClick, current, textValue, className, children }: TableRowP
   );
 }
 
+export type TableGroupRowProps = {
+  /** The row's id, apart from every other row's. */
+  id: Key;
+  /** What the rows under it share, like their day: "Dec 18th, 2026" or "Scheduled for Jan 1st, 2027". */
+  children: ReactNode;
+  /** What a screen reader calls the row, when the label isn't plain text. */
+  textValue?: string;
+  className?: string;
+};
+
+/**
+ * A row that names the rows under it, like a day over its transactions: a neutral Badge across every
+ * column. It can't be picked or opened. In a virtualized table, the one whose rows are in view sticks
+ * under the header, over them, until the next one pushes it up.
+ */
+function GroupRow({ id, children, textValue, className }: TableGroupRowProps) {
+  const { lines, columns, checkboxes, virtualized } = useContext(TableContext);
+  return (
+    <AriaRow
+      id={id}
+      textValue={textValue ?? (typeof children === "string" ? children : undefined)}
+      isDisabled
+      disabledBehavior="selection"
+      data-group-row=""
+      className={cn(
+        "pointer-events-none outline-none data-focus-visible:outline-2 data-focus-visible:-outline-offset-2 data-focus-visible:outline-focus",
+        virtualized ? "h-full" : lines === "single" ? "h-10" : "h-14",
+        className,
+      )}
+    >
+      <AriaCell colSpan={columns.length + (checkboxes ? 1 : 0)} className={cn("px-6 py-0 align-middle", virtualized && "flex size-full items-center")}>
+        <Badge size="sm" type="filled" color="neutral">
+          {children}
+        </Badge>
+      </AriaCell>
+    </AriaRow>
+  );
+}
+
 /** A row's box, before its first cell. A press on it picks the row without opening it. */
 function SelectCell() {
   const { bordered, selection, columns, virtualized } = useContext(TableContext);
@@ -618,7 +732,7 @@ function Empty({ title, description, icon }: TableEmptyProps) {
 }
 
 /** Records in rows, as compound parts. */
-export const Table = { Root, Header, HeaderCell, Body, Row, Cell, ActionsCell, Empty, SectionHeader };
+export const Table = { Root, Header, HeaderCell, Body, Row, GroupRow, Cell, ActionsCell, Empty, SectionHeader };
 
 // The table's columns and rows from a list, for parts written as a collection.
 export { AriaCollection as TableCollection };

@@ -22,7 +22,7 @@ entries:
           useSort to reorder rows; the box and action columns are their own cells that stop the click from opening the
           row; Slash's entity cell is Table.Cell's icon, leftSlot and subtitle; the first and last columns sit 24px
           from the table's edges, as in Slash's views, so they line up with the page header and a Table toolbar, and the
-          section header's sides are 24px too. Pinned columns take their offsets from the header's widths, measured in the browser. Date splitters aren't here yet.
+          section header's sides are 24px too. Pinned columns take their offsets from the header's widths, measured in the browser. Date dividers are Table.GroupRow, a row of their own, since React Aria's table has no sections; in a virtualized table the current one sticks under the header, as in Slash's transactions.
           Built on React Aria's Table, with its Virtualizer for long lists: React Aria keeps the keyboard (arrows move
           between rows and cells), picked rows and the sort, so the boxes come from selectionMode on Table.Root rather
           than cells of their own, and rows need an id. Virtualized, the table is drawn with divs and fixed row heights
@@ -131,6 +131,11 @@ entries:
         description: virtualized on Table.Root, for a list that can pass 50 rows. Only the rows in view are drawn, in a fixed height that scrolls with the header on top. Columns take their widths from Table.HeaderCell's width, minWidth and maxWidth.
       - kind: boolean
         traitType: variant
+        id: group-rows
+        name: Date dividers
+        description: Table.GroupRow over the rows it names, like a day over its transactions. A neutral Badge across every column, never picked or opened. In a virtualized table, the one whose rows are in view sticks under the header, over them, until the next one pushes it up.
+      - kind: boolean
+        traitType: variant
         id: section-header
         name: Section header
         description: Table.SectionHeader above the table, with a title, a line under it and actions.
@@ -168,6 +173,7 @@ entries:
               - { label: Numeric cells }
               - { label: Empty, example: empty }
               - { label: Long lists, example: virtualized }
+              - { label: Date dividers, example: group-rows }
           - label: Sort
             items:
               - { label: none, example: sorting }
@@ -215,6 +221,8 @@ entries:
             definition: "Table.HeaderCell with sortKey: the label and a 16px up and down caret, the sorted way's half prominent, in a button that takes the neutral wash on hover. aria-sort on the cell."
           - term: select cells
             definition: "Added by selectionMode=\"multiple\": a Checkbox box per row and one in the header. With selection hover, in no column of its own, 4px from the table's edge, in the first column's 24px; with selection always, in a column as narrow as the box."
+          - term: group row
+            definition: "Table.GroupRow: a row as tall as the others with one cell across every column, a small neutral Badge 24px from the table's edge, and no fill of its own. Stuck, it floats over the rows under the header."
           - term: actions cell
             definition: "Table.ActionsCell: medium IconButtons, 32px, 4px apart; 4px from the edges of a single-line row, at the row's end."
           - term: name cell
@@ -266,6 +274,9 @@ entries:
             tags: [performance]
           - level: should
             statement: Put a section header above a table that shares a page with others, to say what it lists.
+          - id: date-dividers
+            level: should
+            statement: Divide a list by day with a group row over each day's rows, newest first, and scheduled days above today, like Scheduled for Jan 1st, 2027. Only while it's sorted by date; sorted by anything else, leave the dividers out.
       - kind: guidelines
         for: agent
         title: React
@@ -302,6 +313,10 @@ entries:
             refines:
               - to: table#long-lists
             statement: "Virtualize a long list as `<div className=\"flex h-[480px] flex-col\"><Table.Root virtualized …>`, the parent giving the height, and give each Table.HeaderCell a width, like `width={160}` or `minWidth={200}` for the one that fills the rest. Pass rows as `<Table.Body items={rows}>{(r) => <Table.Row id={r.id}>…</Table.Row>}</Table.Body>`, so only the rows in view render."
+          - level: should
+            refines:
+              - to: table#date-dividers
+            statement: "Put `<Table.GroupRow id=\"2026-12-18\">Dec 18th, 2026</Table.GroupRow>` in Table.Body before the day's rows; with items, map days and rows into one list and render either. Pass virtualized for the divider to stick."
     uses:
       - to: color.bg.surface.neutral
       - to: color.bg.surface.subtle
@@ -311,5 +326,6 @@ entries:
       - to: typography.title.medium
       - to: typography.caption.regular
       - to: checkbox
+      - to: badge
       - to: icon-button
       - to: empty-state
