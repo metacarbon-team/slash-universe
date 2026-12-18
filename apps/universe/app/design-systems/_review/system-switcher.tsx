@@ -12,10 +12,10 @@ import { AppWindow } from "@phosphor-icons/react";
 import { Breadcrumb, SpaceSwitcher, type Space } from "@slash-universe/internal-app";
 import { SlashLogo } from "@/components/slash-logo";
 
-/** Every system in the monorepo, by its folder in systems/. */
+/** Every system in the monorepo, by its folder in systems/. The first is the space's default. */
 const SYSTEMS: Space[] = [
-  { value: "internal-app", name: "Internal app", icon: <AppWindow />, meta: "This app" },
   { value: "slash-app", name: "Slash app", icon: <SlashLogo />, meta: "Prototypes" },
+  { value: "internal-app", name: "Internal app", icon: <AppWindow />, meta: "This app" },
 ];
 
 export const SYSTEM_COUNT = SYSTEMS.length;
