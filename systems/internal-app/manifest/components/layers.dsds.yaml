@@ -101,7 +101,7 @@ entries:
         title: Anatomy
         items:
           - term: Layers
-            definition: "Part. A column: the label row, then the tree, 2px apart (`gap-0.5`). Its panel sets the width and scrolls it."
+            definition: "Part. A column: the label row, then the tree, 2px apart (`gap-0.5`). Its panel sets the width. In a column that limits its height, the label row stays and only the tree scrolls, in a ScrollArea with faded edges and no scrollbar."
           - term: label
             definition: "Prop on Layers. `text-label-12-medium`, tertiary, 8px side padding, 4px under. It names the tree for screen readers. Defaults to \"Layers\"."
           - term: foldable
@@ -167,3 +167,4 @@ entries:
       - to: color.content.secondary
       - to: color.content.tertiary
       - to: icon-button
+      - to: scroll-area

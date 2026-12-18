@@ -22,13 +22,16 @@ import { CaretDoubleDown, CaretDoubleUp, CaretRight } from "@phosphor-icons/reac
 import { useId, useState, type ReactNode } from "react";
 import { Button, Tree, TreeItem, TreeItemContent, type Key, type TreeItemProps, type TreeProps } from "react-aria-components";
 import { IconButton } from "./icon-button";
+import { ScrollArea } from "./scroll-area";
 import { ariaFocusRing } from "../lib/styles";
 import { tv } from "../lib/tv";
 
 export const layersStyles = tv({
   slots: {
-    base: "flex min-w-0 flex-col gap-0.5",
-    header: "flex items-center justify-between gap-2 px-2 pb-1 text-label-12-medium text-tertiary",
+    // In a column that limits its height, the label row stays put and only the tree scrolls, with no
+    // scrollbar and faded edges. Anywhere else it grows with its rows.
+    base: "flex min-h-0 min-w-0 flex-1 flex-col gap-0.5",
+    header: "flex shrink-0 items-center justify-between gap-2 px-2 pb-1 text-label-12-medium text-tertiary",
     // The toggle doesn't make the row taller, and lines up with the rows' counts.
     toggle: "-my-1 -mr-1",
     tree: "flex flex-col gap-0.5 outline-none",
@@ -101,9 +104,11 @@ export function Layers({
           />
         ) : null}
       </div>
-      <Tree aria-labelledby={id} className={s.tree()} onAction={onAction} expandedKeys={open} onExpandedChange={setOpen} {...props}>
-        {children}
-      </Tree>
+      <ScrollArea fade scrollbar={false}>
+        <Tree aria-labelledby={id} className={s.tree()} onAction={onAction} expandedKeys={open} onExpandedChange={setOpen} {...props}>
+          {children}
+        </Tree>
+      </ScrollArea>
     </div>
   );
 }

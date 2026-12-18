@@ -59,8 +59,9 @@ export const canvasSidebarStyles = tv({
       alert: { section: "max-h-64 border-warning bg-warning", scroll: "p-3" },
       // Takes the rest of the height. Its own content scrolls, like a list of comments.
       fill: { section: "min-h-0 flex-1" },
-      // A list that takes the rest of the height, and scrolls with no scrollbar; its edges fade.
-      "fill-list": { section: "min-h-0 flex-1", scroll: "px-1 py-2.5" },
+      // A list that takes the rest of the height, spaced like list. Its own rows scroll, under a
+      // label row that stays put, like Layers'.
+      "fill-list": { section: "min-h-0 flex-1 px-1 pt-2.5 pb-1" },
     },
   },
   defaultVariants: { side: "left", kind: "block" },
@@ -72,7 +73,7 @@ function Section({ kind, label, children }: { kind: Kind; label?: string; childr
   const s = canvasSidebarStyles({ kind });
   return (
     <section aria-label={label} className={s.section()}>
-      {kind === "alert" || kind === "fill-list" ? (
+      {kind === "alert" ? (
         <ScrollArea fade scrollbar={false} className="flex-1" contentClassName={s.scroll()}>
           {children}
         </ScrollArea>

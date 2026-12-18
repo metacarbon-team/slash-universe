@@ -103,7 +103,7 @@ entries:
           - term: pages
             definition: "Slot, left. A PageList, 4px in from the sides and 10px top and bottom, so its 8px rows line up with the header."
           - term: layers
-            definition: "Slot, left. Layers, spaced like pages. Takes the rest of the height and scrolls, with no scrollbar and faded edges."
+            definition: "Slot, left. Layers, spaced like pages. Takes the rest of the height; its label row stays and its tree scrolls, with no scrollbar and faded edges."
           - term: review
             definition: "Slot, right. A CanvasSidebarTitle, then a PropertyList, in 12px."
           - term: comments
