@@ -28,17 +28,19 @@ export function themeNames(systemDir) {
   return existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".tokens.json")).map((f) => f.replace(".tokens.json", "")).sort() : [];
 }
 
-/** A theme's overrides, resolved against the base tokens. Throws on a token the base doesn't have. */
+/** A theme's overrides, resolved against the base tokens and the theme's own. Throws on a token the base doesn't have. */
 export function loadTheme(systemDir, name, tokens) {
   const file = join(systemDir, "manifest", "tokens", "themes", `${name}.tokens.json`);
   const theme = new Map();
   readInto(theme, systemDir, file, { palette: false });
+  // References resolve to the theme's own value where it overrides one, like a dark ring.
+  const scope = new Map([...tokens, ...theme]);
   for (const token of theme.values()) {
     const base = tokens.get(token.id);
     if (!base) throw new Error(`Theme ${name} overrides ${token.id}, which isn't a base token`);
     token.type ??= base.type;
     if (token.type !== base.type) throw new Error(`Theme ${name}: ${token.id} is ${token.type}, base is ${base.type}`);
-    finish(token, tokens);
+    finish(token, scope);
   }
   return theme;
 }
@@ -351,7 +353,7 @@ function typographyCss(tokens) {
  */
 function themeValue(token, tokens, cssVar) {
   if (token.type === "color" && token.aliasOf && tokens.get(token.aliasOf)?.palette) return `var(${paletteVar(token.aliasOf)})`;
-  if (token.type === "shadow" && !isRef(token.raw)) return shadowThemeValue(token, tokens, cssVar?.endsWith("-top"));
+  if (token.type === "shadow" && !isRef(token.raw)) return shadowThemeValue(token, tokens, token.path[0] === "material" && cssVar === `--material-${token.path.slice(1).join("-")}-top`);
   return cssValue(token);
 }
 

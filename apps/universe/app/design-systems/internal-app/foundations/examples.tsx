@@ -380,7 +380,7 @@ function MotionExamples() {
 // ---- Materials --------------------------------------------------------------------------
 
 // Literal class names, so Tailwind sees them in source. One radius for all four: a base
-// material sets the edge and lift, not the corners, so only the shadow changes between them.
+// material sets the edge and lift, not the corners, so only the bevel and shadow change between them.
 const BASE_MATERIALS = [
   { name: "flat", className: "rounded-md material-flat" },
   { name: "small", className: "rounded-md material-small" },

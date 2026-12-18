@@ -38,7 +38,8 @@ export const tableOfContentsLinesStyles = tv({
     root: "group/toc relative",
     rail: "flex flex-col items-end px-1 py-2",
     railLink: [
-      "flex h-2.5 items-center rounded-xs outline-none",
+      // The hit area reaches 16px left of the line, so the narrow rail is easier to point at.
+      "relative flex h-2.5 items-center rounded-xs outline-none before:absolute before:inset-y-0 before:-right-1 before:-left-4 before:content-['']",
       "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus",
     ],
     line: "h-0 w-3 shrink-0 rounded-full border-t-2 border-secondary transition-[width,border-color]",
@@ -51,6 +52,8 @@ export const tableOfContentsLinesStyles = tv({
       "flex h-7 shrink-0 items-center gap-4 rounded-sm pr-2 pl-2.5 text-label-13 text-secondary outline-none",
       "hover:bg-muted hover:text-primary",
       "aria-[current=location]:bg-muted aria-[current=location]:text-label-13-medium aria-[current=location]:text-primary",
+      // The card covers the lines, so the row of the line with focus shows the focus ring.
+      "data-[focused]:outline-2 data-[focused]:-outline-offset-2 data-[focused]:outline-focus",
     ],
     label: "min-w-0 flex-1 truncate",
     lineSlot: "flex w-5 shrink-0 justify-end",
@@ -88,6 +91,7 @@ export function TableOfContents({ items, scope, title = "On this page", appearan
   const s = tableOfContentsStyles();
   const [found, setFound] = useState<TableOfContentsItem[]>([]);
   const [current, setCurrent] = useState<string | null>(null);
+  const [focused, setFocused] = useState<string | null>(null);
   const shown = items ?? found;
 
   // Read the sections from the page, and again when they change, like examples that load late.
@@ -154,6 +158,8 @@ export function TableOfContents({ items, scope, title = "On this page", appearan
                 aria-current={current === item.id ? "location" : undefined}
                 className={l.railLink()}
                 onClick={() => setCurrent(item.id)}
+                onFocus={(e) => setFocused(e.currentTarget.matches(":focus-visible") ? item.id : null)}
+                onBlur={() => setFocused(null)}
               >
                 <Line current={current === item.id} className={l.line()} />
               </a>
@@ -167,6 +173,7 @@ export function TableOfContents({ items, scope, title = "On this page", appearan
               href={`#${item.id}`}
               tabIndex={-1}
               aria-current={current === item.id ? "location" : undefined}
+              data-focused={focused === item.id || undefined}
               className={l.row()}
               onClick={() => setCurrent(item.id)}
             >

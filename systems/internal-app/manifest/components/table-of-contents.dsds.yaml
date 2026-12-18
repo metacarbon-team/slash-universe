@@ -42,7 +42,7 @@ entries:
         traitType: state
         id: current
         name: Current section
-        description: The section whose top has passed a third of the way down the view, or the last one at the bottom of the page. Its link is primary, with a primary line on the rail.
+        description: The section whose top has passed a third of the way down the view, or the last one at the bottom of the page. In a list, its link is primary, with a primary line on the rail. As lines, its line is longer and primary, and its row in the card is filled.
     sections:
       - kind: definitions
         context: anatomy
@@ -50,7 +50,7 @@ entries:
         title: Anatomy
         items:
           - term: title
-            definition: On this page, unless set. `text-label-12`, `text-tertiary`, 8px over the list.
+            definition: On this page, unless set. `text-label-12`, `text-tertiary`, 8px over the list. With lines it isn't shown; it names the navigation for screen readers.
           - term: rail
             definition: A `divider-secondary` line down the list's left edge.
           - term: link

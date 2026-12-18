@@ -69,7 +69,7 @@
         "names": [
           "Materials"
         ],
-        "text": "New flat material, today's small without change; small, medium and large add a dark bevel along the bottom edge, and base materials no longer pair with a radius."
+        "text": "New flat material, today's small without change; small, medium and large add a dark bevel along the bottom edge. The Materials page shows the base materials on one shared radius; pick a radius by the surface, not the material."
       },
       {
         "bump": "major",
@@ -93,6 +93,13 @@
           "Sidebar"
         ],
         "text": "The account box's avatar is square, to match the box."
+      },
+      {
+        "bump": "patch",
+        "names": [
+          "Materials"
+        ],
+        "text": "The token list shows each material's dark value with the dark theme's ring."
       },
       {
         "bump": "minor",
