@@ -179,7 +179,7 @@ export function AccountBox({ name, detail, src, status, summary, children, class
           className,
         )}
       >
-        <Avatar name={name} src={src} size="sm" />
+        <Avatar name={name} src={src} size="sm" shape="square" />
         <span className="min-w-0 flex-1 truncate text-label-14-medium text-primary">{name}</span>
         {status ? (
           <span className="flex shrink-0 items-center gap-1.5 text-label-12-medium text-secondary">
@@ -192,7 +192,7 @@ export function AccountBox({ name, detail, src, status, summary, children, class
       </MenuTrigger>
       <MenuPopup side="top" className="w-popover">
         <div className="flex items-center gap-2.5 px-2 py-1.5">
-          <Avatar name={name} src={src} size="md" />
+          <Avatar name={name} src={src} size="md" shape="square" />
           <div className="flex min-w-0 flex-col">
             <span className="truncate text-label-14-medium text-primary">{name}</span>
             {detail ? <span className="truncate text-label-12 text-tertiary">{detail}</span> : null}

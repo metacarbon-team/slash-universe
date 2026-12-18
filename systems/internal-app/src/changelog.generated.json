@@ -16,6 +16,13 @@
           "Layers"
         ],
         "text": "Tagged canvas, and listed in a Canvas section of their own."
+      },
+      {
+        "bump": "patch",
+        "names": [
+          "Sidebar"
+        ],
+        "text": "The account box's avatar is square, to match the box."
       }
     ]
   },
