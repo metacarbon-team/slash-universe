@@ -5411,7 +5411,7 @@ function CanvasSidebarSpecimen() {
       <Playground
         id="example-board"
         title="Board"
-        description="One panel down each side, the full height of the board, cut into sections. Left: what the canvas is and what's on it. Right: where the work stands and what people say."
+        description="One panel down each side, the full height of the board, cut into sections. Left: what the canvas is and what's on it, and who's signed in at the foot. Right: where the work stands and what people say."
         code={[
           `<CanvasSidebar`,
           `  side="left"`,
@@ -5419,12 +5419,13 @@ function CanvasSidebarSpecimen() {
           `  header={<CanvasHeader … />}`,
           `  pages={<PageList …>…</PageList>}`,
           `  layers={<Layers foldable={parents}>…</Layers>}`,
+          `  account={<AccountBox name="Maya Chen" status={{ label: "MCP", on: true }}>…</AccountBox>}`,
           `/>`,
           `<CanvasSidebar side="right" resizable review={…} comments={…} />`,
         ].join("\n")}
       >
         <PanelBoard>
-          <CanvasSidebar side="left" resizable header={<PanelHeader />} pages={<PanelPages />} layers={<PanelLayers />} />
+          <CanvasSidebar side="left" resizable header={<PanelHeader />} pages={<PanelPages />} layers={<PanelLayers />} account={<ShellAccountBox />} />
           <CanvasSidebar side="right" resizable review={<PanelReview />} comments={<PanelComments />} />
         </PanelBoard>
       </Playground>

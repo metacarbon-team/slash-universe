@@ -8,6 +8,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import type { CanvasVersion } from "@/db/schema";
 import type { Comment } from "@/db/schema";
+import { AccountMenu } from "@/components/account-menu";
 import { InlineScript } from "@/components/inline-script";
 import { requireUser, type Viewer } from "@/lib/auth";
 import { getCanvas, type CanvasWithVersions } from "@/lib/canvases";
@@ -42,12 +43,15 @@ export default async function CanvasPage({ params, searchParams }: PageProps<"/a
 
   const version = pick ? await getVersion(canvasId, pick.number) : await getDraft(canvasId);
   const canEdit = hasRole(viewer.role, "builder") && !canvas.archivedAt;
-  const [shown, { threads, me }, assignable, assigneePeople] = await Promise.all([
+  const [shown, { threads, me }, assignable, assigneePeople, viewerPeople] = await Promise.all([
     version ? (version.status === "draft" ? draftShown(version) : publishedShown(version)) : null,
     threadViews(canvas, version, viewer),
     canEdit ? listAssignable() : [],
     canvas.assigneeId ? getPeople([canvas.assigneeId]) : new Map<string, Person>(),
+    // The cached lookup, not getPerson: the page refreshes every few seconds.
+    getPeople([viewer.userId]),
   ]);
+  const person = viewerPeople.get(viewer.userId);
   const assignee = canvas.assigneeId ? assigneePeople.get(canvas.assigneeId) : null;
   const focus = typeof thread === "string" && z.uuid().safeParse(thread).success ? thread : null;
 
@@ -87,7 +91,7 @@ export default async function CanvasPage({ params, searchParams }: PageProps<"/a
       {/* The canvas follows the theme picked in the design system space, panels included. */}
       <InlineScript html={applySavedTheme} />
       <FollowSavedTheme />
-      <CanvasView data={data} />
+      <CanvasView data={data} account={<AccountMenu person={person ?? { name: "Signed in", email: null, imageUrl: null }} role={viewer.role} />} />
     </>
   );
 }

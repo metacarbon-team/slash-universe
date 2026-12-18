@@ -182,7 +182,8 @@ const nodeTypes: NodeTypes = {
 };
 const edgeTypes: EdgeTypes = { connector: ConnectorEdgeView };
 
-export function CanvasView({ data }: { data: CanvasData }) {
+/** `account` is the account box, made on the server: it goes at the foot of the left sidebar. */
+export function CanvasView({ data, account }: { data: CanvasData; account: ReactNode }) {
   const router = useRouter();
 
   // Claude writes while people watch: pick up its changes and new versions.
@@ -200,11 +201,11 @@ export function CanvasView({ data }: { data: CanvasData }) {
         <div className="relative h-dvh overflow-hidden bg-secondary text-primary">
           {shown ? (
             // A version's frames, awake frame and players start fresh when the picker changes it.
-            <Canvas key={`${shown.status}:${shown.number}`} data={data} shown={shown} />
+            <Canvas key={`${shown.status}:${shown.number}`} data={data} shown={shown} account={account} />
           ) : (
             <>
               <Empty />
-              <CanvasSidebar side="left" resizable header={<Summary data={data} shown={null} />} />
+              <CanvasSidebar side="left" resizable header={<Summary data={data} shown={null} />} account={account} />
               <CanvasSidebar side="right" resizable aria-label="Review" review={<Review data={data} />} />
             </>
           )}
@@ -226,7 +227,7 @@ function Empty() {
   );
 }
 
-function Canvas({ data, shown }: { data: CanvasData; shown: ShownVersion }) {
+function Canvas({ data, shown, account }: { data: CanvasData; shown: ShownVersion; account: ReactNode }) {
   const isDraft = shown.status === "draft";
   const { source, problem: loadProblem } = useFrameSource(data.id, isDraft ? null : shown.number, shown.files.length ? shown.revision : null);
   // Reviewers and archived canvases send no reports; the server refuses them too. The page still
@@ -276,6 +277,7 @@ function Canvas({ data, shown }: { data: CanvasData; shown: ShownVersion }) {
         side="left"
         resizable
         header={<Summary data={data} shown={shown} />}
+        account={account}
         alerts={
           notice || problems.length || Object.keys(shown.missingImports).length ? (
             <>

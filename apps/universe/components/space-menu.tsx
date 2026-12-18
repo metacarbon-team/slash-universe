@@ -11,7 +11,7 @@ export type SpaceId = "app-design" | "design-systems" | "brand-kit";
 
 const HOME: Record<SpaceId, string> = {
   "app-design": "/app-design",
-  "design-systems": "/design-systems/internal-app",
+  "design-systems": "/design-systems/slash-app",
   "brand-kit": "/brand-kit",
 };
 
