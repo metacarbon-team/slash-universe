@@ -200,19 +200,26 @@ type Group = { key: Key; index: number; label: ReactNode };
  */
 class GroupStore {
   list: Group[] = [];
-  stuck: Key | null = null;
+  /** The group rows drawn over the rows instead: the stuck one, and the next one as it slides over. */
+  hidden: [Key | null, Key | null] = [null, null];
   private listeners = new Set<() => void>();
+  private listListeners = new Set<() => void>();
   subscribe = (listener: () => void) => {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
   };
+  subscribeList = (listener: () => void) => {
+    this.listListeners.add(listener);
+    return () => this.listListeners.delete(listener);
+  };
+  isHidden = (key: Key) => this.hidden[0] === key || this.hidden[1] === key;
   setList(list: Group[]) {
     this.list = list;
-    for (const l of this.listeners) l();
+    for (const l of this.listListeners) l();
   }
-  setStuck(key: Key | null) {
-    if (key === this.stuck) return;
-    this.stuck = key;
+  setHidden(stuck: Key | null, next: Key | null) {
+    if (stuck === this.hidden[0] && next === this.hidden[1]) return;
+    this.hidden = [stuck, next];
     for (const l of this.listeners) l();
   }
 }
@@ -620,7 +627,7 @@ export type TableGroupRowProps = {
  */
 function GroupRow({ id, children, textValue, className }: TableGroupRowProps) {
   const { lines, columns, checkboxes, virtualized, groups } = useContext(TableContext);
-  const stuck = useSyncExternalStore(groups.subscribe, () => groups.stuck === id, () => false);
+  const stuck = useSyncExternalStore(groups.subscribe, () => groups.isHidden(id), () => false);
   return (
     <AriaRow
       id={id}
@@ -644,13 +651,16 @@ function GroupRow({ id, children, textValue, className }: TableGroupRowProps) {
 }
 
 /**
- * The group row whose rows are under the header, stuck there over them until the next group row
- * pushes it up. Drawn apart from React Aria's rows and moved on every scroll, so it never lags.
+ * The group row whose rows are under the header, stuck there over them. The next one slides over it
+ * and covers it, and the stuck one goes under it, hidden from the incoming badge's top edge down.
+ * Both are drawn apart from React Aria's rows and moved on every scroll, so they never lag, and the
+ * group rows they stand for hide their own badges meanwhile.
  */
 function StuckGroup({ scroller, groups, rowHeight }: { scroller: HTMLElement | null; groups: GroupStore; rowHeight: number }) {
-  const inner = useRef<HTMLDivElement>(null);
-  const [label, setLabel] = useState<ReactNode>(null);
-  const current = useRef<Key | null>(null);
+  const stuckLayer = useRef<HTMLDivElement>(null);
+  const nextLayer = useRef<HTMLDivElement>(null);
+  const [labels, setLabels] = useState<{ stuck: Group | null; next: Group | null }>({ stuck: null, next: null });
+  const shown = useRef<{ stuck: Key | null; next: Key | null }>({ stuck: null, next: null });
   const place = useRef<() => void>(() => {});
   useLayoutEffect(() => {
     if (!scroller) return;
@@ -668,41 +678,59 @@ function StuckGroup({ scroller, groups, rowHeight }: { scroller: HTMLElement | n
           low = mid + 1;
         } else high = mid - 1;
       }
-      const group = at >= 0 ? list[at] : null;
-      if (group?.key !== current.current) {
-        current.current = group?.key ?? null;
-        setLabel(group ? group.label : null);
-        groups.setStuck(group?.key ?? null);
+      const stuck = at >= 0 ? list[at] : null;
+      // The next one, while its row is inside the stuck one's: from then on it's drawn here.
+      const following = list[at + 1];
+      const nextY = following ? following.index * rowHeight - top : Infinity;
+      const next = stuck && following && nextY < rowHeight ? following : null;
+      if ((stuck?.key ?? null) !== shown.current.stuck || (next?.key ?? null) !== shown.current.next) {
+        shown.current = { stuck: stuck?.key ?? null, next: next?.key ?? null };
+        setLabels({ stuck, next });
+        groups.setHidden(shown.current.stuck, shown.current.next);
       }
-      if (group && inner.current) {
-        const next = list[at + 1];
-        const pushed = next ? Math.min(0, next.index * rowHeight - rowHeight - top) : 0;
-        inner.current.style.transform = `translate(${-scroller.scrollLeft}px, ${pushed}px)`;
+      const x = -scroller.scrollLeft;
+      if (stuckLayer.current) {
+        stuckLayer.current.style.transform = `translateX(${x}px)`;
+        // Hidden from the incoming badge's top edge down, as if under it.
+        const covered = next ? Math.max(0, rowHeight - nextY - BADGE_TOP(rowHeight)) : 0;
+        stuckLayer.current.style.clipPath = covered ? `inset(0 0 ${covered}px 0)` : "";
       }
+      if (nextLayer.current && next) nextLayer.current.style.transform = `translate(${x}px, ${nextY}px)`;
     };
     place.current = update;
     update();
     scroller.addEventListener("scroll", update, { passive: true });
-    const off = groups.subscribe(update);
+    const off = groups.subscribeList(update);
     return () => {
       scroller.removeEventListener("scroll", update);
       off();
-      groups.setStuck(null);
+      groups.setHidden(null, null);
     };
   }, [scroller, groups, rowHeight]);
-  // Once a new group's badge is drawn, put it where the scroll has it.
-  useLayoutEffect(() => place.current(), [label]);
-  if (label === null) return null;
+  // Once a new badge is drawn, put it where the scroll has it.
+  useLayoutEffect(() => place.current(), [labels]);
+  if (!labels.stuck) return null;
+  const layer = "absolute inset-x-0 top-0 flex items-center px-6";
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-x-0 z-10 overflow-hidden" style={{ top: HEADER_HEIGHT, height: rowHeight }}>
-      <div ref={inner} className="flex h-full items-center px-6">
+    <div aria-hidden className="pointer-events-none absolute inset-x-0 z-10 overflow-hidden" style={{ top: HEADER_HEIGHT, height: rowHeight * 2 }}>
+      <div ref={stuckLayer} className={layer} style={{ height: rowHeight }}>
         <Badge size="sm" type="filled" color="neutral">
-          {label}
+          {labels.stuck.label}
         </Badge>
       </div>
+      {labels.next ? (
+        <div ref={nextLayer} className={layer} style={{ height: rowHeight }}>
+          <Badge size="sm" type="filled" color="neutral">
+            {labels.next.label}
+          </Badge>
+        </div>
+      ) : null}
     </div>
   );
 }
+
+/** Where a small badge's top sits in a row: centred, 24px tall. */
+const BADGE_TOP = (rowHeight: number) => rowHeight / 2 - 12;
 
 /** A row's box, before its first cell. A press on it picks the row without opening it. */
 function SelectCell() {
