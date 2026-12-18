@@ -8,6 +8,13 @@
       {
         "bump": "patch",
         "names": [
+          "Dialog"
+        ],
+        "text": "The body no longer cuts off the focus ring of a field at its top."
+      },
+      {
+        "bump": "patch",
+        "names": [
           "Canvas frame",
           "Comments",
           "Canvas toolbar",
