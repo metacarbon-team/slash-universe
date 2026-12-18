@@ -228,7 +228,7 @@ function FrameSlot({ id, awake, selected, first, onWake, overlay, size, children
       overlay={overlay}
       // Awake, it takes the pointer and the wheel: the board doesn't pan or zoom under it. While the
       // board pans, with the hand tool or Space, a drag goes through it to the board.
-      className={cn(awake && (panning ? "[&_iframe]:pointer-events-none" : "nodrag nopan nowheel"))}
+      className={cn("board-frame-ring", awake && (panning ? "[&_iframe]:pointer-events-none" : "nodrag nopan nowheel"))}
     >
       {children}
     </CanvasFrameScreen>
