@@ -82,7 +82,8 @@ display      Avatar (round person or square tile; default · outlined; tone neut
              Separator (horizontal · vertical; secondary between groups · primary between sections; spaced
              by the layout's gap, not margins)
              ScrollArea (a box that scrolls; give it a height through className; vertical · horizontal ·
-             both; fade for the edges; scrollbar={false} for none, in quiet panels; contentClassName lays
+             both; fade for the edges; scrollbar={false} for none, in quiet panels, always with fade; focusable={false}
+             when the content keeps its own focus, like a tree; contentClassName lays
              out the content)
              Kbd (a key or a shortcut; meta, shift, alt, ctrl as props, shown in the Mac's order; sm md;
              a menu's or a tooltip's shortcut stays plain text)

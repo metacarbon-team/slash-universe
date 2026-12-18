@@ -3207,9 +3207,9 @@ const RENDER_LOG = [
   "12:04:14  publish draft             blocked  fix the render error first",
 ];
 
-function CanvasList({ fade, scrollbar }: { fade?: boolean; scrollbar?: boolean }) {
+function CanvasList({ fade, scrollbar, focusable }: { fade?: boolean; scrollbar?: boolean; focusable?: boolean }) {
   return (
-    <ScrollArea fade={fade} scrollbar={scrollbar} className="h-56 w-full rounded-md bg-primary material-small" contentClassName="flex flex-col p-1">
+    <ScrollArea fade={fade} scrollbar={scrollbar} focusable={focusable} className="h-56 w-full rounded-md bg-primary material-small" contentClassName="flex flex-col p-1">
       {CANVAS_NAMES.map((name) => (
         <button key={name} type="button" className="flex items-center gap-2 rounded-sm px-2 py-1.5 text-left text-label-14 text-primary transition hover:bg-muted">
           <Browser className="size-icon-md shrink-0 text-secondary" />
@@ -3243,11 +3243,11 @@ function ScrollAreaSpecimen() {
       <Playground
         id="example-quiet"
         title="No scrollbar"
-        description="For a quiet panel, like a canvas sidebar's layers: it scrolls the same, with no bar at all, and the faded edges say there's more."
-        code={[`<ScrollArea fade scrollbar={false} className="h-56" contentClassName="flex flex-col p-1">`, `  …`, `</ScrollArea>`].join("\n")}
+        description="For a quiet panel, like a canvas sidebar's layers: it scrolls the same, with no bar at all, and the faded edges say there's more. Here focusable is off too: Tab goes straight to the first row, and the box scrolls to the focused one."
+        code={[`<ScrollArea fade scrollbar={false} focusable={false} className="h-56" contentClassName="flex flex-col p-1">`, `  …`, `</ScrollArea>`].join("\n")}
       >
-        <Playground.Item caption="fade · no scrollbar" className={FILL}>
-          <CanvasList fade scrollbar={false} />
+        <Playground.Item caption="fade · no scrollbar · not focusable" className={FILL}>
+          <CanvasList fade scrollbar={false} focusable={false} />
         </Playground.Item>
       </Playground>
       <Playground
