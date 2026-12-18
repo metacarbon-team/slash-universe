@@ -24,6 +24,11 @@ type Canvas = {
   resizable?: boolean;
   /** Below 1, for a whole screen: drawn at 1/scale the canvas's width, then zoomed out to fit. */
   scale?: number;
+  /**
+   * The footer's code, instead of the items' JSX: for a canvas with hundreds of rows, whose JSX
+   * would be thousands of lines the page draws, open or not.
+   */
+  code?: string;
 };
 
 // ---- Examples ------------------------------------------------------------------------------
@@ -941,6 +946,28 @@ const TABLE: Canvas[] = [
     description: "virtualized: 2,000 transactions in a fixed height. Only the rows in view are drawn, so it opens, picks and sorts as fast as 25 rows. Give every column a width, since rows come and go as you scroll. Scroll it, and pick a few.",
     layout: "fill",
     items: [{ tree: virtualTable() }],
+    code: `<div className="flex h-[480px] flex-col">
+  <Table.Root aria-label="Transactions" lines="single" virtualized selectionMode="multiple">
+    <Table.Header>
+      <Table.HeaderCell width={240} pin="start">Merchant</Table.HeaderCell>
+      <Table.HeaderCell width={160}>Category</Table.HeaderCell>
+      <Table.HeaderCell minWidth={200}>Card</Table.HeaderCell>
+      <Table.HeaderCell width={120}>Date</Table.HeaderCell>
+      <Table.HeaderCell width={140} align="end">Amount</Table.HeaderCell>
+    </Table.Header>
+    <Table.Body items={transactions}>
+      {(t) => (
+        <Table.Row id={t.id} onClick={() => open(t)} textValue={t.merchant}>
+          <Table.Cell>{t.merchant}</Table.Cell>
+          <Table.Cell>{t.category}</Table.Cell>
+          <Table.Cell entity={{ type: "card" }} last4={t.last4}>{t.card}</Table.Cell>
+          <Table.Cell>{t.date}</Table.Cell>
+          <Table.Cell align="end" numeric>{t.amount}</Table.Cell>
+        </Table.Row>
+      )}
+    </Table.Body>
+  </Table.Root>
+</div>`,
   },
   {
     id: "group-rows",
@@ -948,6 +975,28 @@ const TABLE: Canvas[] = [
     description: "Table.GroupRow over each day's transactions: a neutral badge across every column, never picked or opened. Scroll it: the day in view sticks under the header, over its rows, until the next day pushes it up.",
     layout: "fill",
     items: [{ tree: groupedTable() }],
+    code: `<div className="flex h-[480px] flex-col">
+  <Table.Root aria-label="Transactions" virtualized>
+    <Table.Header>
+      <Table.HeaderCell minWidth={280}>Transaction</Table.HeaderCell>
+      <Table.HeaderCell width={200}>Category</Table.HeaderCell>
+      <Table.HeaderCell width={160} align="end">Amount</Table.HeaderCell>
+    </Table.Header>
+    <Table.Body items={daysAndTransactions}>
+      {(item) =>
+        item.kind === "day" ? (
+          <Table.GroupRow id={item.id}>{item.label}</Table.GroupRow>
+        ) : (
+          <Table.Row id={item.id} onClick={() => open(item)} textValue={item.merchant}>
+            <Table.Cell icon={Storefront} subtitle="Card transaction">{item.merchant}</Table.Cell>
+            <Table.Cell>{item.category}</Table.Cell>
+            <Table.Cell align="end" numeric>{item.amount}</Table.Cell>
+          </Table.Row>
+        )
+      }
+    </Table.Body>
+  </Table.Root>
+</div>`,
   },
   {
     id: "row-actions",
@@ -4316,7 +4365,7 @@ export function SlashExamples({ id, version }: { id: string; version: string }) 
   return (
     <div className="flex flex-col gap-6">
       {canvases.map((c) => (
-        <Playground key={c.id} id={`example-${c.id}`} title={c.title} description={c.description} resizable={c.resizable} code={itemsJsx(c.items)}>
+        <Playground key={c.id} id={`example-${c.id}`} title={c.title} description={c.description} resizable={c.resizable} code={c.code ?? itemsJsx(c.items)}>
           {c.scale ? (
             // Drawn at 1/scale the canvas's width, then zoomed out, so a whole screen fits; zoom, unlike a transform, shrinks its height too.
             <div style={{ width: `${100 / c.scale}%`, zoom: c.scale }}>
