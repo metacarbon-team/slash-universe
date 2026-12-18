@@ -29,6 +29,13 @@
         "names": [
           "Sidebar"
         ],
+        "text": "The account box's status is for any MCP client, not only Claude: MCP status, Connect MCP."
+      },
+      {
+        "bump": "patch",
+        "names": [
+          "Sidebar"
+        ],
         "text": "The account box's avatar is square, to match the box."
       }
     ]

@@ -1,14 +1,16 @@
 "use client";
 
-// Connect Claude: three ways to reach the MCP endpoint. As a connector in the
-// Claude app, which then follows you to claude.ai, the desktop app and Claude
-// Code sessions on your Claude plan; as a prompt Claude Code runs for you; or
-// as the two commands, by hand. Claude has no link a web page can use to add a
-// server in one click, so each one ends with signing in to Clerk.
+// Connect MCP: ways to reach the MCP endpoint. For Claude, as a connector in
+// the Claude app, which then follows you to claude.ai, the desktop app and
+// Claude Code sessions on your Claude plan; as a prompt Claude Code runs for
+// you; or as the two commands, by hand. Any other client that takes a remote
+// server with OAuth sign-in (Codex, Cursor, Gemini CLI, …) gets the URL. No
+// client has a link a web page can use to add a server in one click, so each
+// way ends with signing in to Clerk.
 //
-// It opens from the account menu in every space's sidebar (ConnectClaudeDialog,
-// opened by the menu item) and from the empty canvases list (ConnectClaude,
-// with its own button).
+// It opens from the account menu in every space's sidebar (ConnectMcpDialog,
+// opened by the menu item) and from the empty canvases list (ConnectMcp, with
+// its own button).
 
 import { ArrowSquareOut, Sparkle } from "@phosphor-icons/react";
 import {
@@ -30,33 +32,33 @@ import type { ReactNode } from "react";
 
 const CONNECTORS_URL = "https://claude.ai/customize/connectors";
 
-type ConnectClaudeProps = {
+type ConnectMcpProps = {
   /** This deployment's MCP endpoint, as the person reached the page. */
   mcpUrl: string;
-  /** Builders and up: Claude can create and change canvases, not only read them. */
+  /** Builders and up: the client can create and change canvases, not only read them. */
   canCreate: boolean;
 };
 
 /** A button that opens the dialog, for the empty canvases list. */
-export function ConnectClaude({ variant = "default", ...props }: ConnectClaudeProps & { variant?: "default" | "cta" }) {
+export function ConnectMcp({ variant = "default", ...props }: ConnectMcpProps & { variant?: "default" | "cta" }) {
   return (
     <Dialog>
-      <DialogTrigger render={<Button variant={variant} icon={<Sparkle />}>Connect Claude</Button>} />
-      <ConnectClaudePopup {...props} />
+      <DialogTrigger render={<Button variant={variant} icon={<Sparkle />}>Connect MCP</Button>} />
+      <ConnectMcpPopup {...props} />
     </Dialog>
   );
 }
 
 /** The dialog alone, opened from elsewhere, like the account menu. */
-export function ConnectClaudeDialog({ open, onOpenChange, ...props }: ConnectClaudeProps & { open: boolean; onOpenChange: (open: boolean) => void }) {
+export function ConnectMcpDialog({ open, onOpenChange, ...props }: ConnectMcpProps & { open: boolean; onOpenChange: (open: boolean) => void }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <ConnectClaudePopup {...props} />
+      <ConnectMcpPopup {...props} />
     </Dialog>
   );
 }
 
-function ConnectClaudePopup({ mcpUrl, canCreate }: ConnectClaudeProps) {
+function ConnectMcpPopup({ mcpUrl, canCreate }: ConnectMcpProps) {
   const add = `claude mcp add --transport http --scope user slash-universe ${mcpUrl}`;
   const login = "claude mcp login slash-universe";
   const prompt = [
@@ -70,8 +72,8 @@ function ConnectClaudePopup({ mcpUrl, canCreate }: ConnectClaudeProps) {
 
   return (
     <DialogPopup
-        title="Connect Claude"
-        description={`Your Claude signs in as you. ${canCreate ? "It can list, read, create and archive canvases, build their drafts and publish them as versions for review." : "As a Reviewer, it can list and read canvases."}`}
+        title="Connect MCP"
+        description={`Your AI client signs in as you. ${canCreate ? "It can list, read, create and archive canvases, build their drafts and publish them as versions for review." : "As a Reviewer, it can list and read canvases."}`}
       >
         <DialogBody>
           <Tabs defaultValue="app">
@@ -79,6 +81,7 @@ function ConnectClaudePopup({ mcpUrl, canCreate }: ConnectClaudeProps) {
               <Tab value="app">Claude app</Tab>
               <Tab value="prompt">Ask Claude</Tab>
               <Tab value="code">Claude Code</Tab>
+              <Tab value="other">Other clients</Tab>
             </TabList>
 
             <TabPanel value="app" className="flex flex-col gap-3 pt-4">
@@ -109,6 +112,17 @@ function ConnectClaudePopup({ mcpUrl, canCreate }: ConnectClaudeProps) {
               <p className="text-body-13 text-secondary">Run these in a terminal. The second opens your browser to sign in.</p>
               <CodeBlock code={`${add}\n${login}`} language="shell" title="Terminal" />
               <p className="text-body-13 text-secondary">Then start Claude Code in any folder: slash-universe is there.</p>
+            </TabPanel>
+
+            <TabPanel value="other" className="flex flex-col gap-3 pt-4">
+              <p className="text-body-13 text-secondary">
+                Any client that takes a remote MCP server with OAuth sign-in works, like Codex, Cursor or Gemini CLI.
+              </p>
+              <Step n={1}>
+                Add a remote server, over HTTP, named slash-universe, with this URL.
+                <CodeBlock code={mcpUrl} language="text" className="mt-2" />
+              </Step>
+              <Step n={2}>When the client asks you to sign in, sign in with your Slash Universe account.</Step>
             </TabPanel>
           </Tabs>
         </DialogBody>

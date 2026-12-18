@@ -7129,7 +7129,7 @@ function ShellAccountBox() {
     <AccountBox
       name="Maya Chen"
       detail="maya@slash.com · via Google"
-      status={{ label: "Claude", on: true }}
+      status={{ label: "MCP", on: true }}
       summary={
         <dl className="grid grid-cols-[64px_1fr] gap-y-1 text-label-13">
           <dt className="text-tertiary">Role</dt>
@@ -7139,8 +7139,8 @@ function ShellAccountBox() {
         </dl>
       }
     >
-      <MenuItem icon={<Sparkle />} meta="2 sessions">
-        Connect Claude
+      <MenuItem icon={<Sparkle />} meta="Claude Code · now">
+        Connect MCP
       </MenuItem>
       <MenuItem icon={<GearSix />} meta="Settings">
         Members
@@ -7231,10 +7231,10 @@ const SIDEBAR_AREAS = [
   { name: "Bill pay", count: 1 },
 ];
 
-type SidebarOptions = { icons: boolean; counts: boolean; sectionLabel: boolean; search: boolean; headerButton: boolean; claudeStatus: boolean };
+type SidebarOptions = { icons: boolean; counts: boolean; sectionLabel: boolean; search: boolean; headerButton: boolean; mcpStatus: boolean };
 
 /** A space's whole sidebar, with switches for its options, like the playground's. */
-function SpaceSidebar({ icons, counts, sectionLabel, search, headerButton, claudeStatus, className }: SidebarOptions & { className?: string }) {
+function SpaceSidebar({ icons, counts, sectionLabel, search, headerButton, mcpStatus, className }: SidebarOptions & { className?: string }) {
   const [page, setPage] = useState("All canvases");
   const [query, setQuery] = useState("");
   const q = search ? query.trim().toLowerCase() : "";
@@ -7288,9 +7288,9 @@ function SpaceSidebar({ icons, counts, sectionLabel, search, headerButton, claud
         ) : undefined
       }
       footer={
-        <AccountBox name="Maya Chen" detail="maya@slash.com · via Google" status={claudeStatus ? { label: "Claude", on: true } : undefined}>
-          <MenuItem icon={<Sparkle />} meta="2 sessions">
-            Connect Claude
+        <AccountBox name="Maya Chen" detail="maya@slash.com · via Google" status={mcpStatus ? { label: "MCP", on: true } : undefined}>
+          <MenuItem icon={<Sparkle />} meta="Claude Code · now">
+            Connect MCP
           </MenuItem>
           <MenuItem icon={<GearSix />} meta="Settings">
             Members
@@ -7318,7 +7318,7 @@ function SidebarSpecimen() {
           `<Sidebar`,
           `  header={<SpaceSwitcher spaces={spaces} value={space} onValueChange={go} />}`,
           `  search={<Input size="sm" role="searchbox" icon={<MagnifyingGlass />} placeholder="Search" value={query} onChange={…} end={…clear} />}`,
-          `  footer={<AccountBox name="Maya Chen" status={{ label: "Claude", on: true }}>…</AccountBox>}`,
+          `  footer={<AccountBox name="Maya Chen" status={{ label: "MCP", on: true }}>…</AccountBox>}`,
           `>`,
           `  <NavSection>`,
           `    <NavItem render={<Link href="/canvases" />} icon={<ListBullets />} count={18} active>All canvases</NavItem>`,
@@ -7329,7 +7329,7 @@ function SidebarSpecimen() {
         ].join("\n")}
       >
         <Playground.Item caption="long nav">
-          <SpaceSidebar icons counts sectionLabel search headerButton={false} claudeStatus className="h-104" />
+          <SpaceSidebar icons counts sectionLabel search headerButton={false} mcpStatus className="h-104" />
         </Playground.Item>
       </Playground>
       <Playground
@@ -7399,7 +7399,7 @@ function SidebarSpecimen() {
           `<AccountBox`,
           `  name="Maya Chen"`,
           `  detail="maya@slash.com · via Google"`,
-          `  status={{ label: "Claude", on: true }}`,
+          `  status={{ label: "MCP", on: true }}`,
           `  summary={…}`,
           `>`,
           `  <MenuItem icon={<Sparkle />} meta="2 sessions">Connect Claude</MenuItem>`,
@@ -7423,7 +7423,7 @@ const SIDEBAR_CONTROLS = {
   sectionLabel: control.boolean({ default: true, label: "Section label" }),
   search: control.boolean({ default: true, label: "Search" }),
   headerButton: control.boolean({ default: false, label: "Header button" }),
-  claudeStatus: control.boolean({ default: true, label: "Claude status" }),
+  mcpStatus: control.boolean({ default: true, label: "MCP status" }),
 };
 
 function SidebarPlayground() {
@@ -7439,7 +7439,7 @@ function SidebarPlayground() {
             ? `  header={<><SpaceSwitcher spaces={spaces} /><IconButton icon={<MagnifyingGlass />} label="Search" /></>}`
             : `  header={<SpaceSwitcher spaces={spaces} />}`,
           ...(p.search ? [`  search={<Input size="sm" role="searchbox" icon={<MagnifyingGlass />} placeholder="Search" … />}`] : []),
-          `  footer={<AccountBox name="Maya Chen"${p.claudeStatus ? ` status={{ label: "Claude", on: true }}` : ""}>…</AccountBox>}`,
+          `  footer={<AccountBox name="Maya Chen"${p.mcpStatus ? ` status={{ label: "MCP", on: true }}` : ""}>…</AccountBox>}`,
           `>`,
           `  <NavSection>`,
           `    <NavItem href="/canvases"${p.icons ? ` icon={<ListBullets />}` : ""}${p.counts ? ` count={18}` : ""} active>All canvases</NavItem>`,

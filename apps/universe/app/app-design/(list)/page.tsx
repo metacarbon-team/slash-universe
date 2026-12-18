@@ -11,7 +11,7 @@ import { listCanvases } from "@/lib/canvases";
 import { listAssignable } from "@/lib/members";
 import { getPeople } from "@/lib/people";
 import { hasRole } from "@/lib/roles";
-import { ConnectClaude } from "@/components/connect-claude";
+import { ConnectMcp } from "@/components/connect-mcp";
 import { CanvasesView, type CanvasRow } from "./canvases-view";
 
 export const metadata: Metadata = { title: "All canvases · App design" };
@@ -72,11 +72,11 @@ export default async function CanvasesPage() {
           title="No canvases yet"
           description={
             canCreate
-              ? "Claude creates canvases over MCP. Connect Claude, then ask it to start a canvas for a piece of work."
+              ? "Your AI client creates canvases over MCP. Connect it, then ask it to start a canvas for a piece of work."
               : "Builders create canvases with Claude. Each one shows up here as soon as it starts."
           }
         >
-          {canCreate ? <ConnectClaude mcpUrl={url} canCreate variant="cta" /> : null}
+          {canCreate ? <ConnectMcp mcpUrl={url} canCreate variant="cta" /> : null}
         </EmptyState>
       }
     />

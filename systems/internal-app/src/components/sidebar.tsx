@@ -161,11 +161,11 @@ export type AccountBoxProps = {
   detail?: ReactNode;
   /** A photo, if there is one. */
   src?: string;
-  /** A short status on the box: whether Claude is connected. */
+  /** A short status on the box: whether an AI client is using MCP. */
   status?: { label: string; on: boolean };
   /** Facts under the name in the menu, like role and areas. */
   summary?: ReactNode;
-  /** MenuItems: Connect Claude, Members, Sign out. */
+  /** MenuItems: Connect MCP, Members, Sign out. */
   children: ReactNode;
   className?: string;
 };
