@@ -44,7 +44,8 @@ export {
   type CanvasFrameProps,
   type CanvasFrameScreenProps,
 } from "./components/canvas-frame";
-export { CanvasSidePanel, CanvasSidePanels, canvasSidePanelStyles, type CanvasSidePanelProps, type CanvasSidePanelsProps } from "./components/canvas-side-panel";
+export { CanvasHeader, CanvasHeaderBack, canvasHeaderStyles, type CanvasHeaderBackProps, type CanvasHeaderProps } from "./components/canvas-header";
+export { CanvasSidebar, CanvasSidebarTitle, canvasSidebarStyles, type CanvasSidebarProps, type CanvasSidebarTitleProps } from "./components/canvas-sidebar";
 export {
   CanvasToolbar,
   CanvasToolbarSeparator,

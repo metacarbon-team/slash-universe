@@ -2,15 +2,20 @@
 
 // LinkChip: a link to work that lives somewhere else, like a Linear issue or a Notion spec. An
 // outlined chip with the app's logo and its name, worked out from the URL; it opens in a new tab.
-// LinkChips is a row of them: the first few, then +N, which opens the whole list.
+// LinkChips is a row of them: the first few, then +N, which opens the whole list. Where people can
+// change the links, a plus at the end adds one, and each chip shows a dots button over its right edge
+// on hover, which opens a menu for that link, like edit and remove.
 //
 //   <LinkChip href="https://linear.app/slash/issue/DES-865" />
 //   <LinkChips links={[{ url: "https://linear.app/…" }, { url: "https://www.notion.so/…", label: "Card policy spec" }]} />
+//   <LinkChips links={links} onAdd={add} menu={(link) => <><MenuItem onClick={…}>Edit link</MenuItem>…</>} />
 
-import { LinkSimple } from "@phosphor-icons/react";
+import { DotsThree, LinkSimple, Plus } from "@phosphor-icons/react";
 import { Figma, GitHubDark, GitHubLight, GoogleDrive, Linear, Loom, Notion, Paper, Slack, YouTube } from "@ridemountainpig/svgl-react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn, tv } from "../lib/tv";
+import { IconButton } from "./icon-button";
+import { Menu, MenuPopup, MenuTrigger } from "./menu";
 import { Popover, PopoverPopup, PopoverTrigger } from "./popover";
 
 export const linkChipStyles = tv({
@@ -24,6 +29,18 @@ export const linkChipStyles = tv({
     logo: "flex size-icon-sm shrink-0 items-center justify-center [&>svg]:size-full",
     name: "min-w-0 truncate",
     more: "cursor-pointer px-2 tabular-nums",
+    // A chip with a menu: the dots sit over its right edge, inside its ring, and the name fades under them.
+    group: "group/chip relative inline-flex max-w-full min-w-0 shrink-0",
+    menuChip: "group-hover/chip:border-secondary group-hover/chip:bg-muted group-has-[[data-popup-open]]/chip:border-secondary group-has-[[data-popup-open]]/chip:bg-muted",
+    dots: [
+      "absolute inset-y-px right-px flex items-center rounded-r-xs pr-0.5 pl-3",
+      "bg-linear-to-r from-transparent to-(--background-color-muted) to-40% opacity-0 transition",
+      "group-hover/chip:opacity-100 group-focus-within/chip:opacity-100 has-[[data-popup-open]]:opacity-100",
+    ],
+    dotsButton: [
+      "flex size-5 items-center justify-center rounded-xs text-primary outline-none hover:bg-selected data-popup-open:bg-selected",
+      "focus-visible:outline-2 focus-visible:outline-focus [&>svg]:size-icon-sm",
+    ],
     item: "flex items-center gap-2 rounded-sm px-2 py-1.5 text-label-14 text-primary transition outline-none hover:bg-muted focus-visible:bg-muted",
     itemLogo: "flex size-icon-md shrink-0 items-center justify-center [&>svg]:size-full",
     itemName: "min-w-0 flex-1 truncate",
@@ -89,19 +106,37 @@ export type LinkChipsProps = Omit<ComponentProps<"div">, "children"> & {
   links: ChipLink[];
   /** How many show as chips; the rest go behind +N. 3 unless set. */
   max?: number;
+  /** Adds a link: a plus at the end of the row, shown even when there are none. Leave it out for people who can't. */
+  onAdd?: () => void;
+  /** The items of a chip's menu, like edit and remove. Each chip then shows a dots button on hover. */
+  menu?: (link: ChipLink, index: number) => ReactNode;
 };
 
 /** A row of links: the first few as chips, then +N, which opens all of them in a list. */
-export function LinkChips({ links, max = 3, className, ...props }: LinkChipsProps) {
+export function LinkChips({ links, max = 3, onAdd, menu, className, ...props }: LinkChipsProps) {
   const s = linkChipStyles();
-  if (!links.length) return null;
+  if (!links.length && !onAdd) return null;
   const shown = links.length > max ? links.slice(0, max) : links;
   const rest = links.length - shown.length;
   return (
     <div className={s.row({ className })} {...props}>
-      {shown.map((l) => (
-        <LinkChip key={l.url} href={l.url} label={l.label} />
-      ))}
+      {shown.map((l, i) =>
+        menu ? (
+          <span key={l.url} className={s.group()}>
+            <LinkChip href={l.url} label={l.label} className={s.menuChip()} />
+            <span className={s.dots()}>
+              <Menu>
+                <MenuTrigger className={s.dotsButton()} aria-label={`More for ${l.label ?? linkApp(l.url).name}`}>
+                  <DotsThree weight="bold" />
+                </MenuTrigger>
+                <MenuPopup align="end">{menu(l, i)}</MenuPopup>
+              </Menu>
+            </span>
+          </span>
+        ) : (
+          <LinkChip key={l.url} href={l.url} label={l.label} />
+        ),
+      )}
       {rest > 0 ? (
         <Popover>
           <PopoverTrigger className={cn(s.chip(), s.more())} aria-label={`All ${links.length} links`}>
@@ -121,6 +156,7 @@ export function LinkChips({ links, max = 3, className, ...props }: LinkChipsProp
           </PopoverPopup>
         </Popover>
       ) : null}
+      {onAdd ? <IconButton size="xs" variant="secondary" icon={<Plus />} label="Add a link" onClick={onAdd} /> : null}
     </div>
   );
 }

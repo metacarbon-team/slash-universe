@@ -1,0 +1,132 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: canvas-header
+    name: Canvas header
+    description: What a canvas is, at the top of its left sidebar. The way back and the version picker share the first row; the name gets the full width under them and wraps, so a long ticket name never cuts off.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: display
+      tags: [component, canvas]
+      origin:
+        method: generated
+        author: generated
+        note: Direction B of the side panel header drafts in Paper, picked because ticket names run 50 to 110 characters and the old breadcrumb cut almost all of them off.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/canvas-header.tsx
+    imports:
+      - platform: react
+        code: import { CanvasHeader, CanvasHeaderBack } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: back
+        name: Back
+        description: The way back to the list, like App design, with a caret. Starts the first row.
+      - kind: boolean
+        traitType: variant
+        id: version
+        name: Version
+        description: A picker for the version the board shows, at the end of the first row.
+      - kind: boolean
+        traitType: variant
+        id: description
+        name: Description
+        description: What the canvas is for, under the name. Three lines at most.
+      - kind: boolean
+        traitType: variant
+        id: links
+        name: Links
+        description: Where the work comes from, as LinkChips, like its Linear issue and spec.
+      - kind: boolean
+        traitType: variant
+        id: notice
+        name: Notice
+        description: A sentence about the canvas's state, like that it's archived.
+      - kind: boolean
+        traitType: variant
+        id: meta
+        name: Meta
+        description: The design system version it renders on, last, quiet, in mono.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        description: Everything a canvas header has to support. Each case links to the example that shows it; a case without one is a gap.
+        items:
+          - label: Parts
+            items:
+              - { label: Back, example: header }
+              - { label: Version, example: header }
+              - { label: "Back and version share the first row; version at its end", example: header }
+              - { label: "The name, an h1, the full width", example: header }
+              - { label: Description, example: header }
+              - { label: Links, example: header }
+              - { label: Notice, example: archived }
+              - { label: Meta, example: header }
+          - label: Content
+            items:
+              - { label: "A long name wraps; it never truncates", example: long }
+              - { label: "A long description stops at three lines", example: long }
+              - { label: "No description, no links: the parts close up", example: archived }
+          - label: States
+            items:
+              - { label: "Archived or read only: a notice, and links without the plus or menus", example: archived }
+          - label: Keyboard
+            items:
+              - { label: "Tab goes back, version, then the links, in reading order", example: header }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: CanvasHeader
+            definition: "Part. A header, a column with 10px gaps. Its parts, in this order: back and version, title, description, links, notice, meta."
+          - term: CanvasHeaderBack
+            definition: "Part. A link, 24px tall: a 12px caret and the label in `text-label-13`, tertiary, primary on hover. Renders as a Next Link through `render`."
+          - term: version
+            definition: "Slot. Its control, like a Menu with an xs ghost Button, at the end of the first row."
+          - term: title
+            definition: "Slot. An h1 in `text-label-16-medium`, primary. Wraps."
+          - term: description
+            definition: "Slot. `text-body-13`, secondary, clamped at three lines."
+          - term: links
+            definition: "Slot. LinkChips."
+          - term: notice
+            definition: "Slot. `text-body-13`, tertiary."
+          - term: meta
+            definition: "Slot. `text-mono-label-12`, tertiary. Truncates."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - level: must
+            statement: Show the canvas's whole name. Let it wrap; don't truncate it or shorten it.
+          - level: should
+            statement: Use the ticket's name as the canvas's name, so people can find one from the other.
+          - level: should
+            statement: Keep the description to what the canvas is for, in a sentence or two. The links carry the rest.
+          - level: should-not
+            statement: Add buttons to the header beyond the version picker and the links' own. Actions on the canvas go in the toolbar or the right sidebar.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            statement: "Pass the header to `CanvasSidebar`'s `header` slot. Write the way back as `back={<CanvasHeaderBack render={<Link href=\"/app-design\" />}>App design</CanvasHeaderBack>}`."
+          - level: should
+            statement: "Make the version picker a Menu whose trigger is `<Button size=\"xs\" variant=\"ghost\" iconEnd={<CaretDown />}>`."
+    uses:
+      - to: link-chip
+      - to: menu
+      - to: button
+      - to: type.label.16
+      - to: type.body.13

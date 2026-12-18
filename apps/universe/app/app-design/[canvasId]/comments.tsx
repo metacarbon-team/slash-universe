@@ -18,7 +18,7 @@ import { ViewportPortal } from "@xyflow/react";
 import { ArrowCounterClockwise, ChatCircle, CheckCircle, Cursor, Hand, PaperPlaneRight, X } from "@phosphor-icons/react";
 import {
   Button,
-  CanvasSidePanel,
+  CanvasSidebarTitle,
   Comment,
   CommentPin,
   CommentPopup,
@@ -371,8 +371,10 @@ export function CommentsPanel({ onPick, onFilter, latest }: { onPick: (thread: T
   const selected = c.open?.kind === "thread" ? c.open.id : null;
 
   return (
-    <CanvasSidePanel aria-label="Comments" title="Comments" padding="none" className="min-h-0">
-        <div className="flex shrink-0 items-center px-3 pt-2 pb-1">
+    <>
+      <CanvasSidebarTitle title="Comments" className="px-3 pt-3 pb-1" />
+      {c.threads.length ? (
+        <div className="flex shrink-0 items-center px-3 pt-1 pb-1">
           <SegmentedControl<CommentFilter>
             size="sm"
             fill
@@ -385,16 +387,18 @@ export function CommentsPanel({ onPick, onFilter, latest }: { onPick: (thread: T
             ]}
           />
         </div>
-        {!c.canStart ? (
-          <p className="shrink-0 px-3 pb-2 text-body-12 text-tertiary">
-            {latest === null ? "Comments are read-only here." : `New comments go on v${latest}, the latest version, or on the draft.`}
-          </p>
-        ) : null}
-        {inPanel ? (
-          <div className="flex min-h-0 flex-col gap-2 overflow-y-auto p-2">
-            <ThreadCard thread={inPanel} className="w-full bg-secondary material-small" />
-          </div>
-        ) : null}
+      ) : null}
+      {!c.canStart && c.threads.length ? (
+        <p className="shrink-0 px-3 pb-2 text-body-12 text-tertiary">
+          {latest === null ? "Comments are read-only here." : `New comments go on v${latest}, the latest version, or on the draft.`}
+        </p>
+      ) : null}
+      {inPanel ? (
+        <div className="flex min-h-0 shrink-0 flex-col gap-2 overflow-y-auto p-2">
+          <ThreadCard thread={inPanel} className="w-full bg-secondary material-small" />
+        </div>
+      ) : null}
+      {c.threads.length ? (
         <div className="flex min-h-0 flex-col overflow-y-auto px-1.5 pb-1.5" role="list">
           {list.map((t) => (
             <div key={t.id} role="listitem">
@@ -409,13 +413,21 @@ export function CommentsPanel({ onPick, onFilter, latest }: { onPick: (thread: T
               />
             </div>
           ))}
-          {!list.length ? (
-            <p className="px-1.5 py-3 text-body-13 text-tertiary">
-              {!c.threads.length ? "No comments yet" : c.filter === "resolved" ? "No resolved comments" : "No open comments"}
-            </p>
-          ) : null}
+          {!list.length ? <p className="px-1.5 py-3 text-body-13 text-tertiary">{c.filter === "resolved" ? "No resolved comments" : "No open comments"}</p> : null}
         </div>
-      </CanvasSidePanel>
+      ) : (
+        <div className="flex flex-1 flex-col items-center justify-center gap-1 px-6 pb-12 text-center">
+          <p className="text-label-14-medium text-primary">No comments yet</p>
+          <p className="text-body-13 text-tertiary">
+            {c.canStart
+              ? "Pick the comment tool in the toolbar, then click a frame to leave one."
+              : latest === null
+                ? "Comments are read-only here."
+                : `New comments go on v${latest}, the latest version, or on the draft.`}
+          </p>
+        </div>
+      )}
+    </>
   );
 }
 

@@ -20,7 +20,7 @@ PLAYGROUNDS.add("canvas-frame");
 PLAYGROUNDS.add("layers");
 PLAYGROUNDS.add("page-list");
 PLAYGROUNDS.add("property-list");
-PLAYGROUNDS.add("canvas-side-panel");
+PLAYGROUNDS.add("canvas-sidebar");
 PLAYGROUNDS.add("timestamp");
 
 export function EntryPage({ entry, group }: { entry: Entry; group: Group }) {

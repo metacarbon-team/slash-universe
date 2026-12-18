@@ -65,7 +65,7 @@ display      Avatar (round person or square tile; default · outlined; tone neut
              Badge (default · outlined, a border; tone neutral or a status, only for a state; dot for a
              status dot on neutral; icon; sm md)
              LinkChip (href, label; logo and app name from the URL, opens in a new tab) and LinkChips
-             (links { url, label? }[], max 3, the rest behind +N in a popover)
+             (links { url, label? }[], max 3, the rest behind +N in a popover; onAdd for a plus, menu(link, i) for a chip's dots menu)
              Table + TableHeader, TableColumn, TableBody, TableRow, TableCell (React Aria; records sit
              on the panel; a reference table like guidelines takes frame, columnDividers,
              verticalAlign="baseline", TableHeader muted or visuallyHidden, TableRow muted and dashed;
@@ -98,9 +98,11 @@ display      Avatar (round person or square tile; default · outlined; tone neut
              step's width, theme and Reset; CanvasFrameFullScreen open, onOpenChange, title
              for screen readers, sm IconButtons in a pill at the bottom, the page in children filling
              the window unscaled; the main way to play: Play as the cta, Play on canvas under it)
-             CanvasSidePanels + CanvasSidePanel (cards over a canvas's board, in a column docked left or right of
-             a relative board; title, meta, actions; padding md or none; scroll for the one that grows;
-             a warning in a column is an Alert with material-medium and pointer-events-auto)
+             CanvasSidebar (one full-height panel a side over a relative board, cut into sections; left:
+             header, alerts, pages, layers; right: review, comments; loading for skeletons;
+             CanvasSidebarTitle for a section's quiet title row with meta and actions)
+             CanvasHeader + CanvasHeaderBack (the left sidebar's header: back and version on one row,
+             the title wraps and never truncates, description clamped at 3 lines, links, notice, meta)
              Playground (for the design system's pages, not a canvas's board: components, live, on a
              dot-grid canvas; title adds a header, description
              a line under the title (no caption above the canvas), code a footer; as many plain canvases
