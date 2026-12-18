@@ -6,11 +6,15 @@
 // endpoint's URL as its audience, and answers anything else with a 401 that
 // points to /.well-known/oauth-protected-resource/mcp. Then the person's role,
 // looked up in Clerk, picks the server: one per role, with only its tools.
-// Each tool checks the role again before it runs (lib/mcp/tools.ts).
+// Each tool checks the role again before it runs (lib/mcp/tools.ts). Once the
+// response is sent, the request is recorded as the person's Claude status
+// (lib/claude-status.ts).
 
-import { withClerkMcpAuth } from "@clerk/mcp-tools/next";
+import { isClerkAuthInfo, withClerkMcpAuth } from "@clerk/mcp-tools/next";
 import type { AuthInfo } from "@modelcontextprotocol/server";
 import { createMcpHandler } from "mcp-handler";
+import { after } from "next/server";
+import { recordClaudeUse } from "@/lib/claude-status";
 import { roleFor } from "@/lib/mcp/actor";
 import { mcpAuthOptions } from "@/lib/mcp/options";
 import { instructionsFor, registerTools } from "@/lib/mcp/tools";
@@ -31,7 +35,9 @@ const servers = {
 
 async function byRole(req: Request) {
   // Set by withClerkMcpAuth once the token checks out.
-  const role = await roleFor((req as Request & { auth?: AuthInfo }).auth);
+  const authInfo = (req as Request & { auth?: AuthInfo }).auth;
+  const role = await roleFor(authInfo);
+  if (role && isClerkAuthInfo(authInfo)) after(() => recordClaudeUse(authInfo.extra.userId, authInfo.clientId || null));
   return servers[role ?? "none"](req);
 }
 
