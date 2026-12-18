@@ -60,9 +60,9 @@ entries:
         items:
           - id: frame
             term: frame
-            definition: "`bg-secondary` with 6px padding and 6px between two panels, both `bg-primary`, `rounded-sm`, `material-small`. Fills the window."
+            definition: "`bg-secondary` with 6px padding and 6px between two panels, both `bg-primary`, `rounded-sm`, `material-flat`. Fills the window."
             uses:
-              - to: material.small
+              - to: material.flat
           - id: sidebar
             term: sidebar
             definition: A Sidebar, the space's own panel. See Sidebar.
@@ -97,4 +97,4 @@ entries:
     uses:
       - to: sidebar
       - to: page-header
-      - to: material.small
+      - to: material.flat

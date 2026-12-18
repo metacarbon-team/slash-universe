@@ -69,7 +69,7 @@ entries:
         title: Anatomy
         items:
           - term: frame
-            definition: "`bg-secondary`, `rounded-md`, `material-small`."
+            definition: "`bg-secondary`, `rounded-md`, `material-flat`."
           - term: title row
             definition: Optional. `text-label-12`, secondary, on a divider.
           - term: code
@@ -97,7 +97,7 @@ entries:
             statement: Add another highlighter or a color theme. Code takes the system's code colors through the code block.
     uses:
       - to: icon-button
-      - to: material.small
+      - to: material.flat
       - to: font.family.mono
       - to: color.content.primary
       - to: color.content.secondary

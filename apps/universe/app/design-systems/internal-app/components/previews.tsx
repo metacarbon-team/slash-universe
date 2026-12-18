@@ -269,7 +269,7 @@ const PREVIEWS: Record<string, () => ReactNode> = {
     </div>
   ),
   "context-menu": () => (
-    <div className="flex items-center gap-2 rounded-md bg-primary py-2 pr-2 pl-3 material-small">
+    <div className="flex items-center gap-2 rounded-md bg-primary py-2 pr-2 pl-3 material-flat">
       <Avatar icon={<Browser />} shape="square" size="sm" />
       <span className="text-label-14-medium">Card limits</span>
       <IconButton icon={<DotsThree />} label="More" size="sm" variant="ghost" />
@@ -328,7 +328,7 @@ const PREVIEWS: Record<string, () => ReactNode> = {
   meter: () => <Meter label="Storage" value={7.2} max={10} meta="7.2 of 10 GB" className="w-56" />,
   "page-header": () => (
     <Zoom scale={0.58}>
-      <div className="w-96 rounded-md bg-primary material-small">
+      <div className="w-96 rounded-md bg-primary material-flat">
         <PageHeader
           title="Members"
           count={21}
@@ -361,7 +361,7 @@ const PREVIEWS: Record<string, () => ReactNode> = {
     </RadioGroup>
   ),
   "scroll-area": () => (
-    <ScrollArea className="h-32 w-48 rounded-md bg-primary material-small" contentClassName="flex flex-col p-1">
+    <ScrollArea className="h-32 w-48 rounded-md bg-primary material-flat" contentClassName="flex flex-col p-1">
       {CANVASES.map((name) => (
         <span key={name} className="rounded-sm px-2 py-1.5 text-label-14">
           {name}

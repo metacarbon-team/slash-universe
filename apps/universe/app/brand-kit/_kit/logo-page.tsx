@@ -50,7 +50,7 @@ export function LogoPage() {
             {COLORWAYS.map((way) => (
               <figure key={way.id} className="flex flex-col gap-2">
                 <div
-                  className="flex aspect-4/3 items-center justify-center rounded-lg material-small"
+                  className="flex aspect-4/3 items-center justify-center rounded-lg material-flat"
                   style={{ background: way.background, color: way.color }}
                 >
                   <LogoMark variant={variant} className={size} role="img" aria-label={`Slash ${variant.name.toLowerCase()}, ${way.name.toLowerCase()}`} />
@@ -69,7 +69,7 @@ export function LogoPage() {
         title="Background"
         description="Put the logo on the brand’s own backgrounds, off-black or white. It keeps the logo simple to use and easy to recognize."
       >
-        <div className="grid grid-cols-1 overflow-hidden rounded-lg material-small md:grid-cols-2">
+        <div className="grid grid-cols-1 overflow-hidden rounded-lg material-flat md:grid-cols-2">
           <div className="flex aspect-video items-center justify-center" style={{ background: LOGO_COLORS.offBlack, color: LOGO_COLORS.white }}>
             <LogoMark variant={LOGOTYPE} className="h-14 w-auto" role="img" aria-label="Slash logotype in white on off-black" />
           </div>
@@ -89,7 +89,7 @@ export function LogoPage() {
             return (
               <figure key={variant.id} className="flex flex-col gap-2">
                 <div
-                  className="flex aspect-4/3 items-center justify-center rounded-lg material-small"
+                  className="flex aspect-4/3 items-center justify-center rounded-lg material-flat"
                   style={{ background: LOGO_COLORS.offBlack, color: LOGO_COLORS.white }}
                 >
                   <div style={{ ...padding(height, width), background: "rgb(255 255 255 / 0.08)", outline: "1px dashed rgb(255 255 255 / 0.4)" }}>

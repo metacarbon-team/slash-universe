@@ -119,6 +119,7 @@
     "dialog"
   ],
   "materials": [
+    "material-flat",
     "material-small",
     "material-medium",
     "material-large",

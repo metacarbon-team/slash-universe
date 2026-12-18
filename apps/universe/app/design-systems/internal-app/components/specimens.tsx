@@ -342,7 +342,7 @@ function ButtonSpecimen() {
       >
         {STATUS_TONES.map((tone) => (
           <Playground.Item key={tone} caption={tone}>
-            <div className={`flex items-center gap-1.5 rounded-md p-2 material-small ${TONE_SURFACE[tone]}`}>
+            <div className={`flex items-center gap-1.5 rounded-md p-2 material-flat ${TONE_SURFACE[tone]}`}>
               <Button size="sm" tone={tone}>
                 Retry
               </Button>
@@ -410,7 +410,7 @@ function ShowResolvedToggle() {
 function CommentsPaneToggle() {
   const [on, setOn] = useState(true);
   return (
-    <div className="flex h-24 w-72 max-w-full overflow-hidden rounded-md bg-primary material-small">
+    <div className="flex h-24 w-72 max-w-full overflow-hidden rounded-md bg-primary material-flat">
       <div className="flex flex-1 flex-col gap-2 p-2">
         <span className="flex items-center justify-between">
           <span className="text-label-13-medium text-primary">Card form</span>
@@ -551,7 +551,7 @@ function IconButtonSpecimen() {
       >
         {STATUS_TONES.map((tone) => (
           <Playground.Item key={tone} caption={tone}>
-            <div className={`flex items-center gap-2 rounded-md p-2 material-small ${TONE_SURFACE[tone]}`}>
+            <div className={`flex items-center gap-2 rounded-md p-2 material-flat ${TONE_SURFACE[tone]}`}>
               <IconButton icon={<X />} label="Dismiss" size="sm" tone={tone} />
               <IconButton icon={<ArrowClockwise />} label="Retry" size="sm" variant="secondary" tone={tone} />
             </div>
@@ -2193,7 +2193,7 @@ const CANVAS_TABS = [
 /** Tabs that fill their width, each with a panel. On a surface, as on a page, so they read off the dot grid. */
 function CanvasTabs({ counts = false, disabled = false }: { counts?: boolean; disabled?: boolean }) {
   return (
-    <Tabs defaultValue="overview" className="flex w-full flex-col gap-4 rounded-md bg-primary px-4 pt-1 pb-4 material-small">
+    <Tabs defaultValue="overview" className="flex w-full flex-col gap-4 rounded-md bg-primary px-4 pt-1 pb-4 material-flat">
       <TabList>
         {CANVAS_TABS.map((t) => (
           <Tab key={t.value} value={t.value} count={counts ? t.count : undefined} disabled={disabled && t.value === "checks"}>
@@ -2572,7 +2572,7 @@ function RowActions({ status, onStatusChange }: { status: string; onStatusChange
 function CanvasRows() {
   const [status, setStatus] = useState<Record<string, string>>({ "865": "review", "879": "draft", "871": "approved" });
   return (
-    <div className="flex w-96 max-w-full flex-col divide-y divide-divider-secondary rounded-md bg-primary material-small">
+    <div className="flex w-96 max-w-full flex-col divide-y divide-divider-secondary rounded-md bg-primary material-flat">
       {CANVASES.map((c) => {
         const set = (v: string) => setStatus((s) => ({ ...s, [c.id]: v }));
         return (
@@ -2618,7 +2618,7 @@ function ContextMenuSpecimen() {
           `}`,
           ``,
           `<ContextMenu>`,
-          `  <ContextMenuTrigger className="flex w-60 flex-col gap-3 rounded-md bg-primary p-3 material-small">`,
+          `  <ContextMenuTrigger className="flex w-60 flex-col gap-3 rounded-md bg-primary p-3 material-flat">`,
           `    …`,
           `    <Menu>`,
           `      <MenuTrigger render={<IconButton icon={<DotsThree />} label="More" size="sm" />} />`,
@@ -2631,7 +2631,7 @@ function ContextMenuSpecimen() {
       >
         <Playground.Item caption="right click the card">
           <ContextMenu>
-            <ContextMenuTrigger className="flex w-60 flex-col gap-3 rounded-md bg-primary p-3 material-small select-none">
+            <ContextMenuTrigger className="flex w-60 flex-col gap-3 rounded-md bg-primary p-3 material-flat select-none">
               <div className="flex h-28 items-center justify-center rounded-sm bg-secondary text-tertiary">
                 <Browser className="size-icon-md" />
               </div>
@@ -3106,7 +3106,7 @@ function SeparatorSpecimen() {
         ].join("\n")}
       >
         <Playground.Item caption="primary · secondary" className="w-72 max-w-full">
-          <div className="flex w-full flex-col gap-3 rounded-md bg-primary p-3 material-small">
+          <div className="flex w-full flex-col gap-3 rounded-md bg-primary p-3 material-flat">
             <div className="flex flex-col">
               <span className="text-label-14-medium text-primary">Submission policy</span>
               <span className="text-label-12 text-tertiary">Expenses · v4</span>
@@ -3209,7 +3209,7 @@ const RENDER_LOG = [
 
 function CanvasList({ fade, scrollbar, focusable }: { fade?: boolean; scrollbar?: boolean; focusable?: boolean }) {
   return (
-    <ScrollArea fade={fade} scrollbar={scrollbar} focusable={focusable} className="h-56 w-full rounded-md bg-primary material-small" contentClassName="flex flex-col p-1">
+    <ScrollArea fade={fade} scrollbar={scrollbar} focusable={focusable} className="h-56 w-full rounded-md bg-primary material-flat" contentClassName="flex flex-col p-1">
       {CANVAS_NAMES.map((name) => (
         <button key={name} type="button" className="flex items-center gap-2 rounded-sm px-2 py-1.5 text-left text-label-14 text-primary transition hover:bg-muted">
           <Browser className="size-icon-md shrink-0 text-secondary" />
@@ -3228,7 +3228,7 @@ function ScrollAreaSpecimen() {
         title="A list"
         description="Vertical, the default. A space's canvases in a panel of fixed height. The scrollbar shows while the pointer is over it. Fade softens the edge where there's more, so a cut-off row reads as more to come."
         code={[
-          `<ScrollArea fade className="h-56 rounded-md bg-primary material-small" contentClassName="flex flex-col p-1">`,
+          `<ScrollArea fade className="h-56 rounded-md bg-primary material-flat" contentClassName="flex flex-col p-1">`,
           `  {canvases.map((c) => <button key={c.id} …>{c.name}</button>)}`,
           `</ScrollArea>`,
         ].join("\n")}
@@ -4234,7 +4234,7 @@ const COMPOSER_STATES = [
 function FrameComposer({ state }: { state: (typeof COMPOSER_STATES)[number]["id"] }) {
   return (
     <div className="flex size-full items-end bg-secondary p-[5%]" aria-hidden>
-      <div className="flex w-full flex-col gap-2 rounded-md bg-primary p-3 material-small">
+      <div className="flex w-full flex-col gap-2 rounded-md bg-primary p-3 material-flat">
         {state === "empty" ? (
           <span className="h-1.5 w-2/5 rounded-xs bg-muted" />
         ) : (
@@ -6109,7 +6109,7 @@ function TableSpecimen() {
           `</Table>`,
         ].join("\n")}
       >
-        <span className="flex w-full flex-col gap-2 rounded-md bg-primary p-4 material-small">
+        <span className="flex w-full flex-col gap-2 rounded-md bg-primary p-4 material-flat">
           <span className="text-label-14-medium">Backgrounds</span>
           <Table aria-label="Backgrounds" bare highlightRows>
             <TableHeader>
@@ -6124,7 +6124,7 @@ function TableSpecimen() {
                 <TableRow key={t.utility} id={t.utility}>
                   <TableCell>
                     <span className="flex items-center gap-3">
-                      <span className={`h-8 w-16 shrink-0 rounded-xs material-small ${t.utility}`} />
+                      <span className={`h-8 w-16 shrink-0 rounded-xs material-flat ${t.utility}`} />
                       <span className="text-mono-label-13">{t.utility}</span>
                     </span>
                   </TableCell>
@@ -6227,10 +6227,10 @@ function CodeBlockSpecimen({ yaml }: { yaml: string }) {
         resizable
         title="Without a frame"
         description="Inside something that already has a surface, like a playground's footer or a panel, the code block drops its own."
-        code={[`<div className="rounded-md bg-primary material-small">`, `  …`, `  <CodeBlock frame={false} language="tsx" code={code} />`, `</div>`].join("\n")}
+        code={[`<div className="rounded-md bg-primary material-flat">`, `  …`, `  <CodeBlock frame={false} language="tsx" code={code} />`, `</div>`].join("\n")}
       >
         <Playground.Item caption="frame={false}" className="w-full">
-          <div className="flex w-full flex-col rounded-md bg-primary material-small">
+          <div className="flex w-full flex-col rounded-md bg-primary material-flat">
             <p className="border-b border-divider-secondary px-4 py-2 text-label-14-medium">Invite</p>
             <div className="p-1">
               <CodeBlock frame={false} language="tsx" code={`<Button variant="cta" icon={<Plus />}>Invite member</Button>`} />
@@ -6243,7 +6243,7 @@ function CodeBlockSpecimen({ yaml }: { yaml: string }) {
 }
 
 /** Empty states sit on a surface, as they would in a panel or a table. */
-const EMPTY_SURFACE = "w-120 max-w-full rounded-md bg-primary material-small";
+const EMPTY_SURFACE = "w-120 max-w-full rounded-md bg-primary material-flat";
 
 function EmptyStateSpecimen() {
   return (
@@ -6386,7 +6386,7 @@ function SpinnerSpecimen() {
   );
 }
 
-const SKELETON_SURFACE = "w-80 max-w-full rounded-md bg-primary p-1 material-small";
+const SKELETON_SURFACE = "w-80 max-w-full rounded-md bg-primary p-1 material-flat";
 const SKELETON_NAMES = ["w-28", "w-36", "w-24"];
 
 function MemberRows({ loading }: { loading: boolean }) {
@@ -7474,7 +7474,7 @@ function SidebarSpecimen() {
         ].join("\n")}
       >
         <Playground.Item caption="disabled space" className="w-sidebar">
-          <div className="flex w-full rounded-sm bg-primary p-2.5 material-small">
+          <div className="flex w-full rounded-sm bg-primary p-2.5 material-flat">
             <SpaceSwitcher spaces={SWITCHER_SPACES} defaultValue="app" />
           </div>
         </Playground.Item>
@@ -7494,7 +7494,7 @@ function SidebarSpecimen() {
         ].join("\n")}
       >
         <Playground.Item caption="active · count · label" className="w-sidebar">
-          <nav aria-label="Example" className="flex w-full flex-col gap-3 rounded-sm bg-primary p-2.5 material-small">
+          <nav aria-label="Example" className="flex w-full flex-col gap-3 rounded-sm bg-primary p-2.5 material-flat">
             <NavSection>
               <NavItem href="#sidebar" icon={<ListBullets />} count={18} active>
                 All canvases
@@ -7534,7 +7534,7 @@ function SidebarSpecimen() {
         ].join("\n")}
       >
         <Playground.Item caption="MCP active" className="w-sidebar">
-          <div className="w-full rounded-sm bg-primary p-2.5 material-small">
+          <div className="w-full rounded-sm bg-primary p-2.5 material-flat">
             <ShellAccountBox />
           </div>
         </Playground.Item>
@@ -7634,7 +7634,7 @@ function ShellSpecimen() {
 }
 
 /** A page header sits at the top of the main panel; on a canvas, on a panel of its own. */
-const HEADER_SURFACE = "w-full rounded-md bg-primary material-small";
+const HEADER_SURFACE = "w-full rounded-md bg-primary material-flat";
 
 const SEARCH_PEOPLE_CODE = [
   `  <Input`,
@@ -8550,7 +8550,7 @@ function TableOfContentsSpecimen() {
         description="The page's sections, in a column to its right. Scroll the page; the section being read is marked on the rail."
         code={[`<TableOfContents items={[`, `  { id: "playground", label: "Playground" },`, `  { id: "spec-tree", label: "Spec tree" },`, `  …`, `]} />`].join("\n")}
       >
-        <div className="flex h-72 w-full max-w-160 gap-8 overflow-y-auto rounded-md bg-primary p-6 material-small">
+        <div className="flex h-72 w-full max-w-160 gap-8 overflow-y-auto rounded-md bg-primary p-6 material-flat">
           <div className="flex min-w-0 flex-1 flex-col gap-8">
             {TOC_ITEMS.map((item) => (
               <section key={item.id} id={item.id} className="flex scroll-mt-6 flex-col gap-2">
@@ -8561,6 +8561,30 @@ function TableOfContentsSpecimen() {
             ))}
           </div>
           <TableOfContents items={TOC_ITEMS} className="sticky top-0 w-40 shrink-0 self-start" />
+        </div>
+      </Playground>
+      <Playground
+        id="example-lines"
+        title="As lines"
+        description="At the edge of a wide page, so its canvases keep the full width: a line per section, the one being read longer. Hover the lines to see every section by name."
+        code={`<TableOfContents appearance="lines" scope="#content" className="absolute top-1/2 right-3 -translate-y-1/2" />`}
+      >
+        <div className="relative h-72 w-full max-w-200 rounded-md bg-primary material-flat">
+          <div className="h-full overflow-y-auto py-6 pr-14 pl-6">
+            <div className="flex flex-col gap-8">
+              {TOC_ITEMS.map((item) => (
+                <section key={item.id} id={`${item.id}-lines`} className="flex scroll-mt-6 flex-col gap-2">
+                  <h3 className="text-heading-16-semibold">{item.label}</h3>
+                  <div className="h-24 rounded-sm bg-secondary" />
+                </section>
+              ))}
+            </div>
+          </div>
+          <TableOfContents
+            appearance="lines"
+            items={TOC_ITEMS.map((item) => ({ ...item, id: `${item.id}-lines` }))}
+            className="absolute top-1/2 right-3 -translate-y-1/2"
+          />
         </div>
       </Playground>
     </div>
@@ -8712,7 +8736,7 @@ function LinkChipSpecimen() {
         code={[`<LinkChips links={canvas.links} />`].join("\n")}
       >
         <Playground.Item caption="LinkChips · +N">
-          <div className="flex w-80 flex-col gap-2 rounded-md bg-primary p-3 material-small">
+          <div className="flex w-80 flex-col gap-2 rounded-md bg-primary p-3 material-flat">
             <span className="text-label-14-medium text-primary">Submission policy</span>
             <p className="text-body-13 text-secondary">Collect what the card policy needs and remind people until it&apos;s in.</p>
             <LinkChips links={CANVAS_LINKS} />

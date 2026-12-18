@@ -96,7 +96,7 @@ entries:
         title: Anatomy
         items:
           - term: container
-            definition: "`rounded-md` with `material-small`; a status tone recolors its fill, text and ring. Padded 10px down, 12px at the start and 10px at the end."
+            definition: "`rounded-md` with `material-flat`; a status tone recolors its fill, text and ring. Padded 10px down, 12px at the start and 10px at the end."
           - term: icon
             definition: Optional. 16px, in a slot as tall as a line of text, so it lines up with the first line.
           - term: title
@@ -152,7 +152,7 @@ entries:
       - to: button
       - to: icon-button
       - to: icons
-      - to: material.small
+      - to: material.flat
       - to: radius.md
       - to: type.body.13
       - to: color.bg.tertiary

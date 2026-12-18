@@ -38,11 +38,12 @@ size         size-icon-sm  size-icon-md  size-avatar-sm  size-avatar-md  size-av
              w-sidebar  w-panel  w-popover  w-dialog
              rows and headers have no height token: size them with py-* and a text style
 radius       rounded-xs 3  rounded-sm 4 (default)  rounded-md 8  rounded-lg 12  rounded-xl 16  rounded-full
-material     material-small  material-medium  material-large           (base: surfaces on the page)
+material     material-flat  material-small  material-medium  material-large  (base: surfaces on the page)
+             flat for panels, tables and content; small, medium, large add a dark bottom bevel (raised)
              material-tooltip  material-popover  material-modal       (floating: above the page)
              a ring plus shadows; pair with a bg and a radius, never with a border
              recolor the ring: material-info  material-success  material-warning  material-danger
-             e.g. bg-info rounded-md material-small material-info  (that element only, not children)
+             e.g. bg-info rounded-md material-flat material-info  (that element only, not children)
              ring is 1px; material-thin makes it 0.5px (same rule, combines with a status ring)
 motion       transition (120ms, standard easing)  duration-(--duration-base)
 ```

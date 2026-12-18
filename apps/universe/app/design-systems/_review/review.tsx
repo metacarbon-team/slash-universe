@@ -238,8 +238,8 @@ export function makeReview({ manifest, base, foundations, canvas = [] }: { manif
         />
         <div className="min-h-0 flex-1 overflow-y-auto">
           {aside ? (
-            <div className="mx-auto flex w-full max-w-300 gap-12 px-8 pt-8 pb-24">
-              <div id="review-content" className="flex min-w-0 flex-1 flex-col gap-10">
+            <div className="mx-auto flex w-full max-w-360 gap-12 px-8 pt-8 pb-24">
+              <div id="review-content" className="flex min-w-0 flex-1 flex-col gap-16">
                 {children}
               </div>
               <aside className="sticky top-8 hidden w-44 shrink-0 self-start xl:block">{aside}</aside>
@@ -259,11 +259,14 @@ export type Review = ReturnType<typeof makeReview>;
 
 // ---- Entry parts ----------------------------------------------------------------------
 
-/** A titled part of an entry page, with an optional line under the title. */
+/** A section heading's block on a page with a table of contents: 20px over what it heads. */
+export const SECTION_HEADING = "pb-2";
+
+/** A titled part of an entry page, with an optional line under the title, 20px over its content. */
 export function Part({ id, title, description, children }: { id: string; title: string; description?: string; children: React.ReactNode }) {
   return (
     <section id={id} className="flex scroll-mt-6 flex-col gap-3">
-      <div className="flex flex-col gap-1">
+      <div className={cn("flex flex-col gap-1", SECTION_HEADING)}>
         <h2 className="text-heading-18-semibold">{title}</h2>
         {description ? (
           <p className="max-w-170 text-body-14 text-secondary">

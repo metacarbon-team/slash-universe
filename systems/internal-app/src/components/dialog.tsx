@@ -87,7 +87,7 @@ export function DialogPopup({ title, description, icon, children, className }: D
           className={cn("flex max-h-full w-dialog max-w-full flex-col overflow-hidden rounded-lg bg-primary material-modal outline-none", popupMotion, className)}
         >
           {/* Above the tray, which tucks 12px under its bottom corners. */}
-          <div className="relative z-10 flex min-h-0 flex-col rounded-lg bg-primary material-small">
+          <div className="relative z-10 flex min-h-0 flex-col rounded-lg bg-primary material-flat">
             {/* Without the close button, the header keeps the same inset on both sides. */}
             <div className={cn("flex shrink-0 items-start gap-3 py-4 pl-4", alert ? "pr-4" : "pr-3")}>
               {icon ? <Avatar icon={icon} shape="square" size="md" /> : null}
