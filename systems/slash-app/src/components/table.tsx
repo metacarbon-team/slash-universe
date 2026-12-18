@@ -74,7 +74,6 @@ import {
   Virtualizer,
   type ColumnProps,
   type Key,
-  type LayoutInfo,
   type Selection,
 } from "react-aria-components";
 import {
@@ -82,8 +81,11 @@ import {
   createContext,
   isValidElement,
   useContext,
+  useLayoutEffect,
   useMemo,
+  useRef,
   useState,
+  useSyncExternalStore,
   type ComponentPropsWithoutRef,
   type ReactElement,
   type ReactNode,
@@ -185,7 +187,35 @@ type TableContextValue = Pick<TableVariants, "lines" | "bordered"> & {
   virtualized: boolean;
   /** Each column's pin and alignment, in order, from the header; the cells follow them. */
   columns: ColumnInfo[];
+  /** The body's group rows, and the one stuck under the header. */
+  groups: GroupStore;
 };
+
+type Group = { key: Key; index: number; label: ReactNode };
+
+/**
+ * The body's group rows, where they sit among the rows, and which one is stuck under the header:
+ * the stuck one is drawn over the rows, apart from React Aria's rows, so it follows the scroll
+ * exactly, and its own row hides its badge.
+ */
+class GroupStore {
+  list: Group[] = [];
+  stuck: Key | null = null;
+  private listeners = new Set<() => void>();
+  subscribe = (listener: () => void) => {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  };
+  setList(list: Group[]) {
+    this.list = list;
+    for (const l of this.listeners) l();
+  }
+  setStuck(key: Key | null) {
+    if (key === this.stuck) return;
+    this.stuck = key;
+    for (const l of this.listeners) l();
+  }
+}
 // Every cell reads this, and React Aria keeps every row of a long table rendered off screen to know
 // them: it changes only with the table's options, never with picking or sorting, so those don't
 // draw every cell again. The sort has its own, for the header.
@@ -196,6 +226,7 @@ const TableContext = createContext<TableContextValue>({
   checkboxes: false,
   virtualized: false,
   columns: [],
+  groups: new GroupStore(),
 });
 const SortContext = createContext<TableSort>(null);
 // Where a header cell or a cell sits among the columns, not counting the box column.
@@ -242,8 +273,6 @@ class PinnedTableLayout<T> extends TableLayout<T> {
   protected buildTableHeader() {
     const header = super.buildTableHeader();
     header.layoutInfo.allowOverflow = true;
-    // Above a group row that sticks under it.
-    header.layoutInfo.zIndex = 3;
     return header;
   }
   protected buildRowGroup(...args: Parameters<TableLayout<T>["buildRowGroup"]>) {
@@ -260,76 +289,6 @@ class PinnedTableLayout<T> extends TableLayout<T> {
     } finally {
       self.requestedRect.width = width;
     }
-  }
-
-  // Group rows, like a day's date over its transactions: their indices in the body, found once per
-  // collection. Rows are all one height, so each one's place follows from its index.
-  private groups: { collection: unknown; indices: number[]; keys: Key[] } = { collection: null, indices: [], keys: [] };
-  private groupRows() {
-    const collection = this.virtualizer!.collection as unknown as {
-      body: { key: Key };
-      getChildren(key: Key): Iterable<{ key: Key; type: string; props?: Record<string, unknown> }>;
-    };
-    if (this.groups.collection !== collection) {
-      const indices: number[] = [];
-      const keys: Key[] = [];
-      let index = 0;
-      for (const node of collection.getChildren(collection.body.key)) {
-        if (node.type !== "item") continue;
-        if (node.props?.["data-group-row"] != null) {
-          indices.push(index);
-          keys.push(node.key);
-        }
-        index++;
-      }
-      this.groups = { collection, indices, keys };
-    }
-    return this.groups;
-  }
-
-  // The group whose rows are under the header sticks there, over them, until the next group's row
-  // pushes it up: drawn where it stuck by a transform, so its cells stay where they were laid out.
-  getVisibleLayoutInfos(rect: Parameters<TableLayout<T>["getVisibleLayoutInfos"]>[0]) {
-    const top = rect.y;
-    const infos = super.getVisibleLayoutInfos(rect);
-    const { indices, keys } = this.groupRows();
-    if (!indices.length) return infos;
-    const self = this as unknown as {
-      layoutNodes: Map<Key, { layoutInfo: LayoutInfo; children?: { layoutInfo: LayoutInfo }[] }>;
-      rowHeight?: number;
-      headingHeight?: number;
-    };
-    const collection = this.virtualizer!.collection as unknown as { body: { key: Key } };
-    const body = self.layoutNodes.get(collection.body.key)?.layoutInfo;
-    if (!body) return infos;
-    const height = this.getEstimatedRowHeight();
-    const under = top + body.rect.y; // just under the header, which sticks at the top
-    let current = -1;
-    for (let i = 0; i < indices.length; i++) {
-      if (body.rect.y + indices[i] * height < under) current = i;
-      else break;
-    }
-    if (current < 0) return infos;
-    const rowY = body.rect.y + indices[current] * height;
-    const nextY = current + 1 < indices.length ? body.rect.y + indices[current + 1] * height : Infinity;
-    const stuckY = Math.min(under, nextY - height);
-    let node = self.layoutNodes.get(keys[current]);
-    if (!node) {
-      const build = (this as unknown as { buildChild(node: unknown, x: number, y: number, parentKey: Key): unknown }).buildChild;
-      const item = (this.virtualizer!.collection as unknown as { getItem(key: Key): unknown }).getItem(keys[current]);
-      if (!item) return infos;
-      build.call(this, item, 0, rowY, collection.body.key);
-      node = self.layoutNodes.get(keys[current]);
-      if (!node) return infos;
-      node.layoutInfo.parentKey = collection.body.key;
-    }
-    const stuck = node.layoutInfo.copy();
-    stuck.transform = `translateY(${stuckY - rowY}px)`;
-    stuck.zIndex = 2;
-    const at = infos.findIndex((info) => info.key === stuck.key);
-    if (at >= 0) infos[at] = stuck;
-    else infos.push(stuck, ...(node.children ?? []).map((child) => child.layoutInfo));
-    return infos;
   }
 }
 
@@ -398,14 +357,19 @@ function Root({
   const checkboxes = selectionMode === "multiple";
   // Filled in by the header as it renders, before the body: each column's pin and alignment.
   const [columns] = useState<ColumnInfo[]>(() => []);
+  const [groups] = useState(() => new GroupStore());
+  const [scroller, setScroller] = useState<HTMLElement | null>(null);
   const context = useMemo(
-    () => ({ lines, bordered, selection, checkboxes, virtualized, columns }),
-    [lines, bordered, selection, checkboxes, virtualized, columns],
+    () => ({ lines, bordered, selection, checkboxes, virtualized, columns, groups }),
+    [lines, bordered, selection, checkboxes, virtualized, columns, groups],
   );
   const s = grid();
   const ariaTable = (
     <AriaTable
-      ref={virtualized ? undefined : (element) => setTable(element instanceof HTMLTableElement ? element : null)}
+      ref={(element) => {
+        if (virtualized) setScroller(element instanceof HTMLElement ? element : null);
+        else setTable(element instanceof HTMLTableElement ? element : null);
+      }}
       {...aria}
       selectionMode={selectionMode}
       selectionBehavior="toggle"
@@ -432,11 +396,14 @@ function Root({
     <TableContext.Provider value={context}>
       <SortContext.Provider value={sort}>
       {/* The table's box: it scrolls a plain table sideways, and a virtualized one fills it and scrolls inside. */}
-      <div data-has-selection={hasSelection || undefined} className={cn("group/table w-full", virtualized ? "flex min-h-0 flex-1 flex-col" : "overflow-x-auto", className)}>
+      <div data-has-selection={hasSelection || undefined} className={cn("group/table w-full", virtualized ? "relative flex min-h-0 flex-1 flex-col" : "overflow-x-auto", className)}>
         {virtualized ? (
-          <Virtualizer layout={PinnedTableLayout} layoutOptions={{ rowHeight: ROW_HEIGHT[lines], headingHeight: HEADER_HEIGHT }}>
-            {ariaTable}
-          </Virtualizer>
+          <>
+            <Virtualizer layout={PinnedTableLayout} layoutOptions={{ rowHeight: ROW_HEIGHT[lines], headingHeight: HEADER_HEIGHT }}>
+              {ariaTable}
+            </Virtualizer>
+            <StuckGroup scroller={scroller} groups={groups} rowHeight={ROW_HEIGHT[lines]} />
+          </>
         ) : (
           ariaTable
         )}
@@ -576,6 +543,22 @@ export type TableBodyProps<T extends object> = {
 };
 
 function Body<T extends object>({ className, items, children, dependencies, empty }: TableBodyProps<T>) {
+  const { groups, virtualized } = useContext(TableContext);
+  // Where each group row sits among the rows, for the one that sticks: only a virtualized table has
+  // its own scroll, so only it sticks one.
+  const list = useMemo(() => {
+    if (!virtualized) return [];
+    const found: Group[] = [];
+    const rows: unknown[] = typeof children === "function" ? [...(items ?? [])].map((item) => (children as (item: T) => ReactElement)(item)) : Children.toArray(children);
+    rows.forEach((row, index) => {
+      if (isValidElement(row) && row.type === GroupRow) {
+        const props = row.props as TableGroupRowProps;
+        found.push({ key: props.id, index, label: props.children });
+      }
+    });
+    return found;
+  }, [items, children, virtualized]);
+  useLayoutEffect(() => groups.setList(list), [groups, list]);
   return (
     <AriaTableBody<T> items={items} dependencies={dependencies} renderEmptyState={empty ? () => empty : undefined} className={className}>
       {children}
@@ -636,7 +619,8 @@ export type TableGroupRowProps = {
  * under the header, over them, until the next one pushes it up.
  */
 function GroupRow({ id, children, textValue, className }: TableGroupRowProps) {
-  const { lines, columns, checkboxes, virtualized } = useContext(TableContext);
+  const { lines, columns, checkboxes, virtualized, groups } = useContext(TableContext);
+  const stuck = useSyncExternalStore(groups.subscribe, () => groups.stuck === id, () => false);
   return (
     <AriaRow
       id={id}
@@ -651,11 +635,72 @@ function GroupRow({ id, children, textValue, className }: TableGroupRowProps) {
       )}
     >
       <AriaCell colSpan={columns.length + (checkboxes ? 1 : 0)} className={cn("px-6 py-0 align-middle", virtualized && "flex size-full items-center")}>
-        <Badge size="sm" type="filled" color="neutral">
+        <Badge size="sm" type="filled" color="neutral" className={stuck ? "invisible" : undefined}>
           {children}
         </Badge>
       </AriaCell>
     </AriaRow>
+  );
+}
+
+/**
+ * The group row whose rows are under the header, stuck there over them until the next group row
+ * pushes it up. Drawn apart from React Aria's rows and moved on every scroll, so it never lags.
+ */
+function StuckGroup({ scroller, groups, rowHeight }: { scroller: HTMLElement | null; groups: GroupStore; rowHeight: number }) {
+  const inner = useRef<HTMLDivElement>(null);
+  const [label, setLabel] = useState<ReactNode>(null);
+  const current = useRef<Key | null>(null);
+  const place = useRef<() => void>(() => {});
+  useLayoutEffect(() => {
+    if (!scroller) return;
+    const update = () => {
+      const top = scroller.scrollTop;
+      const list = groups.list;
+      // The last group row that starts above the header's bottom edge.
+      let low = 0;
+      let high = list.length - 1;
+      let at = -1;
+      while (low <= high) {
+        const mid = (low + high) >> 1;
+        if (list[mid].index * rowHeight < top) {
+          at = mid;
+          low = mid + 1;
+        } else high = mid - 1;
+      }
+      const group = at >= 0 ? list[at] : null;
+      if (group?.key !== current.current) {
+        current.current = group?.key ?? null;
+        setLabel(group ? group.label : null);
+        groups.setStuck(group?.key ?? null);
+      }
+      if (group && inner.current) {
+        const next = list[at + 1];
+        const pushed = next ? Math.min(0, next.index * rowHeight - rowHeight - top) : 0;
+        inner.current.style.transform = `translate(${-scroller.scrollLeft}px, ${pushed}px)`;
+      }
+    };
+    place.current = update;
+    update();
+    scroller.addEventListener("scroll", update, { passive: true });
+    const off = groups.subscribe(update);
+    return () => {
+      scroller.removeEventListener("scroll", update);
+      off();
+      groups.setStuck(null);
+    };
+  }, [scroller, groups, rowHeight]);
+  // Once a new group's badge is drawn, put it where the scroll has it.
+  useLayoutEffect(() => place.current(), [label]);
+  if (label === null) return null;
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-x-0 z-10 overflow-hidden" style={{ top: HEADER_HEIGHT, height: rowHeight }}>
+      <div ref={inner} className="flex h-full items-center px-6">
+        <Badge size="sm" type="filled" color="neutral">
+          {label}
+        </Badge>
+      </div>
+    </div>
   );
 }
 
