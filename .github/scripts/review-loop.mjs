@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // The review loop: cubic reviews a pull request, Claude fixes what it finds,
 // cubic reviews the fix, and so on until cubic has nothing open. A commit
-// status named "review loop" tells the branch rules where the loop stands, so
-// auto-merge waits for it.
+// status named "review loop" shows where the loop stands; green means cubic
+// has nothing open and the pull request is ready for a person to merge.
 //
 //   node review-loop.mjs evaluate <pr> [--dispatch]
 //       Sets the status for the pull request's head. With --dispatch, starts
@@ -22,7 +22,7 @@
 //       Marks the loop stopped after a failed round.
 //
 // Only pull requests from branches in this repository, by authors with write
-// access, take part. Forks never get the status, so they never auto-merge.
+// access, take part. Forks never get the status.
 
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -86,7 +86,10 @@ function output(key, value) {
   console.log(`${key}=${value}`);
 }
 
-const isCubic = (login) => login === CUBIC || login === `${CUBIC}[bot]`;
+// REST names a bot "name[bot]", GraphQL plain "name"; accept either.
+const isBot = (login, name) => login === name || login === `${name}[bot]`;
+const isCubic = (login) => isBot(login, CUBIC);
+const isActions = (login) => isBot(login, "github-actions");
 
 async function getPull(number) {
   return rest("GET", `/repos/${owner}/${repo}/pulls/${number}`);
@@ -155,7 +158,7 @@ async function openCubicThreads(number) {
         // A thread autofix answered "needs a person" waits for one: later
         // rounds leave it alone.
         const waiting =
-          last?.author?.login === "github-actions" && last.body?.startsWith(NEEDS_PERSON);
+          isActions(last?.author?.login) && last.body?.startsWith(NEEDS_PERSON);
         threads.push({ ...thread, body: first.body, url: first.url, waiting });
       }
     }
@@ -179,16 +182,25 @@ async function listComments(number) {
 }
 
 // Rounds are counted from the marker comment each round posts, so a round
-// counts whatever Claude did or failed to do in it.
+// counts whatever Claude did or failed to do in it. Only rounds since the
+// loop last stopped count: removing "autofix stopped" gives a fresh budget.
 async function roundsUsed(number) {
-  const comments = await listComments(number);
-  return comments.filter(
-    (c) => c.user?.login === "github-actions[bot]" && c.body?.includes(ROUND_MARKER),
-  ).length;
+  const comments = (await listComments(number)).filter((c) => isActions(c.user?.login));
+  let lastStop = -1;
+  comments.forEach((c, i) => {
+    if (c.body?.includes(STOPPED_MARKER)) lastStop = i;
+  });
+  return comments.slice(lastStop + 1).filter((c) => c.body?.includes(ROUND_MARKER)).length;
 }
 
+// Adding a label that doesn't exist yet creates it; a failure here shouldn't
+// keep the stop comment from being posted.
 async function addLabel(number, name) {
-  await rest("POST", `/repos/${owner}/${repo}/issues/${number}/labels`, { labels: [name] });
+  try {
+    await rest("POST", `/repos/${owner}/${repo}/issues/${number}/labels`, { labels: [name] });
+  } catch (error) {
+    console.error(`couldn't add label "${name}": ${error.message}`);
+  }
 }
 
 async function comment(number, body) {
@@ -229,6 +241,11 @@ async function evaluate(number, { dispatch }) {
   if (!check || check.status !== "completed") {
     await setStatus(sha, "pending", "Waiting for cubic to review this commit");
     output("action", "wait");
+    return;
+  }
+  if (!["success", "neutral"].includes(check.conclusion)) {
+    await setStatus(sha, "failure", `cubic's review ended ${check.conclusion ?? "without a result"}`);
+    output("action", "manual");
     return;
   }
 
@@ -285,7 +302,12 @@ async function evaluate(number, { dispatch }) {
 }
 
 async function sweep() {
-  const pulls = await rest("GET", `/repos/${owner}/${repo}/pulls?state=open&per_page=100`);
+  const pulls = [];
+  for (let page = 1; ; page++) {
+    const batch = await rest("GET", `/repos/${owner}/${repo}/pulls?state=open&per_page=100&page=${page}`);
+    pulls.push(...batch);
+    if (batch.length < 100) break;
+  }
   for (const pr of pulls) {
     if (pr.draft || pr.head.repo?.full_name !== repoFull) continue;
     // Settled heads stay settled; only re-check ones still waiting on something.
@@ -318,8 +340,13 @@ async function prepare(number, sha, round) {
     console.log(`#${number} moved on to ${pr.head.sha}; this round was for ${sha}`);
     return output("go", "false");
   }
-  if (Number(round) !== (await roundsUsed(number)) + 1) {
-    console.log(`round ${round} already ran for #${number}`);
+  const labels = pr.labels.map((l) => l.name);
+  if (labels.includes(LABEL_NO_AUTOFIX) || labels.includes(LABEL_STOPPED)) {
+    console.log(`#${number} has autofix off`);
+    return output("go", "false");
+  }
+  if (Number(round) > maxRounds || Number(round) !== (await roundsUsed(number)) + 1) {
+    console.log(`round ${round} isn't the next allowed round for #${number}`);
     return output("go", "false");
   }
   const open = (await openCubicThreads(number)).filter((t) => !t.waiting);
@@ -373,14 +400,18 @@ async function resolve(number, sha, round) {
   } catch {
     console.log("Claude gave no structured answer");
   }
+  // "Fixed" only counts when Claude pushed: without a new head, a fixed
+  // thread stays open and the round stops below.
+  const pushed = (await getPull(number)).head.sha !== sha;
   const asked = new Set(
     JSON.parse(readFileSync(join(process.env.RUNNER_TEMP, "cubic-threads.json"), "utf8")),
   );
 
   for (const a of answers) {
     if (!asked.has(a.thread_id)) continue; // only threads this round asked about
-    const label = DECISION_TEXT[a.decision];
+    let label = DECISION_TEXT[a.decision];
     if (!label) continue;
+    if (a.decision === "fixed" && !pushed) label = "Marked fixed, but no commit was pushed";
     const reason = String(a.reason ?? "").slice(0, 2000);
     await graphql(
       `mutation($id: ID!, $body: String!) {
@@ -388,7 +419,7 @@ async function resolve(number, sha, round) {
       }`,
       { id: a.thread_id, body: `**${label}** (autofix round ${round}). ${reason}` },
     );
-    if (a.decision === "fixed" || a.decision === "not_an_issue") {
+    if ((a.decision === "fixed" && pushed) || a.decision === "not_an_issue") {
       await graphql(
         `mutation($id: ID!) { resolveReviewThread(input: { threadId: $id }) { clientMutationId } }`,
         { id: a.thread_id },

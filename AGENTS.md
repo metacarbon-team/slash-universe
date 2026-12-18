@@ -44,10 +44,11 @@ pnpm workspaces. Run everything from the root: `pnpm dev`, `pnpm build`, `pnpm d
 
 ## Pull requests
 
-- cubic reviews every pull request. When it leaves open issues, the autofix workflow has Claude fix them, push and answer each thread; cubic reviews the push, and the loop repeats up to 3 rounds (`AUTOFIX_MAX_ROUNDS`). Claude answers "needs a person" when a fix needs a decision, and those threads wait for one.
-- The "review loop" status is green once cubic has no open issues. With it, ci and Vercel green and every conversation resolved, auto-merge squashes the pull request into main.
-- Labels: `hold` keeps a pull request from merging, `no autofix` stops autofix on it, and the loop adds `autofix stopped` when it gives up. Drafts don't auto-merge.
-- Only pull requests from branches in this repository, by people with write access, take part. Forks never auto-merge. The scripts are in `.github/scripts/review-loop.mjs`.
+- cubic reviews pull requests. On ones from branches in this repository, by people with write access, the loop runs: when cubic leaves open issues, the autofix workflow has Claude fix them, push and answer each thread; cubic reviews the push, and the loop repeats up to 3 rounds (`AUTOFIX_MAX_ROUNDS`). Claude answers "needs a person" when a fix needs a decision, and those threads wait for one.
+- The "review loop" status is green once cubic has no open issues. Merging stays manual: ask before merging.
+- Labels: `no autofix` stops autofix on a pull request, and the loop adds `autofix stopped` when it gives up.
+- Forks and authors without write access never autofix. The scripts are in `.github/scripts/review-loop.mjs`.
+- Autofix runs Claude Code Action with the GitHub Actions secret `CLAUDE_CODE_OAUTH_TOKEN`, the one secret kept outside Vercel. Without it, rounds fail and the loop stops.
 
 ## Security
 

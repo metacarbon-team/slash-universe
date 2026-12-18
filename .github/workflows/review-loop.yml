@@ -10,8 +10,7 @@
 #                                 no workflow event for resolving a thread)
 #
 # check_run, schedule and workflow_dispatch run this file from main. The
-# script ignores pull requests from forks, which get no status and so never
-# auto-merge.
+# script ignores pull requests from forks, which get no status.
 name: review loop
 
 on:
@@ -42,7 +41,7 @@ jobs:
         github.event.check_run.app.slug == 'cubic-dev-ai' &&
         github.event.check_run.pull_requests[0] != null) ||
       (github.event_name == 'pull_request_review' &&
-        github.event.review.user.login == 'cubic-dev-ai[bot]' &&
+        contains(fromJSON('["cubic-dev-ai[bot]", "cubic-dev-ai"]'), github.event.review.user.login) &&
         github.event.pull_request.head.repo.full_name == github.repository) ||
       github.event_name == 'schedule' ||
       github.event_name == 'workflow_dispatch'
@@ -75,7 +74,7 @@ jobs:
 
       - name: Label changed, check again
         if: github.event_name == 'pull_request' && (github.event.action == 'labeled' || github.event.action == 'unlabeled')
-        run: if [ -f "$LOOP" ]; then node "$LOOP" evaluate "$PR"; fi
+        run: if [ -f "$LOOP" ]; then node "$LOOP" evaluate "$PR" --dispatch; fi
 
       - name: Check every open pull request again
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
