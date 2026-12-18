@@ -10,9 +10,15 @@
 // Use this when the sections come from several places, like a component page's examples.
 //
 //   <TableOfContents scope="#entry" />
+//
+// As lines, it floats at the edge of a wide page instead of taking a column: one short line per
+// section, the current one longer and darker. Hovering them, or tabbing to one, opens a card
+// that names every section.
+//
+//   <TableOfContents appearance="lines" scope="#entry" className="absolute top-1/2 right-3 -translate-y-1/2" />
 
 import { useEffect, useState, type ComponentProps } from "react";
-import { tv } from "../lib/tv";
+import { cn, tv } from "../lib/tv";
 
 export const tableOfContentsStyles = tv({
   slots: {
@@ -27,6 +33,35 @@ export const tableOfContentsStyles = tv({
   },
 });
 
+export const tableOfContentsLinesStyles = tv({
+  slots: {
+    root: "group/toc relative",
+    rail: "flex flex-col items-end px-1 py-2",
+    railLink: [
+      "flex h-2.5 items-center rounded-xs outline-none",
+      "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus",
+    ],
+    line: "h-0 w-3 shrink-0 rounded-full border-t-2 border-secondary transition-[width,border-color]",
+    card: [
+      "absolute top-1/2 -right-2 z-30 flex w-55 -translate-y-1/2 flex-col gap-px rounded-md bg-primary p-1 material-popover",
+      "invisible opacity-0 transition-opacity",
+      "group-hover/toc:visible group-hover/toc:opacity-100 group-focus-within/toc:visible group-focus-within/toc:opacity-100",
+    ],
+    row: [
+      "flex h-7 shrink-0 items-center gap-4 rounded-sm pr-2 pl-2.5 text-label-13 text-secondary outline-none",
+      "hover:bg-muted hover:text-primary",
+      "aria-[current=location]:bg-muted aria-[current=location]:text-label-13-medium aria-[current=location]:text-primary",
+    ],
+    label: "min-w-0 flex-1 truncate",
+    lineSlot: "flex w-5 shrink-0 justify-end",
+  },
+});
+
+/** A section's line: longer and in the primary color for the current one. */
+function Line({ current, className }: { current: boolean; className: string }) {
+  return <span aria-hidden className={cn(className, current && "w-5 border-current text-primary")} />;
+}
+
 export type TableOfContentsItem = { id: string; label: string };
 
 export type TableOfContentsProps = Omit<ComponentProps<"nav">, "children"> & {
@@ -34,8 +69,10 @@ export type TableOfContentsProps = Omit<ComponentProps<"nav">, "children"> & {
   items?: TableOfContentsItem[];
   /** Where to read the sections from, as a CSS selector, when there are no items: each `section[id]` in it, named by its first heading. */
   scope?: string;
-  /** Over the list. "On this page" unless set. */
+  /** Over the list. "On this page" unless set. As lines, it names the navigation for screen readers. */
   title?: string;
+  /** A list in a column beside the content, or lines floating at the edge of a wide page that open a card on hover. */
+  appearance?: "list" | "lines";
 };
 
 /** The first element up from this one that scrolls, or the window. */
@@ -47,7 +84,7 @@ function scroller(el: Element | null): HTMLElement | Window {
   return window;
 }
 
-export function TableOfContents({ items, scope, title = "On this page", className, ...props }: TableOfContentsProps) {
+export function TableOfContents({ items, scope, title = "On this page", appearance = "list", className, ...props }: TableOfContentsProps) {
   const s = tableOfContentsStyles();
   const [found, setFound] = useState<TableOfContentsItem[]>([]);
   const [current, setCurrent] = useState<string | null>(null);
@@ -103,6 +140,46 @@ export function TableOfContents({ items, scope, title = "On this page", classNam
   }, [shown]);
 
   if (!shown.length) return null;
+  if (appearance === "lines") {
+    const l = tableOfContentsLinesStyles();
+    return (
+      <nav aria-label={title} className={l.root({ className })} {...props}>
+        {/* The lines are the links for the keyboard; the card repeats them, named, for the pointer. */}
+        <ul className={l.rail()}>
+          {shown.map((item) => (
+            <li key={item.id} className="flex">
+              <a
+                href={`#${item.id}`}
+                aria-label={item.label}
+                aria-current={current === item.id ? "location" : undefined}
+                className={l.railLink()}
+                onClick={() => setCurrent(item.id)}
+              >
+                <Line current={current === item.id} className={l.line()} />
+              </a>
+            </li>
+          ))}
+        </ul>
+        <div className={l.card()} aria-hidden>
+          {shown.map((item) => (
+            <a
+              key={item.id}
+              href={`#${item.id}`}
+              tabIndex={-1}
+              aria-current={current === item.id ? "location" : undefined}
+              className={l.row()}
+              onClick={() => setCurrent(item.id)}
+            >
+              <span className={l.label()}>{item.label}</span>
+              <span className={l.lineSlot()}>
+                <Line current={current === item.id} className={l.line()} />
+              </span>
+            </a>
+          ))}
+        </div>
+      </nav>
+    );
+  }
   return (
     <nav aria-label={title} className={s.root({ className })} {...props}>
       <p className={s.title()}>{title}</p>

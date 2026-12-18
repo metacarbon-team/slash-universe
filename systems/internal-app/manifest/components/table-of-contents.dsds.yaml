@@ -23,6 +23,16 @@ entries:
         code: import { TableOfContents } from "@slash-universe/internal-app";
         package: "@slash-universe/internal-app"
     traits:
+      - kind: enum
+        traitType: variant
+        id: appearance
+        name: Appearance
+        description: Where it sits.
+        values:
+          - id: list
+            description: The default. Named links on a rail, in a column to the right of the content.
+          - id: lines
+            description: One short line per section, floating at the right edge of a wide page, so examples can take the full width. Hovering the lines, or tabbing to one, opens a card that names every section.
       - kind: boolean
         traitType: variant
         id: scope
@@ -47,6 +57,10 @@ entries:
             definition: "`text-label-13`, `text-secondary`, 4px top and bottom, 12px from the rail. `text-primary` on hover."
           - term: current
             definition: The current section's link, `text-primary`, with a `border-primary` line over the rail beside it. Screen readers hear it as the current location.
+          - term: lines
+            definition: "With `appearance=\"lines\"`. A column of 10px rows, 8px top and bottom, 4px at the sides, each a 2px line with round ends, 12px long in `border-secondary`. The current one is 20px long in `text-primary`. Each line is a link, named for screen readers by its section."
+          - term: card
+            definition: "With lines, on hover or when a line has focus. 220px, `bg-primary`, `rounded-md`, `material-popover`, 4px padding, 1px between rows, centred on the lines with its right edge 8px past them, so its lines sit over theirs. A row is 28px, `rounded-sm`, 10px at the start and 8px at the end: the section's name in `text-label-13` `text-secondary`, then its line in a 20px slot. The current row is `bg-muted` with its name in `text-label-13-medium` `text-primary`; a hovered row takes the same fill."
       - kind: guidelines
         for: all
         title: How to use
@@ -55,6 +69,8 @@ entries:
             statement: Add a table of contents to a page with four or more sections people jump between, like a component's page. A short page doesn't need one.
           - level: should
             statement: Put it in a column to the right of the content, sticking to the top as the page scrolls, and hide it on narrow windows.
+          - level: should
+            statement: Use lines on a page whose examples want the full width, like a component's page. Keep them in view at the right edge, centred down the pane, with 56px of padding beside the content so they never cover it.
           - level: should
             statement: List one level of sections, the page's own headings. Leave out the headings inside them.
           - id: names
@@ -74,3 +90,5 @@ entries:
       - to: color
       - to: type.label.12
       - to: type.label.13
+      - to: material.popover
+      - to: radius

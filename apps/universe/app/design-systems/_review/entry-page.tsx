@@ -12,6 +12,7 @@ import { CodeBlock, PlaygroundHeadings, SpecTree, TableOfContents } from "@slash
 import {
   Anatomy,
   AnatomyPart,
+  COLUMN,
   Concepts,
   Files,
   Guidelines,
@@ -80,45 +81,55 @@ export function EntryPage({ review, History, entry, group, playground, examples,
   }
 
   return (
-    <ReviewPage title={entry.name} group={group} entry={entry} meta={<StatusMeta entry={entry} />} aside={<TableOfContents scope="#review-content" />}>
-      {intro}
+    <ReviewPage
+      title={entry.name}
+      group={group}
+      entry={entry}
+      meta={<StatusMeta entry={entry} />}
+      rail={<TableOfContents appearance="lines" scope="#review-content" />}
+    >
+      {/* The intro, headings and reading parts keep a centred text column; the playground, the
+          example canvases and the spec tree take the page's full width under their headings. */}
+      <div className={COLUMN}>{intro}</div>
       {/* Two levels of headings: the entry's name, then the page's sections. The playground's own
           title goes, since this section names it, and each example canvas's title and description
           become a section of the page, beside Playground and Spec tree (see PlaygroundHeadings).
           A system's examples come in a column of canvases; it gives way, so they're spaced like the
           page's other sections. */}
-      <PlaygroundHeadings>
+      <PlaygroundHeadings className={COLUMN}>
         {playground ? (
-          <Part id="playground" title="Playground">
+          <Part id="playground" title="Playground" layout="wide">
             {playground}
           </Part>
         ) : null}
         {examples ? <div className="contents [&>div.flex-col.gap-6]:contents">{examples}</div> : null}
       </PlaygroundHeadings>
       {spec ? (
-        <Part id="spec-tree" title="Spec tree" description={spec.description}>
+        <Part id="spec-tree" title="Spec tree" description={spec.description} layout="wide">
           <SpecTree tree={spec.tree} lanes={spec.lanes} />
         </Part>
       ) : null}
-      <Part id="anatomy" title="Anatomy">
+      <Part id="anatomy" title="Anatomy" layout="column">
         <Anatomy entry={entry} />
       </Part>
       {/* A pattern's flow, like a table of records' find, sort, pick and act. */}
-      <Steps entry={entry} />
-      <Part id="guidelines" title="Guidelines">
+      <Steps entry={entry} layout="column" />
+      <Part id="guidelines" title="Guidelines" layout="column">
         <Guidelines entry={entry} linkFor={review.linkFor} />
       </Part>
       {origin && note ? (
-        <Part id="origin" title={origin.title} description={origin.description}>
+        <Part id="origin" title={origin.title} description={origin.description} layout="column">
           <p className="max-w-170 text-body-14 text-secondary">
             <Text>{note}</Text>
           </p>
         </Part>
       ) : null}
-      <Part id="changelog" title="Changelog">
+      <Part id="changelog" title="Changelog" layout="column">
         <History entry={entry} />
       </Part>
-      <Files entry={entry} />
+      <div className={COLUMN}>
+        <Files entry={entry} />
+      </div>
     </ReviewPage>
   );
 }

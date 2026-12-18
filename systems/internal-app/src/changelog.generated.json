@@ -39,9 +39,7 @@
           "Table",
           "Code block",
           "Alert",
-          "Dialog",
-          "Spec tree",
-          "Playground"
+          "Dialog"
         ],
         "text": "Use material-flat instead of material-small, so they keep today's look."
       },
@@ -104,6 +102,14 @@
           "Layers"
         ],
         "text": "A scroll area can leave out its scrollbar, and its own Tab stop. The sidebar's alerts and Layers' tree scroll with no scrollbar and faded edges; only the tree also drops the Tab stop, and Layers' label row stays put."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Table of contents",
+          "Playground"
+        ],
+        "text": "Table of contents takes appearance=\"lines\", short lines at a wide page's edge that open a named card on hover; PlaygroundHeadings takes a className for its headings."
       },
       {
         "bump": "minor",

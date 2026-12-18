@@ -151,7 +151,7 @@ export function SpecTree({ tree, lanes = [], label = "Part", className }: SpecTr
   return (
     // A raised surface like the canvas playground. Scrolls sideways as a whole, so the header, the
     // lanes and the counts stay lined up.
-    <div className={cn("overflow-x-auto rounded-md bg-primary material-flat", className)}>
+    <div className={cn("overflow-x-auto rounded-md bg-primary material-small", className)}>
       <div className="flex min-w-min flex-col">
         {lanes.length ? (
           <div className="flex items-center gap-2 border-b border-divider-primary bg-secondary px-4 py-2 text-label-12-medium text-tertiary">

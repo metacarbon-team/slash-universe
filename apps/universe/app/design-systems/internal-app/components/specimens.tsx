@@ -8563,6 +8563,30 @@ function TableOfContentsSpecimen() {
           <TableOfContents items={TOC_ITEMS} className="sticky top-0 w-40 shrink-0 self-start" />
         </div>
       </Playground>
+      <Playground
+        id="example-lines"
+        title="As lines"
+        description="At the edge of a wide page, so its canvases keep the full width: a line per section, the one being read longer. Hover the lines to see every section by name."
+        code={`<TableOfContents appearance="lines" scope="#content" className="absolute top-1/2 right-3 -translate-y-1/2" />`}
+      >
+        <div className="relative h-72 w-full max-w-200 rounded-md bg-primary material-flat">
+          <div className="h-full overflow-y-auto py-6 pr-14 pl-6">
+            <div className="flex flex-col gap-8">
+              {TOC_ITEMS.map((item) => (
+                <section key={item.id} id={`${item.id}-lines`} className="flex scroll-mt-6 flex-col gap-2">
+                  <h3 className="text-heading-16-semibold">{item.label}</h3>
+                  <div className="h-24 rounded-sm bg-secondary" />
+                </section>
+              ))}
+            </div>
+          </div>
+          <TableOfContents
+            appearance="lines"
+            items={TOC_ITEMS.map((item) => ({ ...item, id: `${item.id}-lines` }))}
+            className="absolute top-1/2 right-3 -translate-y-1/2"
+          />
+        </div>
+      </Playground>
     </div>
   );
 }
