@@ -64,6 +64,14 @@
       {
         "bump": "minor",
         "names": [
+          "Scroll area",
+          "Canvas sidebar"
+        ],
+        "text": "A scroll area can leave out its scrollbar, and the sidebar's alerts and layers scroll that way, with faded edges."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Canvas sidebar"
         ],
         "text": "Resizable, from a handle on the edge that faces the board, 280 to 560px, kept per side."

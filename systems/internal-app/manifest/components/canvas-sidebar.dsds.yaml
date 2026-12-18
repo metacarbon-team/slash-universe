@@ -99,11 +99,11 @@ entries:
           - term: header
             definition: "Slot, left. A CanvasHeader, in 12px."
           - term: alerts
-            definition: "Slot, left. `bg-warning` with a `border-warning` rule, 12px, at most 256px tall, then it scrolls. Only when there's something wrong."
+            definition: "Slot, left. `bg-warning` with a `border-warning` rule, 12px, at most 256px tall, then it scrolls, with no scrollbar and faded edges (ScrollArea `fade scrollbar={false}`). Only when there's something wrong."
           - term: pages
             definition: "Slot, left. A PageList, 4px in from the sides and 10px top and bottom, so its 8px rows line up with the header."
           - term: layers
-            definition: "Slot, left. Layers, spaced like pages. Takes the rest of the height and scrolls."
+            definition: "Slot, left. Layers, spaced like pages. Takes the rest of the height and scrolls, with no scrollbar and faded edges."
           - term: review
             definition: "Slot, right. A CanvasSidebarTitle, then a PropertyList, in 12px."
           - term: comments
@@ -147,9 +147,10 @@ entries:
               - to: canvas-sidebar#warnings
             statement: "Pass the problems to `alerts` as text: a `text-label-13-medium` line saying what's wrong, then the details. Don't wrap them in an Alert; the section is the alert."
           - level: should
-            statement: "In `comments`, give the list `min-h-0 overflow-y-auto`, so it scrolls and the title and filter stay."
+            statement: "In `comments`, put the list in a `ScrollArea fade scrollbar={false}`, so it scrolls like the other sections and the title and filter stay."
     uses:
       - to: canvas-header
+      - to: scroll-area
       - to: page-list
       - to: layers
       - to: property-list

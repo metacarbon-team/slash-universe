@@ -24,6 +24,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { tv } from "../lib/tv";
+import { ScrollArea } from "./scroll-area";
 import { Skeleton } from "./skeleton";
 
 export const canvasSidebarStyles = tv({
@@ -34,6 +35,8 @@ export const canvasSidebarStyles = tv({
     titleText: "min-w-0 flex-1 truncate",
     titleMeta: "shrink-0 tabular-nums",
     titleActions: "-my-1 flex shrink-0 items-center gap-1",
+    // What scrolls in a section that scrolls; the kind sets its padding.
+    scroll: "",
     // 8px wide, along the panel's inner edge, inside it. A 2px line on that edge shows on hover and
     // while dragging, in focus blue for the keyboard.
     handle: [
@@ -52,12 +55,12 @@ export const canvasSidebarStyles = tv({
       block: { section: "gap-1 p-3" },
       // A list whose rows bring their own 8px, so they line up with a block's 12px.
       list: { section: "px-1 py-2.5" },
-      // A warning: tinted, capped, and scrolls when it runs long.
-      alert: { section: "max-h-64 overflow-y-auto border-warning bg-warning p-3" },
+      // A warning: tinted, capped, and scrolls when it runs long, with no scrollbar; its edges fade.
+      alert: { section: "max-h-64 border-warning bg-warning", scroll: "p-3" },
       // Takes the rest of the height. Its own content scrolls, like a list of comments.
       fill: { section: "min-h-0 flex-1" },
-      // A list that takes the rest of the height, and scrolls.
-      "fill-list": { section: "min-h-0 flex-1 overflow-y-auto px-1 py-2.5" },
+      // A list that takes the rest of the height, and scrolls with no scrollbar; its edges fade.
+      "fill-list": { section: "min-h-0 flex-1", scroll: "px-1 py-2.5" },
     },
   },
   defaultVariants: { side: "left", kind: "block" },
@@ -66,9 +69,16 @@ export const canvasSidebarStyles = tv({
 type Kind = "block" | "list" | "alert" | "fill" | "fill-list";
 
 function Section({ kind, label, children }: { kind: Kind; label?: string; children: ReactNode }) {
+  const s = canvasSidebarStyles({ kind });
   return (
-    <section aria-label={label} className={canvasSidebarStyles({ kind }).section()}>
-      {children}
+    <section aria-label={label} className={s.section()}>
+      {kind === "alert" || kind === "fill-list" ? (
+        <ScrollArea fade scrollbar={false} className="flex-1" contentClassName={s.scroll()}>
+          {children}
+        </ScrollArea>
+      ) : (
+        children
+      )}
     </section>
   );
 }

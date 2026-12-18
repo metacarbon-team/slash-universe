@@ -30,6 +30,7 @@ import {
   CanvasToolbarTool,
   CanvasToolbarTools,
   Timestamp,
+  ScrollArea,
 } from "@slash-universe/internal-app";
 import type { FrameInfo } from "@/lib/board-model";
 import type { FrameKey } from "@/lib/frame-keys";
@@ -394,27 +395,29 @@ export function CommentsPanel({ onPick, onFilter, latest }: { onPick: (thread: T
         </p>
       ) : null}
       {inPanel ? (
-        <div className="flex min-h-0 flex-col gap-2 overflow-y-auto p-2">
+        <ScrollArea fade scrollbar={false} contentClassName="flex flex-col gap-2 p-2">
           <ThreadCard thread={inPanel} className="w-full bg-secondary material-small" />
-        </div>
+        </ScrollArea>
       ) : null}
       {c.threads.length ? (
-        <div className="flex min-h-0 flex-col overflow-y-auto px-1.5 pb-1.5" role="list">
-          {list.map((t) => (
-            <div key={t.id} role="listitem">
-              <CommentRow
-                name={t.author.name}
-                src={t.author.imageUrl ?? undefined}
-                time={<When at={t.at} />}
-                body={t.body}
-                meta={[fromElsewhere(t, c.version), frameName(t, c), replies(t.replies.length)].filter(Boolean).join(" · ")}
-                selected={t.id === selected}
-                onClick={() => onPick(t)}
-              />
-            </div>
-          ))}
-          {!list.length ? <p className="px-1.5 py-3 text-body-13 text-tertiary">{c.filter === "resolved" ? "No resolved comments" : "No open comments"}</p> : null}
-        </div>
+        <ScrollArea fade scrollbar={false}>
+          <div className="flex flex-col px-1.5 pb-1.5" role="list">
+            {list.map((t) => (
+              <div key={t.id} role="listitem">
+                <CommentRow
+                  name={t.author.name}
+                  src={t.author.imageUrl ?? undefined}
+                  time={<When at={t.at} />}
+                  body={t.body}
+                  meta={[fromElsewhere(t, c.version), frameName(t, c), replies(t.replies.length)].filter(Boolean).join(" · ")}
+                  selected={t.id === selected}
+                  onClick={() => onPick(t)}
+                />
+              </div>
+            ))}
+            {!list.length ? <p className="px-1.5 py-3 text-body-13 text-tertiary">{c.filter === "resolved" ? "No resolved comments" : "No open comments"}</p> : null}
+          </div>
+        </ScrollArea>
       ) : (
         <div className="flex flex-1 flex-col items-center justify-center gap-1 px-6 pb-12 text-center">
           <p className="text-label-14-medium text-primary">No comments yet</p>
