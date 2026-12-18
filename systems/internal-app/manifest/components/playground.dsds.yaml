@@ -107,7 +107,7 @@ entries:
           - term: footer
             definition: Optional. Code, in a code block without its own frame. Same padding as the header.
           - term: section heading
-            definition: "Inside PlaygroundHeadings, on a design system's entry page: a plain canvas's title and description sit above it instead of in a header, as a section of the page, the title in `text-heading-18-semibold` and the description in `text-body-14` `text-secondary`, 4px apart and 12px above the canvas. The playground with properties shows no title there; its header keeps reset and expand. PlaygroundHeadings takes a `className` for each heading block, like the page's space under its section headings."
+            definition: "Inside PlaygroundHeadings, on a design system's entry page: a plain canvas's title and description sit above it instead of in a header, as a section of the page, the title in `text-heading-18-semibold` and the description in `text-body-14` `text-secondary`, 4px apart and 12px above the canvas. The playground with properties shows no title there; its header keeps reset and expand. PlaygroundHeadings takes a `className` for each heading block; the design system pages add 8px under it, so their headings sit 20px above the canvas, like their other sections."
       - kind: guidelines
         for: all
         title: How to use
