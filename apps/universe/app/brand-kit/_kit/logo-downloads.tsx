@@ -1,6 +1,6 @@
 "use client";
 
-// A logo's downloads, under its preview: the SVG, a PNG at 8× its size, and the SVG's code to paste.
+// A logo's downloads, under its preview: the SVG, a PNG 512px tall, and the SVG's code to paste.
 
 import { useState } from "react";
 import { Check, Copy, DownloadSimple } from "@phosphor-icons/react";
@@ -9,8 +9,8 @@ import { LOGOMARK, LOGOTYPE, logoSvg } from "@/components/slash-logo";
 
 const VARIANTS = { logotype: LOGOTYPE, logomark: LOGOMARK };
 
-/** A PNG's scale: 8× makes the logotype 576px wide and the logomark 128px square. */
-const PNG_SCALE = 8;
+/** A PNG's height in pixels: the logotype comes out 1536px wide, the logomark 324px. */
+const PNG_HEIGHT = 512;
 
 function save(href: string, file: string) {
   const a = document.createElement("a");
@@ -34,8 +34,8 @@ export function LogoDownloads({ variant: id, color, name }: { variant: keyof typ
     const image = new Image();
     image.onload = () => {
       const canvas = document.createElement("canvas");
-      canvas.width = variant.width * PNG_SCALE;
-      canvas.height = variant.height * PNG_SCALE;
+      canvas.height = PNG_HEIGHT;
+      canvas.width = Math.round((variant.width / variant.height) * PNG_HEIGHT);
       canvas.getContext("2d")?.drawImage(image, 0, 0, canvas.width, canvas.height);
       save(canvas.toDataURL("image/png"), `${name}.png`);
     };

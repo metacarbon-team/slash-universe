@@ -1,6 +1,7 @@
 // The brand kit's sections, in sidebar order. Overview is the space's first
 // page, at /brand-kit; every other section has its own page at
-// /brand-kit/<slug>. Overview links the brand guidelines and Logo has its page; the rest are placeholders for now. Under them, the
+// /brand-kit/<slug>. Overview, Logo, Color and Typography are built from Slash's brand guidelines;
+// the rest are placeholders for now. Under them, the
 // showcase's labs, each at /brand-kit/showcase/<slug>, running in a frame.
 
 import type { Icon } from "@phosphor-icons/react";

@@ -1,4 +1,4 @@
-// The brand kit's overview, the space's first page: the way to the brand guidelines for now.
+// The brand kit's overview, the space's first page: what the brand stands for, and its sections.
 
 import type { Metadata } from "next";
 import { requireUser } from "@/lib/auth";

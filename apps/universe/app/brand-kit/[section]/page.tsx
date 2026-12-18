@@ -1,11 +1,14 @@
-// A brand kit section, like Logo or Color. Logo has its page; the rest are placeholders for now. Overview
+// A brand kit section, like Logo or Color. Logo, Color and Typography have their pages; the rest are
+// placeholders for now. Overview
 // lives at /brand-kit, so /brand-kit/overview goes there.
 
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
+import { ColorPage } from "../_kit/color-page";
 import { LogoPage } from "../_kit/logo-page";
 import { SectionPage } from "../_kit/section-page";
+import { TypographyPage } from "../_kit/typography-page";
 import { BASE, OVERVIEW, SECTIONS } from "../_kit/sections";
 
 export const dynamicParams = false;
@@ -28,5 +31,7 @@ export default async function BrandKitSection({ params }: PageProps<"/brand-kit/
   const section = find(slug);
   if (!section) notFound();
   if (section.slug === "logo") return <LogoPage />;
+  if (section.slug === "color") return <ColorPage />;
+  if (section.slug === "typography") return <TypographyPage />;
   return <SectionPage section={section} />;
 }
