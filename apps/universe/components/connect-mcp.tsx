@@ -78,15 +78,39 @@ function setupPrompt(mcpUrl: string, name: string) {
   ].join("\n");
 }
 
+/** Copy to the clipboard, with the older way when the Clipboard API is refused. True when it worked. */
+async function copyText(text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.append(area);
+    area.select();
+    try {
+      return document.execCommand("copy");
+    } catch {
+      return false;
+    } finally {
+      area.remove();
+    }
+  }
+}
+
 function ConnectMcpPopup({ mcpUrl, canCreate }: ConnectMcpProps) {
   const name = serverName(mcpUrl);
   const prompt = setupPrompt(mcpUrl, name);
-  const [copied, setCopied] = useState(false);
+  // A failed copy shows the prompt in the dialog instead, to copy by hand.
+  const [copy, setCopy] = useState<"idle" | "copied" | "failed">("idle");
   useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), 2000);
+    if (copy !== "copied") return;
+    const timer = setTimeout(() => setCopy("idle"), 2000);
     return () => clearTimeout(timer);
-  }, [copied]);
+  }, [copy]);
 
   return (
     <DialogPopup
@@ -104,11 +128,12 @@ function ConnectMcpPopup({ mcpUrl, canCreate }: ConnectMcpProps) {
           Any client that takes a remote server with OAuth sign-in works, like Claude, Claude Code, Codex, Cursor or Gemini CLI. In Claude, it&apos;s Customize › Connectors ›
           Add custom connector. Or copy the setup prompt into an agent, and it connects itself.
         </p>
+        {copy === "failed" ? <CodeBlock code={prompt} language="text" title="Couldn't copy it. Select the setup prompt here instead." /> : null}
       </DialogBody>
       <DialogActions>
         <DialogClose render={<Button>Done</Button>} />
-        <Button variant="cta" icon={copied ? <Check /> : <Copy />} onClick={() => navigator.clipboard?.writeText(prompt).then(() => setCopied(true), () => {})}>
-          {copied ? "Copied" : "Copy setup prompt"}
+        <Button variant="cta" icon={copy === "copied" ? <Check /> : <Copy />} onClick={() => copyText(prompt).then((ok) => setCopy(ok ? "copied" : "failed"))}>
+          {copy === "copied" ? "Copied" : "Copy setup prompt"}
         </Button>
       </DialogActions>
     </DialogPopup>
