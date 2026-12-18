@@ -42,11 +42,11 @@ export function CardsPage() {
             coat; black is plastic.
           </p>
           <p>
-            These are drawn in code, in the{" "}
+            The Slash design is drawn in code, from the Figma card vectors in the{" "}
             <Link href={`${BASE}/showcase/card-lab`} className="text-primary underline underline-offset-2">
               card lab
             </Link>
-            ’s colors. The card lab shows the same cards lit, in 3D.
+            ’s colors. The Global design uses the card lab’s own art, with the chip drawn over it. The card lab shows both lit, in 3D.
           </p>
         </>
       }
