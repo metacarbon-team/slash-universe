@@ -1,7 +1,7 @@
 // The brand kit's sections, in sidebar order. Overview is the space's first
 // page, at /brand-kit; every other section has its own page at
 // /brand-kit/<slug>. Overview, Logo, Color and Typography are built from Slash's brand guidelines,
-// Cards from the card lab;
+// Cards from the card lab, Twin from the Twin Figma files;
 // the rest are placeholders for now. Under them, the
 // showcase's labs, each at /brand-kit/showcase/<slug>, running in a frame.
 
@@ -18,6 +18,7 @@ import {
   Shapes,
   ShareNetwork,
   Smiley,
+  Sparkle,
   TextAa,
 } from "@phosphor-icons/react/dist/ssr";
 
@@ -35,6 +36,7 @@ export const SECTIONS: Section[] = [
   section("color", "Color", Palette),
   section("typography", "Typography", TextAa),
   section("cards", "Cards", Cards),
+  section("twin", "Twin", Sparkle),
   section("motifs", "Motifs", Shapes),
   section("social", "Social", ShareNetwork),
   section("icons", "Icons", Smiley),

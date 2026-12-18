@@ -1,6 +1,7 @@
 "use client";
 
 // A logo's downloads, under its preview: the SVG, a PNG 512px tall, and the SVG's code to paste.
+// SvgDownloads does the same for any one-color SVG, like Twin's mark.
 
 import { useState } from "react";
 import { Check, Copy, DownloadSimple } from "@phosphor-icons/react";
@@ -21,7 +22,11 @@ function save(href: string, file: string) {
 
 export function LogoDownloads({ variant: id, color, name }: { variant: keyof typeof VARIANTS; color: string; name: string }) {
   const variant = VARIANTS[id];
-  const svg = logoSvg(variant, color);
+  return <SvgDownloads svg={logoSvg(variant, color)} aspect={variant.width / variant.height} name={name} />;
+}
+
+/** Downloads for a standalone SVG whose width is `aspect` times its height. */
+export function SvgDownloads({ svg, aspect, name }: { svg: string; aspect: number; name: string }) {
   const [copied, setCopied] = useState(false);
 
   const downloadSvg = () => {
@@ -35,7 +40,7 @@ export function LogoDownloads({ variant: id, color, name }: { variant: keyof typ
     image.onload = () => {
       const canvas = document.createElement("canvas");
       canvas.height = PNG_HEIGHT;
-      canvas.width = Math.round((variant.width / variant.height) * PNG_HEIGHT);
+      canvas.width = Math.round(aspect * PNG_HEIGHT);
       canvas.getContext("2d")?.drawImage(image, 0, 0, canvas.width, canvas.height);
       save(canvas.toDataURL("image/png"), `${name}.png`);
     };
@@ -60,5 +65,14 @@ export function LogoDownloads({ variant: id, color, name }: { variant: keyof typ
         {copied ? "Copied" : "Copy SVG"}
       </Button>
     </div>
+  );
+}
+
+/** A file to download as it is, like a raster export. */
+export function FileDownload({ href, file, label }: { href: string; file: string; label: string }) {
+  return (
+    <Button variant="ghost" size="sm" icon={<DownloadSimple />} onClick={() => save(href, file)}>
+      {label}
+    </Button>
   );
 }
