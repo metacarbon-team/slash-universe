@@ -61,7 +61,6 @@
 //     </Table.Root>
 //   </div>
 
-import { CaretDown, CaretUp, CaretUpDown } from "@phosphor-icons/react";
 import {
   Cell as AriaCell,
   Checkbox as AriaCheckbox,
@@ -93,7 +92,7 @@ import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { cn, tv } from "../lib/tv";
 import { Checkbox } from "./checkbox";
 import { EmptyState } from "./empty-state";
-import { CellValue, SectionHeader, nextSort, tableStyles, usePinnedColumns, type CellValueProps, type TableSort, type TableVariants } from "./html-table";
+import { CellValue, SectionHeader, SortCaret, nextSort, tableStyles, usePinnedColumns, type CellValueProps, type TableSort, type TableVariants } from "./html-table";
 
 export { useSort, type TableSectionHeaderProps, type TableSort } from "./html-table";
 export type { Key, Selection } from "react-aria-components";
@@ -434,9 +433,8 @@ function HeaderCell({ id, align, sortKey, pin, wrap, isRowHeader, width, minWidt
   const sort = useContext(SortContext);
   const index = useContext(IndexContext);
   const direction = sortKey && sort?.column === sortKey ? sort.direction : undefined;
-  const t = tableStyles({ bordered, align, sorted: Boolean(direction) });
+  const t = tableStyles({ bordered, align });
   const s = grid({ bordered, align });
-  const Caret = direction === "ascending" ? CaretUp : direction === "descending" ? CaretDown : CaretUpDown;
   const label = wrap && !virtualized ? <span className={t.headerWrap()}>{children}</span> : children;
   return (
     <AriaColumn
@@ -466,7 +464,7 @@ function HeaderCell({ id, align, sortKey, pin, wrap, isRowHeader, width, minWidt
           )}
         >
           {label}
-          <Caret aria-hidden className={t.sortIcon()} />
+          <SortCaret direction={direction} className={t.sortIcon()} />
         </span>
       ) : (
         label

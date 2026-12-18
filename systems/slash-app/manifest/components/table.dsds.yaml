@@ -104,11 +104,11 @@ entries:
         description: A sortable header's state, set by sortKey on Table.HeaderCell. A click cycles ascending, descending, off.
         values:
           - id: none
-            description: Not sorted by this column. An up and down caret, in the subtle color.
+            description: Not sorted by this column. An up and down caret, both halves in the subtle color.
           - id: ascending
-            description: Lowest or A first. A caret up.
+            description: Lowest or A first. The same caret, its up half prominent and its down half subtle.
           - id: descending
-            description: Highest or Z first. A caret down.
+            description: Highest or Z first. The same caret, its down half prominent and its up half subtle.
       - kind: boolean
         traitType: variant
         id: selection
@@ -212,7 +212,7 @@ entries:
           - term: empty
             definition: "Table.Body's empty: Table.Empty, Empty state's table look with a title, a line and an optional icon, across every column."
           - term: sort header
-            definition: "Table.HeaderCell with sortKey: the label and a 16px caret in a button that takes the neutral wash on hover. aria-sort on the cell."
+            definition: "Table.HeaderCell with sortKey: the label and a 16px up and down caret, the sorted way's half prominent, in a button that takes the neutral wash on hover. aria-sort on the cell."
           - term: select cells
             definition: "Added by selectionMode=\"multiple\": a Checkbox box per row and one in the header. With selection hover, in no column of its own, 4px from the table's edge, in the first column's 24px; with selection always, in a column as narrow as the box."
           - term: actions cell

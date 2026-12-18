@@ -4,7 +4,7 @@
 // cell values they share, and the <table> parts Spreadsheet builds on. Not exported from the system:
 // screens use Table (React Aria, virtualized when long) or Spreadsheet.
 
-import { CaretDown, CaretUp, CaretUpDown, type Icon as PhosphorIcon } from "@phosphor-icons/react";
+import { type Icon as PhosphorIcon } from "@phosphor-icons/react";
 import {
   createContext,
   useContext,
@@ -137,11 +137,6 @@ export const tableStyles = tv({
     // Figures that line up: Slash's number style, in IBM Plex Mono.
     // Amounts are body text like every other value, with tabular figures so a column of them lines up.
     numeric: { true: { cell: "tabular-nums" } },
-    // An unsorted column's caret is quieter than the label; the sorted one's matches it.
-    sorted: {
-      true: { sortIcon: "text-neutral-normal-default" },
-      false: { sortIcon: "text-neutral-subtle-default" },
-    },
   },
   defaultVariants: { lines: "double", selection: "hover", bordered: false },
 });
@@ -309,18 +304,31 @@ export type TableHeaderCellProps = Omit<ComponentPropsWithoutRef<"th">, "align">
   after?: ReactNode;
 };
 
+/**
+ * A sortable header's caret: always Phosphor's up and down caret, in the subtle color. Sorted, the half
+ * that points the sort's way turns prominent: up for ascending, down for descending.
+ */
+export function SortCaret({ direction, className }: { direction?: "ascending" | "descending"; className?: string }) {
+  const half = (on: boolean) => (on ? "text-neutral-prominent-default" : "text-neutral-subtle-default");
+  return (
+    <svg aria-hidden viewBox="0 0 256 256" className={className} data-direction={direction}>
+      <path fill="currentColor" className={half(direction === "ascending")} d="M85.66,85.66L128,43.31l42.34,42.35a8,8,0,0,0,11.32-11.32l-48-48a8,8,0,0,0-11.32,0l-48,48A8,8,0,0,0,85.66,85.66Z" />
+      <path fill="currentColor" className={half(direction === "descending")} d="M181.66,170.34a8,8,0,0,1,0,11.32l-48,48a8,8,0,0,1-11.32,0l-48-48a8,8,0,0,1,11.32-11.32L128,212.69l42.34-42.35A8,8,0,0,1,181.66,170.34Z" />
+    </svg>
+  );
+}
+
 function HeaderCell({ align, sortKey, pin, wrap, after, className, children, ...props }: TableHeaderCellProps) {
   const { bordered, sort, onSort } = useContext(TableContext);
   const direction = sortKey && sort?.column === sortKey ? sort.direction : undefined;
-  const s = tableStyles({ bordered, align, sorted: Boolean(direction) });
-  const Caret = direction === "ascending" ? CaretUp : direction === "descending" ? CaretDown : CaretUpDown;
+  const s = tableStyles({ bordered, align });
   const label = wrap ? <span className={s.headerWrap()}>{children}</span> : children;
   return (
     <th scope="col" data-pin={pin} aria-sort={sortKey ? (direction ?? "none") : undefined} className={s.headerCell({ className })} {...props}>
       {sortKey ? (
         <button type="button" onClick={() => onSort(sortKey)} className={s.sortButton()}>
           {label}
-          <Caret aria-hidden className={s.sortIcon()} />
+          <SortCaret direction={direction} className={s.sortIcon()} />
         </button>
       ) : (
         label
