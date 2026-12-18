@@ -43,6 +43,12 @@ pnpm workspaces. Run everything from the root: `pnpm dev`, `pnpm build`, `pnpm d
 - Drafts' files go to private Blob on Vercel. Off Vercel they go to `.published/canvases/`, so a local run builds and plays prototypes too. Each side has only its own files: a draft written locally won't play on a deployment, and the other way round.
 - A preview's database is a copy of production's, so it holds canvases made on production, whose files are in production's store. Production's store is connected to Preview under the `PRODUCTION_BLOB` prefix, and previews sign links from it for files their own store doesn't have. They only ever read from it.
 
+## Pull requests
+
+- The ci workflow runs `pnpm ds:check`, `pnpm check:auth`, `pnpm lint` and `pnpm typecheck` on every pull request.
+- cubic reviews every pull request. The Claude session that opened a pull request fixes or answers cubic's comments and resolves the threads.
+- Merging stays manual: ask before merging.
+
 ## Security
 
 - Secrets live only in Vercel environment variables, as the Secret type. `NEXT_PUBLIC_` goes only on the Clerk publishable key.
