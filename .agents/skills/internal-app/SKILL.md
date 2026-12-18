@@ -159,7 +159,8 @@ navigation   AppShell (the frame every screen sits in: sidebar={<Sidebar>}, then
              page has two)
              Layers + Layer (a canvas board as a tree, one Tab stop; nest Layer rows, id
              unique in the tree,
-             onAction zooms, icon or index from 1, count; open rows in expandedKeys, all to start; meta)
+             onAction zooms, icon or index from 1, count; open rows in expandedKeys, all to start; foldable = every
+             row that holds rows, for the collapse and expand all toggle)
 overlay      Menu + MenuTrigger, MenuPopup, MenuItem, MenuRadioGroup, MenuRadioItem, MenuCheckboxItem
              (on and off, checked and onCheckedChange, stays open, like a table's columns), MenuGroupLabel,
              MenuSeparator

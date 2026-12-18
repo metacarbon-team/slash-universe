@@ -4869,7 +4869,7 @@ function LayersSpecimen() {
         title="Canvas"
         description="A canvas's layers: its topics, each topic's prototype and flows, and each flow's steps. A click or Enter zooms the board to the row. Tab into it once, then use the arrow keys."
         code={[
-          `<Layers meta="2 topics" expandedKeys={open} onExpandedChange={setOpen}>`,
+          `<Layers foldable={parents} expandedKeys={open} onExpandedChange={setOpen}>`,
           `  <Layer id="receipts" icon={<Rows />} title="Receipts" onAction={() => zoom("receipts")}>`,
           `    <Layer id="prototype" icon={<MonitorPlay />} title="Prototype" onAction={…} />`,
           `    <Layer id="submit" icon={<FlowArrow />} title="Submit a receipt" count={4} onAction={…}>`,
@@ -4882,7 +4882,7 @@ function LayersSpecimen() {
       >
         <Playground.Item caption={zoomed ? `zoomed to ${zoomed}` : "click a row, or Tab in"}>
           <LayersPanel>
-            <Layers meta="2 topics" defaultExpandedKeys={LAYERS_OPEN}>
+            <Layers foldable={LAYERS_OPEN} defaultExpandedKeys={LAYERS_OPEN}>
               <ReceiptLayers onAction={setZoomed} short />
             </Layers>
           </LayersPanel>
@@ -4893,7 +4893,7 @@ function LayersSpecimen() {
         title="Levels"
         description="Topics at the top, in medium. Each level sits 16px further in, and a row without a caret keeps its space, so icons line up. A flow whose steps haven't shown up yet has no caret and no count."
         code={[
-          `<Layers meta="1 topic" defaultExpandedKeys={["approvals", "approve"]}>`,
+          `<Layers foldable={["approvals", "approve"]} defaultExpandedKeys={["approvals", "approve"]}>`,
           `  <Layer id="approvals" icon={<Rows />} title="Approvals">`,
           `    <Layer id="prototype" icon={<MonitorPlay />} title="Prototype" />`,
           `    <Layer id="approve" icon={<FlowArrow />} title="Approve a receipt" count={2}>`,
@@ -4906,7 +4906,7 @@ function LayersSpecimen() {
         ].join("\n")}
       >
         <LayersPanel>
-          <Layers meta="1 topic" defaultExpandedKeys={["approvals", "approve"]}>
+          <Layers foldable={["approvals", "approve"]} defaultExpandedKeys={["approvals", "approve"]}>
             <Layer id="approvals" icon={<Rows />} title="Approvals">
               <Layer id="prototype" icon={<MonitorPlay />} title="Prototype" />
               <Layer id="approve" icon={<FlowArrow />} title="Approve a receipt" count={2}>
@@ -4922,10 +4922,10 @@ function LayersSpecimen() {
         id="example-folded"
         title="Folded"
         description="Rows that hold rows fold with their caret, or with Left; Right opens them again. Here Review and one flow start folded."
-        code={[`<Layers meta="2 topics" defaultExpandedKeys={["receipts", "submit"]}>`, `  …`, `</Layers>`].join("\n")}
+        code={[`<Layers foldable={parents} defaultExpandedKeys={["receipts", "submit"]}>`, `  …`, `</Layers>`].join("\n")}
       >
         <LayersPanel>
-          <Layers meta="2 topics" defaultExpandedKeys={["receipts", "submit"]}>
+          <Layers foldable={LAYERS_OPEN} defaultExpandedKeys={["receipts", "submit"]}>
             <ReceiptLayers />
           </Layers>
         </LayersPanel>
@@ -4937,7 +4937,7 @@ function LayersSpecimen() {
         code={[`<Layer id="submit" icon={<FlowArrow />} title="Submit a receipt from the phone, with a photo and a note" count={4} />`].join("\n")}
       >
         <LayersPanel className="w-56">
-          <Layers meta="1 topic" defaultExpandedKeys={["receipts"]}>
+          <Layers foldable={["receipts"]} defaultExpandedKeys={["receipts"]}>
             <Layer id="receipts" icon={<Rows />} title="Receipts and the expenses they belong to">
               <Layer id="submit" icon={<FlowArrow />} title="Submit a receipt from the phone, with a photo and a note" count={4} />
               <Layer id="rejected" icon={<FlowArrow />} title="A receipt finance sends back" count={12} />
@@ -4953,7 +4953,7 @@ const LAYERS_CONTROLS = {
   folded: control.boolean(),
   icons: control.boolean({ default: true }),
   counts: control.boolean({ default: true }),
-  meta: control.boolean({ default: true }),
+  toggle: control.boolean({ default: true, label: "Collapse and expand all" }),
   title: control.text("Submit a receipt", { label: "Flow title" }),
 };
 
@@ -4966,7 +4966,7 @@ function LayersPlayground() {
         const open = p.folded ? `["receipts"]` : `["receipts", "submit", "rejected", "review", "queue"]`;
         const icon = (name: string) => (p.icons ? ` icon={<${name} />}` : "");
         return [
-          `<Layers${p.meta ? ` meta="2 topics"` : ""} defaultExpandedKeys={${open}}>`,
+          `<Layers${p.toggle ? ` foldable={["receipts", "submit", "rejected", "review", "queue"]}` : ""} defaultExpandedKeys={${open}}>`,
           `  <Layer id="receipts"${icon("Rows")} title="Receipts">`,
           `    <Layer id="prototype"${icon("MonitorPlay")} title="Prototype" />`,
           `    <Layer id="submit"${icon("FlowArrow")} title="${p.title}"${p.counts ? " count={4}" : ""}>`,
@@ -4981,7 +4981,7 @@ function LayersPlayground() {
       {(p) => (
         <LayersPanel>
           {/* Keyed, so turning Folded on and off starts the tree over from it. */}
-          <Layers key={String(p.folded)} meta={p.meta ? "2 topics" : undefined} defaultExpandedKeys={p.folded ? ["receipts"] : LAYERS_OPEN}>
+          <Layers key={String(p.folded)} foldable={p.toggle ? LAYERS_OPEN : undefined} defaultExpandedKeys={p.folded ? ["receipts"] : LAYERS_OPEN}>
             <ReceiptLayers flowTitle={p.title} counts={p.counts} icons={p.icons} />
           </Layers>
         </LayersPanel>
@@ -5312,7 +5312,7 @@ function PanelPages() {
 
 function PanelLayers({ short }: { short?: boolean }) {
   return (
-    <Layers meta="2 topics" defaultExpandedKeys={LAYERS_OPEN}>
+    <Layers foldable={LAYERS_OPEN} defaultExpandedKeys={LAYERS_OPEN}>
       <ReceiptLayers short={short} />
     </Layers>
   );
@@ -5405,7 +5405,7 @@ function CanvasSidebarSpecimen() {
           `  side="left"`,
           `  header={<CanvasHeader … />}`,
           `  pages={<PageList …>…</PageList>}`,
-          `  layers={<Layers meta="2 topics">…</Layers>}`,
+          `  layers={<Layers foldable={parents}>…</Layers>}`,
           `/>`,
           `<CanvasSidebar side="right" review={…} comments={…} />`,
         ].join("\n")}

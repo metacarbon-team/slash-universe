@@ -938,7 +938,6 @@ function BoardLayers({ model, page, movedRef }: { model: BoardModel; page: PageM
   if (!topics.length) return null;
   // On a components page a topic is a component: its playground, then rows of its states.
   const components = page.kind === "components";
-  const [one, many] = components ? ["component", "components"] : ["topic", "topics"];
   // A row's Prototype, then its flows, each with its steps.
   const rowLayers = (topic: TopicModel, row: RowModel) => [
     ...(row.prototype
@@ -969,7 +968,7 @@ function BoardLayers({ model, page, movedRef }: { model: BoardModel; page: PageM
   ];
   return (
     <Layers
-        meta={`${topics.length} ${topics.length === 1 ? one : many}`}
+        foldable={parents}
         expandedKeys={parents.filter((key) => !folded.has(key))}
         onExpandedChange={(open) => setFolded(new Set(parents.filter((key) => !open.has(key))))}
       >

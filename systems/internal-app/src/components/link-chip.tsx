@@ -29,13 +29,18 @@ export const linkChipStyles = tv({
     logo: "flex size-icon-sm shrink-0 items-center justify-center [&>svg]:size-full",
     name: "min-w-0 truncate",
     more: "cursor-pointer px-2 tabular-nums",
-    // A chip with a menu: the dots sit over its right edge, inside its ring, and the name fades under them.
+    // A chip with a menu: on hover, keyboard focus or while its menu is open, the dots sit over its
+    // right edge, inside its ring, on the chip's own fill. The name fades out under them, so no gray
+    // wash goes over text. Keyboard focus only: a click elsewhere, or the menu closing, clears it.
     group: "group/chip relative inline-flex max-w-full min-w-0 shrink-0",
-    menuChip: "group-hover/chip:border-secondary group-hover/chip:bg-muted group-has-[[data-popup-open]]/chip:border-secondary group-has-[[data-popup-open]]/chip:bg-muted",
+    menuChip: [
+      "group-hover/chip:border-secondary group-hover/chip:bg-muted group-has-[[data-popup-open]]/chip:border-secondary group-has-[[data-popup-open]]/chip:bg-muted",
+      "group-hover/chip:[&_[data-slot=name]]:[mask-image:var(--chip-fade)] group-has-[:focus-visible]/chip:[&_[data-slot=name]]:[mask-image:var(--chip-fade)] group-has-[[data-popup-open]]/chip:[&_[data-slot=name]]:[mask-image:var(--chip-fade)]",
+      "[--chip-fade:linear-gradient(to_right,#000_calc(100%_-_1.75rem),transparent_calc(100%_-_0.875rem))]",
+    ],
     dots: [
-      "absolute inset-y-px right-px flex items-center rounded-r-xs pr-0.5 pl-3",
-      "bg-linear-to-r from-transparent to-(--background-color-muted) to-40% opacity-0 transition",
-      "group-hover/chip:opacity-100 group-focus-within/chip:opacity-100 has-[[data-popup-open]]:opacity-100",
+      "absolute inset-y-px right-px flex items-center pr-0.5 opacity-0 transition",
+      "group-hover/chip:opacity-100 group-has-[:focus-visible]/chip:opacity-100 has-[[data-popup-open]]:opacity-100",
     ],
     dotsButton: [
       "flex size-5 items-center justify-center rounded-xs text-primary outline-none hover:bg-selected data-popup-open:bg-selected",
@@ -95,7 +100,9 @@ export function LinkChip({ href, label, className, ...props }: LinkChipProps) {
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" title={label ? `${label}, in ${app.name}` : href} className={s.chip({ className })} {...props}>
       <span className={s.logo()}>{app.logo}</span>
-      <span className={s.name()}>{label ?? app.name}</span>
+      <span data-slot="name" className={s.name()}>
+        {label ?? app.name}
+      </span>
     </a>
   );
 }

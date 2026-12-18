@@ -50,9 +50,9 @@ entries:
         description: A quiet number at the end, like how many steps a flow has.
       - kind: boolean
         traitType: variant
-        id: meta
-        name: Label meta
-        description: Quiet text at the end of the label row, like "2 topics".
+        id: toggle
+        name: Collapse and expand all
+        description: One toggle at the end of the label row. Collapse all while any row is open; Expand all once every row is folded.
     sections:
       - kind: slash.spec-tree
         for: all
@@ -62,7 +62,7 @@ entries:
           - label: Parts
             items:
               - { label: "The label row, which names the tree", example: canvas }
-              - { label: Label meta, example: canvas }
+              - { label: Collapse and expand all, example: canvas }
               - { label: "Rows, 28px high", example: canvas }
               - { label: Holds rows, example: canvas }
               - { label: Icon, example: canvas }
@@ -104,8 +104,8 @@ entries:
             definition: "Part. A column: the label row, then the tree, 2px apart (`gap-0.5`). Its panel sets the width and scrolls it."
           - term: label
             definition: "Prop on Layers. `text-label-12-medium`, tertiary, 8px side padding, 4px under. It names the tree for screen readers. Defaults to \"Layers\"."
-          - term: meta
-            definition: "Prop on Layers. At the end of the label row, tabular figures."
+          - term: foldable
+            definition: "Prop on Layers: every row that holds rows. Given, the label row ends in an extra-small ghost icon button, a double caret up labeled Collapse all while any of them is open, a double caret down labeled Expand all once all are folded. It doesn't make the row taller. Works with `expandedKeys` or `defaultExpandedKeys`."
           - term: Layer
             definition: "Part. One row, 28px high (`h-control-sm`), `rounded-sm`. `text-label-14`, secondary; at the top level, `text-label-14-medium`, primary. 4px in at the top level, 16px more for each level under it. Hover is `bg-tertiary`, pressed `bg-muted`."
           - term: caret
@@ -155,7 +155,7 @@ entries:
               - to: layers#open
             statement: "Keep the open rows in state with `expandedKeys` and `onExpandedChange`, as every row that holds rows minus the ones folded, so a flow that shows up later starts open. For a fixed tree, `defaultExpandedKeys` is enough."
           - level: should
-            statement: "Pass `index` from 1 for a step, in place of `icon`, and `count` for what a flow holds. Pass `meta` to Layers for the count of top-level rows, like \"2 topics\"."
+            statement: "Pass `index` from 1 for a step, in place of `icon`, and `count` for what a flow holds. Pass `foldable`, every row that holds rows, to Layers for the toggle that folds or opens them all; leave out a count of the top-level rows."
           - level: must-not
             refines:
               - to: layers#names
@@ -166,3 +166,4 @@ entries:
       - to: color.bg.muted
       - to: color.content.secondary
       - to: color.content.tertiary
+      - to: icon-button
