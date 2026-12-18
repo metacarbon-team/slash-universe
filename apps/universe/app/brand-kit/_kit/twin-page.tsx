@@ -109,12 +109,12 @@ const PROPORTIONS = [
 function Construction() {
   const lines = [EYE.x, EYE.x + EYE.width, EYE.x + EYE.width + EYE.gap, TWIN_SIZE - EYE.x];
   const rows = [EYE.y, EYE.y + EYE.height];
-  const guide = { stroke: "rgb(255 255 255 / 0.45)", strokeWidth: 6, strokeDasharray: "24 18", vectorEffect: "non-scaling-stroke" } as const;
+  const guide = { stroke: "rgb(255 255 255 / 0.45)", strokeWidth: 1, strokeDasharray: "4 4", vectorEffect: "non-scaling-stroke" } as const;
   return (
     <svg viewBox={`-240 -240 ${TWIN_SIZE + 480} ${TWIN_SIZE + 480}`} className="size-72" role="img" aria-label="Twin’s mark drawn to scale, with guides at its eyes">
-      <rect width={TWIN_SIZE} height={TWIN_SIZE} fill="rgb(255 255 255 / 0.08)" stroke="rgb(255 255 255 / 0.6)" strokeWidth={4} vectorEffect="non-scaling-stroke" />
+      <rect width={TWIN_SIZE} height={TWIN_SIZE} fill="rgb(255 255 255 / 0.08)" stroke="rgb(255 255 255 / 0.6)" strokeWidth={1} vectorEffect="non-scaling-stroke" />
       {TWIN_EYES.map((d) => (
-        <path key={d} d={d} fill="none" stroke="#FFFFFF" strokeWidth={6} vectorEffect="non-scaling-stroke" />
+        <path key={d} d={d} fill="none" stroke="#FFFFFF" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
       ))}
       {lines.map((x) => (
         <line key={`x${x}`} x1={x} x2={x} y1={-160} y2={TWIN_SIZE + 160} {...guide} />
@@ -159,7 +159,7 @@ export function TwinPage() {
         title="Key"
         description="On slash.com/twin, Twin is a key on the keyboard: the same mark with its corners rounded by a tenth of its height. Use it where Twin sits like an app icon."
       >
-        <div className="flex aspect-video items-center justify-center gap-12 rounded-lg material-small" style={{ background: LOGO_COLORS.offBlack }}>
+        <div className="flex h-64 items-center justify-center gap-12 rounded-lg material-small" style={{ background: LOGO_COLORS.offBlack }}>
           {KEY_SIZES.map((size) => (
             <figure key={size} className="flex flex-col items-center gap-3">
               <GoldMark size={size} rounded />
