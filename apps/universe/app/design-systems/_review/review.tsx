@@ -242,13 +242,13 @@ export function makeReview({ manifest, base, foundations, canvas = [] }: { manif
         {rail ? (
           <div className="relative flex min-h-0 flex-1 flex-col">
             <div className="min-h-0 flex-1 overflow-y-auto">
-              <div className="pt-8 pr-14 pb-24 pl-8">
+              <div className="pt-8 pr-16 pb-24 pl-8">
                 <div id="review-content" className="mx-auto flex w-full max-w-320 flex-col gap-16">
                   {children}
                 </div>
               </div>
             </div>
-            <div className="absolute top-1/2 right-3 hidden -translate-y-1/2 lg:block">{rail}</div>
+            <div className="absolute top-1/2 right-6 hidden -translate-y-1/2 lg:block">{rail}</div>
           </div>
         ) : (
         <div className="min-h-0 flex-1 overflow-y-auto">
