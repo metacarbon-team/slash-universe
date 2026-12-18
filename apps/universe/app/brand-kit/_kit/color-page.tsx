@@ -9,7 +9,7 @@ import { KitPage, KitSection } from "./kit-page";
 /** What the gradient sits on: it starts fully transparent. */
 const OFF_BLACK = LOGO_COLORS.offBlack;
 
-function Swatch({ color }: { color: BrandColor }) {
+export function Swatch({ color }: { color: BrandColor }) {
   return (
     <figure className="flex flex-col overflow-hidden rounded-lg bg-primary material-small">
       {/* An inset hairline, so white still shows its edge on the white card. */}
