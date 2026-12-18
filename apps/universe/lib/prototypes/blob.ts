@@ -95,7 +95,10 @@ export async function readText(pathname: string): Promise<string | null> {
       throw error;
     }
   }
-  const result = (await get(pathname, { access: "private" })) ?? (productionStore ? await get(pathname, { access: "private", storeId: productionStore }).catch(() => null) : null);
+  const result = (await get(pathname, { access: "private" })) ?? (productionStore ? await get(pathname, { access: "private", storeId: productionStore }).catch((error) => {
+          console.warn(`Couldn't read ${pathname} in production's Blob store: ${(error as Error).message}`);
+          return null;
+        }) : null);
   if (!result || result.statusCode !== 200) return null;
   return new Response(result.stream).text();
 }
@@ -111,29 +114,35 @@ function probeFor(pathname: string) {
   return folder ? `${folder[0]}manifest.json` : pathname;
 }
 
-/** Where a probe was found. Files never change once stored, so a find holds for good. */
-const found = new Map<string, string | undefined>();
+/** Where each probe is, or is being looked for. Files never change once stored, so a find holds for good. */
+const found = new Map<string, Promise<string | undefined>>();
 
 /** The store to sign a path's link from: this deployment's own, unless only production's has it. */
-async function storeFor(pathname: string): Promise<string | undefined> {
-  if (!productionStore) return undefined;
+function storeFor(pathname: string): Promise<string | undefined> {
+  if (!productionStore) return Promise.resolve(undefined);
   const probe = probeFor(pathname);
-  if (found.has(probe)) return found.get(probe);
-  if (await exists(probe)) {
-    found.set(probe, undefined);
-    return undefined;
+  // Paths in one folder share one check, even while it's running.
+  let where = found.get(probe);
+  if (!where) {
+    where = locate(probe, productionStore);
+    found.set(probe, where);
+    // In neither store yet: forget it, so the next link checks again.
+    where.then((store) => store === MISSING && found.delete(probe));
   }
+  return where.then((store) => (store === MISSING ? undefined : store));
+}
+
+const MISSING = "missing";
+
+async function locate(probe: string, production: string): Promise<string | undefined> {
+  if (await exists(probe).catch(() => false)) return undefined;
   try {
-    if (await exists(probe, productionStore)) {
-      found.set(probe, productionStore);
-      return productionStore;
-    }
+    if (await exists(probe, production)) return production;
   } catch (error) {
     // Production's store turned this preview away: its links stay on the preview's own store.
     console.warn(`Couldn't check ${probe} in production's Blob store: ${(error as Error).message}`);
   }
-  // In neither yet: link to this deployment's own, and check again next time.
-  return undefined;
+  return MISSING;
 }
 
 // ---- Links for frames -------------------------------------------------------------------
