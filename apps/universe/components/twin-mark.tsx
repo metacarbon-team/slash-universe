@@ -41,11 +41,12 @@ export function twinSvg(color: string, { key = false }: { key?: boolean } = {}) 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${TWIN_SIZE}" height="${TWIN_SIZE}" viewBox="0 0 ${TWIN_SIZE} ${TWIN_SIZE}" fill="none">${clip}</svg>\n`;
 }
 
-/** The one-color mark in currentColor, with the eyes cut out so the background shows through. */
+/** The one-color mark in currentColor, with the eyes cut out so the background shows through. Hidden from
+ * screen readers unless it's given a label. */
 export function TwinMark({ rounded = false, ...props }: { rounded?: boolean } & SVGProps<SVGSVGElement>) {
   const clip = useId();
   return (
-    <svg viewBox={`0 0 ${TWIN_SIZE} ${TWIN_SIZE}`} width="1em" height="1em" fill="currentColor" aria-hidden {...props}>
+    <svg viewBox={`0 0 ${TWIN_SIZE} ${TWIN_SIZE}`} width="1em" height="1em" fill="currentColor" aria-hidden={props["aria-label"] ? undefined : true} {...props}>
       {rounded ? (
         <clipPath id={clip}>
           <rect width={TWIN_SIZE} height={TWIN_SIZE} rx={keyRadius(true)} />
