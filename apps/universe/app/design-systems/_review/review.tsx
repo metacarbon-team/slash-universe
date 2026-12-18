@@ -243,7 +243,7 @@ export function makeReview({ manifest, base, foundations, canvas = [] }: { manif
           <div className="relative flex min-h-0 flex-1 flex-col">
             <div className="min-h-0 flex-1 overflow-y-auto">
               <div className="pt-8 pr-14 pb-24 pl-8">
-                <div id="review-content" className="mx-auto flex w-full max-w-320 flex-col gap-10">
+                <div id="review-content" className="mx-auto flex w-full max-w-320 flex-col gap-16">
                   {children}
                 </div>
               </div>
@@ -278,6 +278,9 @@ export type Review = ReturnType<typeof makeReview>;
 /** The text column of a wide page: its intro, headings and reading parts, centred over the canvases. */
 export const COLUMN = "mx-auto w-full max-w-170";
 
+/** A section heading's block on a wide page: in the text column, 20px over what it heads. */
+export const HEADING = `${COLUMN} pb-2`;
+
 /**
  * A titled part of an entry page, with an optional line under the title. On a wide page, `column`
  * keeps the whole part in the centred text column, and `wide` keeps only its heading there, so a
@@ -298,7 +301,7 @@ export function Part({
 }) {
   return (
     <section id={id} className={cn("flex scroll-mt-6 flex-col gap-3", layout === "column" && COLUMN)}>
-      <div className={cn("flex flex-col gap-1", layout === "wide" && COLUMN)}>
+      <div className={cn("flex flex-col gap-1", layout && "pb-2", layout === "wide" && COLUMN)}>
         <h2 className="text-heading-18-semibold">{title}</h2>
         {description ? (
           <p className="max-w-170 text-body-14 text-secondary">

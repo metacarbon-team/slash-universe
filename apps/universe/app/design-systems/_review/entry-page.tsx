@@ -13,6 +13,7 @@ import {
   Anatomy,
   AnatomyPart,
   COLUMN,
+  HEADING,
   Concepts,
   Files,
   Guidelines,
@@ -96,7 +97,7 @@ export function EntryPage({ review, History, entry, group, playground, examples,
           become a section of the page, beside Playground and Spec tree (see PlaygroundHeadings).
           A system's examples come in a column of canvases; it gives way, so they're spaced like the
           page's other sections. */}
-      <PlaygroundHeadings className={COLUMN}>
+      <PlaygroundHeadings className={HEADING}>
         {playground ? (
           <Part id="playground" title="Playground" layout="wide">
             {playground}
