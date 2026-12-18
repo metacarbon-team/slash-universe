@@ -70,13 +70,11 @@ const within = (at: number, days: string | null, now: number) => days === null |
 export function CanvasesView({
   rows,
   assignable,
-  actions,
   empty,
 }: {
   rows: CanvasRow[];
   /** Everyone a canvas can be assigned to, when the viewer may reassign from the list; null otherwise. */
   assignable: AssigneeOption[] | null;
-  actions: ReactNode;
   empty: ReactNode;
 }) {
   const [query, setQuery] = useState("");
@@ -161,7 +159,7 @@ export function CanvasesView({
 
   return (
     <>
-      <PageHeader title="All canvases" count={rows.length} actions={actions}>
+      <PageHeader title="All canvases" count={rows.length}>
         {rows.length ? (
           <>
             <Input

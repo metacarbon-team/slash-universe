@@ -11,8 +11,8 @@ import { listCanvases } from "@/lib/canvases";
 import { listAssignable } from "@/lib/members";
 import { getPeople } from "@/lib/people";
 import { hasRole } from "@/lib/roles";
+import { ConnectClaude } from "@/components/connect-claude";
 import { CanvasesView, type CanvasRow } from "./canvases-view";
-import { ConnectClaude } from "./connect-claude";
 
 export const metadata: Metadata = { title: "All canvases · App design" };
 
@@ -66,7 +66,6 @@ export default async function CanvasesPage() {
     <CanvasesView
       rows={rows}
       assignable={assignable}
-      actions={<ConnectClaude mcpUrl={url} canCreate={canCreate} />}
       empty={
         <EmptyState
           icon={<Browser />}

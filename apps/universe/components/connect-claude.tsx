@@ -5,6 +5,10 @@
 // Code sessions on your Claude plan; as a prompt Claude Code runs for you; or
 // as the two commands, by hand. Claude has no link a web page can use to add a
 // server in one click, so each one ends with signing in to Clerk.
+//
+// It opens from the account menu in every space's sidebar (ConnectClaudeDialog,
+// opened by the menu item) and from the empty canvases list (ConnectClaude,
+// with its own button).
 
 import { ArrowSquareOut, Sparkle } from "@phosphor-icons/react";
 import {
@@ -26,7 +30,33 @@ import type { ReactNode } from "react";
 
 const CONNECTORS_URL = "https://claude.ai/customize/connectors";
 
-export function ConnectClaude({ mcpUrl, canCreate, variant = "default" }: { mcpUrl: string; canCreate: boolean; variant?: "default" | "cta" }) {
+type ConnectClaudeProps = {
+  /** This deployment's MCP endpoint, as the person reached the page. */
+  mcpUrl: string;
+  /** Builders and up: Claude can create and change canvases, not only read them. */
+  canCreate: boolean;
+};
+
+/** A button that opens the dialog, for the empty canvases list. */
+export function ConnectClaude({ variant = "default", ...props }: ConnectClaudeProps & { variant?: "default" | "cta" }) {
+  return (
+    <Dialog>
+      <DialogTrigger render={<Button variant={variant} icon={<Sparkle />}>Connect Claude</Button>} />
+      <ConnectClaudePopup {...props} />
+    </Dialog>
+  );
+}
+
+/** The dialog alone, opened from elsewhere, like the account menu. */
+export function ConnectClaudeDialog({ open, onOpenChange, ...props }: ConnectClaudeProps & { open: boolean; onOpenChange: (open: boolean) => void }) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <ConnectClaudePopup {...props} />
+    </Dialog>
+  );
+}
+
+function ConnectClaudePopup({ mcpUrl, canCreate }: ConnectClaudeProps) {
   const add = `claude mcp add --transport http --scope user slash-universe ${mcpUrl}`;
   const login = "claude mcp login slash-universe";
   const prompt = [
@@ -39,9 +69,7 @@ export function ConnectClaude({ mcpUrl, canCreate, variant = "default" }: { mcpU
   ].join("\n");
 
   return (
-    <Dialog>
-      <DialogTrigger render={<Button variant={variant} icon={<Sparkle />}>Connect Claude</Button>} />
-      <DialogPopup
+    <DialogPopup
         title="Connect Claude"
         description={`Your Claude signs in as you. ${canCreate ? "It can list, read, create and archive canvases, build their drafts and publish them as versions for review." : "As a Reviewer, it can list and read canvases."}`}
       >
@@ -87,8 +115,7 @@ export function ConnectClaude({ mcpUrl, canCreate, variant = "default" }: { mcpU
         <DialogActions>
           <DialogClose render={<Button>Done</Button>} />
         </DialogActions>
-      </DialogPopup>
-    </Dialog>
+    </DialogPopup>
   );
 }
 
