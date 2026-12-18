@@ -66,8 +66,11 @@ display     Badge (type filled · outlined; color neutral accent info success wa
             Counter (color neutral · accent; the number as its child): a count after a tab's or item's label
             Skeleton (shape rect · circle · text; width height size lines; loading around children): content
             still loading, in its shape; set aria-busy on the region
-            Table.Root / Header / HeaderCell / Body / Row / Cell / Empty (lines double 56 · single 40, for the
-            tallest cell; selection hover · always; HeaderCell pin start · end, wrap; Row onClick + selected; Cell
+            Table.Root / Header / HeaderCell / Body / Row / Cell / Empty (React Aria; lines double 56 · single 40, for the
+            tallest cell; selectionMode="multiple" + selectedKeys/onSelectionChange, selection hover · always;
+            virtualized for anything past 50 rows, in a parent with a fixed height, every HeaderCell with width
+            or minWidth, rows from Body items={rows}; HeaderCell pin start · end, wrap; Row id (required) + onClick + current;
+            Body empty={<Table.Empty …/>}; Cell
             align="end" numeric for amounts, onClick on every value but the name; one line, ellipsis, 16px visuals;
             a card: entity + last4="4021", shown Design team · 4021, never ••4021 or a CreditCard icon;
             the name prominent, values normal, subtle only for empty or unknown; amounts in body text, not mono;
@@ -83,8 +86,8 @@ display     Badge (type filled · outlined; color neutral accent info success wa
 feedback    Alert.Root (color neutral · info · success · warning · danger; layout column, the default · row) / Icon (the color's
             icon unless icon=) / Title (always) / Description (optional, never alone) / Actions of Action (medium, in the color; icon) / Dismiss (hides it); role="alert"
             only when it appears after an action
-            EmptyState.Root (variant default · table; colSpan with table) / Icon (icon=) / Title / Description /
-            Actions; in a table it's the Table.Body's only child, with colSpan = the header cells
+            EmptyState.Root (variant default · table; colSpan only in a Spreadsheet) / Icon (icon=) / Title / Description /
+            Actions; in a Table it's Table.Body's empty prop; in a Spreadsheet the body's only child, colSpan = the header cells
             Separator (orientation horizontal · vertical; variant subtle · strong; no margin: space it with
             the parent's gap)
             ScrollArea (orientation vertical · horizontal · both; fade; its size in className, content layout in
@@ -114,7 +117,7 @@ feedback    Spinner (size sm md lg xl, the icon sizes; takes the text color; lab
             ProgressCircle (value required, min, max, color, size sm 16 · md 20 · lg 24; no null: a Spinner): a ring; alone an
             aria-label, beside a figure that says the same aria-hidden; in aggregations use Item's progressCircle
             Table additions: HeaderCell sortKey + Root sort/onSortChange from useSort(rows, values);
-            SelectHeaderCell / SelectCell (Checkbox.Control props, aria-label); ActionsCell of md (32px) IconButtons;
+            boxes come from Root selectionMode, never cells by hand; ActionsCell of md (32px) IconButtons;
             Cell icon/leftSlot + subtitle for a name; SectionHeader (title, description, actions) above Root
 form        Form.Root (onSubmit; never leaves the page) / Section (title, description, action, disabled) / Row
             (columns 2 · 1 · 3 · 4, or className grid-cols-[…]) / Actions (align end · start · between); the
@@ -202,7 +205,7 @@ A list with a detail drawer and an approve action, in parts:
 <main className="flex flex-col">
   <h1 className="typography-h3-semibold text-neutral-prominent-default px-6 py-4">Action center</h1>
   <Tabs.Root value={tab} onValueChange={setTab} divider className="px-6">…</Tabs.Root>
-  <Table.Root aria-label="Requests">…<Table.Row onClick={() => setOpenId(r.id)} selected={r.id === openId}>…</Table.Row>…</Table.Root>
+  <Table.Root aria-label="Requests">…<Table.Row id={r.id} onClick={() => setOpenId(r.id)} current={r.id === openId}>…</Table.Row>…</Table.Root>
   <Drawer.Root open={Boolean(openId)} onOpenChange={(o) => !o && setOpenId(null)}>
     <Drawer.Popup><Drawer.XClose /><Drawer.Card>
       <Drawer.Header><Drawer.Title>{request.title}</Drawer.Title></Drawer.Header>

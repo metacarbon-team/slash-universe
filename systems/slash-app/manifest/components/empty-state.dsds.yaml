@@ -111,7 +111,7 @@ entries:
         title: React
         items:
           - level: must
-            statement: "In a table, render it as the body's only child: `<Table.Body><EmptyState.Root variant=\"table\" colSpan={columns}>…</EmptyState.Root></Table.Body>`, with `colSpan` set to the number of header cells."
+            statement: "In a Table, pass it as the body's empty: `<Table.Body empty={<EmptyState.Root variant=\"table\">…</EmptyState.Root>}>`; it spans every column. In a Spreadsheet, render it as the body's only child, with `colSpan` set to the number of header cells."
           - level: should
             refines:
               - to: empty-state#say-whats-empty
