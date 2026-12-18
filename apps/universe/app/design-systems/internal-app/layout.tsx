@@ -6,6 +6,8 @@ import { AccountMenu } from "@/components/account-menu";
 import { InlineScript } from "@/components/inline-script";
 import { requireUser } from "@/lib/auth";
 import { getPerson } from "@/lib/people";
+import { SYSTEM_PAGES } from "../_review/system-pages";
+import { SystemPagesProvider } from "../_review/system-switcher";
 import { NAV } from "./_review/entry";
 import { DesignSystemSidebar } from "./_review/sidebar";
 import { applySavedTheme } from "./_review/theme";
@@ -16,18 +18,20 @@ export default async function InternalAppLayout({ children }: LayoutProps<"/desi
   return (
     <>
       <InlineScript html={applySavedTheme} />
-      <TooltipProvider>
-        <AppShell
-          sidebar={
-            <DesignSystemSidebar
-              nav={NAV}
-              account={<AccountMenu person={person ?? { name: "Signed in", email: null, imageUrl: null }} role={viewer.role} />}
-            />
-          }
-        >
-          {children}
-        </AppShell>
-      </TooltipProvider>
+      <SystemPagesProvider pages={SYSTEM_PAGES}>
+        <TooltipProvider>
+          <AppShell
+            sidebar={
+              <DesignSystemSidebar
+                nav={NAV}
+                account={<AccountMenu person={person ?? { name: "Signed in", email: null, imageUrl: null }} role={viewer.role} />}
+              />
+            }
+          >
+            {children}
+          </AppShell>
+        </TooltipProvider>
+      </SystemPagesProvider>
     </>
   );
 }
