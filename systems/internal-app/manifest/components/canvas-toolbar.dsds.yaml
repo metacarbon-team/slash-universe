@@ -11,7 +11,7 @@ entries:
       since: 0.1.0
       aliases: [Toolbar]
       group: action
-      tags: [component]
+      tags: [component, canvas]
       origin:
         method: generated
         author: generated

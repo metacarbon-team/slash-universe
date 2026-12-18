@@ -10,7 +10,7 @@ entries:
       status: { status: experimental }
       since: 0.2.0
       group: navigation
-      tags: [component]
+      tags: [component, canvas]
       origin:
         method: generated
         author: generated
