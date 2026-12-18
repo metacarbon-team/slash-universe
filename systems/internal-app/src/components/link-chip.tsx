@@ -46,7 +46,16 @@ export const linkChipStyles = tv({
       "flex size-5 items-center justify-center rounded-xs text-primary outline-none hover:bg-selected data-popup-open:bg-selected",
       "focus-visible:outline-2 focus-visible:outline-focus [&>svg]:size-icon-sm",
     ],
-    item: "flex items-center gap-2 rounded-sm px-2 py-1.5 text-label-14 text-primary transition outline-none hover:bg-muted focus-visible:bg-muted",
+    item: "flex min-w-0 flex-1 items-center gap-2 rounded-sm px-2 py-1.5 text-label-14 text-primary transition outline-none hover:bg-muted focus-visible:bg-muted",
+    // A row in the list with a menu: the same dots at its end, in place of the app's name, on hover,
+    // keyboard focus or while the menu is open. The row keeps its fill meanwhile.
+    itemGroup: "group/item relative flex min-w-0",
+    itemWithMenu: "group-hover/item:bg-muted group-has-[[data-popup-open]]/item:bg-muted pr-8",
+    itemDots: [
+      "absolute inset-y-0 right-1.5 flex items-center opacity-0 transition",
+      "group-hover/item:opacity-100 group-has-[:focus-visible]/item:opacity-100 has-[[data-popup-open]]:opacity-100",
+    ],
+    itemAppHides: "transition group-hover/item:opacity-0 group-has-[:focus-visible]/item:opacity-0 group-has-[[data-popup-open]]/item:opacity-0",
     itemLogo: "flex size-icon-md shrink-0 items-center justify-center [&>svg]:size-full",
     itemName: "min-w-0 flex-1 truncate",
     itemApp: "shrink-0 text-label-12 text-tertiary",
@@ -150,14 +159,28 @@ export function LinkChips({ links, max = 3, onAdd, menu, className, ...props }: 
             +{rest}
           </PopoverTrigger>
           <PopoverPopup title="Links" meta={links.length}>
-            {links.map((l) => {
+            {links.map((l, i) => {
               const app = linkApp(l.url);
-              return (
-                <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className={s.item()}>
+              const row = (
+                <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className={cn(s.item(), menu && s.itemWithMenu())}>
                   <span className={s.itemLogo()}>{app.logo}</span>
                   <span className={s.itemName()}>{l.label ?? app.name}</span>
-                  {l.label ? <span className={s.itemApp()}>{app.name}</span> : null}
+                  {l.label ? <span className={cn(s.itemApp(), menu && s.itemAppHides())}>{app.name}</span> : null}
                 </a>
+              );
+              if (!menu) return row;
+              return (
+                <div key={l.url} className={s.itemGroup()}>
+                  {row}
+                  <span className={s.itemDots()}>
+                    <Menu>
+                      <MenuTrigger className={s.dotsButton()} aria-label={`More for ${l.label ?? app.name}`}>
+                        <DotsThree weight="bold" />
+                      </MenuTrigger>
+                      <MenuPopup align="end">{menu(l, i)}</MenuPopup>
+                    </Menu>
+                  </span>
+                </div>
               );
             })}
           </PopoverPopup>

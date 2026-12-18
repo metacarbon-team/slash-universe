@@ -42,7 +42,7 @@ entries:
         traitType: variant
         id: menu
         name: Menu
-        description: In LinkChips, each chip shows a dots button over its right edge on hover, which opens a menu for that link, like edit, copy and remove.
+        description: In LinkChips, each chip shows a dots button over its right edge on hover, which opens a menu for that link, like edit, copy and remove. The rows in +N's list get the same dots, in place of the app's name.
     sections:
       - kind: definitions
         context: anatomy
