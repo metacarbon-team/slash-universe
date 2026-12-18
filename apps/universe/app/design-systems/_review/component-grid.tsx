@@ -20,6 +20,8 @@ type GridProps = {
   /** What a component's canvas shows. Drawn small, inert, in the middle of the canvas. Gets the
    *  component's initial, for one without a preview yet. */
   preview?: (id: string, initial: ReactNode) => ReactNode;
+  /** The canvas components, in reading order. They leave their kinds and go last, under Canvas. */
+  canvas?: Entry[];
 };
 
 /** The kinds a component's `metadata.group` names, in the order the page shows them. */
@@ -34,16 +36,20 @@ const KINDS: Array<{ id: string; title: string; description: string }> = [
 
 /**
  * Every component, under its kind (its entry's `metadata.group`), each kind alphabetical. A
- * component without a kind goes under Other; with no kinds at all, it's one grid.
+ * component without a kind goes under Other; with no kinds at all, it's one grid. Canvas
+ * components go last, under Canvas, in the order they're given.
  */
 export function ComponentGrid(props: GridProps) {
-  const { entries } = props;
+  const { canvas = [] } = props;
+  const onCanvas = new Set(canvas.map((e) => e.id));
+  const entries = props.entries.filter((e) => !onCanvas.has(e.id));
   const groupOf = (e: Entry) => e.metadata?.group;
-  if (!entries.some(groupOf)) return <Cards {...props} />;
+  if (!canvas.length && !entries.some(groupOf)) return <Cards {...props} />;
   const known = new Set(KINDS.map((k) => k.id));
   const sections = [
     ...KINDS.map((k) => ({ ...k, entries: entries.filter((e) => groupOf(e) === k.id) })),
     { id: "other", title: "Other", description: "", entries: entries.filter((e) => !known.has(groupOf(e) ?? "")) },
+    { id: "canvas", title: "Canvas", description: "Make up a canvas: its frames and comments on the board, and the toolbar and panels around it.", entries: canvas },
   ].filter((s) => s.entries.length);
   return (
     <div className="flex flex-col gap-10">
