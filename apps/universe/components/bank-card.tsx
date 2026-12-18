@@ -4,7 +4,8 @@
 // Slash and the virtual card are drawn from vectors (see bank-card-art.ts), with the gradients of the
 // Figma "Cards" file's fills (physical-card-expanded and the virtual Card): a base, a soft wash, a
 // darker edge and a highlight, each radial. The wordmark and VISA are embossed, the lines engraved.
-// The backs follow the card lab's layout: stripe, number, expiry, CVV, contactless, dove and name.
+// The backs follow the card lab's layout: stripe, number, expiry, CVV, contactless, dove and name;
+// they have no lines, like the real cards.
 //
 // Global: the globe art from Figma, printed on the metal, with VISA Platinum. Its art is raster, the
 // card lab's own (showcase/assets/cards), with the vector chip laid over the art's chip placeholder.
@@ -396,9 +397,10 @@ function Front({ f }: { f: CardFinish }) {
             </>
           ) : (
             <>
-              {/* A light rim all round a dark cut, a little lower right, so the cut reads at every angle */}
-              <path d={P.wave} transform="translate(0.3 0.5)" fill="none" stroke={f.waveLight![0]} strokeOpacity={f.waveLight![1]} strokeWidth={2.8} />
-              <path d={P.wave} fill="none" stroke={f.waveDark![0]} strokeOpacity={f.waveDark![1]} strokeWidth={1.6} />
+              {/* A light bevel under a dark cut. It's offset down and right, so it still shows where the lines turn
+                  vertical near the edges (offset straight down, it hid under the cut there). */}
+              <path d={P.wave} transform="translate(0.6 0.7)" fill="none" stroke={f.waveLight![0]} strokeOpacity={f.waveLight![1]} strokeWidth={1.6} />
+              <path d={P.wave} fill="none" stroke={f.waveDark![0]} strokeOpacity={f.waveDark![1]} strokeWidth={1.8} />
             </>
           )}
           <g transform="translate(38 66)">
@@ -459,10 +461,6 @@ function SlashBack({ f }: { f: CardFinish }) {
       </defs>
       <g clipPath={`url(#${id}-clip)`}>
         <Body f={f} id={id} flip />
-        <g transform={`translate(280 0) scale(-1 1) ${FIGMA}`}>
-          <path d={P.wave} transform="translate(0.3 0.5)" fill="none" stroke={f.waveLight![0]} strokeOpacity={f.waveLight![1]} strokeWidth={2.8} />
-          <path d={P.wave} fill="none" stroke={f.waveDark![0]} strokeOpacity={f.waveDark![1]} strokeWidth={1.6} />
-        </g>
         <rect x="0" y="14.49" width={W} height="27.21" fill={f.stripe} />
         <rect x="0" y="14.49" width={W} height="27.21" fill={`url(#${id}-stripe)`} />
         <Embossed f={f} x={0} y={0} offset={0.4} ink={0.85}>
