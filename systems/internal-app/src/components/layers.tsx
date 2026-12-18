@@ -104,7 +104,8 @@ export function Layers({
           />
         ) : null}
       </div>
-      <ScrollArea fade scrollbar={false}>
+      {/* The tree is the one Tab stop; it scrolls a focused row into view itself. */}
+      <ScrollArea fade scrollbar={false} focusable={false}>
         <Tree aria-labelledby={id} className={s.tree()} onAction={onAction} expandedKeys={open} onExpandedChange={setOpen} {...props}>
           {children}
         </Tree>

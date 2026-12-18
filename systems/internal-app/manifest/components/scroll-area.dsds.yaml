@@ -83,6 +83,7 @@ entries:
           - label: Keyboard
             items:
               - { label: "When there's more to scroll, Tab stops at the box, then moves into its content", example: list }
+              - { label: "With focusable off, the box takes no Tab stop, for content that keeps its own focus, like a tree", example: quiet }
               - { label: The box scrolls to show the focused row, example: list }
               - { label: "On the box, the arrow keys, Page Up and Page Down scroll it", example: log }
           - label: Errors

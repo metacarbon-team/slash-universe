@@ -42,6 +42,8 @@ export type ScrollAreaProps = Omit<Base.Root.Props, "className" | "children" | "
   fade?: boolean;
   /** Leave it off for no scrollbar at all, in a quiet panel. It still scrolls; pair it with fade, so the edges show there's more. */
   scrollbar?: boolean;
+  /** Leave it off when what's inside keeps its own focus and scrolls itself into view, like a tree. The box then takes no Tab stop of its own. */
+  focusable?: boolean;
   /** Its size, like h-60 or max-h-80; it scrolls past that. */
   className?: string;
   /** Lays out the content, like flex flex-col gap-1 p-2. */
@@ -57,12 +59,13 @@ function Scrollbar({ orientation }: { orientation: "vertical" | "horizontal" }) 
   );
 }
 
-export function ScrollArea({ children, orientation = "vertical", fade, scrollbar = true, className, contentClassName, ...props }: ScrollAreaProps) {
+export function ScrollArea({ children, orientation = "vertical", fade, scrollbar = true, focusable = true, className, contentClassName, ...props }: ScrollAreaProps) {
   const vertical = scrollbar && orientation !== "horizontal";
   const horizontal = scrollbar && orientation !== "vertical";
   return (
     <Base.Root className={cn("relative flex min-h-0 min-w-0 flex-col", className)} {...props}>
       <Base.Viewport
+        {...(focusable ? {} : { tabIndex: -1 })}
         className={cn(
           "min-h-0 flex-1 overscroll-contain rounded-[inherit] focus-visible:-outline-offset-2",
           fade && orientation !== "both" && fadeMask[orientation],
