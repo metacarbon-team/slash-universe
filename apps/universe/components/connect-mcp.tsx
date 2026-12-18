@@ -52,7 +52,7 @@ function serverName(mcpUrl: string) {
   } catch {
     return "slash-universe";
   }
-  if (host === "localhost" || host === "127.0.0.1") return "slash-universe-local";
+  if (host === "localhost" || host === "127.0.0.1" || host === "[::1]") return "slash-universe-local";
   if (host.endsWith(".vercel.app")) return "slash-universe-preview";
   return "slash-universe";
 }
@@ -71,7 +71,7 @@ function setupPrompt(mcpUrl: string, name: string) {
     "Steps",
     `1. Add the server the way your client adds remote MCP servers: its CLI or its config file. If a server named ${name} is already there with a different URL, don't change it: tell me and suggest another name.`,
     `   In Claude Code, that's: claude mcp add --transport http --scope user ${name} ${mcpUrl}`,
-    `2. Start the sign-in (in Claude Code: claude mcp login ${name}). It opens my browser, where I sign in with my Slash Universe account. Wait until I say I'm done.`,
+    `2. Start the sign-in for the server you added in step 1, by the name you gave it (in Claude Code: claude mcp login ${name}). It opens my browser, where I sign in with my Slash Universe account. Wait until I say I'm done.`,
     "3. Check that it works by listing the canvases with its tools. If you can't see the tools yet, tell me to start a new session.",
     "",
     "If you can't add servers yourself, like in a chat app, tell me where to add a custom connector in your app's settings, with the name and URL above.",

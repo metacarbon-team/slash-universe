@@ -19,10 +19,14 @@ const written = new Map<string, number>();
  * an initialize request, like claude-code; other requests pass null and keep
  * the name already stored. Never throws: a failed write mustn't fail the request.
  */
-export async function recordMcpUse(userId: string, clientId: string | null, clientName: string | null) {
+export async function recordMcpUse(userId: string, clientId: string | null, name: string | null) {
   const client = clientId || "unknown";
+  // A blank name says nothing: keep the one already stored.
+  const clientName = name?.trim() || null;
   const key = `${userId}\n${client}`;
   const now = Date.now();
+  // Forget clients that haven't called for a while, so the map stays small on a long-lived instance.
+  if (written.size > 500) for (const [k, at] of written) if (now - at >= WRITE_EVERY) written.delete(k);
   if (!clientName && now - (written.get(key) ?? 0) < WRITE_EVERY) return;
   written.set(key, now);
   const t = schema.mcpClients;

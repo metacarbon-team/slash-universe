@@ -7394,7 +7394,7 @@ function SidebarSpecimen() {
       <Playground
         id="example-account-box"
         title="Account box"
-        description="The person, and whether Claude is connected. Open it: their role and areas, Connect Claude, Members and Sign out. It opens upward, from the bottom of the sidebar."
+        description="The person, and whether an AI client is using MCP. Open it: their role and areas, Connect MCP, Members and Sign out. It opens upward, from the bottom of the sidebar."
         code={[
           `<AccountBox`,
           `  name="Maya Chen"`,
@@ -7402,12 +7402,12 @@ function SidebarSpecimen() {
           `  status={{ label: "MCP", on: true }}`,
           `  summary={…}`,
           `>`,
-          `  <MenuItem icon={<Sparkle />} meta="2 sessions">Connect Claude</MenuItem>`,
+          `  <MenuItem icon={<Sparkle />} meta="Claude Code · now">Connect MCP</MenuItem>`,
           `  …`,
           `</AccountBox>`,
         ].join("\n")}
       >
-        <Playground.Item caption="Claude connected" className="w-sidebar">
+        <Playground.Item caption="MCP active" className="w-sidebar">
           <div className="w-full rounded-sm bg-primary p-2.5 material-small">
             <ShellAccountBox />
           </div>
