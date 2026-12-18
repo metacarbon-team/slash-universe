@@ -6,6 +6,11 @@
 // same paths as in Blob, next to the version folders pnpm ds:publish writes, and links point at the
 // app's /published route, which serves that folder. A draft written on one side can't be read on
 // the other: a local run and a deployment each have only their own files.
+//
+// A preview's database is a copy of production's, so it holds canvases made on production, pinned
+// to released versions, whose files are in production's store. Previews read those from there:
+// production's store is connected to Preview under the PRODUCTION_BLOB prefix, and a preview only
+// ever reads from it. Anything a preview writes goes to its own store.
 
 import "server-only";
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
@@ -14,6 +19,12 @@ import { dirname, join, resolve, sep } from "node:path";
 import { BlobNotFoundError, get, head, issueSignedToken, presignUrl, put, type IssuedSignedToken } from "@vercel/blob";
 
 const onVercel = Boolean(process.env.VERCEL);
+
+/** Production's store, on a preview that can read it: where files made on production are. */
+const productionStore =
+  process.env.VERCEL_ENV === "preview" && process.env.PRODUCTION_BLOB_STORE_ID && process.env.PRODUCTION_BLOB_STORE_ID !== process.env.BLOB_STORE_ID
+    ? process.env.PRODUCTION_BLOB_STORE_ID
+    : null;
 
 /** The store off Vercel: .published/ at the repo root (the app runs from apps/universe). */
 export const LOCAL_STORE = resolve(process.cwd(), "..", "..", ".published");
@@ -42,9 +53,9 @@ export const canvasPaths = {
   module: (canvasId: string, hash: string) => `canvases/${canvasId}/modules/${hash}.js`,
 };
 
-async function exists(pathname: string) {
+async function exists(pathname: string, storeId?: string) {
   try {
-    await head(pathname);
+    await head(pathname, storeId ? { storeId } : undefined);
     return true;
   } catch (error) {
     if (error instanceof BlobNotFoundError) return false;
@@ -84,19 +95,58 @@ export async function readText(pathname: string): Promise<string | null> {
       throw error;
     }
   }
-  const result = await get(pathname, { access: "private" });
+  const result = (await get(pathname, { access: "private" })) ?? (productionStore ? await get(pathname, { access: "private", storeId: productionStore }).catch(() => null) : null);
   if (!result || result.statusCode !== 200) return null;
   return new Response(result.stream).text();
 }
 
+// ---- Which store has a file -----------------------------------------------------------------
+
+/**
+ * What a path is checked by: a version folder is complete once its manifest.json is in, so one
+ * check covers every file in it; a draft's file is checked on its own.
+ */
+function probeFor(pathname: string) {
+  const folder = /^(systems|kits|vendor)\/[^/]+\/[^/]+\//.exec(pathname);
+  return folder ? `${folder[0]}manifest.json` : pathname;
+}
+
+/** Where a probe was found. Files never change once stored, so a find holds for good. */
+const found = new Map<string, string | undefined>();
+
+/** The store to sign a path's link from: this deployment's own, unless only production's has it. */
+async function storeFor(pathname: string): Promise<string | undefined> {
+  if (!productionStore) return undefined;
+  const probe = probeFor(pathname);
+  if (found.has(probe)) return found.get(probe);
+  if (await exists(probe)) {
+    found.set(probe, undefined);
+    return undefined;
+  }
+  try {
+    if (await exists(probe, productionStore)) {
+      found.set(probe, productionStore);
+      return productionStore;
+    }
+  } catch (error) {
+    // Production's store turned this preview away: its links stay on the preview's own store.
+    console.warn(`Couldn't check ${probe} in production's Blob store: ${(error as Error).message}`);
+  }
+  // In neither yet: link to this deployment's own, and check again next time.
+  return undefined;
+}
+
 // ---- Links for frames -------------------------------------------------------------------
 
-let token: IssuedSignedToken | null = null;
+const tokens = new Map<string, IssuedSignedToken>();
 
-async function signingToken() {
-  // One token for a couple of hours per instance; links are signed from it locally.
+async function signingToken(storeId?: string) {
+  // One token per store for a couple of hours per instance; links are signed from it locally.
+  const key = storeId ?? "";
+  let token = tokens.get(key);
   if (!token || token.validUntil - Date.now() < 65 * 60 * 1000) {
-    token = await issueSignedToken({ pathname: "*", operations: ["get"], validUntil: Date.now() + 2 * 60 * 60 * 1000 });
+    token = await issueSignedToken({ pathname: "*", operations: ["get"], validUntil: Date.now() + 2 * 60 * 60 * 1000, ...(storeId ? { storeId } : {}) });
+    tokens.set(key, token);
   }
   return token;
 }
@@ -132,9 +182,9 @@ export async function signedLinks(paths: string[]): Promise<Record<string, strin
   if (!onVercel) {
     return Object.fromEntries(unique.map((p) => [p, `/published/${p}?expires=${validUntil}&signature=${localSignature(p, validUntil)}`]));
   }
-  const signing = await signingToken();
   const links = await Promise.all(
     unique.map(async (pathname) => {
+      const signing = await signingToken(await storeFor(pathname));
       const { presignedUrl } = await presignUrl(signing, { operation: "get", pathname, access: "private", validUntil });
       return [pathname, presignedUrl] as const;
     }),
