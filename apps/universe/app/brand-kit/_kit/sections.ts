@@ -1,6 +1,6 @@
 // The brand kit's sections, in sidebar order. Overview is the space's first
 // page, at /brand-kit; every other section has its own page at
-// /brand-kit/<slug>. All of them are placeholders for now. Under them, the
+// /brand-kit/<slug>. Logo has its page; the rest are placeholders for now. Under them, the
 // showcase's labs, each at /brand-kit/showcase/<slug>, running in a frame.
 
 import type { Icon } from "@phosphor-icons/react";
