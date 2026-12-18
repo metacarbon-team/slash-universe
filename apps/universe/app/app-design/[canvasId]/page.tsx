@@ -15,7 +15,7 @@ import { getCanvas, type CanvasWithVersions } from "@/lib/canvases";
 import { listThreads, shownThreads } from "@/lib/comments";
 import { getDraft, getVersion, listDraftFiles, missingImports, revisionOf } from "@/lib/drafts";
 import { listAssignable } from "@/lib/members";
-import { getPeople, getPerson, type Person } from "@/lib/people";
+import { getPeople, type Person } from "@/lib/people";
 import { latestPins, missingRuntime } from "@/lib/prototypes/runtimes";
 import { hasRole } from "@/lib/roles";
 import { applySavedTheme } from "../../design-systems/internal-app/_review/theme";
@@ -43,13 +43,15 @@ export default async function CanvasPage({ params, searchParams }: PageProps<"/a
 
   const version = pick ? await getVersion(canvasId, pick.number) : await getDraft(canvasId);
   const canEdit = hasRole(viewer.role, "builder") && !canvas.archivedAt;
-  const [shown, { threads, me }, assignable, assigneePeople, person] = await Promise.all([
+  const [shown, { threads, me }, assignable, assigneePeople, viewerPeople] = await Promise.all([
     version ? (version.status === "draft" ? draftShown(version) : publishedShown(version)) : null,
     threadViews(canvas, version, viewer),
     canEdit ? listAssignable() : [],
     canvas.assigneeId ? getPeople([canvas.assigneeId]) : new Map<string, Person>(),
-    getPerson(viewer.userId),
+    // The cached lookup, not getPerson: the page refreshes every few seconds.
+    getPeople([viewer.userId]),
   ]);
+  const person = viewerPeople.get(viewer.userId);
   const assignee = canvas.assigneeId ? assigneePeople.get(canvas.assigneeId) : null;
   const focus = typeof thread === "string" && z.uuid().safeParse(thread).success ? thread : null;
 
