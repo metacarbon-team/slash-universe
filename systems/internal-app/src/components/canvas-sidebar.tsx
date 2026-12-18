@@ -1,6 +1,6 @@
 "use client";
 
-// Canvas sidebar: one panel down each side of a canvas's board, the full height of the screen, cut
+// Canvas sidebar: one panel down each side of a canvas's board, the full height of the board, cut
 // into sections by hairlines. Each side has its own sections, in a fixed order, and leaves out the
 // ones it doesn't have. The board runs under the sidebars; outside them, the pointer reaches it.
 //
@@ -29,7 +29,7 @@ import { Skeleton } from "./skeleton";
 export const canvasSidebarStyles = tv({
   slots: {
     base: "absolute top-1.5 bottom-1.5 z-10 flex w-panel flex-col overflow-hidden rounded-md bg-primary text-primary material-medium",
-    section: "flex shrink-0 flex-col border-t border-divider-secondary first:border-t-0",
+    section: "flex shrink-0 flex-col border-t border-divider-secondary first-of-type:border-t-0",
     title: "flex shrink-0 items-center gap-2 text-label-12-medium text-tertiary",
     titleText: "min-w-0 flex-1 truncate",
     titleMeta: "shrink-0 tabular-nums",
@@ -90,7 +90,13 @@ function useSidebarWidth(side: "left" | "right", on: boolean) {
   const [width, setWidth] = useState<number>(CANVAS_SIDEBAR_WIDTH.default);
   useEffect(() => {
     if (!on) return;
-    const kept = Number(localStorage.getItem(key));
+    let kept = 0;
+    try {
+      kept = Number(localStorage.getItem(key));
+    } catch {
+      // Storage can be blocked; the width starts at 320.
+      return;
+    }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- a kept width only exists in the browser
     if (kept) setWidth(clampWidth(kept));
   }, [key, on]);

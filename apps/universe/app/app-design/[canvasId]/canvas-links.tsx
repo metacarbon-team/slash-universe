@@ -62,6 +62,8 @@ export function CanvasLinks({ canvasId, links, canEdit }: { canvasId: string; li
                 <>
                   <MenuItem
                     icon={<PencilSimple />}
+                    // While a save runs, the list can still shift under an index.
+                    disabled={saving}
                     onClick={() => {
                       setProblem(null);
                       setEditing({ index });
@@ -69,7 +71,13 @@ export function CanvasLinks({ canvasId, links, canEdit }: { canvasId: string; li
                   >
                     Edit link
                   </MenuItem>
-                  <MenuItem icon={<Copy />} onClick={() => void navigator.clipboard.writeText(link.url)}>
+                  <MenuItem icon={<Copy />} onClick={() =>
+                      navigator.clipboard.writeText(link.url).then(
+                        () => setProblem(null),
+                        () => setProblem("Couldn't copy the link. Your browser may not allow it here."),
+                      )
+                    }
+                  >
                     Copy link
                   </MenuItem>
                   <MenuSeparator />

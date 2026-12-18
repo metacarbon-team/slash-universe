@@ -56,7 +56,7 @@ export type LayersProps = Omit<TreeProps<object>, "className" | "children" | "ar
    * Every row that holds rows. Given, the label row ends in one toggle: Collapse all while any of
    * them is open, Expand all once all are folded.
    */
-  foldable?: Iterable<Key>;
+  foldable?: readonly Key[] | ReadonlySet<Key>;
   /** Layer rows. */
   children: ReactNode;
   className?: string;

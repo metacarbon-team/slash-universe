@@ -5,7 +5,7 @@ entries:
   - kind: component
     id: canvas-sidebar
     name: Canvas sidebar
-    description: One panel down each side of a canvas's board, the full height of the screen, cut into sections by hairlines. The left one says what the canvas is and what's on it; the right one, where the work stands and what people say about it.
+    description: One panel down each side of a canvas's board, the full height of the board, cut into sections by hairlines. The left one says what the canvas is and what's on it; the right one, where the work stands and what people say about it.
     metadata:
       status: { status: experimental }
       since: 0.2.0

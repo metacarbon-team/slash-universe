@@ -50,7 +50,7 @@ entries:
         description: A quiet number at the end, like how many steps a flow has.
       - kind: boolean
         traitType: variant
-        id: toggle
+        id: foldable
         name: Collapse and expand all
         description: One toggle at the end of the label row. Collapse all while any row is open; Expand all once every row is folded.
     sections:

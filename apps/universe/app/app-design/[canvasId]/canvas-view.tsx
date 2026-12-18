@@ -205,7 +205,7 @@ export function CanvasView({ data }: { data: CanvasData }) {
             <>
               <Empty />
               <CanvasSidebar side="left" resizable header={<Summary data={data} shown={null} />} />
-              <CanvasSidebar side="right" resizable review={<Review data={data} />} />
+              <CanvasSidebar side="right" resizable aria-label="Review" review={<Review data={data} />} />
             </>
           )}
         </div>

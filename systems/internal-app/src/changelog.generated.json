@@ -8,6 +8,14 @@
       {
         "bump": "patch",
         "names": [
+          "Canvas sidebar",
+          "Link chip"
+        ],
+        "text": "The first section keeps no hairline beside a resize handle, a blocked localStorage leaves the width at 320, and hidden dots let a tap through to the link."
+      },
+      {
+        "bump": "patch",
+        "names": [
           "Dialog"
         ],
         "text": "The body no longer cuts off the focus ring of a field at its top."

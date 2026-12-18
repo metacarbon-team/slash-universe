@@ -5246,9 +5246,11 @@ function PanelBoard({ className, children }: { className?: string; children: Rea
 }
 
 const PANEL_THREADS = [
-  { id: "t1", name: "Maya Chen", time: "4h", body: "Overall the flow is clear.", meta: "Canvas" },
-  { id: "t2", name: "Jonah Park", time: "3h", body: "The total reads small here.", meta: "Review" },
-  { id: "t3", name: "Maya Chen", time: "2h", body: "Should Submit stay disabled until a photo is added?", meta: "Prototype · 1 reply" },
+  { id: "t1", name: "Maya Chen", time: "4h", body: "Overall the flow is clear.", meta: "Canvas", resolved: false },
+  { id: "t2", name: "Jonah Park", time: "3h", body: "The total reads small here.", meta: "Review", resolved: false },
+  { id: "t3", name: "Maya Chen", time: "2h", body: "Should Submit stay disabled until a photo is added?", meta: "Prototype · 1 reply", resolved: false },
+  { id: "t4", name: "Jonah Park", time: "1d", body: "Spacing under the header looks off.", meta: "Review", resolved: true },
+  { id: "t5", name: "Maya Chen", time: "1d", body: "Use the short date here.", meta: "Canvas", resolved: true },
 ];
 
 const PANEL_LINKS = [{ url: "https://linear.app/slash/issue/PE-715" }, { url: "https://www.notion.so/slash/partner-handoff", label: "Partner handoff spec" }];
@@ -5363,13 +5365,13 @@ function PanelComments({ empty }: { empty?: boolean }) {
               value={filter}
               onValueChange={setFilter}
               options={[
-                { value: "open", label: "Open", count: 3 },
-                { value: "resolved", label: "Resolved", count: 5 },
+                { value: "open", label: "Open", count: PANEL_THREADS.filter((t) => !t.resolved).length },
+                { value: "resolved", label: "Resolved", count: PANEL_THREADS.filter((t) => t.resolved).length },
               ]}
             />
           </div>
           <div role="list" className="flex min-h-0 flex-col overflow-y-auto px-1.5 pb-1.5">
-            {PANEL_THREADS.map((t) => (
+            {PANEL_THREADS.filter((t) => t.resolved === (filter === "resolved")).map((t) => (
               <div key={t.id} role="listitem">
                 <CommentRow name={t.name} time={t.time} body={t.body} meta={t.meta} />
               </div>
@@ -5469,7 +5471,7 @@ function CanvasSidebarSpecimen() {
 
 const CANVAS_SIDEBAR_CONTROLS = {
   side: control.enum(["left", "right"]),
-  alerts: control.boolean(),
+  alerts: control.boolean({ label: "Alerts, left side only" }),
   loading: control.boolean(),
 };
 

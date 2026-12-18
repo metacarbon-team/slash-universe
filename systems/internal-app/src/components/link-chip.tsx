@@ -39,8 +39,9 @@ export const linkChipStyles = tv({
       "[--chip-fade:linear-gradient(to_right,#000_calc(100%_-_1.75rem),transparent_calc(100%_-_0.875rem))]",
     ],
     dots: [
-      "absolute inset-y-px right-px flex items-center pr-0.5 opacity-0 transition",
-      "group-hover/chip:opacity-100 group-has-[:focus-visible]/chip:opacity-100 has-[[data-popup-open]]:opacity-100",
+      "pointer-events-none absolute inset-y-px right-px flex items-center pr-0.5 opacity-0 transition",
+      // Hidden, it lets a tap through to the link; it takes the pointer only once it shows.
+      "group-hover/chip:pointer-events-auto group-hover/chip:opacity-100 group-has-[:focus-visible]/chip:pointer-events-auto group-has-[:focus-visible]/chip:opacity-100 has-[[data-popup-open]]:pointer-events-auto has-[[data-popup-open]]:opacity-100",
     ],
     dotsButton: [
       "flex size-5 items-center justify-center rounded-xs text-primary outline-none hover:bg-selected data-popup-open:bg-selected",
@@ -52,8 +53,8 @@ export const linkChipStyles = tv({
     itemGroup: "group/item relative flex min-w-0",
     itemWithMenu: "group-hover/item:bg-muted group-has-[[data-popup-open]]/item:bg-muted pr-8",
     itemDots: [
-      "absolute inset-y-0 right-1.5 flex items-center opacity-0 transition",
-      "group-hover/item:opacity-100 group-has-[:focus-visible]/item:opacity-100 has-[[data-popup-open]]:opacity-100",
+      "pointer-events-none absolute inset-y-0 right-1.5 flex items-center opacity-0 transition",
+      "group-hover/item:pointer-events-auto group-hover/item:opacity-100 group-has-[:focus-visible]/item:pointer-events-auto group-has-[:focus-visible]/item:opacity-100 has-[[data-popup-open]]:pointer-events-auto has-[[data-popup-open]]:opacity-100",
     ],
     itemAppHides: "transition group-hover/item:opacity-0 group-has-[:focus-visible]/item:opacity-0 group-has-[[data-popup-open]]/item:opacity-0",
     itemLogo: "flex size-icon-md shrink-0 items-center justify-center [&>svg]:size-full",

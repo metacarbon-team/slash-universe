@@ -394,7 +394,7 @@ export function CommentsPanel({ onPick, onFilter, latest }: { onPick: (thread: T
         </p>
       ) : null}
       {inPanel ? (
-        <div className="flex min-h-0 shrink-0 flex-col gap-2 overflow-y-auto p-2">
+        <div className="flex min-h-0 flex-col gap-2 overflow-y-auto p-2">
           <ThreadCard thread={inPanel} className="w-full bg-secondary material-small" />
         </div>
       ) : null}
