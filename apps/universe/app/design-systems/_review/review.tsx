@@ -23,6 +23,7 @@ import {
   type SpecTreeNode,
 } from "@slash-universe/internal-app";
 import { ThemeSwitcher } from "../internal-app/_review/theme-switcher";
+import { SystemCrumb } from "./system-switcher";
 
 type Pointer = { to?: string; href?: string; rel?: string; role?: string };
 
@@ -207,9 +208,9 @@ export function makeReview({ manifest, base, foundations, canvas = [] }: { manif
     children: React.ReactNode;
   }) {
     const crumbs = [
-      <Breadcrumb key="system" render={<Link href={base} />}>
+      <SystemCrumb key="system" href={base}>
         {system.name}
-      </Breadcrumb>,
+      </SystemCrumb>,
       ...(group === "components"
         ? [
             entry && isCanvas(entry) ? (

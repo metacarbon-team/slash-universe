@@ -84,7 +84,7 @@ entries:
           - term: header
             definition: Optional icon tile, the title in `text-heading-16-semibold`, the description in `text-body-13` `text-secondary`, and a close button. 16px around, 12px on the right; an alert dialog has no close button, and 16px on the right.
           - term: body
-            definition: The task. 16px at the sides and below. It scrolls when the dialog is taller than the window.
+            definition: The task. 16px at the sides and below. It scrolls when the dialog is taller than the window, and reaches 4px up into the header's padding so a focus ring at its top isn't cut off.
           - term: actions
             definition: Optional. Buttons at the end, 8px apart, 16px at the sides and below. With no body they follow the header.
           - term: tray

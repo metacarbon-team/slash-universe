@@ -1,6 +1,7 @@
 // The Brand kit space, in the app shell: the space switcher, the kit's
-// sections, and the account box. Every section is a placeholder for now.
+// sections, and the account box. Inter loads for the Typography page's samples.
 
+import "@slash-universe/slash-app/fonts.css";
 import { AppShell, TooltipProvider } from "@slash-universe/internal-app";
 import { AccountMenu } from "@/components/account-menu";
 import { requireUser } from "@/lib/auth";
