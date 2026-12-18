@@ -42,6 +42,13 @@ pnpm workspaces. Run everything from the root: `pnpm dev`, `pnpm build`, `pnpm d
 - Preview builds publish every system, the kit, React and the icons as content-hashed dev versions, like `0.1.0-dev.3f9c2a1b`, released or not, to the preview Blob store; the same content keeps its version, so it uploads once. Anywhere else they go to `.published/` in the repo, as the same dev versions, to look at. `ds:publish` then writes `apps/universe/lib/prototypes/runtimes.generated.json`, what the app's frames load.
 - Drafts' files go to private Blob on Vercel. Off Vercel they go to `.published/canvases/`, so a local run builds and plays prototypes too. Each side has only its own files: a draft written locally won't play on a deployment, and the other way round.
 
+## Pull requests
+
+- cubic reviews every pull request. When it leaves open issues, the autofix workflow has Claude fix them, push and answer each thread; cubic reviews the push, and the loop repeats up to 3 rounds (`AUTOFIX_MAX_ROUNDS`). Claude answers "needs a person" when a fix needs a decision, and those threads wait for one.
+- The "review loop" status is green once cubic has no open issues. With it, ci and Vercel green and every conversation resolved, auto-merge squashes the pull request into main.
+- Labels: `hold` keeps a pull request from merging, `no autofix` stops autofix on it, and the loop adds `autofix stopped` when it gives up. Drafts don't auto-merge.
+- Only pull requests from branches in this repository, by people with write access, take part. Forks never auto-merge. The scripts are in `.github/scripts/review-loop.mjs`.
+
 ## Security
 
 - Secrets live only in Vercel environment variables, as the Secret type. `NEXT_PUBLIC_` goes only on the Clerk publishable key.

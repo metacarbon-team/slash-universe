@@ -1,0 +1,51 @@
+# Turns on GitHub's auto-merge (squash) for each ready pull request from this
+# repository, so it merges by itself once the branch rules pass: ci, Vercel
+# and the review loop green, and every conversation resolved. The "hold"
+# label, or turning the pull request back into a draft, turns it off.
+#
+# Needs "Allow auto-merge" in the repository's settings; without it this
+# workflow only logs a notice.
+name: automerge
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review, converted_to_draft, labeled, unlabeled]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  automerge:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      PR_ID: ${{ github.event.pull_request.node_id }}
+      AUTHOR: ${{ github.event.pull_request.user.login }}
+      HOLD: ${{ github.event.pull_request.draft || contains(github.event.pull_request.labels.*.name, 'hold') }}
+      ENABLED: ${{ github.event.pull_request.auto_merge != null }}
+    steps:
+      - name: Only authors with write access
+        id: author
+        run: |
+          perm=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$AUTHOR/permission" --jq .permission)
+          echo "permission=$perm"
+          case "$perm" in admin|maintain|write) echo "ok=true" >> "$GITHUB_OUTPUT";; *) echo "ok=false" >> "$GITHUB_OUTPUT";; esac
+
+      - name: Turn auto-merge on
+        if: steps.author.outputs.ok == 'true' && env.HOLD == 'false' && env.ENABLED == 'false'
+        run: |
+          gh api graphql -f id="$PR_ID" -f query='
+            mutation($id: ID!) {
+              enablePullRequestAutoMerge(input: { pullRequestId: $id, mergeMethod: SQUASH }) { clientMutationId }
+            }' || echo "::notice::Auto-merge isn't on: allow it in the repository's settings."
+
+      - name: Turn auto-merge off
+        if: env.HOLD == 'true' && env.ENABLED == 'true'
+        run: |
+          gh api graphql -f id="$PR_ID" -f query='
+            mutation($id: ID!) {
+              disablePullRequestAutoMerge(input: { pullRequestId: $id }) { clientMutationId }
+            }'
