@@ -50,9 +50,9 @@ entries:
         description: A label over a nav section, in tertiary text, like Components in the design system space.
       - kind: boolean
         traitType: variant
-        id: claude-status
-        name: Claude status
-        description: Whether Claude is connected, shown on the account box.
+        id: mcp-status
+        name: MCP status
+        description: Whether an AI client is using MCP, shown on the account box.
       - kind: boolean
         traitType: state
         id: active
@@ -97,7 +97,7 @@ entries:
               - { label: Section label, example: nav }
           - label: Footer
             items:
-              - { label: Claude status, example: account-box }
+              - { label: MCP status, example: account-box }
               - { label: "The account box's menu, opening upward", example: account-box }
           - label: States
             items:
@@ -150,7 +150,7 @@ entries:
               - to: size.control.sm
           - id: account-box
             term: account box
-            definition: "`h-control-lg`, bordered. The person, with a square avatar to match the box, whether Claude is connected, and a menu opening upward with their role, Connect Claude, Members and Sign out."
+            definition: "`h-control-lg`, bordered. The person, with a square avatar to match the box, whether an AI client is using MCP, and a menu opening upward with their role, Connect MCP, Members and Sign out."
             uses:
               - to: avatar
               - to: menu

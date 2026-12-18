@@ -265,21 +265,23 @@ export const activity = pgTable(
   (t) => [index("activity_canvas_idx").on(t.canvasId, t.createdAt)],
 );
 
-// ---- Claude clients ----------------------------------------------------------------------
+// ---- MCP clients -------------------------------------------------------------------------
 
 /**
- * When each person's Claude last used the MCP server, one row per OAuth client (Claude Code,
- * claude.ai, …). The account box shows it as the Claude status. It is all the app can know:
- * Claude only calls when it starts a session or uses a tool, so a quiet client may still be
+ * When each person's AI client last used the MCP server, one row per OAuth client (Claude Code,
+ * claude.ai, Codex, Cursor, …). The account box shows it as the MCP status. It is all the app can
+ * know: a client only calls when it starts a session or uses a tool, so a quiet one may still be
  * connected, or may have been removed.
  */
-export const claudeClients = pgTable(
-  "claude_clients",
+export const mcpClients = pgTable(
+  "mcp_clients",
   {
     /** Clerk user id. */
     userId: text("user_id").notNull(),
     /** The OAuth client the token was issued to. */
     clientId: text("client_id").notNull(),
+    /** What the client calls itself when it starts a session, like claude-code; null until it has. */
+    clientName: text("client_name"),
     firstSeenAt: timestamp("first_seen_at", { withTimezone: true }).notNull().defaultNow(),
     lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
   },

@@ -1,7 +1,7 @@
 "use client";
 
 // The account box itself, in the browser: see account-menu.tsx. It checks the
-// Claude status again every minute while the page is showing, and works out
+// MCP status again every minute while the page is showing, and works out
 // from the last request whether it still counts as active.
 
 import { useClerk } from "@clerk/nextjs";
@@ -9,38 +9,43 @@ import { SignOut, Sparkle, Users } from "@phosphor-icons/react";
 import { AccountBox, MenuItem, MenuSeparator } from "@slash-universe/internal-app";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import type { ClaudeStatus } from "@/lib/claude-status";
+import type { McpStatus } from "@/lib/mcp-status";
 import type { Person } from "@/lib/people";
 import { hasRole, ROLE_NAMES, type Role } from "@/lib/roles";
-import { refreshClaudeStatus } from "./account-actions";
-import { ConnectClaudeDialog } from "./connect-claude";
+import { refreshMcpStatus } from "./account-actions";
+import { ConnectMcpDialog } from "./connect-mcp";
 
 const MINUTE = 60_000;
-/** Mirrors ACTIVE_FOR in lib/claude-status.ts, which is server-only. */
+/** How recent a request must be for the status to show as active. */
 const ACTIVE_FOR = 15 * MINUTE;
 
-/** When Claude last called, in a few words. */
-function lastUsed(at: number, now: number) {
+/** Which client called last and when, in a few words, like "Claude Code · 2h ago". */
+function lastUsed(at: number, client: string | null, now: number) {
   const ago = Math.max(0, now - at);
-  if (ago < ACTIVE_FOR) return "Active now";
-  if (ago < 60 * MINUTE) return `Used ${Math.floor(ago / MINUTE)}m ago`;
-  if (ago < 24 * 60 * MINUTE) return `Used ${Math.floor(ago / (60 * MINUTE))}h ago`;
-  return `Used ${Math.floor(ago / (24 * 60 * MINUTE))}d ago`;
+  const when =
+    ago < ACTIVE_FOR
+      ? "now"
+      : ago < 60 * MINUTE
+        ? `${Math.floor(ago / MINUTE)}m ago`
+        : ago < 24 * 60 * MINUTE
+          ? `${Math.floor(ago / (60 * MINUTE))}h ago`
+          : `${Math.floor(ago / (24 * 60 * MINUTE))}d ago`;
+  return client ? `${client} · ${when}` : ago < ACTIVE_FOR ? "Active now" : `Used ${when}`;
 }
 
 export function AccountBoxMenu({
   person,
   role,
-  claude: initial,
+  mcp: initial,
 }: {
   person: Pick<Person, "name" | "email" | "imageUrl">;
   role: Role;
   /** Null when it couldn't be read: the box then shows no status rather than a wrong one. */
-  claude: ClaudeStatus | null;
+  mcp: McpStatus | null;
 }) {
   const { signOut } = useClerk();
   const router = useRouter();
-  const [claude, setClaude] = useState(initial);
+  const [mcp, setMcp] = useState(initial);
   // The server's clock until the page is running, so both render the same thing.
   const [now, setNow] = useState(() => initial?.checkedAt ?? 0);
   useEffect(() => {
@@ -48,7 +53,7 @@ export function AccountBoxMenu({
     const tick = () => {
       if (document.visibilityState !== "visible") return;
       setNow(Date.now());
-      refreshClaudeStatus().then(setClaude, () => {});
+      refreshMcpStatus().then(setMcp, () => {});
     };
     const timer = setInterval(tick, MINUTE);
     document.addEventListener("visibilitychange", tick);
@@ -58,9 +63,9 @@ export function AccountBoxMenu({
       document.removeEventListener("visibilitychange", tick);
     };
   }, []);
-  // Never seen: no tag, only Connect Claude in the menu.
-  const seen = claude?.lastSeen ?? null;
-  const status = seen === null ? undefined : { label: "Claude", on: now - seen < ACTIVE_FOR };
+  // Never seen: no tag, only Connect MCP in the menu.
+  const seen = mcp?.lastSeen ?? null;
+  const status = seen === null ? undefined : { label: "MCP", on: now - seen < ACTIVE_FOR };
   // The dialog sits outside the menu, so it stays open once the menu closes.
   // The endpoint is this origin's: a token only works on the origin it was issued for.
   const [connect, setConnect] = useState({ open: false, mcpUrl: "" });
@@ -78,8 +83,8 @@ export function AccountBoxMenu({
           </dl>
         }
       >
-        <MenuItem icon={<Sparkle />} meta={seen === null ? undefined : lastUsed(seen, now)} onClick={() => setConnect({ open: true, mcpUrl: `${window.location.origin}/mcp` })}>
-          Connect Claude
+        <MenuItem icon={<Sparkle />} meta={seen === null ? undefined : lastUsed(seen, mcp?.lastClient ?? null, now)} onClick={() => setConnect({ open: true, mcpUrl: `${window.location.origin}/mcp` })}>
+          Connect MCP
         </MenuItem>
         {/* Only an Admin can open settings; the page checks the role again on the server. */}
         {role === "admin" ? (
@@ -92,7 +97,7 @@ export function AccountBoxMenu({
           Sign out
         </MenuItem>
       </AccountBox>
-      <ConnectClaudeDialog
+      <ConnectMcpDialog
         mcpUrl={connect.mcpUrl}
         canCreate={hasRole(role, "builder")}
         open={connect.open}
