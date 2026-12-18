@@ -982,9 +982,9 @@
   --text-color-code-component: #02ca53;
   --text-color-code-property: #ff5e63;
   --material-flat: 0px 1px 2px 0px #0000003d;
-  --material-small: 0px 1px 0px 0px #00000066, 0px 1px 2px 0px #0000003d;
-  --material-medium: 0px 1px 0px 0px #00000066, 0px 1px 2px 0px #0000003d, 0px 4px 8px -2px #0000003d;
-  --material-large: 0px 1px 0px 0px #00000066, 0px 2px 4px 0px #0000003d, 0px 8px 16px -4px #00000052;
+  --material-small: 0px 1px 0px 0px #000000cc, 0px 1px 2px 0px #0000003d;
+  --material-medium: 0px 1px 0px 0px #000000cc, 0px 1px 2px 0px #0000003d, 0px 4px 8px -2px #0000003d;
+  --material-large: 0px 1px 0px 0px #000000cc, 0px 2px 4px 0px #0000003d, 0px 8px 16px -4px #00000052;
   --material-tooltip: 0px 2px 4px 0px #00000052, 0px 4px 8px -2px #00000052;
   --material-popover: 0px 2px 4px 0px #0000003d, 0px 8px 16px -4px #00000052, 0px 16px 24px -8px #00000066;
   --material-modal: 0px 4px 8px 0px #0000003d, 0px 16px 32px -8px #00000066, 0px 32px 64px -16px #0000007a;

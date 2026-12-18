@@ -1668,7 +1668,7 @@
     "themes": {
       "dark": {
         "aliasOf": null,
-        "css": "0px 0px 0px 1px #0000001a, 0px 1px 0px 0px #00000066, 0px 1px 2px 0px #0000003d",
+        "css": "0px 0px 0px 1px #0000001a, 0px 1px 0px 0px #000000cc, 0px 1px 2px 0px #0000003d",
         "oklch": null
       }
     }
@@ -1801,7 +1801,7 @@
     "themes": {
       "dark": {
         "aliasOf": null,
-        "css": "0px 0px 0px 1px #0000001a, 0px 1px 0px 0px #00000066, 0px 1px 2px 0px #0000003d, 0px 4px 8px -2px #0000003d",
+        "css": "0px 0px 0px 1px #0000001a, 0px 1px 0px 0px #000000cc, 0px 1px 2px 0px #0000003d, 0px 4px 8px -2px #0000003d",
         "oklch": null
       }
     }
@@ -1934,7 +1934,7 @@
     "themes": {
       "dark": {
         "aliasOf": null,
-        "css": "0px 0px 0px 1px #0000001a, 0px 1px 0px 0px #00000066, 0px 2px 4px 0px #0000003d, 0px 8px 16px -4px #00000052",
+        "css": "0px 0px 0px 1px #0000001a, 0px 1px 0px 0px #000000cc, 0px 2px 4px 0px #0000003d, 0px 8px 16px -4px #00000052",
         "oklch": null
       }
     }
