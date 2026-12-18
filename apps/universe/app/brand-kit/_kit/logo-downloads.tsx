@@ -5,11 +5,11 @@
 import { useState } from "react";
 import { Check, Copy, DownloadSimple } from "@phosphor-icons/react";
 import { Button } from "@slash-universe/internal-app";
-import { LETTERMARK, logoSvg, WORDMARK } from "@/components/slash-logo";
+import { LOGOMARK, LOGOTYPE, logoSvg } from "@/components/slash-logo";
 
-const VARIANTS = { wordmark: WORDMARK, lettermark: LETTERMARK };
+const VARIANTS = { logotype: LOGOTYPE, logomark: LOGOMARK };
 
-/** A PNG's scale: 8× makes the wordmark 576px wide and the lettermark 128px square. */
+/** A PNG's scale: 8× makes the logotype 576px wide and the logomark 128px square. */
 const PNG_SCALE = 8;
 
 function save(href: string, file: string) {
