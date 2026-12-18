@@ -243,7 +243,7 @@ export function makeReview({ manifest, base, foundations, canvas = [] }: { manif
           <div className="relative flex min-h-0 flex-1 flex-col">
             <div className="min-h-0 flex-1 overflow-y-auto">
               <div className="pt-8 pr-14 pb-24 pl-8">
-                <div id="review-content" className="mx-auto flex w-full max-w-272 flex-col gap-10">
+                <div id="review-content" className="mx-auto flex w-full max-w-320 flex-col gap-10">
                   {children}
                 </div>
               </div>
