@@ -6,6 +6,13 @@
     "bump": "major",
     "changes": [
       {
+        "bump": "minor",
+        "names": [
+          "Table"
+        ],
+        "text": "GroupHeader, a header over each group's rows with its count and actions, that folds the group and piles up under the column header as a virtualized table scrolls."
+      },
+      {
         "bump": "patch",
         "names": [
           "Empty state"

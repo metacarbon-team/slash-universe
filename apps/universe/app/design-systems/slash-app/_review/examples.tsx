@@ -699,6 +699,62 @@ const groupedTable = () =>
     ),
   );
 
+/** Transactions by status: a header over each group, one folded to start, and a long group to scroll through. */
+const STATUS_GROUPS = [
+  { id: "needs-receipt", name: "Needs receipt", count: 24 },
+  { id: "pending", name: "Pending", count: 6, folded: true },
+  { id: "in-review", name: "In review", count: 12 },
+  { id: "settled", name: "Settled", count: 180 },
+  { id: "declined", name: "Declined", count: 4 },
+].map((g, gi) => ({
+  ...g,
+  rows: Array.from({ length: g.count }, (_, i) => {
+    const m = (gi * 3 + i) % 10;
+    const cents = ((gi * 131 + i * 7919) % 90000) + 1200;
+    return { id: `${g.id}-${i}`, merchant: LONG_MERCHANTS[m], category: LONG_CATEGORIES[m], card: LONG_CARDS[m], last4: String(1000 + ((gi * 7 + i * 37) % 9000)), amount: `$${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}` };
+  }),
+}));
+
+/** Groups over their transactions, virtualized: the headers scrolled past pile up under the column header. */
+const groupHeadersTable = () =>
+  h(
+    "div",
+    { style: { display: "flex", flexDirection: "column", height: 480 } },
+    h(
+      "Table.Root",
+      { "aria-label": "Transactions", lines: "single", virtualized: true, selectionMode: "multiple" },
+      h(
+        "Table.Header",
+        null,
+        h("Table.HeaderCell", { minWidth: 280 }, "To or from"),
+        h("Table.HeaderCell", { width: 180 }, "Category"),
+        h("Table.HeaderCell", { width: 240 }, "Card"),
+        h("Table.HeaderCell", { width: 160, align: "end" }, "Amount"),
+      ),
+      h(
+        "Table.Body",
+        null,
+        ...STATUS_GROUPS.flatMap((g) => [
+          h(
+            "Table.GroupHeader",
+            { id: g.id, count: g.count, defaultExpanded: !g.folded, actions: h("IconButton", { size: "sm", icon: icon("DotsThree"), label: `${g.name} actions`, onClick: noop() }) },
+            g.name,
+          ),
+          ...g.rows.map((t) =>
+            h(
+              "Table.Row",
+              { id: t.id, onClick: noop(), textValue: t.merchant },
+              h("Table.Cell", { icon: icon("Storefront") }, t.merchant),
+              h("Table.Cell", null, t.category),
+              h("Table.Cell", { entity: { type: "card" }, last4: t.last4 }, t.card),
+              h("Table.Cell", { align: "end", numeric: true }, t.amount),
+            ),
+          ),
+        ]),
+      ),
+    ),
+  );
+
 // ---- Spreadsheet ----
 
 const LEDGER_ACCOUNTS = [
@@ -990,6 +1046,44 @@ const TABLE: Canvas[] = [
           <Table.Row id={item.id} onClick={() => open(item)} textValue={item.merchant}>
             <Table.Cell icon={Storefront} subtitle="Card transaction">{item.merchant}</Table.Cell>
             <Table.Cell>{item.category}</Table.Cell>
+            <Table.Cell align="end" numeric>{item.amount}</Table.Cell>
+          </Table.Row>
+        )
+      }
+    </Table.Body>
+  </Table.Root>
+</div>`,
+  },
+  {
+    id: "group-headers",
+    title: "Groups",
+    description: "Table.GroupHeader over each group's rows: a light band with a caret, the name, a Counter and its actions on hover. Press one to fold its group to the header, and again to open it; Pending starts folded. Scroll it: the headers you pass pile up under the column header.",
+    layout: "fill",
+    items: [{ tree: groupHeadersTable() }],
+    code: `<div className="flex h-[480px] flex-col">
+  <Table.Root aria-label="Transactions" lines="single" virtualized selectionMode="multiple">
+    <Table.Header>
+      <Table.HeaderCell minWidth={280}>To or from</Table.HeaderCell>
+      <Table.HeaderCell width={180}>Category</Table.HeaderCell>
+      <Table.HeaderCell width={240}>Card</Table.HeaderCell>
+      <Table.HeaderCell width={160} align="end">Amount</Table.HeaderCell>
+    </Table.Header>
+    <Table.Body items={groupsAndTransactions}>
+      {(item) =>
+        item.kind === "group" ? (
+          <Table.GroupHeader
+            id={item.id}
+            count={item.count}
+            defaultExpanded={item.id !== "pending"}
+            actions={<IconButton size="sm" icon={DotsThree} label={\`\${item.name} actions\`} />}
+          >
+            {item.name}
+          </Table.GroupHeader>
+        ) : (
+          <Table.Row id={item.id} onClick={() => open(item)} textValue={item.merchant}>
+            <Table.Cell icon={Storefront}>{item.merchant}</Table.Cell>
+            <Table.Cell>{item.category}</Table.Cell>
+            <Table.Cell entity={{ type: "card" }} last4={item.last4}>{item.card}</Table.Cell>
             <Table.Cell align="end" numeric>{item.amount}</Table.Cell>
           </Table.Row>
         )

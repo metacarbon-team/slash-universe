@@ -60,6 +60,14 @@
 //       <Table.Body items={transactions}>{(t) => <Table.Row id={t.id}>…</Table.Row>}</Table.Body>
 //     </Table.Root>
 //   </div>
+//
+// Groups, like transactions by status: a header over each group's rows, with its count and actions.
+// A press folds the group to its header, and the table leaves its rows out; scrolled past in a
+// virtualized table, the headers pile up under the column header.
+//
+//   <Table.GroupHeader id="pending" count={6} actions={<IconButton size="sm" icon={DotsThree} label="Pending actions" />}>
+//     Pending
+//   </Table.GroupHeader>
 
 import {
   Cell as AriaCell,
@@ -91,10 +99,11 @@ import {
   type ReactNode,
   type SyntheticEvent,
 } from "react";
-import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
+import { CaretDown, CaretRight, type Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { cn, tv } from "../lib/tv";
 import { Badge } from "./badge";
 import { Checkbox } from "./checkbox";
+import { Counter } from "./counter";
 import { EmptyState } from "./empty-state";
 import { CellValue, SectionHeader, SortCaret, nextSort, tableStyles, usePinnedColumns, type CellValueProps, type TableSort, type TableVariants } from "./html-table";
 
@@ -193,6 +202,9 @@ type TableContextValue = Pick<TableVariants, "lines" | "bordered"> & {
 
 type Group = { key: Key; index: number; label: ReactNode };
 
+/** A group header, where it sits among the rows, and what its stuck copy shows and does. */
+type Header = { key: Key; index: number; props: TableGroupHeaderProps; afterRow: boolean };
+
 /**
  * The body's group rows, where they sit among the rows, and which one is stuck under the header:
  * the stuck one is drawn over the rows, apart from React Aria's rows, so it follows the scroll
@@ -200,6 +212,8 @@ type Group = { key: Key; index: number; label: ReactNode };
  */
 class GroupStore {
   list: Group[] = [];
+  headers: Header[] = [];
+  private afterRows = new Set<Key>();
   /** The group rows drawn over the rows instead: the stuck one, and the next one as it slides over. */
   hidden: [Key | null, Key | null] = [null, null];
   private listeners = new Set<() => void>();
@@ -213,8 +227,32 @@ class GroupStore {
     return () => this.listListeners.delete(listener);
   };
   isHidden = (key: Key) => this.hidden[0] === key || this.hidden[1] === key;
-  setList(list: Group[]) {
+  /** Groups folded or opened inside the table, for headers that don't control it themselves. */
+  private own = new Map<Key, boolean>();
+  foldingVersion = 0;
+  private foldingListeners = new Set<() => void>();
+  subscribeFolding = (listener: () => void) => {
+    this.foldingListeners.add(listener);
+    return () => this.foldingListeners.delete(listener);
+  };
+  isExpanded = (key: Key, expanded: boolean | undefined, defaultExpanded: boolean | undefined) =>
+    expanded ?? this.own.get(key) ?? defaultExpanded ?? true;
+  /** Folds or opens a group: on its own unless its header controls it, and always tells the header. */
+  toggle(props: TableGroupHeaderProps) {
+    const next = !this.isExpanded(props.id, props.expanded, props.defaultExpanded);
+    if (props.expanded === undefined) {
+      this.own.set(props.id, next);
+      this.foldingVersion++;
+      for (const l of this.foldingListeners) l();
+    }
+    props.onExpandedChange?.(next);
+  }
+  /** Whether a group header comes right after a row, so it draws its own top rule. */
+  isAfterRow = (key: Key) => this.afterRows.has(key);
+  setList(list: Group[], headers: Header[] = []) {
     this.list = list;
+    this.headers = headers;
+    this.afterRows = new Set(headers.filter((h) => h.afterRow).map((h) => h.key));
     for (const l of this.listListeners) l();
   }
   setHidden(stuck: Key | null, next: Key | null) {
@@ -410,6 +448,7 @@ function Root({
               {ariaTable}
             </Virtualizer>
             <StuckGroup scroller={scroller} groups={groups} rowHeight={ROW_HEIGHT[lines]} />
+            <PiledHeaders scroller={scroller} groups={groups} rowHeight={ROW_HEIGHT[lines]} />
           </>
         ) : (
           ariaTable
@@ -550,25 +589,45 @@ export type TableBodyProps<T extends object> = {
 };
 
 function Body<T extends object>({ className, items, children, dependencies, empty }: TableBodyProps<T>) {
-  const { groups, virtualized } = useContext(TableContext);
-  // Where each group row sits among the rows, for the one that sticks: only a virtualized table has
-  // its own scroll, so only it sticks one.
-  const list = useMemo(() => {
-    if (!virtualized) return [];
-    const found: Group[] = [];
-    const rows: unknown[] = typeof children === "function" ? [...(items ?? [])].map((item) => (children as (item: T) => ReactElement)(item)) : Children.toArray(children);
+  const { groups } = useContext(TableContext);
+  const folding = useSyncExternalStore(groups.subscribeFolding, () => groups.foldingVersion, () => 0);
+  // The rows a folded group header keeps out, and where each group row and header sits among the
+  // rest: a virtualized table sticks the day in view and piles the headers scrolled past.
+  const { list, headers, shownItems, shownChildren } = useMemo(() => {
+    const all = typeof children === "function" ? [...(items ?? [])] : null;
+    const rows: unknown[] = all ? all.map((item) => (children as (item: T) => ReactElement)(item)) : Children.toArray(children as ReactNode);
+    const grouped = rows.some((row) => isValidElement(row) && (row.type === GroupRow || row.type === GroupHeader));
+    if (!grouped) return { list: [] as Group[], headers: [] as Header[], shownItems: items, shownChildren: children };
+    const kept: number[] = [];
+    let open = true;
     rows.forEach((row, index) => {
-      if (isValidElement(row) && row.type === GroupRow) {
+      if (isValidElement(row) && row.type === GroupHeader) {
+        const props = row.props as TableGroupHeaderProps;
+        open = groups.isExpanded(props.id, props.expanded, props.defaultExpanded);
+        kept.push(index);
+      } else if (open || !(isValidElement(row) && row.type === Row)) kept.push(index);
+    });
+    const shown = kept.map((index) => rows[index]);
+    const found: Group[] = [];
+    const heads: Header[] = [];
+    shown.forEach((row, index) => {
+      if (!isValidElement(row)) return;
+      if (row.type === GroupRow) {
         const props = row.props as TableGroupRowProps;
         found.push({ key: props.id, index, label: props.children });
+      } else if (row.type === GroupHeader) {
+        const props = row.props as TableGroupHeaderProps;
+        const before = shown[index - 1];
+        heads.push({ key: props.id, index, props, afterRow: index > 0 && !(isValidElement(before) && before.type === GroupHeader) });
       }
     });
-    return found;
-  }, [items, children, virtualized]);
-  useLayoutEffect(() => groups.setList(list), [groups, list]);
+    return { list: found, headers: heads, shownItems: all ? kept.map((index) => all[index]) : undefined, shownChildren: all ? children : (shown as ReactNode) };
+    // folding: a group folded or opened inside the table changes which rows show.
+  }, [items, children, groups, folding]);
+  useLayoutEffect(() => groups.setList(list, headers), [groups, list, headers]);
   return (
-    <AriaTableBody<T> items={items} dependencies={dependencies} renderEmptyState={empty ? () => empty : undefined} className={className}>
-      {children}
+    <AriaTableBody<T> items={shownItems} dependencies={dependencies} renderEmptyState={empty ? () => empty : undefined} className={className}>
+      {shownChildren}
     </AriaTableBody>
   );
 }
@@ -647,6 +706,172 @@ function GroupRow({ id, children, textValue, className }: TableGroupRowProps) {
         </Badge>
       </AriaCell>
     </AriaRow>
+  );
+}
+
+export type TableGroupHeaderProps = {
+  /** The header's id among the rows. */
+  id: Key;
+  /** The group's name. */
+  children: ReactNode;
+  /** How many rows the group holds, in a Counter after its name: shown open or folded. */
+  count?: number;
+  /** Whether the group's rows show, to control it; folded, only its header does. Leave it out and the table folds and opens it itself. */
+  expanded?: boolean;
+  /** Whether the group starts open, when the table folds it itself. Open by default. */
+  defaultExpanded?: boolean;
+  /** Called with the new state when the header is pressed, or Enter on it. */
+  onExpandedChange?: (expanded: boolean) => void;
+  /** The group's own actions at the header's end, like a small IconButton for a menu: shown on its hover. */
+  actions?: ReactNode;
+  /** What a screen reader and type-to-find call the header, when its name isn't plain text. */
+  textValue?: string;
+  className?: string;
+};
+
+// The header's look, the same on its row and on its stuck copy: a light band with a rule under it.
+const groupBand = tv({
+  slots: {
+    band: [
+      "group/band cursor-pointer border-b border-neutral-normal-default bg-neutral-subtle-default text-neutral-normal-default outline-none",
+      "transition-colors duration-100 ease-out hover:bg-surface-subtle hover:transition-none",
+    ],
+    // The caret sits in the 24px before the first column, where a row's box would.
+    content: "relative flex size-full min-w-0 items-center pr-4 pl-6",
+    caret: "absolute top-1/2 left-1.5 size-icons-xs -translate-y-1/2 text-neutral-subtle-default",
+    name: "flex min-w-0 flex-1 items-center gap-1.5",
+    label: "truncate typography-body-medium",
+    actions: "flex items-center gap-1 opacity-0 transition-opacity duration-100 ease-out group-hover/band:opacity-100 focus-within:opacity-100 has-data-pressed:opacity-100 has-aria-expanded:opacity-100",
+  },
+});
+
+function GroupHeaderContent({ children, count, expanded = true, actions }: Pick<TableGroupHeaderProps, "children" | "count" | "expanded" | "actions">) {
+  const s = groupBand();
+  const Caret = expanded ? CaretDown : CaretRight;
+  return (
+    <div className={s.content()}>
+      <Caret weight="fill" aria-hidden className={s.caret()} />
+      <span className={s.name()}>
+        <span className={s.label()}>{children}</span>
+        {count === undefined ? null : <Counter>{count}</Counter>}
+      </span>
+      {actions ? (
+        <div className={s.actions()} onClick={keepInside} onKeyDown={keepInside} {...stopRow}>
+          {actions}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * A group's header: its name and count over its rows, a caret that folds them away, and its actions.
+ * A folded group keeps its header, so every group can fold down to a list of headers. In a
+ * virtualized table, the headers of the groups scrolled into pile up under the column header.
+ */
+function GroupHeader(props: TableGroupHeaderProps) {
+  const { id, children, count, actions, textValue, className } = props;
+  const { lines, columns, checkboxes, virtualized, groups } = useContext(TableContext);
+  const expanded = useSyncExternalStore(groups.subscribeFolding, () => groups.isExpanded(id, props.expanded, props.defaultExpanded), () => props.expanded ?? props.defaultExpanded ?? true);
+  const afterRow = useSyncExternalStore(groups.subscribeList, () => groups.isAfterRow(id), () => false);
+  const s = groupBand();
+  return (
+    <AriaRow
+      id={id}
+      textValue={textValue ?? (typeof children === "string" ? children : undefined)}
+      isDisabled
+      disabledBehavior="selection"
+      onAction={() => groups.toggle(props)}
+      data-group-header=""
+      data-expanded={expanded || undefined}
+      className={s.band({
+        className: cn(
+          "data-focus-visible:outline-2 data-focus-visible:-outline-offset-2 data-focus-visible:outline-focus",
+          // A plain table's rules collapse into one between neighbours; a virtualized row draws its top
+          // rule itself, only after a row: under the column header or another header, theirs is enough.
+          virtualized ? cn("h-full", afterRow && "shadow-[inset_0_1px_0_var(--border-color-neutral-normal-default)]") : cn("border-t", lines === "single" ? "h-10" : "h-14"),
+          className,
+        ),
+      })}
+    >
+      <AriaCell colSpan={columns.length + (checkboxes ? 1 : 0)} className={cn("p-0 align-middle", virtualized ? "flex size-full" : lines === "single" ? "h-10" : "h-14")}>
+        <GroupHeaderContent count={count} expanded={expanded} actions={actions}>
+          {children}
+        </GroupHeaderContent>
+      </AriaCell>
+    </AriaRow>
+  );
+}
+
+/**
+ * The group headers scrolled past, piled up under the column header in order, each a full row that
+ * folds its group like its own row does. A header joins the pile the moment it reaches it, at the
+ * place it already had, so nothing jumps; the rows scroll on under the pile.
+ */
+function PiledHeaders({ scroller, groups, rowHeight }: { scroller: HTMLElement | null; groups: GroupStore; rowHeight: number }) {
+  const [piled, setPiled] = useState(0);
+  const [width, setWidth] = useState<number | null>(null);
+  const [headers, setHeaders] = useState<Header[]>(groups.headers);
+  // A header folded or opened from the pile stays where it was pressed: the rows under it change,
+  // so the scroll moves to keep it at its place in the pile.
+  const anchor = useRef<Key | null>(null);
+  useLayoutEffect(() => {
+    if (!scroller) return;
+    const update = () => {
+      const list = groups.headers;
+      if (anchor.current !== null) {
+        const at = list.findIndex((h) => h.key === anchor.current);
+        if (at >= 0) scroller.scrollTop = (list[at].index - at) * rowHeight;
+        anchor.current = null;
+      }
+      const top = scroller.scrollTop;
+      // Header j piles at j rows down, once its own row scrolls up to there: the rows before it,
+      // not counting headers, have scrolled away. That count only grows, so the pile is a prefix.
+      let low = 0;
+      let high = list.length - 1;
+      let count = 0;
+      while (low <= high) {
+        const mid = (low + high) >> 1;
+        if ((list[mid].index - mid) * rowHeight < top) {
+          count = mid + 1;
+          low = mid + 1;
+        } else high = mid - 1;
+      }
+      setPiled(count);
+      setHeaders(list);
+      setWidth(scroller.clientWidth);
+    };
+    update();
+    scroller.addEventListener("scroll", update, { passive: true });
+    const off = groups.subscribeList(update);
+    const observer = new ResizeObserver(update);
+    observer.observe(scroller);
+    return () => {
+      scroller.removeEventListener("scroll", update);
+      off();
+      observer.disconnect();
+    };
+  }, [scroller, groups, rowHeight]);
+  if (!piled) return null;
+  const s = groupBand();
+  return (
+    <div aria-hidden className="absolute left-0 z-10 flex flex-col" style={{ top: HEADER_HEIGHT, width: width ?? undefined }}>
+      {headers.slice(0, piled).map(({ key, props }) => (
+        <div
+          key={String(key)}
+          className={s.band()}
+          style={{ height: rowHeight }}
+          onClick={() => {
+            anchor.current = key;
+            groups.toggle(props);
+          }}
+        >
+          <GroupHeaderContent count={props.count} expanded={groups.isExpanded(key, props.expanded, props.defaultExpanded)} actions={props.actions}>
+            {props.children}
+          </GroupHeaderContent>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -805,7 +1030,7 @@ function Empty({ title, description, icon }: TableEmptyProps) {
 }
 
 /** Records in rows, as compound parts. */
-export const Table = { Root, Header, HeaderCell, Body, Row, GroupRow, Cell, ActionsCell, Empty, SectionHeader };
+export const Table = { Root, Header, HeaderCell, Body, Row, GroupRow, GroupHeader, Cell, ActionsCell, Empty, SectionHeader };
 
 // The table's columns and rows from a list, for parts written as a collection.
 export { AriaCollection as TableCollection };

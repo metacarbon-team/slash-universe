@@ -133,7 +133,12 @@ entries:
         traitType: variant
         id: group-rows
         name: Date dividers
-        description: Table.GroupRow over the rows it names, like a day over its transactions. A neutral Badge across every column, never picked or opened. In a virtualized table, the one whose rows are in view sticks under the header, over them, until the next one pushes it up.
+        description: Table.GroupRow over the rows it names, like a day over its transactions. A neutral Badge across every column, never picked or opened. In a virtualized table, the one whose rows are in view sticks under the header, over them, until the next one slides over it.
+      - kind: boolean
+        traitType: variant
+        id: group-headers
+        name: Groups
+        description: Table.GroupHeader over each group's rows, like transactions by status. A light band with a caret, the group's name, a Counter of its rows and its actions on hover. A press folds the group to its header and opens it again. In a virtualized table, the headers of the groups scrolled into pile up under the column header, each a full row, never over one another. A table has groups or date dividers, never both.
       - kind: boolean
         traitType: variant
         id: section-header
@@ -174,6 +179,7 @@ entries:
               - { label: Empty, example: empty }
               - { label: Long lists, example: virtualized }
               - { label: Date dividers, example: group-rows }
+              - { label: Groups, example: group-headers }
           - label: Sort
             items:
               - { label: none, example: sorting }
@@ -199,6 +205,7 @@ entries:
               - { label: Space picks a row when rows can be picked, example: selection }
               - { label: Enter on a sortable header sorts by it, example: sorting }
               - { label: Enter on a row action runs it without opening the row, example: row-actions }
+              - { label: Enter on a group header folds or opens its group, example: group-headers }
           - label: Errors
             items:
               - { label: None, none: true }
@@ -223,6 +230,8 @@ entries:
             definition: "Added by selectionMode=\"multiple\": a Checkbox box per row and one in the header. With selection hover, in no column of its own, 4px from the table's edge, in the first column's 24px; with selection always, in a column as narrow as the box."
           - term: group row
             definition: "Table.GroupRow: a row as tall as the others with one cell across every column, a small neutral Badge 24px from the table's edge, and no fill of its own. Stuck, it floats over the rows under the header."
+          - term: group header
+            definition: "Table.GroupHeader: a row as tall as the others, the subtle neutral fill, a rule under it and one over it after a row, the subtle surface on hover. A 12px filled caret, down open and right folded, in the 24px before the first column; the name in body medium, neutral normal; a Counter 6px after it; actions at the end, 16px from the edge, shown on hover. Piled, the headers stack under the column header in order."
           - term: actions cell
             definition: "Table.ActionsCell: medium IconButtons, 32px, 4px apart; 4px from the edges of a single-line row, at the row's end."
           - term: name cell
@@ -274,6 +283,12 @@ entries:
             tags: [performance]
           - level: should
             statement: Put a section header above a table that shares a page with others, to say what it lists.
+          - id: groups
+            level: should
+            statement: Group a list by what people sort it into, like a status or an account, with a group header over each group's rows and its count. Let people fold groups they're done with; a folded group keeps its header and count, so folding every group leaves a list of groups.
+          - id: groups-or-dates
+            level: must
+            statement: Use groups or date dividers in a table, never both. Group headers pile up as you scroll; date dividers replace one another.
           - id: date-dividers
             level: should
             statement: Divide a list by day with a group row over each day's rows, newest first, and scheduled days above today, like Scheduled for Jan 1st, 2027. Only while it's sorted by date; sorted by anything else, leave the dividers out.
@@ -317,8 +332,14 @@ entries:
             refines:
               - to: table#date-dividers
             statement: "Put `<Table.GroupRow id=\"2026-12-18\">Dec 18th, 2026</Table.GroupRow>` in Table.Body before the day's rows; with items, map days and rows into one list and render either. Pass virtualized for the divider to stick."
+          - level: should
+            refines:
+              - to: table#groups
+            statement: "Put `<Table.GroupHeader id=\"pending\" count={pending.length} actions={<IconButton size=\"sm\" icon={DotsThree} label=\"Pending actions\" />}>Pending</Table.GroupHeader>` before the group's rows; with items, map groups and rows into one list. The table folds and opens groups itself, leaving a folded group's rows out; `defaultExpanded={false}` starts one folded. To control it, pass `expanded` and `onExpandedChange`."
     uses:
       - to: color.bg.surface.neutral
+      - to: color.bg.neutral.subtle.default
+      - to: typography.body.medium
       - to: color.bg.surface.subtle
       - to: color.border.neutral.normal.default
       - to: typography.caption.medium
@@ -327,5 +348,6 @@ entries:
       - to: typography.caption.regular
       - to: checkbox
       - to: badge
+      - to: counter
       - to: icon-button
       - to: empty-state
