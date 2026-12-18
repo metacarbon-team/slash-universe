@@ -1,12 +1,14 @@
 // The brand kit's sections, in sidebar order. Overview is the space's first
 // page, at /brand-kit; every other section has its own page at
-// /brand-kit/<slug>. Overview, Logo, Color and Typography are built from Slash's brand guidelines;
+// /brand-kit/<slug>. Overview, Logo, Color and Typography are built from Slash's brand guidelines,
+// Cards from the card lab;
 // the rest are placeholders for now. Under them, the
 // showcase's labs, each at /brand-kit/showcase/<slug>, running in a frame.
 
 import type { Icon } from "@phosphor-icons/react";
 import {
   Aperture,
+  Cards,
   ChartBar,
   CreditCard,
   Hexagon,
@@ -32,6 +34,7 @@ export const SECTIONS: Section[] = [
   section("logo", "Logo", Hexagon),
   section("color", "Color", Palette),
   section("typography", "Typography", TextAa),
+  section("cards", "Cards", Cards),
   section("motifs", "Motifs", Shapes),
   section("social", "Social", ShareNetwork),
   section("icons", "Icons", Smiley),
