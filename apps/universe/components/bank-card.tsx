@@ -73,6 +73,8 @@ export type CardFinish = {
   ink: readonly [string, number];
   inkLight: readonly [string, number];
   chip: ChipKind;
+  /** The magnetic stripe on the back, tinted to the card (Figma's card backs). */
+  stripe?: string;
 };
 
 type ChipKind = "gold" | "silver" | "graphite";
@@ -116,6 +118,7 @@ export const CARD_FINISHES: CardFinish[] = [
     ink: ["#3B3122", 0.5],
     inkLight: ["#FFF4D6", 0.45],
     chip: "gold",
+    stripe: "#998763",
   },
   {
     id: "silver",
@@ -146,6 +149,7 @@ export const CARD_FINISHES: CardFinish[] = [
     ink: ["#3A3A3A", 0.5],
     inkLight: ["#FFFFFF", 0.55],
     chip: "silver",
+    stripe: "#7E7E7E",
   },
   {
     id: "black",
@@ -175,6 +179,7 @@ export const CARD_FINISHES: CardFinish[] = [
     ink: ["#D9D9D9", 0.55],
     inkLight: ["#000000", 0.5],
     chip: "graphite",
+    stripe: "#242426",
   },
   {
     id: "virtual",
@@ -441,9 +446,9 @@ function SlashBack({ f }: { f: CardFinish }) {
           <path d={OUTLINE} />
         </clipPath>
         <linearGradient id={`${id}-stripe`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#2A2A2C" />
-          <stop offset="0.45" stopColor="#0A0A0B" />
-          <stop offset="1" stopColor="#1A1A1C" />
+          <stop offset="0" stopColor="#FFFFFF" stopOpacity={0.12} />
+          <stop offset="0.45" stopColor="#FFFFFF" stopOpacity={0} />
+          <stop offset="1" stopColor="#000000" stopOpacity={0.12} />
         </linearGradient>
         <linearGradient id={`${id}-holo`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#F1F2F6" />
@@ -454,10 +459,11 @@ function SlashBack({ f }: { f: CardFinish }) {
       </defs>
       <g clipPath={`url(#${id}-clip)`}>
         <Body f={f} id={id} flip />
-        <g transform={`translate(280 0) scale(-1 1) ${FIGMA}`} opacity={0.7}>
-          <path d={P.wave} transform="translate(0.3 0.5)" fill="none" stroke={f.waveLight![0]} strokeOpacity={f.waveLight![1] * 0.6} strokeWidth={2.8} />
-          <path d={P.wave} fill="none" stroke={f.waveDark![0]} strokeOpacity={f.waveDark![1] * 0.6} strokeWidth={1.6} />
+        <g transform={`translate(280 0) scale(-1 1) ${FIGMA}`}>
+          <path d={P.wave} transform="translate(0.3 0.5)" fill="none" stroke={f.waveLight![0]} strokeOpacity={f.waveLight![1]} strokeWidth={2.8} />
+          <path d={P.wave} fill="none" stroke={f.waveDark![0]} strokeOpacity={f.waveDark![1]} strokeWidth={1.6} />
         </g>
+        <rect x="0" y="14.49" width={W} height="27.21" fill={f.stripe} />
         <rect x="0" y="14.49" width={W} height="27.21" fill={`url(#${id}-stripe)`} />
         <Embossed f={f} x={0} y={0} offset={0.4} ink={0.85}>
           <text x="12.44" y="67.27" style={text(19.56)} textLength="213.06" lengthAdjust="spacingAndGlyphs">
