@@ -192,9 +192,10 @@
   --text-color-code-property: #d60020;
   --material-ring-width-default: 1px;
   --material-ring-width-thin: 0.5px;
-  --material-small: 0px 1px 2px 0px #0000000a;
-  --material-medium: 0px 1px 2px 0px #0000000a, 0px 4px 8px -2px #0000000a;
-  --material-large: 0px 2px 4px 0px #0000000a, 0px 8px 16px -4px #0000000f;
+  --material-flat: 0px 1px 2px 0px #0000000a;
+  --material-small: 0px 1px 0px 0px #0000001a, 0px 1px 2px 0px #0000000a;
+  --material-medium: 0px 1px 0px 0px #0000001a, 0px 1px 2px 0px #0000000a, 0px 4px 8px -2px #0000000a;
+  --material-large: 0px 1px 0px 0px #0000001a, 0px 2px 4px 0px #0000000a, 0px 8px 16px -4px #0000000f;
   --material-tooltip: 0px 2px 4px 0px #0000000f, 0px 4px 8px -2px #0000000f;
   --material-popover: 0px 2px 4px 0px #0000000a, 0px 8px 16px -4px #0000000f, 0px 16px 24px -8px #00000014;
   --material-modal: 0px 4px 8px 0px #0000000a, 0px 16px 32px -8px #00000014, 0px 32px 64px -16px #0000001f;
@@ -730,6 +731,10 @@
 }
 
 /* Materials: a transparent ring plus shadows, as one box-shadow. Themes swap the variable. */
+@utility material-flat {
+  box-shadow: 0px 0px 0px var(--material-ring-width, var(--material-ring-width-default)) var(--material-ring, var(--material-ring-default)), var(--material-flat);
+}
+
 @utility material-small {
   box-shadow: 0px 0px 0px var(--material-ring-width, var(--material-ring-width-default)) var(--material-ring, var(--material-ring-default)), var(--material-small);
 }
@@ -976,9 +981,10 @@
   --text-color-code-string: #02ca53;
   --text-color-code-component: #02ca53;
   --text-color-code-property: #ff5e63;
-  --material-small: 0px 1px 2px 0px #0000003d;
-  --material-medium: 0px 1px 2px 0px #0000003d, 0px 4px 8px -2px #0000003d;
-  --material-large: 0px 2px 4px 0px #0000003d, 0px 8px 16px -4px #00000052;
+  --material-flat: 0px 1px 2px 0px #0000003d;
+  --material-small: 0px 1px 0px 0px #00000066, 0px 1px 2px 0px #0000003d;
+  --material-medium: 0px 1px 0px 0px #00000066, 0px 1px 2px 0px #0000003d, 0px 4px 8px -2px #0000003d;
+  --material-large: 0px 1px 0px 0px #00000066, 0px 2px 4px 0px #0000003d, 0px 8px 16px -4px #00000052;
   --material-tooltip: 0px 2px 4px 0px #00000052, 0px 4px 8px -2px #00000052;
   --material-popover: 0px 2px 4px 0px #0000003d, 0px 8px 16px -4px #00000052, 0px 16px 24px -8px #00000066;
   --material-modal: 0px 4px 8px 0px #0000003d, 0px 16px 32px -8px #00000066, 0px 32px 64px -16px #0000007a;

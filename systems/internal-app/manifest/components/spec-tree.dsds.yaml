@@ -66,7 +66,7 @@ entries:
         title: Anatomy
         items:
           - term: frame
-            definition: "`rounded-md`, `bg-primary` and `material-small`, the same surface as the canvas playground."
+            definition: "`rounded-md`, `bg-primary` and `material-flat`, the same surface as the canvas playground."
           - term: header
             definition: Optional, with lanes. "Part", then one 56px column per lane, in `text-label-12-medium` `text-tertiary` on `bg-secondary`, over a `divider-primary` rule. 8px top and bottom, 16px at the sides.
           - term: tree
@@ -110,6 +110,6 @@ entries:
     uses:
       - to: color
       - to: radius.md
-      - to: material.small
+      - to: material.flat
       - to: type.body.13
       - to: type.label.12

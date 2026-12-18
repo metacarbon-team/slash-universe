@@ -2,4 +2,4 @@
 "@slash-universe/internal-app": minor
 ---
 
-Materials: Base materials no longer pair with a radius; a surface's size sets its radius.
+Materials: New flat material, today's small without change; small, medium and large add a dark bevel along the bottom edge, and base materials no longer pair with a radius.

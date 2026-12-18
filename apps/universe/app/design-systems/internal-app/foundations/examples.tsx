@@ -63,11 +63,11 @@ function RadiusExamples() {
         id="example-scale"
         title="Scale"
         description="Five steps from 3 to 16px, plus full. Most UI is 4px, small; larger surfaces step up."
-        code={RADII.map((r) => `<div className="${r.utility} bg-primary material-small" />`).join("\n")}
+        code={RADII.map((r) => `<div className="${r.utility} bg-primary material-flat" />`).join("\n")}
       >
         {RADII.map((r) => (
           <Playground.Item key={r.utility} caption={[r.utility.replace("rounded-", ""), r.px].filter(Boolean).join(" · ")}>
-            <span className={`size-16 bg-primary material-small ${r.utility}`} />
+            <span className={`size-16 bg-primary material-flat ${r.utility}`} />
           </Playground.Item>
         ))}
       </Playground>
@@ -162,7 +162,7 @@ const STEPS = [
 /** A surface with this padding around a muted block, so the white edge is the padding. */
 function Padded({ className }: { className: string }) {
   return (
-    <span className={`flex bg-primary material-small ${className}`}>
+    <span className={`flex bg-primary material-flat ${className}`}>
       <span className="h-8 w-24 rounded-xs bg-muted" />
     </span>
   );
@@ -306,7 +306,7 @@ function SizeExamples() {
       >
         <span className="flex flex-col gap-3">
           {WIDTHS.map((w) => (
-            <span key={w.name} className={`flex items-center justify-between rounded-sm bg-primary px-3 py-1.5 text-label-13 material-small ${w.className}`}>
+            <span key={w.name} className={`flex items-center justify-between rounded-sm bg-primary px-3 py-1.5 text-label-13 material-flat ${w.className}`}>
               {w.name}
               <span className="text-mono-label-12 text-tertiary">
                 {w.className} · {w.px}px
@@ -338,7 +338,7 @@ function MotionExamples() {
         ].join("\n")}
       >
         <Playground.Item caption="fast · hover">
-          <span className="flex h-control-md items-center rounded-sm bg-primary px-3 text-label-14 transition material-small hover:bg-muted">Hover me</span>
+          <span className="flex h-control-md items-center rounded-sm bg-primary px-3 text-label-14 transition material-flat hover:bg-muted">Hover me</span>
         </Playground.Item>
         <Playground.Item caption="fast · press">
           <Button>Save draft</Button>
@@ -364,7 +364,7 @@ function MotionExamples() {
           <Switch aria-label="Email me" />
         </Playground.Item>
         <Playground.Item caption="base · underline">
-          <Tabs defaultValue="overview" className="w-64 rounded-md bg-primary px-4 pt-1 material-small">
+          <Tabs defaultValue="overview" className="w-64 rounded-md bg-primary px-4 pt-1 material-flat">
             <TabList className="border-b-0">
               <Tab value="overview">Overview</Tab>
               <Tab value="versions">Versions</Tab>
@@ -379,9 +379,10 @@ function MotionExamples() {
 
 // ---- Materials --------------------------------------------------------------------------
 
-// Literal class names, so Tailwind sees them in source. One radius for all three: a base
+// Literal class names, so Tailwind sees them in source. One radius for all four: a base
 // material sets the edge and lift, not the corners, so only the shadow changes between them.
 const BASE_MATERIALS = [
+  { name: "flat", className: "rounded-md material-flat" },
   { name: "small", className: "rounded-md material-small" },
   { name: "medium", className: "rounded-md material-medium" },
   { name: "large", className: "rounded-md material-large" },
@@ -389,10 +390,10 @@ const BASE_MATERIALS = [
 
 // A status ring goes with its status background, for a state only.
 const STATUS_RINGS = [
-  { ring: "material-info", className: "bg-info text-info material-small material-info", title: "Claude is building", text: "Version 3 is ready to review in a minute." },
-  { ring: "material-success", className: "bg-success text-success material-small material-success", title: "Approved", text: "Theo approved version 2. It's ready for handoff." },
-  { ring: "material-warning", className: "bg-warning text-warning material-small material-warning", title: "3 off-system", text: "Three frames use components outside the app system." },
-  { ring: "material-danger", className: "bg-danger text-danger material-small material-danger", title: "Build failed", text: "The prototype didn't compile. Claude is looking at it." },
+  { ring: "material-info", className: "bg-info text-info material-flat material-info", title: "Claude is building", text: "Version 3 is ready to review in a minute." },
+  { ring: "material-success", className: "bg-success text-success material-flat material-success", title: "Approved", text: "Theo approved version 2. It's ready for handoff." },
+  { ring: "material-warning", className: "bg-warning text-warning material-flat material-warning", title: "3 off-system", text: "Three frames use components outside the app system." },
+  { ring: "material-danger", className: "bg-danger text-danger material-flat material-danger", title: "Build failed", text: "The prototype didn't compile. Claude is looking at it." },
 ];
 
 // On a status background, the note keeps the status color rather than going gray.
@@ -418,7 +419,7 @@ function MaterialExamples() {
       <Playground
         id="example-base"
         title="Base"
-        description="Surfaces that sit on the page: a ring for the edge and soft shadows for the lift. The radius comes from the surface, not the material. No border; the ring is the edge."
+        description="Surfaces that sit on the page: a ring for the edge and soft shadows for the lift. Flat is for panels, tables and content; small, medium and large add a dark bevel along the bottom edge, for things that should feel raised. The radius comes from the surface, not the material. No border; the ring is the edge."
         code={BASE_MATERIALS.map((m) => `<div className="${m.className} bg-primary">…</div>`).join("\n")}
       >
         {BASE_MATERIALS.map((m) => (
@@ -464,9 +465,9 @@ function MaterialExamples() {
         title="Status rings"
         description="For a state only, next to its status background. It recolors that element's ring, never what's inside it: the card in the first keeps its own ring. The text says what the state is."
         code={[
-          `<div className="rounded-sm bg-info text-info material-small material-info">`,
+          `<div className="rounded-sm bg-info text-info material-flat material-info">`,
           `  …`,
-          `  <div className="rounded-sm bg-primary material-small">…</div>`,
+          `  <div className="rounded-sm bg-primary material-flat">…</div>`,
           `</div>`,
         ].join("\n")}
       >
@@ -476,9 +477,9 @@ function MaterialExamples() {
               <span className="text-label-14-medium">{s.title}</span>
               <span className="text-body-13">{s.text}</span>
               {i === 0 ? (
-                <span className="mt-2 flex flex-col rounded-sm bg-primary px-3 py-2 text-primary material-small">
+                <span className="mt-2 flex flex-col rounded-sm bg-primary px-3 py-2 text-primary material-flat">
                   <span className="text-label-13-medium">Version 3</span>
-                  <span className="text-label-12 text-tertiary">material-small, its own ring</span>
+                  <span className="text-label-12 text-tertiary">material-flat, its own ring</span>
                 </span>
               ) : null}
             </span>
@@ -634,7 +635,7 @@ function IconExamples() {
 function ClassPart({ text, label, optional = false }: { text: string; label: string; optional?: boolean }) {
   return (
     <span className="flex flex-col items-center gap-1.5">
-      <code className={`rounded-xs px-1.5 py-0.5 text-mono-label-14 ${optional ? "border border-dashed border-primary bg-primary text-secondary" : "bg-primary text-primary material-small"}`}>
+      <code className={`rounded-xs px-1.5 py-0.5 text-mono-label-14 ${optional ? "border border-dashed border-primary bg-primary text-secondary" : "bg-primary text-primary material-flat"}`}>
         {text}
       </code>
       <span className="text-label-12 text-tertiary">{label}</span>
@@ -722,7 +723,7 @@ function TypographyExamples() {
           `<span className="text-label-12 text-tertiary">2h ago</span>`,
         ].join("\n")}
       >
-        <span className="flex w-120 max-w-full flex-col gap-3 rounded-md bg-primary p-4 material-small">
+        <span className="flex w-120 max-w-full flex-col gap-3 rounded-md bg-primary p-4 material-flat">
           <span className="flex items-baseline gap-2">
             <span className="text-heading-18-medium">Submission policy</span>
             <span className="text-label-12 text-tertiary">DES-865</span>
@@ -760,7 +761,7 @@ const SCREEN_ROWS = [
 function ColorScreen() {
   return (
     <span className="flex w-full flex-col rounded-md bg-secondary p-1.5">
-      <span className="flex flex-col overflow-hidden rounded-sm bg-primary material-small">
+      <span className="flex flex-col overflow-hidden rounded-sm bg-primary material-flat">
         <PageHeader title="Canvases" count={4} actions={<Button variant="cta">Invite</Button>}>
           <Input aria-label="Search canvases" placeholder="Search canvases" icon={<MagnifyingGlass />} className="w-56" />
         </PageHeader>
@@ -804,7 +805,7 @@ function ColorExamples() {
         resizable
         title="In use"
         description="A screen in the semantic colors: the app background behind a panel, three levels of text, a hovered row, a selected one, borders on inputs and badges, and hue only where a state is. Switch the theme in the header: the same utilities flip."
-        code={[`<div className="bg-secondary">`, `  <div className="bg-primary material-small">`, `    <span className="text-primary">…</span>`, `    <span className="text-secondary">…</span>`, `  </div>`, `</div>`].join("\n")}
+        code={[`<div className="bg-secondary">`, `  <div className="bg-primary material-flat">`, `    <span className="text-primary">…</span>`, `    <span className="text-secondary">…</span>`, `  </div>`, `</div>`].join("\n")}
       >
         <ColorScreen />
       </Playground>
@@ -841,7 +842,7 @@ function ColorExamples() {
         ].join("\n")}
       >
         <Playground.Item caption='data-theme="dark"'>
-          <span data-theme="dark" className="flex w-60 flex-col gap-1 rounded-md bg-primary p-4 text-primary material-small">
+          <span data-theme="dark" className="flex w-60 flex-col gap-1 rounded-md bg-primary p-4 text-primary material-flat">
             <span className="text-label-14-medium">Submission policy</span>
             <span className="text-label-12 text-secondary">Expenses · 3 versions</span>
             <span className="mt-2 flex gap-2">

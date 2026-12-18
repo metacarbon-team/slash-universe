@@ -139,10 +139,10 @@ const SIZE_SAMPLE: Record<string, string> = {
   "size.avatar.sm": "size-avatar-sm rounded-full bg-muted",
   "size.avatar.md": "size-avatar-md rounded-full bg-muted",
   "size.avatar.lg": "size-avatar-lg rounded-full bg-muted",
-  "size.control.xs": "h-control-xs w-12 rounded-sm bg-primary material-small",
-  "size.control.sm": "h-control-sm w-12 rounded-sm bg-primary material-small",
-  "size.control.md": "h-control-md w-12 rounded-sm bg-primary material-small",
-  "size.control.lg": "h-control-lg w-12 rounded-sm bg-primary material-small",
+  "size.control.xs": "h-control-xs w-12 rounded-sm bg-primary material-flat",
+  "size.control.sm": "h-control-sm w-12 rounded-sm bg-primary material-flat",
+  "size.control.md": "h-control-md w-12 rounded-sm bg-primary material-flat",
+  "size.control.lg": "h-control-lg w-12 rounded-sm bg-primary material-flat",
 };
 
 export function SizeSpecimen({ tokens }: { tokens: Named[] }) {
@@ -166,7 +166,7 @@ export function RadiusSpecimen({ tokens }: { tokens: Named[] }) {
   return (
     <TokenTable
       label="Radii"
-      rows={tokens.map((t) => tokenRow(t, <span className={`h-8 w-12 shrink-0 bg-primary material-small ${RADIUS_CLASS[t.id]}`} />))}
+      rows={tokens.map((t) => tokenRow(t, <span className={`h-8 w-12 shrink-0 bg-primary material-flat ${RADIUS_CLASS[t.id]}`} />))}
     />
   );
 }
@@ -175,14 +175,15 @@ export function RadiusSpecimen({ tokens }: { tokens: Named[] }) {
 // materials and the rings share one radius, since a base material doesn't set the corners;
 // a floating one says in words the radius its components use.
 const MATERIAL_SAMPLE: Record<string, { className: string; pairs?: string }> = {
+  "material.flat": { className: "rounded-md bg-primary material-flat" },
   "material.small": { className: "rounded-md bg-primary material-small" },
   "material.medium": { className: "rounded-md bg-primary material-medium" },
   "material.large": { className: "rounded-md bg-primary material-large" },
   "material.tooltip": { className: "rounded-sm bg-inverse-primary material-tooltip", pairs: "rounded-sm" },
   "material.popover": { className: "rounded-md bg-primary material-popover", pairs: "rounded-md" },
   "material.modal": { className: "rounded-lg bg-primary material-modal", pairs: "rounded-lg" },
-  "ring.width.default": { className: "rounded-md bg-primary material-small" },
-  "ring.width.thin": { className: "rounded-md bg-primary material-small material-thin" },
+  "ring.width.default": { className: "rounded-md bg-primary material-flat" },
+  "ring.width.thin": { className: "rounded-md bg-primary material-flat material-thin" },
 };
 
 /** "0px 4px 8px -2px #0000000a" and the like: the widest blur of a material's shadows, under its ring. */

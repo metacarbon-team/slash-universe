@@ -426,7 +426,7 @@ export function Playground<const C extends Record<string, PlaygroundControl> = R
       style={expanded ?? undefined}
       className={cn(
         "flex min-w-0 scroll-mt-6 flex-col overflow-hidden bg-primary",
-        expanded ? "fixed z-40 rounded-b-sm" : "rounded-md material-small",
+        expanded ? "fixed z-40 rounded-b-sm" : "rounded-md material-flat",
         className,
       )}
     >

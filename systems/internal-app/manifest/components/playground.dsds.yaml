@@ -154,4 +154,4 @@ entries:
       - to: icon-button
       - to: code-block
       - to: size.panel
-      - to: material.small
+      - to: material.flat

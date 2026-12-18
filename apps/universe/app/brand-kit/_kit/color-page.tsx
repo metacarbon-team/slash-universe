@@ -11,7 +11,7 @@ const OFF_BLACK = LOGO_COLORS.offBlack;
 
 export function Swatch({ color }: { color: BrandColor }) {
   return (
-    <figure className="flex flex-col overflow-hidden rounded-lg bg-primary material-small">
+    <figure className="flex flex-col overflow-hidden rounded-lg bg-primary material-flat">
       {/* An inset hairline, so white still shows its edge on the white card. */}
       <div className="h-32" style={{ background: color.hex, boxShadow: "inset 0 0 0 1px rgb(0 0 0 / 0.08)" }} />
       <figcaption className="flex flex-1 flex-col gap-3 p-4">
@@ -43,7 +43,7 @@ export function ColorPage() {
         </KitSection>
       ))}
       <KitSection title="Background accent gradient" description={BACKGROUND_GRADIENT.description}>
-        <div className="flex flex-col overflow-hidden rounded-lg bg-primary material-small">
+        <div className="flex flex-col overflow-hidden rounded-lg bg-primary material-flat">
           <div
             className="flex h-56 flex-col items-center justify-center gap-2 px-6 text-center"
             style={{ background: `linear-gradient(180deg, rgb(${from.rgb.join(" ")} / 0), ${to.hex}), ${OFF_BLACK}`, color: "#FFFFFF" }}
@@ -54,7 +54,7 @@ export function ColorPage() {
           <div className="grid grid-cols-1 divide-divider-primary md:grid-cols-2 md:divide-x">
             {[from, to].map((stop, i) => (
               <div key={stop.hex} className="flex items-center gap-3 p-4">
-                <span className="size-8 shrink-0 rounded-sm material-small" style={{ background: stop.hex }} />
+                <span className="size-8 shrink-0 rounded-sm material-flat" style={{ background: stop.hex }} />
                 <div className="flex min-w-0 flex-1 flex-col">
                   <span className="text-label-14-medium">{stop.name}</span>
                   <span className="text-label-12 text-tertiary">{i === 0 ? "Top, at 0% opacity" : "Bottom, at 100% opacity"}</span>

@@ -1492,9 +1492,9 @@
     "themes": {}
   },
   {
-    "id": "material.small",
+    "id": "material.flat",
     "type": "shadow",
-    "description": "Base. Panels and cards that sit on the page.",
+    "description": "Base. Panels, tables and anything that holds content flat on the page: a ring and a soft shadow, no bevel.",
     "aliasOf": null,
     "css": "0px 0px 0px 1px #0000001a, 0px 1px 2px 0px #0000000a",
     "oklch": null,
@@ -1556,10 +1556,10 @@
         }
       }
     ],
-    "cssVar": "--material-small",
-    "utility": "material-small",
+    "cssVar": "--material-flat",
+    "utility": "material-flat",
     "palette": false,
-    "source": "manifest/tokens/material.tokens.json#/material/small",
+    "source": "manifest/tokens/material.tokens.json#/material/flat",
     "themes": {
       "dark": {
         "aliasOf": null,
@@ -1569,11 +1569,11 @@
     }
   },
   {
-    "id": "material.medium",
+    "id": "material.small",
     "type": "shadow",
-    "description": "Base. A card that stands out a little, or a hovered small card.",
+    "description": "Base. A card that sits on the page and feels raised: flat with a dark bevel along its bottom edge.",
     "aliasOf": null,
-    "css": "0px 0px 0px 1px #0000001a, 0px 1px 2px 0px #0000000a, 0px 4px 8px -2px #0000000a",
+    "css": "0px 0px 0px 1px #0000001a, 0px 1px 0px 0px #0000001a, 0px 1px 2px 0px #0000000a",
     "oklch": null,
     "value": [
       {
@@ -1601,6 +1601,139 @@
         },
         "spread": {
           "value": 1,
+          "unit": "px"
+        }
+      },
+      {
+        "color": {
+          "colorSpace": "oklch",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.1,
+          "hex": "#000000"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 1,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 0,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      {
+        "color": {
+          "colorSpace": "oklch",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.04,
+          "hex": "#000000"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 1,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 2,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    ],
+    "cssVar": "--material-small",
+    "utility": "material-small",
+    "palette": false,
+    "source": "manifest/tokens/material.tokens.json#/material/small",
+    "themes": {
+      "dark": {
+        "aliasOf": null,
+        "css": "0px 0px 0px 1px #0000001a, 0px 1px 0px 0px #00000066, 0px 1px 2px 0px #0000003d",
+        "oklch": null
+      }
+    }
+  },
+  {
+    "id": "material.medium",
+    "type": "shadow",
+    "description": "Base. A card that stands out a little, or a hovered small card.",
+    "aliasOf": null,
+    "css": "0px 0px 0px 1px #0000001a, 0px 1px 0px 0px #0000001a, 0px 1px 2px 0px #0000000a, 0px 4px 8px -2px #0000000a",
+    "oklch": null,
+    "value": [
+      {
+        "color": {
+          "colorSpace": "oklch",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.1,
+          "hex": "#000000"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 0,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 0,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 1,
+          "unit": "px"
+        }
+      },
+      {
+        "color": {
+          "colorSpace": "oklch",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.1,
+          "hex": "#000000"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 1,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 0,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
           "unit": "px"
         }
       },
@@ -1668,7 +1801,7 @@
     "themes": {
       "dark": {
         "aliasOf": null,
-        "css": "0px 0px 0px 1px #0000001a, 0px 1px 2px 0px #0000003d, 0px 4px 8px -2px #0000003d",
+        "css": "0px 0px 0px 1px #0000001a, 0px 1px 0px 0px #00000066, 0px 1px 2px 0px #0000003d, 0px 4px 8px -2px #0000003d",
         "oklch": null
       }
     }
@@ -1678,7 +1811,7 @@
     "type": "shadow",
     "description": "Base. The most prominent surface on a page, like a featured card or a selected frame.",
     "aliasOf": null,
-    "css": "0px 0px 0px 1px #0000001a, 0px 2px 4px 0px #0000000a, 0px 8px 16px -4px #0000000f",
+    "css": "0px 0px 0px 1px #0000001a, 0px 1px 0px 0px #0000001a, 0px 2px 4px 0px #0000000a, 0px 8px 16px -4px #0000000f",
     "oklch": null,
     "value": [
       {
@@ -1706,6 +1839,34 @@
         },
         "spread": {
           "value": 1,
+          "unit": "px"
+        }
+      },
+      {
+        "color": {
+          "colorSpace": "oklch",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.1,
+          "hex": "#000000"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 1,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 0,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
           "unit": "px"
         }
       },
@@ -1773,7 +1934,7 @@
     "themes": {
       "dark": {
         "aliasOf": null,
-        "css": "0px 0px 0px 1px #0000001a, 0px 2px 4px 0px #0000003d, 0px 8px 16px -4px #00000052",
+        "css": "0px 0px 0px 1px #0000001a, 0px 1px 0px 0px #00000066, 0px 2px 4px 0px #0000003d, 0px 8px 16px -4px #00000052",
         "oklch": null
       }
     }

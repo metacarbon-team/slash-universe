@@ -34,6 +34,20 @@
       {
         "bump": "patch",
         "names": [
+          "App shell",
+          "Sidebar",
+          "Table",
+          "Code block",
+          "Alert",
+          "Dialog",
+          "Spec tree",
+          "Playground"
+        ],
+        "text": "Use material-flat instead of material-small, so they keep today's look."
+      },
+      {
+        "bump": "patch",
+        "names": [
           "Sidebar"
         ],
         "text": "The account box's status is for any MCP client, not only Claude: MCP status, Connect MCP."
@@ -57,7 +71,7 @@
         "names": [
           "Materials"
         ],
-        "text": "Base materials no longer pair with a radius; a surface's size sets its radius."
+        "text": "New flat material, today's small without change; small, medium and large add a dark bevel along the bottom edge, and base materials no longer pair with a radius."
       },
       {
         "bump": "major",
