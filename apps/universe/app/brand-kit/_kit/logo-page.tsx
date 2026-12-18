@@ -1,11 +1,10 @@
 // The brand kit's Logo page: Slash's logotype and logomark, on the backgrounds the brand guidelines
 // use, with downloads, and the guidelines' rules for background and safe area.
 
-import Link from "next/link";
-import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
-import { buttonStyles, PageHeader } from "@slash-universe/internal-app";
+import { PageHeader } from "@slash-universe/internal-app";
 import { LOGO_COLORS, LOGOMARK, LOGOTYPE, LogoMark, type LogoVariant } from "@/components/slash-logo";
 import { GUIDELINES, GUIDELINES_NOTE } from "./guidelines";
+import { GuidelinesLink } from "./guidelines-link";
 import { LogoDownloads } from "./logo-downloads";
 
 const VARIANTS: Array<{ variant: LogoVariant; description: string; safeArea: string; size: string }> = [
@@ -36,10 +35,7 @@ export function LogoPage() {
       <PageHeader
         title="Logo"
         actions={
-          <Link href={GUIDELINES.logo} target="_blank" rel="noreferrer" className={buttonStyles({ size: "sm" })}>
-            Brand guidelines
-            <ArrowUpRight />
-          </Link>
+          <GuidelinesLink href={GUIDELINES.logo}>Brand guidelines</GuidelinesLink>
         }
         className="border-b border-divider-primary"
       />

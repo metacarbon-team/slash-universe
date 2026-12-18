@@ -1,10 +1,10 @@
 // The brand kit's overview: for now, the way to Slash's brand guidelines in Figma, while the kit's
 // own sections are built from them. Logo is the first.
 
-import Link from "next/link";
-import { ArrowUpRight, BookOpen } from "@phosphor-icons/react/dist/ssr";
-import { Avatar, buttonStyles, PageHeader } from "@slash-universe/internal-app";
+import { BookOpen } from "@phosphor-icons/react/dist/ssr";
+import { Avatar, PageHeader } from "@slash-universe/internal-app";
 import { GUIDELINES, GUIDELINES_NOTE } from "./guidelines";
+import { GuidelinesLink } from "./guidelines-link";
 
 const TOPICS = ["Logo", "Typography", "Colors", "Illustrations", "Bank cards", "Media"];
 
@@ -21,10 +21,7 @@ export function OverviewPage() {
               <p className="text-body-14 text-secondary">{TOPICS.join(", ")}. A deck in Figma, on the Branding page of Slash Landing Page.</p>
               <p className="text-body-14 text-tertiary">{GUIDELINES_NOTE}</p>
             </div>
-            <Link href={GUIDELINES.href} target="_blank" rel="noreferrer" className={buttonStyles({ size: "sm" })}>
-              Open in Figma
-              <ArrowUpRight />
-            </Link>
+            <GuidelinesLink href={GUIDELINES.href}>Open in Figma</GuidelinesLink>
           </section>
         </div>
       </div>
