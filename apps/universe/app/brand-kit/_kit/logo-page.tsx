@@ -46,7 +46,7 @@ export function LogoPage() {
     >
       {VARIANTS.map(({ variant, description, size }) => (
         <KitSection key={variant.id} title={variant.name} description={description}>
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             {COLORWAYS.map((way) => (
               <figure key={way.id} className="flex flex-col gap-2">
                 <div
@@ -55,7 +55,7 @@ export function LogoPage() {
                 >
                   <LogoMark variant={variant} className={size} role="img" aria-label={`Slash ${variant.name.toLowerCase()}, ${way.name.toLowerCase()}`} />
                 </div>
-                <figcaption className="flex flex-wrap items-center justify-between gap-x-2">
+                <figcaption className="flex flex-col gap-1">
                   <span className="text-label-13 text-secondary">{way.name}</span>
                   <LogoDownloads variant={variant.id} color={way.color} name={`slash-${variant.id}-${way.id}`} />
                 </figcaption>

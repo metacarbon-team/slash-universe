@@ -49,7 +49,7 @@ export function LogoDownloads({ variant: id, color, name }: { variant: keyof typ
   };
 
   return (
-    <div className="flex items-center gap-1">
+    <div className="-ml-2 flex flex-wrap items-center gap-1">
       <Button variant="ghost" size="sm" icon={<DownloadSimple />} onClick={downloadSvg}>
         SVG
       </Button>

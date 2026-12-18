@@ -12,7 +12,8 @@ const OFF_BLACK = LOGO_COLORS.offBlack;
 function Swatch({ color }: { color: BrandColor }) {
   return (
     <figure className="flex flex-col overflow-hidden rounded-lg bg-primary material-small">
-      <div className="h-32 border-b border-divider-primary" style={{ background: color.hex }} />
+      {/* An inset hairline, so white still shows its edge on the white card. */}
+      <div className="h-32" style={{ background: color.hex, boxShadow: "inset 0 0 0 1px rgb(0 0 0 / 0.08)" }} />
       <figcaption className="flex flex-1 flex-col gap-3 p-4">
         <div className="flex flex-col gap-0.5">
           <span className="text-label-16-medium">{color.name}</span>
