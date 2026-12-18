@@ -8,13 +8,14 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, type ReactNode } from "react";
-import { AppWindow, CreditCard } from "@phosphor-icons/react";
+import { AppWindow } from "@phosphor-icons/react";
 import { Breadcrumb, SpaceSwitcher, type Space } from "@slash-universe/internal-app";
+import { SlashLogo } from "@/components/slash-logo";
 
 /** Every system in the monorepo, by its folder in systems/. */
 const SYSTEMS: Space[] = [
   { value: "internal-app", name: "Internal app", icon: <AppWindow />, meta: "This app" },
-  { value: "slash-app", name: "Slash app", icon: <CreditCard />, meta: "Prototypes" },
+  { value: "slash-app", name: "Slash app", icon: <SlashLogo />, meta: "Prototypes" },
 ];
 
 export const SYSTEM_COUNT = SYSTEMS.length;
