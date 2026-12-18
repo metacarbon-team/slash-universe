@@ -31,6 +31,8 @@ type Editing = { index: number | null } | null;
 export function CanvasLinks({ canvasId, links, canEdit }: { canvasId: string; links: CanvasLink[]; canEdit: boolean }) {
   const [editing, setEditing] = useState<Editing>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  // Kept apart from save problems, so a copy neither clears nor shows up as one.
+  const [copyProblem, setCopyProblem] = useState<string | null>(null);
   const [saving, startSaving] = useTransition();
 
   if (!links.length && !canEdit) return null;
@@ -73,8 +75,8 @@ export function CanvasLinks({ canvasId, links, canEdit }: { canvasId: string; li
                   </MenuItem>
                   <MenuItem icon={<Copy />} onClick={() =>
                       navigator.clipboard.writeText(link.url).then(
-                        () => setProblem(null),
-                        () => setProblem("Couldn't copy the link. Your browser may not allow it here."),
+                        () => setCopyProblem(null),
+                        () => setCopyProblem("Couldn't copy the link. Your browser may not allow it here."),
                       )
                     }
                   >
@@ -90,6 +92,7 @@ export function CanvasLinks({ canvasId, links, canEdit }: { canvasId: string; li
         }
       />
       {problem && !editing ? <p className="pt-1.5 text-body-12 text-danger">{problem}</p> : null}
+      {copyProblem ? <p className="pt-1.5 text-body-12 text-danger">{copyProblem}</p> : null}
       {editing ? (
         <LinkDialog
           key={editing.index ?? "new"}
