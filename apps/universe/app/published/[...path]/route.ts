@@ -51,6 +51,8 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/published/[...pa
     return new Response(body, { headers: { ...CORS, "Content-Type": type, "Cache-Control": "no-cache" } });
   } catch {
     if (path[0] === "canvases") return notFound(`${path.join("/")} isn't on this machine. A draft's files stay where it was written: on a Vercel deployment, or on the computer that ran it.`);
+    // A released version (no -dev.) comes from production: a canvas copied from there is pinned to it.
+    if (!path[2]?.includes("-dev.")) return notFound(`${path.join("/")} is a released version, published by production. A local run has only this machine's dev versions, so canvases made on production don't play here.`);
     return notFound(`${path.join("/")} isn't published here. Run pnpm ds:publish.`);
   }
 }
