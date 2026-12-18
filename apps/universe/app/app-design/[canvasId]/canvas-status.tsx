@@ -72,7 +72,8 @@ export function ReviewPanel({
               items={statusItems}
               value={status}
               onValueChange={(next) => next && save(() => saveStatus(canvasId, next))}
-              className="w-full"
+              // The dot's slot is as wide as an avatar, so it takes the avatar's inset too.
+              className="w-full pl-1"
             />
           ) : (
             <span className="flex items-center gap-2">
