@@ -391,8 +391,9 @@ function Front({ f }: { f: CardFinish }) {
             </>
           ) : (
             <>
-              <path d={P.wave} transform="translate(0 0.9)" fill="none" stroke={f.waveLight![0]} strokeOpacity={f.waveLight![1]} strokeWidth={1.6} />
-              <path d={P.wave} fill="none" stroke={f.waveDark![0]} strokeOpacity={f.waveDark![1]} strokeWidth={1.8} />
+              {/* A light rim all round a dark cut, a little lower right, so the cut reads at every angle */}
+              <path d={P.wave} transform="translate(0.3 0.5)" fill="none" stroke={f.waveLight![0]} strokeOpacity={f.waveLight![1]} strokeWidth={2.8} />
+              <path d={P.wave} fill="none" stroke={f.waveDark![0]} strokeOpacity={f.waveDark![1]} strokeWidth={1.6} />
             </>
           )}
           <g transform="translate(38 66)">
@@ -454,8 +455,8 @@ function SlashBack({ f }: { f: CardFinish }) {
       <g clipPath={`url(#${id}-clip)`}>
         <Body f={f} id={id} flip />
         <g transform={`translate(280 0) scale(-1 1) ${FIGMA}`} opacity={0.7}>
-          <path d={P.wave} transform="translate(0 0.9)" fill="none" stroke={f.waveLight![0]} strokeOpacity={f.waveLight![1] * 0.6} strokeWidth={1.6} />
-          <path d={P.wave} fill="none" stroke={f.waveDark![0]} strokeOpacity={f.waveDark![1] * 0.6} strokeWidth={1.8} />
+          <path d={P.wave} transform="translate(0.3 0.5)" fill="none" stroke={f.waveLight![0]} strokeOpacity={f.waveLight![1] * 0.6} strokeWidth={2.8} />
+          <path d={P.wave} fill="none" stroke={f.waveDark![0]} strokeOpacity={f.waveDark![1] * 0.6} strokeWidth={1.6} />
         </g>
         <rect x="0" y="14.49" width={W} height="27.21" fill={`url(#${id}-stripe)`} />
         <Embossed f={f} x={0} y={0} offset={0.4} ink={0.85}>
