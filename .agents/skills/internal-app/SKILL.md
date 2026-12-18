@@ -65,7 +65,7 @@ display      Avatar (round person or square tile; default · outlined; tone neut
              Badge (default · outlined, a border; tone neutral or a status, only for a state; dot for a
              status dot on neutral; icon; sm md)
              LinkChip (href, label; logo and app name from the URL, opens in a new tab) and LinkChips
-             (links { url, label? }[], max 3, the rest behind +N in a popover)
+             (links { url, label? }[], max 3, the rest behind +N in a popover; onAdd for a plus, menu(link, i) for a chip's dots menu)
              Table + TableHeader, TableColumn, TableBody, TableRow, TableCell (React Aria; records sit
              on the panel; a reference table like guidelines takes frame, columnDividers,
              verticalAlign="baseline", TableHeader muted or visuallyHidden, TableRow muted and dashed;
@@ -82,7 +82,9 @@ display      Avatar (round person or square tile; default · outlined; tone neut
              Separator (horizontal · vertical; secondary between groups · primary between sections; spaced
              by the layout's gap, not margins)
              ScrollArea (a box that scrolls; give it a height through className; vertical · horizontal ·
-             both; fade for the edges; contentClassName lays out the content)
+             both; fade for the edges; scrollbar={false} for none, in quiet panels, always with fade; focusable={false}
+             when the content keeps its own focus, like a tree; contentClassName lays
+             out the content)
              Kbd (a key or a shortcut; meta, shift, alt, ctrl as props, shown in the Mac's order; sm md;
              a menu's or a tooltip's shortcut stays plain text)
              Meter (an amount out of a limit, like storage; label, or aria-label; value, max; meta for the
@@ -98,9 +100,12 @@ display      Avatar (round person or square tile; default · outlined; tone neut
              step's width, theme and Reset; CanvasFrameFullScreen open, onOpenChange, title
              for screen readers, sm IconButtons in a pill at the bottom, the page in children filling
              the window unscaled; the main way to play: Play as the cta, Play on canvas under it)
-             CanvasSidePanels + CanvasSidePanel (cards over a canvas's board, in a column docked left or right of
-             a relative board; title, meta, actions; padding md or none; scroll for the one that grows;
-             a warning in a column is an Alert with material-medium and pointer-events-auto)
+             CanvasSidebar (one full-height panel a side over a relative board, cut into sections; left:
+             header, alerts, pages, layers; right: review, comments; loading for skeletons; resizable,
+             280 to 560px from the edge facing the board, kept per side;
+             CanvasSidebarTitle for a section's quiet title row with meta and actions)
+             CanvasHeader + CanvasHeaderBack (the left sidebar's header: back and version on one row,
+             the title wraps and never truncates, description clamped at 3 lines, links, notice, meta)
              Playground (for the design system's pages, not a canvas's board: components, live, on a
              dot-grid canvas; title adds a header, description
              a line under the title (no caption above the canvas), code a footer; as many plain canvases
@@ -157,7 +162,8 @@ navigation   AppShell (the frame every screen sits in: sidebar={<Sidebar>}, then
              page has two)
              Layers + Layer (a canvas board as a tree, one Tab stop; nest Layer rows, id
              unique in the tree,
-             onAction zooms, icon or index from 1, count; open rows in expandedKeys, all to start; meta)
+             onAction zooms, icon or index from 1, count; open rows in expandedKeys, all to start; foldable = every
+             row that holds rows, for the collapse and expand all toggle)
 overlay      Menu + MenuTrigger, MenuPopup, MenuItem, MenuRadioGroup, MenuRadioItem, MenuCheckboxItem
              (on and off, checked and onCheckedChange, stays open, like a table's columns), MenuGroupLabel,
              MenuSeparator

@@ -2,9 +2,17 @@
   "system": "@slash-universe/internal-app",
   "version": "1.3.0",
   "unreleased": {
-    "next": "1.3.1",
-    "bump": "patch",
+    "next": "2.0.0",
+    "bump": "major",
     "changes": [
+      {
+        "bump": "patch",
+        "names": [
+          "Canvas sidebar",
+          "Link chip"
+        ],
+        "text": "The first section keeps no hairline beside a resize handle, a blocked localStorage starts the width at 320 and still resizes for the visit, and hidden dots let a tap through to the link."
+      },
       {
         "bump": "patch",
         "names": [
@@ -18,11 +26,33 @@
           "Canvas frame",
           "Comments",
           "Canvas toolbar",
-          "Canvas side panel",
           "Page list",
           "Layers"
         ],
         "text": "Tagged canvas, and listed in a Canvas section of their own."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Link chip"
+        ],
+        "text": "A plus adds a link, and each chip's dots menu edits, copies or removes it."
+      },
+      {
+        "bump": "major",
+        "names": [
+          "Layers",
+          "Link chip"
+        ],
+        "text": "Layers drops meta's count for one toggle that collapses or expands every row, given foldable. A link chip's dots sit on its own fill while its name fades out, and go when a click lands elsewhere. The rows in +N's list get the same menu."
+      },
+      {
+        "bump": "major",
+        "names": [
+          "Canvas sidebar",
+          "Canvas header"
+        ],
+        "text": "One full-height panel a side, cut into sections, replaces Canvas side panel's stacked cards. The header's name wraps instead of truncating."
       },
       {
         "bump": "patch",
@@ -37,6 +67,22 @@
           "Sidebar"
         ],
         "text": "The account box's avatar is square, to match the box."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Scroll area",
+          "Canvas sidebar",
+          "Layers"
+        ],
+        "text": "A scroll area can leave out its scrollbar, and its own Tab stop. The sidebar's alerts and Layers' tree scroll with no scrollbar and faded edges; only the tree also drops the Tab stop, and Layers' label row stays put."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Canvas sidebar"
+        ],
+        "text": "Resizable, from a handle on the edge that faces the board, 280 to 560px, kept per side."
       }
     ]
   },

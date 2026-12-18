@@ -41,6 +41,11 @@ entries:
         name: Fade
         description: The edges fade over 24px where there's more to scroll, so a cut-off row reads as more to come. Vertical and horizontal only.
       - kind: boolean
+        traitType: variant
+        id: no-scrollbar
+        name: No scrollbar
+        description: "`scrollbar={false}`: it scrolls the same, with no bar at all. For a quiet panel, like a canvas sidebar's sections; pair it with fade, so the edges say there's more."
+      - kind: boolean
         traitType: state
         id: hover
         name: Hover
@@ -64,6 +69,7 @@ entries:
           - label: Variants
             items:
               - { label: Fade, example: list }
+              - { label: No scrollbar, example: quiet }
           - label: Content
             items:
               - { label: Rows that take focus, example: list }
@@ -77,6 +83,7 @@ entries:
           - label: Keyboard
             items:
               - { label: "When there's more to scroll, Tab stops at the box, then moves into its content", example: list }
+              - { label: "With focusable off, the box takes no Tab stop, for content that keeps its own focus, like a tree", example: quiet }
               - { label: The box scrolls to show the focused row, example: list }
               - { label: "On the box, the arrow keys, Page Up and Page Down scroll it", example: log }
           - label: Errors

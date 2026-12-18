@@ -7,7 +7,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { Check, LinkSimple } from "@phosphor-icons/react";
-import { Avatar, Button, CanvasSidePanel, Property, PropertyList, Select, type SelectItem } from "@slash-universe/internal-app";
+import { Avatar, Button, CanvasSidebarTitle, Property, PropertyList, Select, type SelectItem } from "@slash-universe/internal-app";
 import { CANVAS_STATUS, CANVAS_STATUS_VALUES, type CanvasStatus } from "@/lib/canvas-status";
 import { saveAssignee, saveStatus } from "./status-actions";
 
@@ -17,7 +17,12 @@ const NO_ONE = "none";
 
 const DOT = { info: "bg-info-solid", warning: "bg-warning-solid", success: "bg-success-solid" } as const;
 
-const dot = (status: CanvasStatus) => <span className={`size-1.5 rounded-full ${DOT[CANVAS_STATUS[status].dot]}`} />;
+// The dot sits in a slot as wide as an avatar, so a status and an assignee line up.
+const dot = (status: CanvasStatus) => (
+  <span className="flex size-5 shrink-0 items-center justify-center">
+    <span className={`size-1.5 rounded-full ${DOT[CANVAS_STATUS[status].dot]}`} />
+  </span>
+);
 
 const statusItems: SelectItem<CanvasStatus>[] = CANVAS_STATUS_VALUES.map((value) => ({
   value,
@@ -51,11 +56,12 @@ export function ReviewPanel({
   const everyone = assignee && !people.some((p) => p.id === assignee.id) ? [assignee, ...people] : people;
   const assigneeItems: SelectItem[] = [
     { value: NO_ONE, label: "Not assigned" },
-    ...everyone.map((p) => ({ value: p.id, label: p.name, avatar: { name: p.name, src: p.imageUrl ?? undefined } })),
+    ...everyone.map((p) => ({ value: p.id, label: p.name, avatar: { name: p.name, src: p.imageUrl ?? undefined, shape: "square" as const } })),
   ];
 
   return (
-    <CanvasSidePanel title="Review" actions={<CopyLink />}>
+    <>
+      <CanvasSidebarTitle title="Review" actions={<CopyLink />} className="pb-1" />
       <PropertyList className="pt-1">
         <Property label="Status">
           {canEdit ? (
@@ -66,7 +72,8 @@ export function ReviewPanel({
               items={statusItems}
               value={status}
               onValueChange={(next) => next && save(() => saveStatus(canvasId, next))}
-              className="w-full"
+              // The dot's slot is as wide as an avatar, so it takes the avatar's inset too.
+              className="w-full pl-1"
             />
           ) : (
             <span className="flex items-center gap-2">
@@ -88,7 +95,7 @@ export function ReviewPanel({
             />
           ) : assignee ? (
             <span className="flex min-w-0 items-center gap-2">
-              <Avatar size="sm" name={assignee.name} src={assignee.imageUrl ?? undefined} />
+              <Avatar size="sm" shape="square" name={assignee.name} src={assignee.imageUrl ?? undefined} />
               <span className="truncate">{assignee.name}</span>
             </span>
           ) : (
@@ -97,7 +104,7 @@ export function ReviewPanel({
         </Property>
       </PropertyList>
       {problem ? <p className="pt-1 text-body-12 text-danger">{problem}</p> : null}
-    </CanvasSidePanel>
+    </>
   );
 }
 
@@ -112,7 +119,7 @@ function CopyLink() {
 
   return (
     <Button
-      size="sm"
+      size="xs"
       icon={result === "copied" ? <Check /> : <LinkSimple />}
       onClick={() => {
         navigator.clipboard.writeText(window.location.href).then(
