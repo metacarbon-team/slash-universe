@@ -45,6 +45,13 @@
           "Sidebar"
         ],
         "text": "The account box's avatar is square, to match the box."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Canvas sidebar"
+        ],
+        "text": "Resizable, from a handle on the edge that faces the board, 280 to 560px, kept per side."
       }
     ]
   },

@@ -17,8 +17,12 @@
 //   <CanvasSidebar side="left" header={<CanvasHeader … />} pages={<PageList …>…</PageList>} layers={<Layers …>…</Layers>} />
 //   <CanvasSidebar side="right" review={<>…</>} comments={<>…</>} />
 //   <CanvasSidebar side="left" loading />
+//
+// Resizable: a handle along the edge that faces the board drags the width between 280 and 560px.
+// Arrow keys move it 16px when it has focus, a double-click goes back to 320, and each side's width
+// is remembered in this browser.
 
-import { useId, type ComponentProps, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { tv } from "../lib/tv";
 import { Skeleton } from "./skeleton";
 
@@ -30,11 +34,17 @@ export const canvasSidebarStyles = tv({
     titleText: "min-w-0 flex-1 truncate",
     titleMeta: "shrink-0 tabular-nums",
     titleActions: "-my-1 flex shrink-0 items-center gap-1",
+    // 8px wide, along the panel's inner edge, inside it. A 2px line on that edge shows on hover and
+    // while dragging, in focus blue for the keyboard.
+    handle: [
+      "absolute inset-y-0 z-20 flex w-2 cursor-col-resize touch-none outline-none",
+      "after:h-full after:w-0.5 after:bg-transparent after:transition after:duration-(--duration-base) hover:after:bg-(--border-color-secondary) data-dragging:after:bg-(--border-color-secondary) focus-visible:after:bg-(--color-focus)",
+    ],
   },
   variants: {
     side: {
-      left: { base: "left-1.5" },
-      right: { base: "right-1.5" },
+      left: { base: "left-1.5", handle: "right-0 justify-end" },
+      right: { base: "right-1.5", handle: "left-0 justify-start" },
     },
     // How a section lays out what's in it.
     kind: {
@@ -66,7 +76,90 @@ function Section({ kind, label, children }: { kind: Kind; label?: string; childr
 type Common = Omit<ComponentProps<"aside">, "children"> & {
   /** Skeletons in the shape of the side's sections, while what it shows is on its way. */
   loading?: boolean;
+  /** A handle on the edge that faces the board drags the width, 280 to 560px. Remembered per side in this browser. */
+  resizable?: boolean;
 };
+
+export const CANVAS_SIDEBAR_WIDTH = { min: 280, default: 320, max: 560, step: 16 } as const;
+
+const clampWidth = (w: number) => Math.round(Math.min(CANVAS_SIDEBAR_WIDTH.max, Math.max(CANVAS_SIDEBAR_WIDTH.min, w)));
+
+/** A side's width, kept in localStorage. Starts at 320 on the server and the first render, then reads what's kept. */
+function useSidebarWidth(side: "left" | "right", on: boolean) {
+  const key = `canvas-sidebar-width:${side}`;
+  const [width, setWidth] = useState<number>(CANVAS_SIDEBAR_WIDTH.default);
+  useEffect(() => {
+    if (!on) return;
+    const kept = Number(localStorage.getItem(key));
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- a kept width only exists in the browser
+    if (kept) setWidth(clampWidth(kept));
+  }, [key, on]);
+  const set = useCallback(
+    (next: number) => {
+      const w = clampWidth(next);
+      setWidth(w);
+      try {
+        localStorage.setItem(key, String(w));
+      } catch {
+        // Private windows can refuse; the width still holds for this visit.
+      }
+    },
+    [key],
+  );
+  return [width, set] as const;
+}
+
+/** The handle on the panel's inner edge: drag, arrow keys, or a double-click to go back to 320. */
+function ResizeHandle({ side, width, onWidth, label }: { side: "left" | "right"; width: number; onWidth: (w: number) => void; label: string }) {
+  const s = canvasSidebarStyles({ side });
+  const drag = useRef<{ x: number; width: number } | null>(null);
+  const [dragging, setDragging] = useState(false);
+  // Dragging toward the board widens: right for the left panel, left for the right one.
+  const dir = side === "left" ? 1 : -1;
+  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = { x: e.clientX, width };
+    setDragging(true);
+  };
+  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (!drag.current) return;
+    onWidth(drag.current.width + (e.clientX - drag.current.x) * dir);
+  };
+  const end = () => {
+    drag.current = null;
+    setDragging(false);
+  };
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const step = CANVAS_SIDEBAR_WIDTH.step;
+    const moves: Record<string, number> = { ArrowRight: step * dir, ArrowLeft: -step * dir };
+    if (e.key in moves) onWidth(width + moves[e.key]);
+    else if (e.key === "Home") onWidth(CANVAS_SIDEBAR_WIDTH.min);
+    else if (e.key === "End") onWidth(CANVAS_SIDEBAR_WIDTH.max);
+    else return;
+    e.preventDefault();
+  };
+  return (
+    <div
+      role="separator"
+      aria-orientation="vertical"
+      aria-label={label}
+      aria-valuemin={CANVAS_SIDEBAR_WIDTH.min}
+      aria-valuemax={CANVAS_SIDEBAR_WIDTH.max}
+      aria-valuenow={width}
+      tabIndex={0}
+      data-dragging={dragging || undefined}
+      className={s.handle()}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={end}
+      onPointerCancel={end}
+      onDoubleClick={() => onWidth(CANVAS_SIDEBAR_WIDTH.default)}
+      onKeyDown={onKeyDown}
+    />
+  );
+}
 
 export type CanvasSidebarProps =
   | (Common & {
@@ -94,10 +187,13 @@ export type CanvasSidebarProps =
 export function CanvasSidebar(props: CanvasSidebarProps) {
   const side = props.side ?? "left";
   const s = canvasSidebarStyles({ side });
+  const [width, setWidth] = useSidebarWidth(side, Boolean(props.resizable));
+  const sized = (style: CSSProperties | undefined): CSSProperties | undefined => (props.resizable ? { ...style, width } : style);
   if (props.side === "right") {
-    const { side: _side, review, comments, loading, className, ...rest } = props;
+    const { side: _side, review, comments, loading, resizable, className, style, ...rest } = props;
     return (
-      <aside aria-label={rest["aria-label"] ?? "Review and comments"} aria-busy={loading || undefined} className={s.base({ className })} {...rest}>
+      <aside aria-label={rest["aria-label"] ?? "Review and comments"} aria-busy={loading || undefined} className={s.base({ className })} style={sized(style)} {...rest}>
+        {resizable ? <ResizeHandle side="right" width={width} onWidth={setWidth} label="Resize review and comments" /> : null}
         {loading ? (
           <RightSkeleton />
         ) : (
@@ -109,9 +205,10 @@ export function CanvasSidebar(props: CanvasSidebarProps) {
       </aside>
     );
   }
-  const { side: _side, header, alerts, pages, layers, loading, className, ...rest } = props;
+  const { side: _side, header, alerts, pages, layers, loading, resizable, className, style, ...rest } = props;
   return (
-    <aside aria-label={rest["aria-label"] ?? "Canvas"} aria-busy={loading || undefined} className={s.base({ className })} {...rest}>
+    <aside aria-label={rest["aria-label"] ?? "Canvas"} aria-busy={loading || undefined} className={s.base({ className })} style={sized(style)} {...rest}>
+      {resizable ? <ResizeHandle side="left" width={width} onWidth={setWidth} label="Resize canvas sidebar" /> : null}
       {loading ? (
         <LeftSkeleton />
       ) : (

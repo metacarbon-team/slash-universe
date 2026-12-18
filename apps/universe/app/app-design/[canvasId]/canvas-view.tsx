@@ -204,8 +204,8 @@ export function CanvasView({ data }: { data: CanvasData }) {
           ) : (
             <>
               <Empty />
-              <CanvasSidebar side="left" header={<Summary data={data} shown={null} />} />
-              <CanvasSidebar side="right" review={<Review data={data} />} />
+              <CanvasSidebar side="left" resizable header={<Summary data={data} shown={null} />} />
+              <CanvasSidebar side="right" resizable review={<Review data={data} />} />
             </>
           )}
         </div>
@@ -274,6 +274,7 @@ function Canvas({ data, shown }: { data: CanvasData; shown: ShownVersion }) {
       )}
       <CanvasSidebar
         side="left"
+        resizable
         header={<Summary data={data} shown={shown} />}
         alerts={
           notice || problems.length || Object.keys(shown.missingImports).length ? (
@@ -300,6 +301,7 @@ function Canvas({ data, shown }: { data: CanvasData; shown: ShownVersion }) {
       />
       <CanvasSidebar
         side="right"
+        resizable
         review={<Review data={data} />}
         comments={<CommentsPanel onPick={comments.pick} onFilter={comments.setFilter} latest={data.comments.latest} />}
       />

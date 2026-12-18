@@ -43,6 +43,11 @@ entries:
         id: loading
         name: Loading
         description: Skeletons in the shape of the side's sections, while what it shows is on its way.
+      - kind: boolean
+        traitType: variant
+        id: resizable
+        name: Resizable
+        description: A handle on the edge that faces the board drags the width from 280 to 560px. Each side's width is kept in this browser.
     sections:
       - kind: slash.spec-tree
         for: all
@@ -64,6 +69,8 @@ entries:
               - { label: "The full height of the board, whatever it holds", example: board }
               - { label: "A section left out leaves no gap and no hairline", example: left }
               - { label: "Layers and comments take the rest of the height; the others keep theirs", example: short }
+              - { label: Resizable, example: board }
+              - { label: "Drag the edge that faces the board, 280 to 560px; a double-click goes back to 320", example: board }
           - label: States
             items:
               - { label: Loading, example: loading }
@@ -76,6 +83,7 @@ entries:
             items:
               - { label: "Tab moves through the left sidebar's controls, then the right one's", example: board }
               - { label: "Layers and comments scroll with the keys once something in them has focus", example: short }
+              - { label: "The resize handle is a separator: Left and Right move it 16px, Home and End go to the narrowest and widest", example: board }
               - { label: "The board between the sidebars keeps its own keys", none: true }
           - label: Errors
             items:
@@ -100,6 +108,8 @@ entries:
             definition: "Slot, right. A CanvasSidebarTitle, then a PropertyList, in 12px."
           - term: comments
             definition: "Slot, right. Takes the rest of the height with no padding; its title, filter and list set their own, and the list scrolls."
+          - term: resize handle
+            definition: "Part, with `resizable`. An 8px strip inside the edge that faces the board, `cursor-col-resize`. A 2px `border-secondary` line on that edge on hover and while dragging, focus blue for the keyboard. A vertical separator with the width as its value."
           - term: CanvasSidebarTitle
             definition: "Part. A section's title row: an h2 in `text-label-12-medium`, tertiary, like Page list's and Layers' labels, a count after it in tabular figures, and small buttons at the end."
       - kind: guidelines
@@ -128,6 +138,8 @@ entries:
         items:
           - level: must
             statement: "Put `CanvasSidebar` inside the board's own box, which has to be `relative`. Pass each section to its slot: `header`, `alerts`, `pages` and `layers` on the left, `review` and `comments` with `side=\"right\"`."
+          - level: should
+            statement: "Pass `resizable` on the canvas page, on both sides. Leave the width to the sidebar; it keeps each side's in localStorage."
           - level: should
             statement: "Pass `loading` while what a sidebar shows is on its way; it draws skeletons in its sections' shape."
           - level: should

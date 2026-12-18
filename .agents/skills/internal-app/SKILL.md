@@ -99,7 +99,8 @@ display      Avatar (round person or square tile; default · outlined; tone neut
              for screen readers, sm IconButtons in a pill at the bottom, the page in children filling
              the window unscaled; the main way to play: Play as the cta, Play on canvas under it)
              CanvasSidebar (one full-height panel a side over a relative board, cut into sections; left:
-             header, alerts, pages, layers; right: review, comments; loading for skeletons;
+             header, alerts, pages, layers; right: review, comments; loading for skeletons; resizable,
+             280 to 560px from the edge facing the board, kept per side;
              CanvasSidebarTitle for a section's quiet title row with meta and actions)
              CanvasHeader + CanvasHeaderBack (the left sidebar's header: back and version on one row,
              the title wraps and never truncates, description clamped at 3 lines, links, notice, meta)

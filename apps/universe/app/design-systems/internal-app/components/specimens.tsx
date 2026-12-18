@@ -5403,16 +5403,17 @@ function CanvasSidebarSpecimen() {
         code={[
           `<CanvasSidebar`,
           `  side="left"`,
+          `  resizable`,
           `  header={<CanvasHeader … />}`,
           `  pages={<PageList …>…</PageList>}`,
           `  layers={<Layers foldable={parents}>…</Layers>}`,
           `/>`,
-          `<CanvasSidebar side="right" review={…} comments={…} />`,
+          `<CanvasSidebar side="right" resizable review={…} comments={…} />`,
         ].join("\n")}
       >
         <PanelBoard>
-          <CanvasSidebar side="left" header={<PanelHeader />} pages={<PanelPages />} layers={<PanelLayers />} />
-          <CanvasSidebar side="right" review={<PanelReview />} comments={<PanelComments />} />
+          <CanvasSidebar side="left" resizable header={<PanelHeader />} pages={<PanelPages />} layers={<PanelLayers />} />
+          <CanvasSidebar side="right" resizable review={<PanelReview />} comments={<PanelComments />} />
         </PanelBoard>
       </Playground>
       <Playground
