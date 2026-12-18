@@ -1,36 +1,19 @@
 "use client";
 
-// Connect MCP: ways to reach the MCP endpoint. For Claude, as a connector in
-// the Claude app, which then follows you to claude.ai, the desktop app and
-// Claude Code sessions on your Claude plan; as a prompt Claude Code runs for
-// you; or as the two commands, by hand. Any other client that takes a remote
-// server with OAuth sign-in (Codex, Cursor, Gemini CLI, …) gets the URL. No
-// client has a link a web page can use to add a server in one click, so each
-// way ends with signing in to Clerk.
+// Connect MCP: one way for any client that takes a remote MCP server with
+// OAuth sign-in (Claude, Claude Code, Codex, Cursor, Gemini CLI, …). A short
+// manual with the URL, and a button that copies a detailed prompt: pasted into
+// an agent, it adds the server and starts the sign-in itself; a chat app
+// answers with the steps for that app. No client has a link a web page can use
+// to add a server in one click, so each way ends with signing in to Clerk.
 //
 // It opens from the account menu in every space's sidebar (ConnectMcpDialog,
 // opened by the menu item) and from the empty canvases list (ConnectMcp, with
 // its own button).
 
-import { ArrowSquareOut, Sparkle } from "@phosphor-icons/react";
-import {
-  Button,
-  buttonStyles,
-  CodeBlock,
-  Dialog,
-  DialogActions,
-  DialogBody,
-  DialogClose,
-  DialogPopup,
-  DialogTrigger,
-  Tab,
-  TabList,
-  TabPanel,
-  Tabs,
-} from "@slash-universe/internal-app";
-import type { ReactNode } from "react";
-
-const CONNECTORS_URL = "https://claude.ai/customize/connectors";
+import { Check, Copy, Sparkle } from "@phosphor-icons/react";
+import { Button, CodeBlock, Dialog, DialogActions, DialogBody, DialogClose, DialogPopup, DialogTrigger } from "@slash-universe/internal-app";
+import { useEffect, useState, type ReactNode } from "react";
 
 type ConnectMcpProps = {
   /** This deployment's MCP endpoint, as the person reached the page. */
@@ -58,77 +41,76 @@ export function ConnectMcpDialog({ open, onOpenChange, ...props }: ConnectMcpPro
   );
 }
 
-function ConnectMcpPopup({ mcpUrl, canCreate }: ConnectMcpProps) {
-  const add = `claude mcp add --transport http --scope user slash-universe ${mcpUrl}`;
-  const login = "claude mcp login slash-universe";
-  const prompt = [
-    "Connect me to Slash Universe, our team's review app, over MCP.",
+/**
+ * The server's name in the client. Production's is slash-universe; a local run or a preview gets
+ * its own, so adding one doesn't clash with the connector people already have.
+ */
+function serverName(mcpUrl: string) {
+  let host = "";
+  try {
+    host = new URL(mcpUrl).hostname;
+  } catch {
+    return "slash-universe";
+  }
+  if (host === "localhost" || host === "127.0.0.1") return "slash-universe-local";
+  if (host.endsWith(".vercel.app")) return "slash-universe-preview";
+  return "slash-universe";
+}
+
+/** What the copy button puts on the clipboard: enough for an agent to connect itself, in any client. */
+function setupPrompt(mcpUrl: string, name: string) {
+  return [
+    "Connect yourself to Slash Universe, our team's review app, over MCP.",
     "",
-    `1. Run: ${add}`,
-    `2. Run: ${login}`,
-    "   It opens my browser so I can sign in with my Slash Universe account. Wait until I say I'm done.",
-    "3. Check you can see the slash-universe tools by listing the canvases. If you can't see them yet, tell me to start a new Claude Code session.",
+    "Server",
+    `- Name: ${name}`,
+    `- URL: ${mcpUrl}`,
+    "- Transport: Streamable HTTP (a remote server, not a local command).",
+    "- Sign-in: OAuth. There's no API key or token to paste: the server points to its sign-in through its OAuth metadata, and your client handles the rest.",
+    "",
+    "Steps",
+    `1. Add the server the way your client adds remote MCP servers: its CLI or its config file. If a server named ${name} is already there with a different URL, don't change it: tell me and suggest another name.`,
+    `   In Claude Code, that's: claude mcp add --transport http --scope user ${name} ${mcpUrl}`,
+    `2. Start the sign-in (in Claude Code: claude mcp login ${name}). It opens my browser, where I sign in with my Slash Universe account. Wait until I say I'm done.`,
+    "3. Check that it works by listing the canvases with its tools. If you can't see the tools yet, tell me to start a new session.",
+    "",
+    "If you can't add servers yourself, like in a chat app, tell me where to add a custom connector in your app's settings, with the name and URL above.",
   ].join("\n");
+}
+
+function ConnectMcpPopup({ mcpUrl, canCreate }: ConnectMcpProps) {
+  const name = serverName(mcpUrl);
+  const prompt = setupPrompt(mcpUrl, name);
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(timer);
+  }, [copied]);
 
   return (
     <DialogPopup
-        title="Connect MCP"
-        description={`Your AI client signs in as you. ${canCreate ? "It can list, read, create and archive canvases, build their drafts and publish them as versions for review." : "As a Reviewer, it can list and read canvases."}`}
-      >
-        <DialogBody>
-          <Tabs defaultValue="app">
-            <TabList>
-              <Tab value="app">Claude app</Tab>
-              <Tab value="prompt">Ask Claude</Tab>
-              <Tab value="code">Claude Code</Tab>
-              <Tab value="other">Other clients</Tab>
-            </TabList>
-
-            <TabPanel value="app" className="flex flex-col gap-3 pt-4">
-              <Step n={1}>
-                In Claude, open Customize › Connectors and choose Add custom connector.
-                <a href={CONNECTORS_URL} target="_blank" rel="noreferrer" className={buttonStyles({ variant: "default", size: "sm", className: "mt-2 self-start" })}>
-                  Open connectors
-                  <ArrowSquareOut />
-                </a>
-              </Step>
-              <Step n={2}>
-                Name it Slash Universe and paste this URL. Leave the advanced settings as they are.
-                <CodeBlock code={mcpUrl} language="text" className="mt-2" />
-              </Step>
-              <Step n={3}>Select Add, then Connect, and sign in with your Slash Universe account.</Step>
-              <p className="text-body-13 text-secondary">
-                It works in claude.ai, the Claude desktop app, and Claude Code signed in with your Claude plan. On a Team or Enterprise plan, an Owner can add it once for
-                everyone in Organization settings › Connectors.
-              </p>
-            </TabPanel>
-
-            <TabPanel value="prompt" className="flex flex-col gap-3 pt-4">
-              <p className="text-body-13 text-secondary">Paste this into Claude Code. It adds the server for you, then opens your browser to sign in.</p>
-              <CodeBlock code={prompt} language="text" title="Prompt" />
-            </TabPanel>
-
-            <TabPanel value="code" className="flex flex-col gap-3 pt-4">
-              <p className="text-body-13 text-secondary">Run these in a terminal. The second opens your browser to sign in.</p>
-              <CodeBlock code={`${add}\n${login}`} language="shell" title="Terminal" />
-              <p className="text-body-13 text-secondary">Then start Claude Code in any folder: slash-universe is there.</p>
-            </TabPanel>
-
-            <TabPanel value="other" className="flex flex-col gap-3 pt-4">
-              <p className="text-body-13 text-secondary">
-                Any client that takes a remote MCP server with OAuth sign-in works, like Codex, Cursor or Gemini CLI.
-              </p>
-              <Step n={1}>
-                Add a remote server, over HTTP, named slash-universe, with this URL.
-                <CodeBlock code={mcpUrl} language="text" className="mt-2" />
-              </Step>
-              <Step n={2}>When the client asks you to sign in, sign in with your Slash Universe account.</Step>
-            </TabPanel>
-          </Tabs>
-        </DialogBody>
-        <DialogActions>
-          <DialogClose render={<Button>Done</Button>} />
-        </DialogActions>
+      title="Connect MCP"
+      description={`Your AI client signs in as you. ${canCreate ? "It can list, read, create and archive canvases, build their drafts and publish them as versions for review." : "As a Reviewer, it can list and read canvases."}`}
+    >
+      <DialogBody className="flex flex-col gap-3">
+        <Step n={1}>
+          In your AI client, add a remote MCP server named {name} with this URL.
+          <CodeBlock code={mcpUrl} language="text" className="mt-2" />
+        </Step>
+        <Step n={2}>When it asks, sign in with your Slash Universe account.</Step>
+        <Step n={3}>Start a new session. Its Slash Universe tools are there.</Step>
+        <p className="text-body-13 text-secondary">
+          Any client that takes a remote server with OAuth sign-in works, like Claude, Claude Code, Codex, Cursor or Gemini CLI. In Claude, it&apos;s Customize › Connectors ›
+          Add custom connector. Or copy the setup prompt into an agent, and it connects itself.
+        </p>
+      </DialogBody>
+      <DialogActions>
+        <DialogClose render={<Button>Done</Button>} />
+        <Button variant="cta" icon={copied ? <Check /> : <Copy />} onClick={() => navigator.clipboard?.writeText(prompt).then(() => setCopied(true), () => {})}>
+          {copied ? "Copied" : "Copy setup prompt"}
+        </Button>
+      </DialogActions>
     </DialogPopup>
   );
 }
