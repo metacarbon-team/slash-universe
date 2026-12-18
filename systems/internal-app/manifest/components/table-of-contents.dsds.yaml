@@ -70,7 +70,7 @@ entries:
           - level: should
             statement: Put it in a column to the right of the content, sticking to the top as the page scrolls, and hide it on narrow windows.
           - level: should
-            statement: Use lines on a page whose examples want the full width, like a component's page. Keep them in view at the right edge, centred down the pane, with 64px of padding beside the content so they never cover it, and 24px from the edge, clear of a scrollbar.
+            statement: Use lines on a wide page whose canvases want the full width, where a column would squeeze them. Keep them in view at the right edge, centred down the pane, with 64px of padding beside the content so they never cover it, and 24px from the edge, clear of a scrollbar.
           - level: should
             statement: List one level of sections, the page's own headings. Leave out the headings inside them.
           - id: names

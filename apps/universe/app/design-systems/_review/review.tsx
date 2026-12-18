@@ -195,7 +195,6 @@ export function makeReview({ manifest, base, foundations, canvas = [] }: { manif
     meta,
     wide = false,
     aside,
-    rail,
     children,
   }: {
     title: string;
@@ -206,8 +205,6 @@ export function makeReview({ manifest, base, foundations, canvas = [] }: { manif
     wide?: boolean;
     /** A column to the right of the content that stays in view, like the page's table of contents. Hidden on narrow windows. */
     aside?: React.ReactNode;
-    /** Floating at the right edge of the pane, centred down it, like the page's table of contents as lines. The content takes the pane's full width beside it. */
-    rail?: React.ReactNode;
     children: React.ReactNode;
   }) {
     const crumbs = [
@@ -239,22 +236,10 @@ export function makeReview({ manifest, base, foundations, canvas = [] }: { manif
           actions={<ThemeSwitcher />}
           className="border-b border-divider-primary"
         />
-        {rail ? (
-          <div className="relative flex min-h-0 flex-1 flex-col">
-            <div className="min-h-0 flex-1 overflow-y-auto">
-              <div className="pt-8 pr-16 pb-24 pl-8">
-                <div id="review-content" className="mx-auto flex w-full max-w-320 flex-col gap-16">
-                  {children}
-                </div>
-              </div>
-            </div>
-            <div className="absolute top-1/2 right-6 hidden -translate-y-1/2 lg:block">{rail}</div>
-          </div>
-        ) : (
         <div className="min-h-0 flex-1 overflow-y-auto">
           {aside ? (
-            <div className="mx-auto flex w-full max-w-300 gap-12 px-8 pt-8 pb-24">
-              <div id="review-content" className="flex min-w-0 flex-1 flex-col gap-10">
+            <div className="mx-auto flex w-full max-w-360 gap-12 px-8 pt-8 pb-24">
+              <div id="review-content" className="flex min-w-0 flex-1 flex-col gap-16">
                 {children}
               </div>
               <aside className="sticky top-8 hidden w-44 shrink-0 self-start xl:block">{aside}</aside>
@@ -263,7 +248,6 @@ export function makeReview({ manifest, base, foundations, canvas = [] }: { manif
             <div className={cn("mx-auto flex w-full flex-col gap-10 px-8 pt-8 pb-24", !wide && "max-w-240")}>{children}</div>
           )}
         </div>
-        )}
       </>
     );
   }
@@ -275,33 +259,14 @@ export type Review = ReturnType<typeof makeReview>;
 
 // ---- Entry parts ----------------------------------------------------------------------
 
-/** The text column of a wide page: its intro, headings and reading parts, centred over the canvases. */
-export const COLUMN = "mx-auto w-full max-w-170";
+/** A section heading's block on a page with a table of contents: 20px over what it heads. */
+export const SECTION_HEADING = "pb-2";
 
-/** A section heading's block on a wide page: in the text column, 20px over what it heads. */
-export const HEADING = `${COLUMN} pb-2`;
-
-/**
- * A titled part of an entry page, with an optional line under the title. On a wide page, `column`
- * keeps the whole part in the centred text column, and `wide` keeps only its heading there, so a
- * canvas under it takes the full width.
- */
-export function Part({
-  id,
-  title,
-  description,
-  layout,
-  children,
-}: {
-  id: string;
-  title: string;
-  description?: string;
-  layout?: "column" | "wide";
-  children: React.ReactNode;
-}) {
+/** A titled part of an entry page, with an optional line under the title, 20px over its content. */
+export function Part({ id, title, description, children }: { id: string; title: string; description?: string; children: React.ReactNode }) {
   return (
-    <section id={id} className={cn("flex scroll-mt-6 flex-col gap-3", layout === "column" && COLUMN)}>
-      <div className={cn("flex flex-col gap-1", layout && "pb-2", layout === "wide" && COLUMN)}>
+    <section id={id} className="flex scroll-mt-6 flex-col gap-3">
+      <div className={cn("flex flex-col gap-1", SECTION_HEADING)}>
         <h2 className="text-heading-18-semibold">{title}</h2>
         {description ? (
           <p className="max-w-170 text-body-14 text-secondary">
@@ -648,12 +613,12 @@ function GuidelinesTable({ label, sections, linkFor }: { label: string; sections
  * An entry's steps sections, like a guide's checklist: each step numbered, its title beside what
  * it does or what done looks like, in a framed table like the anatomy.
  */
-export function Steps({ entry, layout }: { entry: Entry; layout?: "column" | "wide" }) {
+export function Steps({ entry }: { entry: Entry }) {
   const sections = (entry.sections ?? []).filter((s) => s.kind === "steps" && s.items?.length);
   return (
     <>
       {sections.map((s, i) => (
-        <Part key={i} id={`steps-${i}`} title={s.title ?? "Steps"} description={s.description} layout={layout}>
+        <Part key={i} id={`steps-${i}`} title={s.title ?? "Steps"} description={s.description}>
           <Table aria-label={s.title ?? "Steps"} frame verticalAlign="baseline">
             <TableHeader visuallyHidden>
               <TableColumn>Step</TableColumn>
