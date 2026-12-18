@@ -8,13 +8,14 @@
 //           alerts   what's wrong, like problems Claude can see; tinted, capped, scrolls
 //           pages    PageList
 //           layers   Layers; takes the rest of the height and scrolls
+//           account  AccountBox: who's signed in, at the foot, as in the app's Sidebar
 //   right   review   where the work stands: a CanvasSidebarTitle, then a PropertyList
 //           comments the threads; takes the rest of the height, its list scrolls
 //
 //   CanvasSidebarTitle  a section's quiet title row, like Page list's and Layers', with a count
 //                       and small buttons after it
 //
-//   <CanvasSidebar side="left" header={<CanvasHeader … />} pages={<PageList …>…</PageList>} layers={<Layers …>…</Layers>} />
+//   <CanvasSidebar side="left" header={<CanvasHeader … />} pages={<PageList …>…</PageList>} layers={<Layers …>…</Layers>} account={<AccountBox … />} />
 //   <CanvasSidebar side="right" review={<>…</>} comments={<>…</>} />
 //   <CanvasSidebar side="left" loading />
 //
@@ -62,12 +63,14 @@ export const canvasSidebarStyles = tv({
       // A list that takes the rest of the height, spaced like list. Its own rows scroll, under a
       // label row that stays put, like Layers'.
       "fill-list": { section: "min-h-0 flex-1 px-1 pt-2.5 pb-1" },
+      // Pinned to the foot, 10px all round, like the app's Sidebar's footer.
+      foot: { section: "mt-auto p-2.5" },
     },
   },
   defaultVariants: { side: "left", kind: "block" },
 });
 
-type Kind = "block" | "list" | "alert" | "fill" | "fill-list";
+type Kind = "block" | "list" | "alert" | "fill" | "fill-list" | "foot";
 
 function Section({ kind, label, children }: { kind: Kind; label?: string; children: ReactNode }) {
   const s = canvasSidebarStyles({ kind });
@@ -190,6 +193,8 @@ export type CanvasSidebarProps =
       pages?: ReactNode;
       /** What's on the board. Layers, or an empty state while there's nothing. */
       layers?: ReactNode;
+      /** Who's signed in, at the foot. An AccountBox. */
+      account?: ReactNode;
     })
   | (Common & {
       /** What people say about it. */
@@ -222,7 +227,7 @@ export function CanvasSidebar(props: CanvasSidebarProps) {
       </aside>
     );
   }
-  const { side: _side, header, alerts, pages, layers, loading, resizable, className, style, ...rest } = props;
+  const { side: _side, header, alerts, pages, layers, account, loading, resizable, className, style, ...rest } = props;
   return (
     <aside aria-label={rest["aria-label"] ?? "Canvas"} aria-busy={loading || undefined} className={s.base({ className })} style={sized(style)} {...rest}>
       {resizable ? <ResizeHandle side="left" width={width} onWidth={setWidth} label="Resize canvas sidebar" /> : null}
@@ -234,6 +239,7 @@ export function CanvasSidebar(props: CanvasSidebarProps) {
           {alerts ? <Section kind="alert" label="Problems">{alerts}</Section> : null}
           {pages ? <Section kind="list">{pages}</Section> : null}
           {layers ? <Section kind="fill-list">{layers}</Section> : null}
+          {account ? <Section kind="foot" label="Account">{account}</Section> : null}
         </>
       )}
     </aside>

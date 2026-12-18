@@ -8,13 +8,14 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import type { CanvasVersion } from "@/db/schema";
 import type { Comment } from "@/db/schema";
+import { AccountMenu } from "@/components/account-menu";
 import { InlineScript } from "@/components/inline-script";
 import { requireUser, type Viewer } from "@/lib/auth";
 import { getCanvas, type CanvasWithVersions } from "@/lib/canvases";
 import { listThreads, shownThreads } from "@/lib/comments";
 import { getDraft, getVersion, listDraftFiles, missingImports, revisionOf } from "@/lib/drafts";
 import { listAssignable } from "@/lib/members";
-import { getPeople, type Person } from "@/lib/people";
+import { getPeople, getPerson, type Person } from "@/lib/people";
 import { latestPins, missingRuntime } from "@/lib/prototypes/runtimes";
 import { hasRole } from "@/lib/roles";
 import { applySavedTheme } from "../../design-systems/internal-app/_review/theme";
@@ -42,11 +43,12 @@ export default async function CanvasPage({ params, searchParams }: PageProps<"/a
 
   const version = pick ? await getVersion(canvasId, pick.number) : await getDraft(canvasId);
   const canEdit = hasRole(viewer.role, "builder") && !canvas.archivedAt;
-  const [shown, { threads, me }, assignable, assigneePeople] = await Promise.all([
+  const [shown, { threads, me }, assignable, assigneePeople, person] = await Promise.all([
     version ? (version.status === "draft" ? draftShown(version) : publishedShown(version)) : null,
     threadViews(canvas, version, viewer),
     canEdit ? listAssignable() : [],
     canvas.assigneeId ? getPeople([canvas.assigneeId]) : new Map<string, Person>(),
+    getPerson(viewer.userId),
   ]);
   const assignee = canvas.assigneeId ? assigneePeople.get(canvas.assigneeId) : null;
   const focus = typeof thread === "string" && z.uuid().safeParse(thread).success ? thread : null;
@@ -87,7 +89,7 @@ export default async function CanvasPage({ params, searchParams }: PageProps<"/a
       {/* The canvas follows the theme picked in the design system space, panels included. */}
       <InlineScript html={applySavedTheme} />
       <FollowSavedTheme />
-      <CanvasView data={data} />
+      <CanvasView data={data} account={<AccountMenu person={person ?? { name: "Signed in", email: null, imageUrl: null }} role={viewer.role} />} />
     </>
   );
 }

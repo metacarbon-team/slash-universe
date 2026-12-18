@@ -32,6 +32,20 @@
         "text": "Tagged canvas, and listed in a Canvas section of their own."
       },
       {
+        "bump": "patch",
+        "names": [
+          "Sidebar"
+        ],
+        "text": "The account box's status is for any MCP client, not only Claude: MCP status, Connect MCP."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Canvas sidebar"
+        ],
+        "text": "The left side takes an account section at its foot, for the AccountBox."
+      },
+      {
         "bump": "minor",
         "names": [
           "Link chip"
@@ -53,13 +67,6 @@
           "Canvas header"
         ],
         "text": "One full-height panel a side, cut into sections, replaces Canvas side panel's stacked cards. The header's name wraps instead of truncating."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Sidebar"
-        ],
-        "text": "The account box's status is for any MCP client, not only Claude: MCP status, Connect MCP."
       },
       {
         "bump": "patch",

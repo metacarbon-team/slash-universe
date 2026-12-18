@@ -30,7 +30,7 @@ entries:
         description: The side of the board it docks to. Each side has its own sections.
         values:
           - id: left
-            description: "The default. header, alerts, pages, layers: what the canvas is and what's on it."
+            description: "The default. header, alerts, pages, layers: what the canvas is and what's on it; account at the foot."
           - id: right
             description: "review, comments: where the work stands and what people say about it."
       - kind: boolean
@@ -60,6 +60,7 @@ entries:
               - { label: "Sections, a hairline between each", example: board }
               - { label: left, example: left }
               - { label: "header, alerts, pages, layers, in that order", example: left }
+              - { label: "account at the foot: who's signed in, as in the app's Sidebar", example: board }
               - { label: right, example: right }
               - { label: "review, comments, in that order", example: right }
               - { label: Alerts, example: alerts }
@@ -104,6 +105,8 @@ entries:
             definition: "Slot, left. A PageList, 4px in from the sides and 10px top and bottom, so its 8px rows line up with the header."
           - term: layers
             definition: "Slot, left. Layers, spaced like pages. Takes the rest of the height; its label row stays and its tree scrolls, with no scrollbar and faded edges."
+          - term: account
+            definition: "Slot, left. An AccountBox, 10px all round like Sidebar's footer, pinned to the foot whatever is above it."
           - term: review
             definition: "Slot, right. A CanvasSidebarTitle, then a PropertyList, in 12px."
           - term: comments
@@ -125,6 +128,8 @@ entries:
             statement: Leave a section out when it has nothing to show, like pages on an empty canvas, rather than showing it empty. Say what will show up in the section that grows.
           - level: should-not
             statement: Put anything over the board between the sidebars except the canvas toolbar at the bottom.
+          - level: should
+            statement: Put the AccountBox in the left sidebar's account section on a canvas page, so people can see their MCP status and connect without leaving the canvas.
           - id: warnings
             level: should
             statement: Show a warning about the board in the alerts section, under the header, not as a section of its own.
@@ -137,7 +142,7 @@ entries:
         title: React
         items:
           - level: must
-            statement: "Put `CanvasSidebar` inside the board's own box, which has to be `relative`. Pass each section to its slot: `header`, `alerts`, `pages` and `layers` on the left, `review` and `comments` with `side=\"right\"`."
+            statement: "Put `CanvasSidebar` inside the board's own box, which has to be `relative`. Pass each section to its slot: `header`, `alerts`, `pages`, `layers` and `account` on the left, `review` and `comments` with `side=\"right\"`."
           - level: should
             statement: "Pass `resizable` on the canvas page, on both sides. Leave the width to the sidebar; it keeps each side's in localStorage."
           - level: should
@@ -157,6 +162,7 @@ entries:
       - to: segmented-control
       - to: comments
       - to: skeleton
+      - to: sidebar
       - to: material.medium
       - to: radius.md
       - to: color.bg.primary
