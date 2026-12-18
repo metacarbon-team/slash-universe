@@ -329,14 +329,15 @@ function Body({ f, id, flip = false }: { f: CardFinish; id: string; flip?: boole
   );
 }
 
-/** Embossed: a light offset under the ink. */
-function Embossed({ f, x, y, offset = 0.6, children }: { f: CardFinish; x: number; y: number; offset?: number; children: React.ReactNode }) {
+/** Embossed: a light offset under the ink. `ink` overrides the ink's opacity, for print that must read. */
+function Embossed({ f, x, y, offset = 0.6, ink, children }: { f: CardFinish; x: number; y: number; offset?: number; ink?: number; children: React.ReactNode }) {
   return (
     <g transform={`translate(${x} ${y})`}>
-      <g transform={`translate(0 ${offset})`} fill={f.inkLight[0]} fillOpacity={f.inkLight[1]}>
+      {/* The bevel repeats the ink: hidden, so the text reads once */}
+      <g transform={`translate(0 ${offset})`} fill={f.inkLight[0]} fillOpacity={f.inkLight[1]} aria-hidden>
         {children}
       </g>
-      <g fill={f.ink[0]} fillOpacity={f.ink[1]}>
+      <g fill={f.ink[0]} fillOpacity={ink ?? f.ink[1]}>
         {children}
       </g>
     </g>
@@ -457,7 +458,7 @@ function SlashBack({ f }: { f: CardFinish }) {
           <path d={P.wave} fill="none" stroke={f.waveDark![0]} strokeOpacity={f.waveDark![1] * 0.6} strokeWidth={1.8} />
         </g>
         <rect x="0" y="14.49" width={W} height="27.21" fill={`url(#${id}-stripe)`} />
-        <Embossed f={f} x={0} y={0} offset={0.4}>
+        <Embossed f={f} x={0} y={0} offset={0.4} ink={0.85}>
           <text x="12.44" y="67.27" style={text(19.56)} textLength="213.06" lengthAdjust="spacingAndGlyphs">
             {HOLDER.number}
           </text>
