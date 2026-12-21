@@ -58,6 +58,8 @@ import {
   Alert,
   AppShell,
   Avatar,
+  AvatarGroup,
+  type AvatarGroupPerson,
   Badge,
   Breadcrumb,
   Breadcrumbs,
@@ -807,6 +809,60 @@ function AvatarSpecimen() {
               <span className="text-label-12 text-tertiary">Expenses</span>
             </span>
           </span>
+        </Playground.Item>
+      </Playground>
+    </div>
+  );
+}
+
+const GROUP_PEOPLE = [
+  { id: "p1", name: "Priya Nair", detail: "Viewing Web" },
+  { id: "p2", name: "Tom Becker", detail: "Viewing Mobile" },
+  { id: "p3", name: "Lena Ortiz", detail: "Viewing Web" },
+  { id: "p4", name: "Jon Park", detail: "Viewing Components" },
+  { id: "p5", name: "Ava Chen", detail: "Viewing Web" },
+  { id: "p6", name: "Marco Ruiz", detail: "Viewing Web", away: true },
+  { id: "p7", name: "Noa Levi", detail: "Viewing Mobile" },
+];
+const GROUP_YOU = { id: "me", name: "Sam S", detail: "Viewing Web", you: true };
+
+function AvatarGroupSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <Playground
+        id="example-people"
+        title="People"
+        description="Square 24px avatars, each 2px over the one before with a ring in the panel's fill. The most recent first, the viewer last. Hover one for their name and where they are."
+        code={`<AvatarGroup label="In this canvas" people={[{ id, name, detail: "Viewing Web" }, …, { id, name, you: true }]} />`}
+      >
+        <Playground.Item caption="2 people">
+          <AvatarGroup label="In this canvas" people={[GROUP_PEOPLE[0], GROUP_YOU]} />
+        </Playground.Item>
+        <Playground.Item caption="3 people">
+          <AvatarGroup label="In this canvas" people={[...GROUP_PEOPLE.slice(0, 2), GROUP_YOU]} />
+        </Playground.Item>
+        <Playground.Item caption="only you">
+          <AvatarGroup label="In this canvas" people={[GROUP_YOU]} />
+        </Playground.Item>
+      </Playground>
+      <Playground
+        id="example-overflow"
+        title="Overflow"
+        description="Past max, 4 by default, the rest become +N, which lists everyone with the page they're on. The viewer always shows, last."
+        code={`<AvatarGroup label="In this canvas" people={eightPeople} />`}
+      >
+        <Playground.Item caption="8 people">
+          <AvatarGroup label="In this canvas" people={[...GROUP_PEOPLE, GROUP_YOU]} />
+        </Playground.Item>
+      </Playground>
+      <Playground
+        id="example-away"
+        title="Away"
+        description="Someone whose tab is in the background stays in the row, lighter. The ring stays solid."
+        code={`<AvatarGroup people={[{ id, name, away: true }, …]} />`}
+      >
+        <Playground.Item caption="away">
+          <AvatarGroup label="In this canvas" people={[GROUP_PEOPLE[0], { ...GROUP_PEOPLE[1], away: true }, GROUP_YOU]} />
         </Playground.Item>
       </Playground>
     </div>
@@ -5330,18 +5386,21 @@ function PanelLayers({ short }: { short?: boolean }) {
   );
 }
 
+function PanelPresence({ people = [GROUP_PEOPLE[0], GROUP_PEOPLE[1], GROUP_YOU] }: { people?: AvatarGroupPerson[] }) {
+  return <AvatarGroup label="In this canvas" people={people} />;
+}
+
+function PanelCopyLink() {
+  return (
+    <Button size="xs" icon={<LinkSimple />}>
+      Copy link
+    </Button>
+  );
+}
+
 function PanelReview() {
   return (
     <>
-      <CanvasSidebarTitle
-        title="Review"
-        className="pb-1"
-        actions={
-          <Button size="xs" icon={<LinkSimple />}>
-            Copy link
-          </Button>
-        }
-      />
       <PropertyList>
         <Property label="Status">In review</Property>
         <Property label="Assigned to">
@@ -5421,12 +5480,12 @@ function CanvasSidebarSpecimen() {
           `  layers={<Layers foldable={parents}>…</Layers>}`,
           `  account={<AccountBox name="Maya Chen" status={{ label: "MCP", on: true }}>…</AccountBox>}`,
           `/>`,
-          `<CanvasSidebar side="right" resizable review={…} comments={…} />`,
+          `<CanvasSidebar side="right" resizable presence={<AvatarGroup … />} actions={<Button …>Copy link</Button>} review={…} comments={…} />`,
         ].join("\n")}
       >
         <PanelBoard>
           <CanvasSidebar side="left" resizable header={<PanelHeader />} pages={<PanelPages />} layers={<PanelLayers />} account={<ShellAccountBox />} />
-          <CanvasSidebar side="right" resizable review={<PanelReview />} comments={<PanelComments />} />
+          <CanvasSidebar side="right" resizable presence={<PanelPresence people={[...GROUP_PEOPLE, GROUP_YOU]} />} actions={<PanelCopyLink />} review={<PanelReview />} comments={<PanelComments />} />
         </PanelBoard>
       </Playground>
       <Playground
@@ -5442,11 +5501,11 @@ function CanvasSidebarSpecimen() {
       <Playground
         id="example-right"
         title="Right"
-        description="Review, then comments. A section's title is quiet, with small buttons at its end. With no comments yet, the filter goes and the section says how to leave one."
-        code={[`<CanvasSidebar side="right" review={<><CanvasSidebarTitle title="Review" actions={…} /><PropertyList>…</PropertyList></>} comments={…} />`].join("\n")}
+        description="A top row with who's here and Copy link, then review, then comments. Alone, the viewer sees only their own avatar. With no comments yet, the filter goes and the section says how to leave one."
+        code={[`<CanvasSidebar side="right" presence={<AvatarGroup people={[me]} />} actions={…} review={<PropertyList>…</PropertyList>} comments={…} />`].join("\n")}
       >
         <PanelBoard className="min-w-0">
-          <CanvasSidebar side="right" review={<PanelReview />} comments={<PanelComments empty />} />
+          <CanvasSidebar side="right" presence={<PanelPresence people={[GROUP_YOU]} />} actions={<PanelCopyLink />} review={<PanelReview />} comments={<PanelComments empty />} />
         </PanelBoard>
       </Playground>
       <Playground
@@ -5467,7 +5526,7 @@ function CanvasSidebarSpecimen() {
       >
         <PanelBoard className="h-104">
           <CanvasSidebar side="left" header={<PanelHeader />} pages={<PanelPages />} layers={<PanelLayers />} />
-          <CanvasSidebar side="right" review={<PanelReview />} comments={<PanelComments />} />
+          <CanvasSidebar side="right" presence={<PanelPresence />} actions={<PanelCopyLink />} review={<PanelReview />} comments={<PanelComments />} />
         </PanelBoard>
       </Playground>
       <Playground id="example-loading" title="Loading" description="Skeletons in the shape of the side's sections, while what it shows is on its way." code={`<CanvasSidebar side="left" loading />\n<CanvasSidebar side="right" loading />`}>
@@ -5493,14 +5552,14 @@ function CanvasSidebarPlayground() {
       controls={CANVAS_SIDEBAR_CONTROLS}
       code={(p) =>
         p.side === "right"
-          ? `<CanvasSidebar side="right"${p.loading ? " loading" : " review={…} comments={…}"} />`
+          ? `<CanvasSidebar side="right"${p.loading ? " loading" : " presence={…} actions={…} review={…} comments={…}"} />`
           : `<CanvasSidebar side="left"${p.loading ? " loading" : ` header={…}${p.alerts ? " alerts={…}" : ""} pages={…} layers={…}`} />`
       }
     >
       {(p) => (
         <PanelBoard className="h-128 min-w-120">
           {p.side === "right" ? (
-            <CanvasSidebar side="right" loading={p.loading} review={<PanelReview />} comments={<PanelComments />} />
+            <CanvasSidebar side="right" loading={p.loading} presence={<PanelPresence />} actions={<PanelCopyLink />} review={<PanelReview />} comments={<PanelComments />} />
           ) : (
             <CanvasSidebar side="left" loading={p.loading} header={<PanelHeader />} alerts={p.alerts ? <PanelProblems /> : null} pages={<PanelPages />} layers={<PanelLayers />} />
           )}
@@ -10021,6 +10080,8 @@ export function Specimen({ id, yaml = "" }: { id: string; yaml?: string }) {
       return <IconButtonSpecimen />;
     case "avatar":
       return <AvatarSpecimen />;
+    case "avatar-group":
+      return <AvatarGroupSpecimen />;
     case "badge":
       return <BadgeSpecimen />;
     case "breadcrumbs":

@@ -8,6 +8,7 @@ export { Accordion, AccordionItem, type AccordionItemProps, type AccordionProps 
 export { Alert, alertStyles, type AlertProps } from "./components/alert";
 export { AppShell, type AppShellProps } from "./components/app-shell";
 export { Avatar, avatarStyles, initials, type AvatarProps } from "./components/avatar";
+export { AvatarGroup, avatarGroupStyles, type AvatarGroupPerson, type AvatarGroupProps } from "./components/avatar-group";
 export { Badge, badgeStyles, type BadgeProps } from "./components/badge";
 export { LinkChip, LinkChips, linkApp, linkChipStyles, type ChipLink, type LinkChipProps, type LinkChipsProps } from "./components/link-chip";
 export { Breadcrumb, Breadcrumbs, type BreadcrumbProps, type BreadcrumbsProps, type BreadcrumbSwitcher } from "./components/breadcrumbs";
