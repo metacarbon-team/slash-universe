@@ -29,6 +29,7 @@ const PLAYGROUNDS = new Set([
   "date-picker",
   "description-list",
   "list-item",
+  "list",
   "truncate",
   "timestamp",
   "dialog",
@@ -66,7 +67,7 @@ const PLAYGROUNDS = new Set([
   "scroll-area",
 ]);
 // Sidebar and App shell are whole frames, and Aggregations has nothing to switch: examples, no playground.
-const EXAMPLES = new Set([...PLAYGROUNDS, "form", "app-shell", "sidebar", "progress-circle", "crypto-icon", "kbd", "list"]);
+const EXAMPLES = new Set([...PLAYGROUNDS, "form", "app-shell", "sidebar", "progress-circle", "crypto-icon", "kbd"]);
 
 /** The version the frames load: the one these entries are. */
 const VERSION = system.metadata?.version ?? "0.1.0";

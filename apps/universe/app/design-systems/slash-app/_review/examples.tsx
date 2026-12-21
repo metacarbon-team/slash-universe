@@ -6007,6 +6007,50 @@ function ListItemPlayground({ version }: { version: string }) {
   );
 }
 
+const LIST_CONTROLS = {
+  size: control.enum(["sm", "md", "lg"], { default: "md" }),
+  variant: control.enum(["inset", "flush"], { default: "inset" }),
+  dividers: control.boolean({ label: "Dividers" }),
+  groups: control.boolean({ default: true, label: "Groups" }),
+  meta: control.boolean({ default: true, label: "Header meta" }),
+  clickable: control.boolean({ default: true, label: "Clickable" }),
+  selected: control.boolean({ label: "Select one" }),
+};
+
+function ListPlayground({ version }: { version: string }) {
+  type P = { size: string; variant: string; dividers: boolean; groups: boolean; meta: boolean; clickable: boolean; selected: boolean };
+  const avatarSize: Record<string, string> = { sm: "xs", md: "md", lg: "lg" };
+  const tree = (p: P) => {
+    const row = (t: ListTx, picked = false) =>
+      h(
+        "ListItem.Root",
+        p.clickable ? { onClick: noop(), ...(picked ? { isSelected: true } : {}) } : null,
+        h("ListItem.Leading", null, h("Avatar", { name: t.merchant, ...(p.size === "md" ? {} : { size: avatarSize[p.size] }) })),
+        h("ListItem.Content", null, h("ListItem.Title", null, t.merchant), p.size === "sm" ? null : h("ListItem.Description", null, t.kind)),
+        h("ListItem.Trailing", null, h("ListItem.Value", null, t.amount), p.size === "sm" ? null : h("ListItem.Description", null, t.method)),
+      );
+    const today = LIST_TX.slice(0, 3).map((t, i) => row(t, p.selected && i === 1));
+    const earlier = LIST_TX_YESTERDAY.map((t) => row(t));
+    const rootProps = {
+      ...(p.size === "md" ? {} : { size: p.size }),
+      ...(p.variant === "inset" ? {} : { variant: p.variant }),
+      ...(p.dividers ? { dividers: true } : {}),
+    };
+    const body = p.groups
+      ? [
+          h("List.Group", { title: "Today", ...(p.meta ? { meta: "$19,004.54" } : {}) }, ...today),
+          h("List.Group", { title: "December 20, 2026", ...(p.meta ? { meta: "$1,302.95" } : {}) }, ...earlier),
+        ]
+      : [...today, ...earlier];
+    return h("List.Root", Object.keys(rootProps).length ? rootProps : null, ...body);
+  };
+  return (
+    <Playground title="List" controls={LIST_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="List playground" items={[{ tree: p.variant === "flush" ? listCard(tree(p), true) : tree(p), width: 420 }]} minHeight={420} />}
+    </Playground>
+  );
+}
+
 const TRUNCATE_CONTROLS = {
   text: control.text(FILE, { label: "Text" }),
   position: control.enum(["end", "middle", "start"], { default: "end" }),
@@ -6189,6 +6233,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   "progress-bar": ProgressBarPlayground,
   "description-list": DescriptionListPlayground,
   "list-item": ListItemPlayground,
+  list: ListPlayground,
   truncate: TruncatePlayground,
   timestamp: TimestampPlayground,
   "entity-icon": EntityIconPlayground,
