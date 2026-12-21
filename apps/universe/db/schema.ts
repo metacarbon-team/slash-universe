@@ -63,8 +63,8 @@ export type StructureSection = {
   title: string;
   flow: string;
   note?: string;
-  /** On a components page: the frame's window in px, the component with room around it. */
-  frame?: { width: number; height: number };
+  /** On a components page: the frame's window in px, the component with room around it, or filling it. */
+  frame?: { width: number; height: number; fill?: boolean };
   /** In a topic with directions, the direction this section belongs to, by key. */
   direction?: string;
 };

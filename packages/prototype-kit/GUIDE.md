@@ -123,7 +123,7 @@ export default flow("Approve a request", [
 A canvas has pages, and reviewers see one at a time. There are two kinds:
 
 - **Screens**: full pages of the app. Each frame is a browser window, 1440 wide unless a reviewer changes it. Name the page for where it runs, like Web, Mobile web or Email.
-- **Components**: proposed components, each shown on its own. One topic per component. Its Prototype section is the component's playground, and each Flow section is a row of its states. Each frame is the size its section sets, with the component centered in it.
+- **Components**: proposed components, each shown on its own. One topic per component. Its Prototype section is the component's playground, and each Flow section is a row of its states. Each frame is the size its section sets, with the component centered in it. A component that is a whole page, like an app shell, sets `fill: true` on its frames, so it fills the window edge to edge.
 
 ```
 pages_set     [{ key: "web", title: "Web", kind: "screens" },

@@ -583,10 +583,14 @@ export function registerTools(server: McpServer, role: Role | null) {
                 .object({
                   width: z.number().int().min(COMPONENT_FRAME_LIMITS.min.width).max(COMPONENT_FRAME_LIMITS.max.width),
                   height: z.number().int().min(COMPONENT_FRAME_LIMITS.min.height).max(COMPONENT_FRAME_LIMITS.max.height),
+                  fill: z
+                    .boolean()
+                    .optional()
+                    .describe("true for a component that is a whole page, like an app shell: it fills the window edge to edge instead of sitting centered in it."),
                 })
                 .optional()
                 .describe(
-                  `Components pages only: the frame's window in px, the component centered in it. ${COMPONENT_FRAME.width} by ${COMPONENT_FRAME.height} when left out. A 400px panel's composer fits 480 by 280.`,
+                  `Components pages only: the frame's window in px, the component centered in it. ${COMPONENT_FRAME.width} by ${COMPONENT_FRAME.height} when left out. A 400px panel's composer fits 480 by 280. A whole page, like an app shell, is 1440 by 900 with fill.`,
                 ),
               direction: key.optional().describe("With directions: the direction's key this section belongs to."),
             }),

@@ -8,7 +8,8 @@
 import type { Structure, StructurePage, StructureTopic } from "@/db/schema";
 
 export type PageKind = StructurePage["kind"];
-export type FrameSize = { width: number; height: number };
+/** A component's window in px. With fill, the component fills it edge to edge, like a whole page. */
+export type FrameSize = { width: number; height: number; fill?: boolean };
 
 /** The page a canvas from before pages reads as, and the one topics_set fills when none is named. */
 export const DEFAULT_PAGE = { key: "screens", title: "Screens", kind: "screens" as const };
@@ -49,5 +50,6 @@ export function componentFrame(size: FrameSize | undefined): FrameSize {
   return {
     width: Math.round(Math.min(max.width, Math.max(min.width, s.width))),
     height: Math.round(Math.min(max.height, Math.max(min.height, s.height))),
+    ...(s.fill ? { fill: true } : {}),
   };
 }
