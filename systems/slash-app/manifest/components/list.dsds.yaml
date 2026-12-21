@@ -63,8 +63,8 @@ entries:
       - kind: boolean
         traitType: variant
         id: pill
-        name: Pill header
-        description: "`pill` on a Group: its title in a neutral sm Badge, like the dates in Slash's transactions. It sticks to the top of what scrolls the list until the next group's pill pushes it off."
+        name: Date dividers
+        description: "`pill` on a Group makes its header a date divider, as in Table: its title in a neutral sm Badge, like the days in Slash's transactions. It sticks to the top of what scrolls the list, and the next day's divider slides over it."
       - kind: boolean
         traitType: variant
         id: meta
@@ -88,7 +88,7 @@ entries:
             items:
               - { label: Dividers, example: dividers }
               - { label: Group, example: grouped }
-              - { label: Pill header, example: pill-groups }
+              - { label: Date dividers, example: date-dividers }
               - { label: Header meta, example: grouped }
           - label: Empty
             items:
@@ -109,7 +109,7 @@ entries:
           - term: group
             definition: "List.Group: an `li` holding a header and a `ul` of its items, named by the header. 16px above it, none above the first."
           - term: header
-            definition: "The group's title, caption medium, `text-neutral-subtle-default`, 4px over its first item, its text in line with theirs; its meta at the end. With `pill`, a neutral sm Badge in an 8px strip on the panel's surface, `bg-surface-neutral`, that sticks to the top while the list scrolls, covering the rows, with a 16px fade under it while it's stuck. The next group's pill pushes it off and stays sharp on its way up."
+            definition: "The group's title, caption medium, `text-neutral-subtle-default`, 4px over its first item, its text in line with theirs; its meta at the end. With `pill`, a date divider: a neutral sm Badge in a 40px row with no fill of its own, 8px above it after a row. Stuck at the top of what scrolls the list, it floats over the rows; it stays put, and the next one slides over it, hiding it from the incoming badge's top edge down, as Table's date dividers do."
           - term: divider
             definition: "A 1px `border-neutral-subtle-default` line under each item, in line with the text, none under the last. It fades out over 100ms where it touches a hovered or selected row's fill: the row's own and the one above it."
       - kind: guidelines
@@ -123,7 +123,7 @@ entries:
             statement: Group a long list by day, newest first, or by kind, like virtual and physical cards.
           - id: pill
             level: should
-            statement: Put dates in pill headers where a list of money is grouped by day, like transactions, so they read the same as in Slash's tables, sticky while scrolling. Give every group in a list a pill, or none.
+            statement: Divide a list of money by day with date dividers, like transactions, so they read the same as in Slash's tables, sticky while scrolling. Give every group in a list a date divider, or none.
           - level: should
             statement: Use dividers for sm rows and dense lists; leave them out of md lists with pictures, where the pictures already mark each row.
           - level: should
@@ -145,7 +145,7 @@ entries:
           - level: should
             refines:
               - to: list#pill
-            statement: "Write a pill header as `<List.Group title=\"Dec 21, 2026\" pill>`."
+            statement: "Write a date divider as `<List.Group title=\"Dec 21, 2026\" pill>`."
     uses:
       - to: list-item
       - to: empty-state

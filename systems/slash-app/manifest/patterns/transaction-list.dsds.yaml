@@ -35,7 +35,7 @@ entries:
           - term: panel
             definition: A Card with the title "Transactions" and "See all" as its action, which opens the Transactions page with the same filter, like this card's. The list fills it, flush.
           - term: day
-            definition: "A List.Group with `pill` for each day, its title the date in a neutral pill, \"Dec 21, 2026\", as in Slash's tables. Scheduled payments come first, each date as \"Scheduled for Jan 4, 2027\". Its meta can hold the day's net, when people add days up."
+            definition: "A List.Group with `pill` for each day, a date divider as in Slash's tables: the date in a neutral Badge, \"Dec 21, 2026\". Scheduled payments come first, each date as \"Scheduled for Jan 4, 2027\". Its meta can hold the day's net, when people add days up."
           - term: picture
             definition: "An Avatar, md: the merchant's logo, or for a transfer, an icon for how it moved, a bank for ACH and a globe for a wire, with the counterparty's name. Always with a direction badge, bottom right."
           - term: direction badge

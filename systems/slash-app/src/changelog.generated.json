@@ -24,7 +24,7 @@
         "names": [
           "List"
         ],
-        "text": "A Group's pill header sticks to the top while the list scrolls; in a Scroll area with fade, rows fade out under it."
+        "text": "A Group's date divider (pill) sticks to the top while the list scrolls; in a Scroll area with fade, rows fade out under it."
       },
       {
         "bump": "patch",
@@ -74,6 +74,13 @@
           "List item"
         ],
         "text": "Leading takes avatar and entityIcon, sized to the row."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "List"
+        ],
+        "text": "Date dividers, a Group's pill header renamed to match Table, stick as Table's do: the stuck one stays put and the next slides over it, with no fill of their own."
       },
       {
         "bump": "patch",
@@ -130,7 +137,7 @@
         "names": [
           "Transaction list"
         ],
-        "text": "Days in pill headers; a card's art or the rail's icon before the method."
+        "text": "Days under date dividers; a card's art or the rail's icon before the method."
       },
       {
         "bump": "patch",

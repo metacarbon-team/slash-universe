@@ -1028,7 +1028,7 @@ const TABLE: Canvas[] = [
   {
     id: "group-rows",
     title: "Date dividers",
-    description: "Table.GroupRow over each day's transactions: a neutral badge across every column, never picked or opened. Scroll it: the day in view sticks under the header, over its rows, until the next day pushes it up.",
+    description: "Table.GroupRow over each day's transactions: a neutral badge across every column, never picked or opened. Scroll it: the day in view sticks under the header, over its rows, until the next day slides over it.",
     layout: "fill",
     items: [{ tree: groupedTable() }],
     code: `<div className="flex h-[480px] flex-col">
@@ -3546,9 +3546,9 @@ const LIST: Canvas[] = [
     ],
   },
   {
-    id: "pill-groups",
-    title: "Pill headers",
-    description: "pill puts each header in a neutral Badge, like the dates in Slash's transactions. Every group in a list takes it, or none.",
+    id: "date-dividers",
+    title: "Date dividers",
+    description: "pill makes each header a date divider, as in Table: a neutral Badge, like the days in Slash's transactions. Every group in a list takes it, or none.",
     items: [
       {
         width: 400,
@@ -3564,7 +3564,7 @@ const LIST: Canvas[] = [
   {
     id: "long",
     title: "A long list that scrolls",
-    description: "A week of transactions under pill headers, in a Scroll area of fixed height with fade and no scrollbar. Each day's pill sticks to the top until the next one pushes it off; rows fade out under it. Scroll it.",
+    description: "A week of transactions under date dividers, in a Scroll area of fixed height with fade and no scrollbar. Each day's divider sticks to the top and floats over the rows; the next one slides over it, as in Table. Scroll it.",
     items: [
       {
         width: 400,
@@ -6709,7 +6709,7 @@ const LIST_CONTROLS = {
   variant: control.enum(["inset", "flush"], { default: "inset" }),
   dividers: control.boolean({ label: "Dividers" }),
   groups: control.boolean({ default: true, label: "Groups" }),
-  pill: control.boolean({ label: "Pill headers" }),
+  pill: control.boolean({ label: "Date dividers" }),
   meta: control.boolean({ default: true, label: "Header meta" }),
   clickable: control.boolean({ default: true, label: "Clickable" }),
   selected: control.boolean({ label: "Select one" }),

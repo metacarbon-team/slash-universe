@@ -14,8 +14,8 @@
 //     <List.Group title="Yesterday">…</List.Group>
 //   </List.Root>
 
-import { useContext, useId, type ComponentPropsWithoutRef, type ReactNode } from "react";
-import { cn, tv } from "../lib/tv";
+import { useContext, useId, useLayoutEffect, useRef, type ComponentPropsWithoutRef, type ReactNode, type RefObject } from "react";
+import { tv } from "../lib/tv";
 import { Badge } from "./badge";
 import { ListContext, type ListItemSize, type ListItemVariant } from "./list-item";
 
@@ -23,13 +23,17 @@ export const listStyles = tv({
   slots: {
     root: "flex min-w-0 flex-col",
     group: "flex min-w-0 flex-col pt-4 first:pt-0",
+    // A group with a pill lays out in the list itself, so its header sticks to the whole list, as
+    // Table's date dividers do, rather than being pushed off at the end of its own rows.
+    groupContents: "contents",
     groupTitle: "pb-1 typography-caption-medium text-neutral-subtle-default",
-    // A pill title: a neutral sm Badge, as Slash's transactions show a day. It sticks to the top of
-    // whatever scrolls the list, on the panel's surface, until the next day's pill pushes it off.
-    groupPill: "sticky top-0 z-10 flex items-center justify-between gap-4 bg-surface-neutral py-2 typography-caption-medium text-neutral-subtle-default",
+    // A date divider, as Table's GroupRow: a neutral sm Badge in a 40px row, as Slash's transactions show a day. No fill of its
+    // own: stuck at the top of what scrolls, it floats over the rows, until the next one slides over it.
+    groupPill: [
+      "sticky top-0 z-10 flex h-10 items-center justify-between gap-4 typography-caption-medium text-neutral-subtle-default",
+      "mt-2 [li:first-child>&]:mt-0",
+    ],
     groupList: "flex min-w-0 flex-col",
-    // Under a stuck pill: rows fade out into the strip's surface. Shown only while it's stuck.
-    groupFade: "pointer-events-none absolute inset-x-0 top-full h-4 bg-linear-to-b from-surface-neutral to-transparent opacity-0 transition-opacity duration-100",
   },
   variants: {
     // The header's text lines up with its items' text.
@@ -50,11 +54,53 @@ export type ListRootProps = ComponentPropsWithoutRef<"ul"> & {
   dividers?: boolean;
 };
 
+/**
+ * Date dividers stick at the top of what scrolls the list, one over another, the newest on top. The
+ * stuck one stays put and the next slides over it: the stuck one is hidden from the incoming pill's
+ * top edge down, as if under it, as Table's date dividers do. Measured on every scroll, so it never lags.
+ */
+function useStackedPills(ref: RefObject<HTMLUListElement | null>) {
+  useLayoutEffect(() => {
+    const list = ref.current;
+    if (!list) return;
+    const headers = () => Array.from(list.querySelectorAll<HTMLElement>('[data-slot="list-group-header"][data-sticky]'));
+    if (!headers().length) return;
+    let scroller: HTMLElement | null = list.parentElement;
+    while (scroller && !/(auto|scroll)/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement;
+    const update = () => {
+      const all = headers();
+      for (let i = 0; i < all.length; i++) {
+        const header = all[i];
+        const next = all[i + 1];
+        if (!next) {
+          header.style.clipPath = "";
+          continue;
+        }
+        const top = header.getBoundingClientRect().top;
+        const pill = next.firstElementChild as HTMLElement | null;
+        const nextPillTop = next.getBoundingClientRect().top + (pill?.offsetTop ?? 0);
+        const covered = Math.max(0, top + header.offsetHeight - nextPillTop);
+        header.style.clipPath = covered ? `inset(0 0 ${covered}px 0)` : "";
+      }
+    };
+    update();
+    const target: HTMLElement | Window = scroller ?? window;
+    target.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      target.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  });
+}
+
 /** The list. Holds List items, or Groups of them. */
 function Root({ size = "md", variant = "inset", dividers = false, className, ...props }: ListRootProps) {
+  const ref = useRef<HTMLUListElement>(null);
+  useStackedPills(ref);
   return (
     <ListContext.Provider value={{ size, variant, dividers }}>
-      <ul data-slot="list" className={listStyles({ variant }).root({ className })} {...props} />
+      <ul ref={ref} data-slot="list" className={listStyles({ variant }).root({ className })} {...props} />
     </ListContext.Provider>
   );
 }
@@ -64,7 +110,7 @@ export type ListGroupProps = Omit<ComponentPropsWithoutRef<"li">, "title"> & {
   title: ReactNode;
   /** Something at the header's end, like a day's total. */
   meta?: ReactNode;
-  /** The title in a neutral pill, like the dates in Slash's transactions, that sticks to the top while the list scrolls. Use it for every group in a list, or none. */
+  /** Makes the header a date divider, as Table's GroupRow: the title in a neutral Badge that sticks to the top while the list scrolls, the next one sliding over it. Use it for every group in a list, or none. */
   pill?: boolean;
 };
 
@@ -74,15 +120,12 @@ function Group({ title, meta, pill = false, className, children, ...props }: Lis
   const s = listStyles({ variant });
   const id = useId();
   return (
-    <li data-slot="list-group" className={s.group({ className: cn(pill && "pt-2", className) })} {...props}>
+    <li data-slot="list-group" className={pill ? s.groupContents({ className }) : s.group({ className })} {...props}>
       <div id={id} data-slot="list-group-header" data-sticky={pill ? "" : undefined} className={pill ? s.groupPill() : s.groupTitle({ className: meta ? "flex items-baseline justify-between gap-4" : undefined })}>
         {pill ? (
-          <>
-            <Badge color="neutral" size="sm">
-              {title}
-            </Badge>
-            <span aria-hidden data-slot="list-group-header-fade" className={s.groupFade()} />
-          </>
+          <Badge color="neutral" size="sm">
+            {title}
+          </Badge>
         ) : (
           <span>{title}</span>
         )}

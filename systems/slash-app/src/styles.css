@@ -122,9 +122,9 @@
   mask-composite: intersect;
 }
 
-/* Under List groups' sticky pills, the top edge isn't masked: a mask would fade the next day's pill on
-   its way up. The stuck pill's opaque strip covers the rows, and its own gradient fades them out under
-   it, only while it's stuck. Plain CSS: Tailwind drops a nested :has() inside an @utility. */
+/* Under List groups' sticky pills, the top edge isn't masked, so the stuck pill and the next one sliding
+   over it stay sharp, as Table's dates under its header. Plain CSS: Tailwind drops a nested :has()
+   inside an @utility. */
 .scroll-fade-y:has([data-slot="list-group-header"][data-sticky]),
 .scroll-fade-both:has([data-slot="list-group-header"][data-sticky]) {
   --scroll-fade-y: linear-gradient(
@@ -133,14 +133,6 @@
     #000 calc(100% - min(24px, var(--scroll-area-overflow-y-end, 24px))),
     transparent
   );
-}
-[data-slot="list-group-header"][data-sticky] {
-  container-type: scroll-state;
-}
-@container scroll-state(stuck: top) {
-  [data-slot="list-group-header-fade"] {
-    opacity: 1;
-  }
 }
 
 /* Progress with no value: a bar 40% of the track wide slides across, from just off the left edge to
