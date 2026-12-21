@@ -523,7 +523,8 @@ export function registerTools(server: McpServer, role: Role | null) {
                 .describe("Components pages only: the system component this block restyles or rebuilds, by its name, like Button. Reviewers see what it's based on and can choose a new prop on the original instead."),
             }),
           )
-          .max(12),
+          // Variants each repeat their whole tree, so a components page needs room for two or three of them.
+          .max(24),
       }),
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
