@@ -24,6 +24,8 @@ When a custom component restyles or rebuilds a system one, like a Button with ot
 
 So a screen doesn't define components of its own, doesn't give a system component look classes (`bg-`, `border`, `rounded-`, `shadow-`, `text-` colors and sizes, `typography-`, padding) or a `style`, and doesn't draw surfaces on plain elements (a `div` with a border, rounded corners or a shadow is a component built by hand). Page headings with `typography-*` and plain layout elements are fine.
 
+There's one copy of each component, and the screens use it: every block is imported by a screen, directly or through another block, and no component is defined in two files. A block nothing imports is a leftover or a second copy; remove it.
+
 `canvases_get` lists what breaks this as `components.problems`, and so does the result of every write; `versions_publish` refuses the draft until they're fixed.
 
 ## Imports
@@ -183,6 +185,17 @@ sections_set  topic "composer":
 - Group states into rows when there are many, like Typing, Replying and Errors, each a Flow section with its own title.
 - Each state is one frame. Title it by the state, like Focus, Mention open or Disabled, not by the step that got there.
 - For a few ways of building the component, make them directions of its topic (see Directions above), each with its own playground and states.
-- A component made of parts is a tree: a topic for the whole, then a topic for each part with `parent` naming the whole, each with its own block, playground and states.
-- When the whole component comes in looks or layouts you're choosing between, like a raised and a muted chat, make each a variant: a root topic with `variant` and its own complete tree, lettered A, B like the directions on a screens page. Never show them side by side as a row of states called Tones: a variant can be built from different parts, and a row of states can't show that.
 - One based on a system component names it: `{ key: "send", title: "Send button", block: "blocks/twin/SendButton.tsx", base: "Button" }`.
+
+### Structuring a component
+
+A component made of parts is a tree: a topic for the whole, then a topic for each part with `parent` naming the whole, each with its own block, playground and states. The tree is the code, not an outline of it:
+
+- **Show real parts only.** A part is a topic when it's a component its parent renders, like the chat's Message or Composer. Don't add topics for groupings that aren't components, like Conversation or Answers: if there's no component to import, there's no topic.
+- **Put a part under what renders it.** A chain of thought and a decision card that the chat renders between messages are parts of the chat, not of Message, even when they read like part of an answer.
+- **Use the system's component before making one.** When the system has the part, like Avatar, Button or Badge, use it as it is: it isn't a block and gets no topic. Make a block only for what the system lacks, or for something of the work's own that has to change on its own, like Twin's avatar, and name the system component it stands in for as `base`.
+- **Match what it's based on.** A block based on a system component keeps that component's sizes, radii and tokens, and changes only what it's for. Twin's avatar takes the Avatar's sizes and corners, so the two line up side by side.
+- **Name parts by what they are, in the words other systems use.** Check Geist, Primer, shadcn and ai-elements first: Checkpoint, not Join line. Name the role, not this one use of it, so the part can be reused.
+- **Order the tree as it reads.** The whole first, then its parts in the order they appear in it, top to bottom.
+
+When the whole component comes in looks or layouts you're choosing between, like a raised and a muted chat, make each a variant: a root topic with `variant` and its own complete tree, lettered A, B like the directions on a screens page. Repeat the parts the variants share in each tree, so each stands alone. Never show them side by side as a row of states called Tones: a variant can be built from different parts, and a row of states can't show that. Each tree shows only its own look: where a part changes with the variant, like a card whose tiles follow the composer, give that part flows that render it in this variant's look, and never one row that shows both. A variant whose tree plays only the first variant's flows shows nothing of its own, and is a problem.

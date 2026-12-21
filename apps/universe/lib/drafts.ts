@@ -281,15 +281,17 @@ export async function setSections(canvasId: string, topicKey: string, sections: 
 /**
  * Where a draft builds outside the components rule (lib/prototypes/components.ts): a component
  * defined in a screen, a system component restyled there, a block with no topic, a restyle with no
- * base. Each file's findings were kept as it was written; one written before then is read now.
+ * base, a block no screen imports, a component defined twice, a variant with nothing of its own.
+ * Each file's findings were kept as it was written; one written before then is read now.
  */
 export async function draftComponentProblems(canvasId: string, draft: CanvasVersion, files: DraftFile[]): Promise<string[]> {
   const facts = await Promise.all(
     files.map(async (f) => {
-      if (f.imports.components || !/^(screens|blocks)\/.*\.tsx$/.test(f.path)) return { path: f.path, components: f.imports.components };
+      const imports = f.imports.draft;
+      if (f.imports.components || !/^(screens|blocks)\/.*\.tsx$/.test(f.path)) return { path: f.path, components: f.imports.components, imports };
       const source = await readText(canvasPaths.source(canvasId, f.contentHash, "tsx"));
       const components = source === null ? undefined : await analyzeComponents(f.path, source, draft.system).catch(() => undefined);
-      return { path: f.path, components };
+      return { path: f.path, components, imports };
     }),
   );
   return componentProblems(facts, draft.structure ?? {}, draft.system);

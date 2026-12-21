@@ -9,7 +9,9 @@
 //      components it gives look classes or a style to, and the plain elements it draws a surface on.
 //      What it finds is kept with the file's imports.
 //   2. componentProblems reads the whole draft's findings against its layout, for canvases_get and
-//      versions_publish: each problem a line Claude can act on.
+//      versions_publish: each problem a line Claude can act on. Besides each file on its own, it
+//      checks the draft as a whole: every block is imported by a screen, no component is defined
+//      in two blocks, and each variant on a components page plays flows of its own.
 //
 // It reads code, it doesn't run it: classes built at runtime from variables can slip past.
 
@@ -204,7 +206,37 @@ export async function analyzeComponents(path: string, source: string, system: st
 
 // ---- 2. The whole draft ------------------------------------------------------------------
 
-type DraftFileFacts = { path: string; components?: FileComponents };
+type DraftFileFacts = { path: string; components?: FileComponents; imports?: string[] };
+
+/** A file's path without its extension, the way imports name it. */
+const stemOf = (path: string) => path.replace(/\.[^./]+$/, "");
+
+/** The files the screens reach through their imports, blocks that import blocks included. */
+function reachedFromScreens(files: DraftFileFacts[]) {
+  const byStem = new Map(files.map((f) => [stemOf(f.path), f]));
+  const reached = new Set<string>();
+  const queue = files.filter((f) => f.path.startsWith("screens/"));
+  while (queue.length) {
+    const file = queue.pop()!;
+    for (const stem of file.imports ?? []) {
+      const next = byStem.get(stem) ?? byStem.get(`${stem}/index`);
+      if (next && !reached.has(next.path)) {
+        reached.add(next.path);
+        queue.push(next);
+      }
+    }
+  }
+  return reached;
+}
+
+/** A topic and every part under it, on its page. */
+function treeOf(root: StructureTopic, topics: StructureTopic[]) {
+  const tree = [root];
+  for (let i = 0; i < tree.length; i++) tree.push(...topics.filter((t) => t.parent === tree[i].key));
+  return tree;
+}
+
+const flowsOf = (tree: StructureTopic[]) => new Set(tree.flatMap((t) => t.sections.map((s) => s.flow)));
 
 /** The components pages' topics, with the block each names. */
 function componentTopics(structure: Structure): StructureTopic[] {
@@ -271,6 +303,35 @@ export function componentProblems(files: DraftFileFacts[], structure: Structure,
       if (!t.base && facts.restyled.length) {
         const first = facts.restyled[0];
         problems.push(`${file.path}:${first.line}: restyles ${system}'s ${first.component}, but topic ${t.key} names no base. Give it base: "${first.component.split(".")[0]}", so reviewers see the original beside it and can choose a new prop instead.`);
+      }
+    }
+  }
+
+  // One copy of each component, and the screens use it: a block no screen imports is a leftover or a second copy.
+  const reached = reachedFromScreens(files);
+  const definedIn = new Map<string, string[]>();
+  for (const file of files) {
+    if (!file.path.startsWith("blocks/") || !file.components) continue;
+    const components = file.components.defines.filter((d) => d.exported);
+    if (!components.length) continue;
+    for (const c of components) definedIn.set(c.name, [...(definedIn.get(c.name) ?? []), file.path]);
+    if (file.imports && !reached.has(file.path)) {
+      problems.push(`${file.path} (${components.map((c) => c.name).join(", ")}) isn't imported by any screen, even through another block. The screens and the components page use the same blocks: import it where the screens draw it, or remove it with screens_write remove: true.`);
+    }
+  }
+  for (const [name, paths] of definedIn) {
+    if (paths.length > 1) problems.push(`${name} is defined in ${paths.join(" and ")}. Keep one, export it from there, and import it everywhere, so a change to it shows everywhere it's used.`);
+  }
+
+  // Each variant shows what's its own: a variant whose tree plays only the first variant's flows shows nothing new.
+  for (const page of pagesOf(structure).filter((p) => p.kind === "components")) {
+    for (const v of page.topics.filter((t) => t.variant?.of)) {
+      const first = page.topics.find((t) => t.key === v.variant!.of);
+      if (!first) continue;
+      const own = flowsOf(treeOf(v, page.topics));
+      const theirs = flowsOf(treeOf(first, page.topics));
+      if (own.size && [...own].every((f) => theirs.has(f))) {
+        problems.push(`Variant ${v.key} plays only flows from variant ${first.key}'s tree, so it shows nothing of its own. Give it flows that render it in its own look: its own Prototype and states, where it differs.`);
       }
     }
   }
