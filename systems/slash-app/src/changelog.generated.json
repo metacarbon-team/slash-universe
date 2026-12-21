@@ -253,6 +253,13 @@
         "text": "Rebuilt on React Aria's table, with virtualized for long lists. Rows need an id; selectionMode on Table.Root replaces Table.SelectHeaderCell and Table.SelectCell; Row's selected is now current; Table.Body's empty replaces an Empty child with colSpan; HeaderCell takes width, minWidth and maxWidth."
       },
       {
+        "bump": "minor",
+        "names": [
+          "Dialog"
+        ],
+        "text": "Dialog.Left and Dialog.Right take a size, sm 280px, md 380px or lg 480px; the card keeps its width, and the column gives way first in a narrow window."
+      },
+      {
         "bump": "patch",
         "names": [
           "List item",

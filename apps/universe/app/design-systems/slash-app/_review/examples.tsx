@@ -1194,22 +1194,20 @@ const cashbackList = () =>
 
 // The playground's extras: a small avatar by the title, and a list on the left that picks a card.
 const dialogAvatar = () => h("Avatar", { size: "sm", variant: "borderless", name: "Virtual card", icon: icon("CreditCard") });
-const dialogLeft = () =>
-  h(
-    "Dialog.Left",
-    null,
-    cashbackList(),
-  );
+// A side column's size prop: md, the default, is left off.
+const sideProps = (size?: string) => (size && size !== "md" ? { size } : null);
+const dialogLeft = (size?: string) => h("Dialog.Left", sideProps(size), cashbackList());
+const dialogRight = (size?: string) => h("Dialog.Right", sideProps(size), cardPreview());
 
-const dialog = (p: { size?: string; height?: string; color?: string; dividers?: boolean; alert?: boolean; body?: boolean; avatar?: boolean; left?: boolean; preview?: boolean; title: string }) =>
+const dialog = (p: { size?: string; height?: string; color?: string; dividers?: boolean; alert?: boolean; body?: boolean; avatar?: boolean; left?: boolean; preview?: boolean; sideSize?: string; trigger?: string; title: string }) =>
   h(
     "Dialog.Root",
     p.alert ? { alert: true } : null,
-    h("Dialog.Trigger", null, h("Button", { variant: p.color === "danger" ? "solid-danger" : "solid-neutral" }, p.color === "danger" ? "Delete card" : "Rename card")),
+    h("Dialog.Trigger", null, h("Button", { variant: p.color === "danger" ? "solid-danger" : "solid-neutral" }, p.trigger ?? (p.color === "danger" ? "Delete card" : "Rename card"))),
     h(
       "Dialog.Popup",
       popupProps(p),
-      p.left ? dialogLeft() : null,
+      p.left ? dialogLeft(p.sideSize) : null,
       h(
         "Dialog.Header",
         p.avatar ? { avatar: dialogAvatar() } : null,
@@ -1227,7 +1225,7 @@ const dialog = (p: { size?: string; height?: string; color?: string; dividers?: 
           ? h("Button", { variant: "solid-danger", onClick: wait(800) }, "Delete card")
           : h("Button", { variant: "solid-cta", onClick: wait(800) }, "Save"),
       ),
-      p.preview ? h("Dialog.Right", null, cardPreview()) : null,
+      p.preview ? dialogRight(p.sideSize) : null,
     ),
   );
 
@@ -1520,7 +1518,7 @@ const ruleBody = (scope: string) =>
     ),
   );
 
-const tabbedDialog = (p: { size?: string; height?: string; dividers?: boolean; overflow?: boolean; avatar?: boolean; left?: boolean; right?: boolean; title?: string; trigger?: string }) => {
+const tabbedDialog = (p: { size?: string; height?: string; dividers?: boolean; overflow?: boolean; avatar?: boolean; left?: boolean; right?: boolean; sideSize?: string; title?: string; trigger?: string }) => {
   const tabs = p.overflow ? MANY_TABS : RULE_TABS;
   return h(
     "Dialog.Root",
@@ -1532,7 +1530,7 @@ const tabbedDialog = (p: { size?: string; height?: string; dividers?: boolean; o
       h(
         "Dialog.Tabs",
         { defaultValue: tabs[tabs.length > 2 ? 0 : 1].value },
-        p.left ? dialogLeft() : null,
+        p.left ? dialogLeft(p.sideSize) : null,
         h(
           "Dialog.Header",
           { tabs: h("Tabs.List", null, ...tabs.map((t) => h("Tabs.Tab", { value: t.value }, t.label))), ...(p.avatar ? { avatar: dialogAvatar() } : {}) },
@@ -1557,7 +1555,7 @@ const tabbedDialog = (p: { size?: string; height?: string; dividers?: boolean; o
           h("span", { className: "typography-body-regular text-neutral-subtle-default" }, "No changes"),
           h("Button", { variant: "solid-cta", onClick: wait(800) }, "Save changes"),
         ),
-        p.right ? h("Dialog.Right", null, cardPreview()) : null,
+        p.right ? dialogRight(p.sideSize) : null,
       ),
     ),
   );
@@ -1619,6 +1617,16 @@ const DIALOG: Canvas[] = [
     description: "Dialog.Left: a list that picks what the card shows, on the frame like the right column, mirrored. List items list the cards, each with its cashback as the value; the body and footer show the one picked, All cards here. A fixed height, so the columns end together.",
     minHeight: 880,
     items: [{ caption: "lg · left · height lg", tree: cashbackDialog() }],
+  },
+  {
+    id: "side-sizes",
+    title: "Column widths",
+    description: "size on Dialog.Left or Dialog.Right: sm, 280px, for a plain nav list; md, 380px, the default, for a list with values or most previews; lg, 480px, for a wide preview. The card keeps its width; the dialog grows or shrinks with the column.",
+    minHeight: 880,
+    items: (["sm", "md", "lg"] as const).map((size) => ({
+      caption: `left · ${size}`,
+      tree: dialog({ body: true, left: true, sideSize: size, title: "Rename card", trigger: `Column ${size}` }),
+    })),
   },
   {
     id: "tabs",
@@ -5938,16 +5946,17 @@ const DIALOG_CONTROLS = {
   body: control.boolean({ default: true, label: "Dialog.Body" }),
   avatar: control.boolean({ label: "Header avatar" }),
   side: control.enum(["none", "left", "right"], { default: "none", label: "Side column" }),
+  sideSize: control.enum(["md", "sm", "lg"], { default: "md", label: "Column width" }),
   tabs: control.enum(["none", "two", "many"], { default: "none", label: "Header tabs" }),
   height: control.enum(["auto", "sm", "md", "lg"], { default: "auto" }),
   title: control.text("Rename card", { label: "Title" }),
 };
 
 function DialogPlayground({ version }: { version: string }) {
-  const tree = (p: { size: string; height: string; color: string; dividers: boolean; alert: boolean; body: boolean; avatar: boolean; side: string; tabs: string; title: string }) =>
+  const tree = (p: { size: string; height: string; color: string; dividers: boolean; alert: boolean; body: boolean; avatar: boolean; side: string; sideSize: string; tabs: string; title: string }) =>
     p.tabs === "none"
       ? dialog({ ...p, left: p.side === "left", preview: p.side === "right" })
-      : tabbedDialog({ size: p.size, height: p.height === "auto" ? "md" : p.height, dividers: p.dividers, overflow: p.tabs === "many", avatar: p.avatar, left: p.side === "left", right: p.side === "right", title: p.title });
+      : tabbedDialog({ size: p.size, height: p.height === "auto" ? "md" : p.height, dividers: p.dividers, overflow: p.tabs === "many", avatar: p.avatar, left: p.side === "left", right: p.side === "right", sideSize: p.sideSize, title: p.title });
   return (
     <Playground fullBleed title="Dialog" controls={DIALOG_CONTROLS} code={(p) => toJsx(tree(p))}>
       {(p, { expanded }) => <SystemFrame system={SYSTEM} version={version} title="Dialog playground" items={[{ tree: tree(p) }]} minHeight={400} fill={expanded} />}

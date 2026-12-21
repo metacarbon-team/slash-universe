@@ -86,7 +86,7 @@ entries:
         traitType: variant
         id: columns
         name: Columns
-        description: A side column makes two. The header moves into the frame over both, the card holds the body and footer, and a 380px column sits on the frame beside it, the same look on either side; 800, 960 or 1024px wide in all.
+        description: A side column makes two. The header moves into the frame over both, the card holds the body and footer, and a column sits on the frame beside it, the same look on either side. The card is 412, 572 or 636px by the dialog's size; with an md column the dialog is 800, 960 or 1024px wide in all.
         values:
           - id: body
             description: The default. The card alone.
@@ -94,6 +94,18 @@ entries:
             description: Dialog.Left, a list or nav that picks what the card shows, like cards by type with their balances.
           - id: right
             description: Dialog.Right, a preview of what the form makes, like the card it creates.
+      - kind: enum
+        traitType: variant
+        id: side-size
+        name: Column width
+        description: "`size` on Dialog.Left or Dialog.Right. The card keeps its width, so the dialog grows or shrinks with the column. In a narrow window the column gives way first, down to 240px."
+        values:
+          - id: sm
+            description: 280px, for a plain nav list, like sections or accounts with short names.
+          - id: md
+            description: 380px, the default, for a list with a value on each row, like cards with their cashback, and most previews.
+          - id: lg
+            description: 480px, for a wide preview, like a document, a statement or a card with its summary.
       - kind: boolean
         traitType: variant
         id: tabs
@@ -139,6 +151,11 @@ entries:
               - { label: body, example: form }
               - { label: left, example: left }
               - { label: right, example: preview }
+          - label: Column width
+            items:
+              - { label: sm, example: side-sizes }
+              - { label: md, example: side-sizes }
+              - { label: lg, example: side-sizes }
           - label: Height
             items:
               - { label: auto, example: form }
@@ -176,7 +193,7 @@ entries:
           - term: avatar
             definition: "Dialog.Header's avatar: a 24px Avatar on the title's line, 8px before it."
           - term: left and right
-            definition: "Dialog.Left and Dialog.Right: a 380px column on the frame beside the card, scrolling on its own: on the right, 16px from the card; on the left, 12px from it and 8px from the frame's edge, so a List item's fill sits 4px from both and its text lines up with the header's; left for a list that picks what the card shows, right for a preview of what the form makes. With one, the header sits in the frame over both columns, without a rule."
+            definition: "Dialog.Left and Dialog.Right: a column on the frame beside the card, 280, 380 or 480px by its `size`, scrolling on its own: on the right, 16px from the card; on the left, 12px from it and 8px from the frame's edge, so a List item's fill sits 4px from both and its text lines up with the header's; left for a list that picks what the card shows, right for a preview of what the form makes. With one, the header sits in the frame over both columns, without a rule."
           - term: tabs
             definition: "Dialog.Header's tabs: a Tabs.List in a second row of the header, 48px underline tabs whose first label lines up with the title. The current tab's 2px line sits on the header's rule, so there's one line, not two. A ScrollArea scrolls the row sideways when it doesn't fit. Dialog.Tabs holds the value; the Tabs.Panels go in Dialog.Body."
           - term: close button
@@ -204,6 +221,9 @@ entries:
           - id: side-columns
             level: should
             statement: Put a list that picks what the card shows, like cards or accounts, on the left, as List items with each one's figure as its value, the picked one selected; and a preview of what the dialog makes on the right. One side column per dialog.
+          - id: side-size
+            level: should
+            statement: Size a side column by what it holds. sm for a plain nav list, md for a list with a value on each row or most previews, lg only for a wide preview, like a document. Keep md unless the content needs another.
           - id: header-tabs
             level: should
             statement: Put a dialog's top-level tabs, views that change the whole body, in its header, under the title. One footer serves every tab, so Save changes saves them all.
@@ -232,6 +252,10 @@ entries:
             refines:
               - to: dialog#side-columns
             statement: "Write `<Dialog.Left>` for a list and `<Dialog.Right>` for a preview, among the popup's parts; for the list, a `<List.Root size=\"sm\">` of `<ListItem.Root onClick={() => setPicked(id)} isSelected={picked === id}>`, each with `<ListItem.Leading icon={…} />`, its name in `<ListItem.Title>` and its figure in `<ListItem.Value>`; `picked` sets what the body shows."
+          - level: should
+            refines:
+              - to: dialog#side-size
+            statement: "Set a column's width with `size` on it: `<Dialog.Left size=\"sm\">` or `<Dialog.Right size=\"lg\">`. Leave it off for md. Don't set a width on the popup or the column yourself: the dialog adds the column to the card."
           - level: should
             refines:
               - to: dialog#header-tabs
