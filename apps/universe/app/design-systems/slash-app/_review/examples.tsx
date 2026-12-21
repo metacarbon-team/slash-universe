@@ -1175,7 +1175,20 @@ const cardPreview = () =>
     h("span", { className: "typography-caption-regular text-neutral-subtle-default" }, "Marketing ads · Maya Chen"),
   );
 
-const dialog = (p: { size?: string; height?: string; color?: string; dividers?: boolean; alert?: boolean; body?: boolean; preview?: boolean; title: string }) =>
+// The playground's extras: a small avatar by the title, and a list on the left that picks a card.
+const dialogAvatar = () => h("Avatar", { size: "sm", variant: "borderless", name: "Virtual card", icon: icon("CreditCard") });
+const dialogLeft = () =>
+  h(
+    "Dialog.Left",
+    null,
+    h(
+      "Tabs.Root",
+      { orientation: "vertical", defaultValue: "debit" },
+      h("Tabs.List", { className: "w-full" }, ...CASHBACK_CARDS.map((c) => h("Tabs.Tab", { value: c.value, icon: icon(c.icon) }, h("span", { className: "flex-1" }, c.label), h("span", { className: "tabular-nums" }, c.amount)))),
+    ),
+  );
+
+const dialog = (p: { size?: string; height?: string; color?: string; dividers?: boolean; alert?: boolean; body?: boolean; avatar?: boolean; left?: boolean; preview?: boolean; title: string }) =>
   h(
     "Dialog.Root",
     p.alert ? { alert: true } : null,
@@ -1183,9 +1196,10 @@ const dialog = (p: { size?: string; height?: string; color?: string; dividers?: 
     h(
       "Dialog.Popup",
       popupProps(p),
+      p.left ? dialogLeft() : null,
       h(
         "Dialog.Header",
-        null,
+        p.avatar ? { avatar: dialogAvatar() } : null,
         h("Dialog.Title", null, p.title),
         h("Dialog.Description", null, p.color === "danger" ? "Maya Chen's card ending 4242 stops working right away. You can't undo this." : "Card ending 4242 · Maya Chen"),
       ),
@@ -1200,7 +1214,7 @@ const dialog = (p: { size?: string; height?: string; color?: string; dividers?: 
           ? h("Button", { variant: "solid-danger", onClick: wait(800) }, "Delete card")
           : h("Button", { variant: "solid-cta", onClick: wait(800) }, "Save"),
       ),
-      p.preview ? h("Dialog.Preview", null, cardPreview()) : null,
+      p.preview ? h("Dialog.Right", null, cardPreview()) : null,
     ),
   );
 
@@ -1362,7 +1376,7 @@ const newVirtualCard = () =>
       ),
       h("Dialog.Footer", null, h("Dialog.Close", null, h("Button", { variant: "ghost-neutral" }, "Cancel")), h("Button", { variant: "solid-cta", onClick: wait(800) }, "Create card")),
       h(
-        "Dialog.Preview",
+        "Dialog.Right",
         null,
         h(
           "div",
@@ -1436,10 +1450,181 @@ const COMBOBOX_ICONS: Canvas = {
   ],
 };
 
+// ---- Dialog with top-level tabs: the tabs in the header, the panels in the body, one footer ----
+
+const sectionHead = (title: string, description: string) =>
+  h("div", { className: "flex flex-col gap-0.5" }, h("span", { className: "typography-body-medium text-neutral-prominent-default" }, title), h("span", { className: "typography-body-regular text-neutral-normal-default" }, description));
+
+const RULE_TABS = [
+  { value: "global", label: "Global" },
+  { value: "custom", label: "Custom" },
+];
+const MANY_TABS = ["Details", "Limits", "Spending", "Merchants", "Accounting", "Receipts", "Members", "Activity"].map((label) => ({ value: label.toLowerCase(), label }));
+
+const ruleBody = (scope: string) =>
+  h(
+    "div",
+    { className: "flex flex-col gap-6" },
+    h(
+      "div",
+      { className: "flex flex-col gap-4" },
+      sectionHead("Cashback policies", `The first matching policy applies. ${scope}`),
+      h(
+        "DescriptionList.Root",
+        { align: "end", dividers: true },
+        summaryRow("Merchant country is not United States", "0.00%"),
+        summaryRow("Merchant group is Ignored merchants", "0.00%"),
+      ),
+    ),
+    h("Separator"),
+    h(
+      "div",
+      { className: "flex flex-col gap-4" },
+      sectionHead("Default buckets", "For transactions no policy matches."),
+      // Switching inside the body: a segmented control, never a second row of underline tabs.
+      h(
+        "DescriptionList.Root",
+        { align: "end" },
+        h(
+          "DescriptionList.Item",
+          null,
+          h("DescriptionList.Label", null, "Bucket type"),
+          h("DescriptionList.Value", null, h("SegmentedControl.Root", { "aria-label": "Bucket type", defaultValue: "increasing", size: "sm" }, h("SegmentedControl.Item", { value: "increasing" }, "Increasing"), h("SegmentedControl.Item", { value: "decreasing" }, "Decreasing"))),
+        ),
+        h(
+          "DescriptionList.Item",
+          null,
+          h("DescriptionList.Label", null, "Rate type"),
+          h("DescriptionList.Value", null, h("SegmentedControl.Root", { "aria-label": "Rate type", defaultValue: "fixed", size: "sm" }, h("SegmentedControl.Item", { value: "fixed" }, "Fixed"), h("SegmentedControl.Item", { value: "ic" }, "IC-relative"))),
+        ),
+      ),
+      h(
+        "RadioGroup.Root",
+        { label: "Buckets", defaultValue: "pick" },
+        h("RadioGroup.Item", { value: "pick" }, h("RadioGroup.Label", null, "Pick-a-bucket"), h("RadioGroup.Description", null, "The reached bucket's rate applies to all spend.")),
+        h("RadioGroup.Item", { value: "fill" }, h("RadioGroup.Label", null, "Fill-a-bucket"), h("RadioGroup.Description", null, "Each bucket's rate applies to spend in its range.")),
+      ),
+    ),
+  );
+
+const tabbedDialog = (p: { size?: string; height?: string; dividers?: boolean; overflow?: boolean; avatar?: boolean; left?: boolean; right?: boolean; title?: string; trigger?: string }) => {
+  const tabs = p.overflow ? MANY_TABS : RULE_TABS;
+  return h(
+    "Dialog.Root",
+    null,
+    h("Dialog.Trigger", null, h("Button", { variant: "solid-neutral" }, p.trigger ?? "Edit limit rule")),
+    h(
+      "Dialog.Popup",
+      popupProps({ size: p.size, height: p.height ?? "md", dividers: p.dividers }),
+      h(
+        "Dialog.Tabs",
+        { defaultValue: tabs[tabs.length > 2 ? 0 : 1].value },
+        p.left ? dialogLeft() : null,
+        h(
+          "Dialog.Header",
+          { tabs: h("Tabs.List", null, ...tabs.map((t) => h("Tabs.Tab", { value: t.value }, t.label))), ...(p.avatar ? { avatar: dialogAvatar() } : {}) },
+          h("Dialog.Title", null, p.title ?? "Edit limit rule · Secured card"),
+        ),
+        h(
+          "Dialog.Body",
+          null,
+          ...tabs.map((t, i) =>
+            h(
+              "Tabs.Panel",
+              { value: t.value },
+              tabs.length > 2 && i > 0
+                ? h("p", { className: "typography-body-regular text-neutral-normal-default" }, `${t.label} for this card.`)
+                : ruleBody(t.value === "global" ? "Shared by every card." : "Only for this card."),
+            ),
+          ),
+        ),
+        h(
+          "Dialog.Footer",
+          null,
+          h("span", { className: "typography-body-regular text-neutral-subtle-default" }, "No changes"),
+          h("Button", { variant: "solid-cta", onClick: wait(800) }, "Save changes"),
+        ),
+        p.right ? h("Dialog.Right", null, cardPreview()) : null,
+      ),
+    ),
+  );
+};
+
+// ---- Dialog with an aside at the start: a list that picks what the card shows ----
+
+const CASHBACK_CARDS = [
+  { value: "all", label: "All cards", icon: "Stack", amount: "$10,703.99" },
+  { value: "secured", label: "Secured", icon: "ShieldCheck", amount: "$6,418.22" },
+  { value: "charge", label: "Charge", icon: "Lightning", amount: "$2,259.03" },
+  { value: "debit", label: "Debit", icon: "CreditCard", amount: "$1,284.56" },
+  { value: "stablecoin", label: "Stablecoin", icon: "CurrencyCircleDollar", amount: "$742.18" },
+];
+
+const cashbackDialog = () =>
+  h(
+    "Dialog.Root",
+    null,
+    h("Dialog.Trigger", null, h("Button", { variant: "solid-neutral" }, "Cashback")),
+    h(
+      "Dialog.Popup",
+      { size: "lg", height: "lg" },
+      h("Dialog.Header", { avatar: h("Avatar", { size: "sm", variant: "borderless", name: "Cashback", icon: icon("CurrencyCircleDollar") }) }, h("Dialog.Title", null, "Cashback")),
+      h(
+        "Dialog.Left",
+        null,
+        h(
+          "Tabs.Root",
+          { orientation: "vertical", defaultValue: "debit" },
+          h("Tabs.List", { className: "w-full" }, ...CASHBACK_CARDS.map((c) => h("Tabs.Tab", { value: c.value, icon: icon(c.icon) }, h("span", { className: "flex-1" }, c.label), h("span", { className: "tabular-nums" }, c.amount)))),
+        ),
+      ),
+      h(
+        "Dialog.Body",
+        { className: "flex flex-col gap-5" },
+        h(
+          "div",
+          { className: "flex flex-col gap-0.5" },
+          h("span", { className: "typography-body-regular text-neutral-subtle-default" }, "Available to redeem"),
+          h("span", { className: "typography-title-semibold text-neutral-prominent-default" }, "$1,284.56"),
+        ),
+        h(
+          "DescriptionList.Root",
+          { align: "end", dividers: true },
+          summaryRow("Rate", "IC minus 0.05%"),
+          summaryRow("Spent this month", "$746,599.04"),
+          summaryRow("Pending", "$157.65"),
+          summaryRow("Resets", "Nov 1"),
+        ),
+      ),
+      h("Dialog.Footer", null, h("Dialog.Close", null, h("Button", { variant: "ghost-neutral" }, "Close")), h("Button", { variant: "solid-cta", onClick: wait(800) }, "Redeem funds")),
+    ),
+  );
+
 const DIALOG: Canvas[] = [
   { id: "form", title: "A short form", description: "512px, with a body for the fields. Open it; Esc, Cancel or the close button closes it.", minHeight: 440, items: [{ caption: "md", tree: dialog({ body: true, title: "Rename card" }) }] },
-  { id: "preview", title: "Two columns", description: "A Dialog.Preview beside the form shows what it makes. The header moves into the frame, over both columns.", minHeight: 480, items: [{ caption: "md · preview", tree: dialog({ body: true, preview: true, title: "New card" }) }] },
+  { id: "preview", title: "Right column", description: "Dialog.Right beside the form previews what it makes. The header moves into the frame, over both columns. A fixed height, never auto, so neither column ends in a gap.", minHeight: 880, items: [{ caption: "md · right · height lg", tree: dialog({ body: true, preview: true, height: "lg", title: "New card" }) }] },
   { id: "new-virtual-card", title: "New virtual card", description: "Slash's own two-column dialog, rebuilt: a borderless avatar by the title, segmented tabs over the form, and the card it makes with a summary beside it. 960px wide and 800px tall, so switching tabs doesn't move it.", minHeight: 640, items: [{ tree: newVirtualCard() }] },
+  {
+    id: "left",
+    title: "Left column",
+    description: "Dialog.Left: a list that picks what the card shows, on the frame like the right column, mirrored. Vertical tabs list the cards; the body and footer show the one picked, Debit here. A fixed height, so the columns end together.",
+    minHeight: 880,
+    items: [{ caption: "lg · left · height lg", tree: cashbackDialog() }],
+  },
+  {
+    id: "tabs",
+    title: "Tabs",
+    description: "Top-level tabs in the header, under the title. The current tab's underline sits on the header's rule, so there's one line. The tabs stay put while the body scrolls, and one footer saves every tab. Inside the body, a segmented control switches; never a second row of underline tabs.",
+    minHeight: 720,
+    items: [{ caption: "md · height md", tree: tabbedDialog({}) }],
+  },
+  {
+    id: "tabs-overflow",
+    title: "Tabs that don't fit",
+    description: "When the tabs are wider than the dialog, their row scrolls sideways, with faded edges where there's more. No scrollbar over the rule: a wheel or trackpad scrolls the row, and the tab you pick or reach with the arrow keys scrolls into view.",
+    minHeight: 720,
+    items: [{ caption: "md · 8 tabs", tree: tabbedDialog({ overflow: true, title: "Card settings", trigger: "Card settings" }) }],
+  },
   { id: "confirm", title: "Danger", description: "An alert dialog at 352px in a red frame, the question in its title and no body. Only its buttons and Esc close it.", minHeight: 360, items: [{ caption: "alert · danger · sm", tree: dialog({ alert: true, color: "danger", size: "sm", title: "Delete this card?" }) }] },
 ];
 
@@ -5742,13 +5927,18 @@ const DIALOG_CONTROLS = {
   dividers: control.boolean({ default: true }),
   alert: control.boolean(),
   body: control.boolean({ default: true, label: "Dialog.Body" }),
-  preview: control.boolean({ label: "Dialog.Preview" }),
+  avatar: control.boolean({ label: "Header avatar" }),
+  side: control.enum(["none", "left", "right"], { default: "none", label: "Side column" }),
+  tabs: control.enum(["none", "two", "many"], { default: "none", label: "Header tabs" }),
   height: control.enum(["auto", "sm", "md", "lg"], { default: "auto" }),
   title: control.text("Rename card", { label: "Title" }),
 };
 
 function DialogPlayground({ version }: { version: string }) {
-  const tree = (p: { size: string; height: string; color: string; dividers: boolean; alert: boolean; body: boolean; preview: boolean; title: string }) => dialog(p);
+  const tree = (p: { size: string; height: string; color: string; dividers: boolean; alert: boolean; body: boolean; avatar: boolean; side: string; tabs: string; title: string }) =>
+    p.tabs === "none"
+      ? dialog({ ...p, left: p.side === "left", preview: p.side === "right" })
+      : tabbedDialog({ size: p.size, height: p.height === "auto" ? "md" : p.height, dividers: p.dividers, overflow: p.tabs === "many", avatar: p.avatar, left: p.side === "left", right: p.side === "right", title: p.title });
   return (
     <Playground fullBleed title="Dialog" controls={DIALOG_CONTROLS} code={(p) => toJsx(tree(p))}>
       {(p, { expanded }) => <SystemFrame system={SYSTEM} version={version} title="Dialog playground" items={[{ tree: tree(p) }]} minHeight={400} fill={expanded} />}
