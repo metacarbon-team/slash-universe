@@ -50,6 +50,13 @@
       "when": 1797853399701,
       "tag": "0006_far_stick",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797854673740,
+      "tag": "0007_lush_william_stryker",
+      "breakpoints": true
     }
   ]
 }

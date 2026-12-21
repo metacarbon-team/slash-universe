@@ -868,19 +868,27 @@ function Presence({ data, model, page }: { data: CanvasData; model: BoardModel |
   );
 }
 
+/** This tab, for presence: a person's other tabs on the same canvas stay when this one closes. */
+let tabId: string | null = null;
+const thisTab = () => (tabId ??= crypto.randomUUID());
+/** Heartbeats running, by canvas. The board remounts on a version change; that isn't leaving. */
+const beating = new Map<string, number>();
+
 /**
  * Says the viewer is here every HEARTBEAT, at once when the page they're on or their tab's visibility
- * changes, and that they've left when the page goes away. Others see it at their next refresh.
+ * changes, and that they've left when the tab closes or they leave the canvas. Others see it at their
+ * next refresh.
  */
 function useHeartbeat(canvasId: string, page: string | null) {
   const pageRef = useRef(page);
   useEffect(() => {
     const beat = () => {
-      heartbeat(canvasId, pageRef.current, document.visibilityState !== "visible").catch(() => {
+      heartbeat(canvasId, thisTab(), pageRef.current, document.visibilityState !== "visible").catch(() => {
         // A missed heartbeat only makes the viewer look gone for a moment; the next one puts them back.
       });
     };
-    const leave = () => navigator.sendBeacon(`/app-design/${canvasId}/presence`);
+    const leave = () => navigator.sendBeacon(`/app-design/${canvasId}/presence?tab=${thisTab()}`);
+    beating.set(canvasId, (beating.get(canvasId) ?? 0) + 1);
     beat();
     const timer = setInterval(beat, HEARTBEAT);
     document.addEventListener("visibilitychange", beat);
@@ -891,14 +899,18 @@ function useHeartbeat(canvasId: string, page: string | null) {
       document.removeEventListener("visibilitychange", beat);
       window.removeEventListener("pageshow", beat);
       window.removeEventListener("pagehide", leave);
-      // Off to another page of the app, like back to the canvas list.
-      leave();
+      beating.set(canvasId, (beating.get(canvasId) ?? 1) - 1);
+      // A remount, like a version change, starts the next heartbeat in the same commit. Only when
+      // none did is the viewer off to another page of the app, like back to the canvas list.
+      queueMicrotask(() => {
+        if (!beating.get(canvasId)) leave();
+      });
     };
   }, [canvasId]);
   useEffect(() => {
     if (pageRef.current === page) return;
     pageRef.current = page;
-    heartbeat(canvasId, page, document.visibilityState !== "visible").catch(() => {});
+    heartbeat(canvasId, thisTab(), page, document.visibilityState !== "visible").catch(() => {});
   }, [canvasId, page]);
 }
 

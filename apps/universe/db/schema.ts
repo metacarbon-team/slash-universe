@@ -241,9 +241,9 @@ export const comments = pgTable(
 // ---- Presence ----------------------------------------------------------------------------
 
 /**
- * Who has a canvas open right now: one row per person and canvas, touched every few seconds while
- * their page is open. Someone whose row is older than a minute has left; old rows are swept now and
- * then. Not history and not undoable, so no activity row.
+ * Who has a canvas open right now: one row per person, canvas and browser tab, touched every few
+ * seconds while the page is open. Someone whose rows are all older than 45 seconds has left; old
+ * rows are swept now and then. Not history and not undoable, so no activity row.
  */
 export const canvasPresence = pgTable(
   "canvas_presence",
@@ -253,13 +253,15 @@ export const canvasPresence = pgTable(
       .references(() => canvases.id, { onDelete: "cascade" }),
     /** Clerk user id. */
     userId: text("user_id").notNull(),
+    /** A random id for the browser tab, so closing one tab leaves the person's others. */
+    tab: text("tab").notNull().default(""),
     /** The page of the canvas they're on, by key; null before their board has picked one. */
     page: text("page"),
     /** Their tab is in the background. */
     idle: boolean("idle").notNull().default(false),
     lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [primaryKey({ columns: [t.canvasId, t.userId] }), index("canvas_presence_seen_idx").on(t.lastSeenAt)],
+  (t) => [primaryKey({ columns: [t.canvasId, t.userId, t.tab] }), index("canvas_presence_seen_idx").on(t.lastSeenAt)],
 );
 
 // ---- Activity ----------------------------------------------------------------------------

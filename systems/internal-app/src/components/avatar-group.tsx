@@ -75,7 +75,7 @@ export function AvatarGroup({ people, max = 4, label = "Here now", className, ..
             content={
               <>
                 <span className={s.tipName()}>{p.you ? `${p.name} (you)` : p.name}</span>
-                {p.away ? <span className={s.tipDetail()}>Away</span> : p.detail ? <span className={s.tipDetail()}>{p.detail}</span> : null}
+                {p.away ? <span className={s.tipDetail()}>Away</span> : p.detail != null ? <span className={s.tipDetail()}>{p.detail}</span> : null}
               </>
             }
           >
@@ -96,7 +96,7 @@ export function AvatarGroup({ people, max = 4, label = "Here now", className, ..
                   <Avatar name={p.name} src={p.src} shape="square" size="sm" className={cn(p.away && s.away())} />
                   <span className={s.itemName()}>{p.name}</span>
                   {p.you ? <Badge size="sm">You</Badge> : null}
-                  {p.away ? <span className={s.itemDetail()}>Away</span> : p.detail ? <span className={s.itemDetail()}>{p.detail}</span> : null}
+                  {p.away ? <span className={s.itemDetail()}>Away</span> : p.detail != null ? <span className={s.itemDetail()}>{p.detail}</span> : null}
                 </li>
               ))}
             </ul>

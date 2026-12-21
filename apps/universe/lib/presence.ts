@@ -25,14 +25,14 @@ export type Presence = Person & {
   idle: boolean;
 };
 
-/** Say this person has the canvas open, on this page. Never throws: presence mustn't break the page. */
-export async function markPresent(canvasId: string, userId: string, page: string | null, idle: boolean) {
+/** Say this person has the canvas open in this tab, on this page. Never throws: presence mustn't break the page. */
+export async function markPresent(canvasId: string, userId: string, tab: string, page: string | null, idle: boolean) {
   const t = schema.canvasPresence;
   try {
     await getDb()
       .insert(t)
-      .values({ canvasId, userId, page, idle })
-      .onConflictDoUpdate({ target: [t.canvasId, t.userId], set: { page, idle, lastSeenAt: sql`now()` } });
+      .values({ canvasId, userId, tab, page, idle })
+      .onConflictDoUpdate({ target: [t.canvasId, t.userId, t.tab], set: { page, idle, lastSeenAt: sql`now()` } });
     const now = Date.now();
     if (now - sweptAt > 60 * 60_000) {
       sweptAt = now;
@@ -45,13 +45,13 @@ export async function markPresent(canvasId: string, userId: string, page: string
   }
 }
 
-/** Say this person closed the canvas, so they go at the next refresh rather than after PRESENT_FOR. */
-export async function markGone(canvasId: string, userId: string) {
+/** Say this tab closed the canvas, so it goes at the next refresh rather than after PRESENT_FOR. The person's other tabs stay. */
+export async function markGone(canvasId: string, userId: string, tab: string) {
   const t = schema.canvasPresence;
   try {
     await getDb()
       .delete(t)
-      .where(and(eq(t.canvasId, canvasId), eq(t.userId, userId)));
+      .where(and(eq(t.canvasId, canvasId), eq(t.userId, userId), eq(t.tab, tab)));
   } catch (error) {
     console.error("Couldn't record that someone left the canvas", error);
   }
@@ -75,10 +75,23 @@ export async function listPresent(canvasId: string, viewerId: string): Promise<P
   } catch (error) {
     console.error("Couldn't read who's on the canvas", error);
   }
-  if (!rows.some((r) => r.userId === viewerId)) rows.push({ userId: viewerId, page: null, idle: false });
-  const people = await getPeople(rows.map((r) => r.userId));
-  return rows.flatMap((r) => {
-    const person = people.get(r.userId);
+  // One entry a person: their most recent tab's page, and away only when every tab is.
+  const byUser = new Map<string, { page: string | null; idle: boolean }>();
+  for (const r of rows) {
+    const seen = byUser.get(r.userId);
+    if (!seen) byUser.set(r.userId, { page: r.page, idle: r.idle });
+    else if (seen.idle && !r.idle) byUser.set(r.userId, { page: r.page, idle: false });
+  }
+  if (!byUser.has(viewerId)) byUser.set(viewerId, { page: null, idle: false });
+  let people: Map<string, Person>;
+  try {
+    people = await getPeople(byUser.keys());
+  } catch (error) {
+    console.error("Couldn't look up who's on the canvas", error);
+    return [];
+  }
+  return [...byUser].flatMap(([userId, r]) => {
+    const person = people.get(userId);
     return person ? [{ ...person, page: r.page, idle: r.idle }] : [];
   });
 }

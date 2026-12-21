@@ -79,6 +79,10 @@ entries:
       - to: tooltip
       - to: color.bg.primary
       - to: color.bg.muted
+      - to: color.bg.selected
+      - to: color.content.primary
       - to: color.content.secondary
+      - to: color.content.tertiary
+      - to: color.content.inverse.secondary
       - to: color.content.disabled
       - to: radius.sm

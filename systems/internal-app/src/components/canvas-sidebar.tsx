@@ -230,7 +230,7 @@ export function CanvasSidebar(props: CanvasSidebarProps) {
         ) : (
           <>
             {presence || actions ? (
-              <Section kind="bar" label="Here now">
+              <Section kind="bar" label={presence ? "Here now" : undefined}>
                 {presence}
                 {actions ? <div className={s.barActions()}>{actions}</div> : null}
               </Section>

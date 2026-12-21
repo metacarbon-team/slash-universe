@@ -64,7 +64,7 @@ entries:
               - { label: right, example: right }
               - { label: "A top row: who's here on the left, actions like Copy link on the right", example: right }
               - { label: "review, comments, in that order, under the top row", example: right }
-              - { label: "Who's here past five people: four avatars, then +N, which lists everyone", example: board }
+              - { label: "Who's here, more than four people: four avatars, then +N, which lists everyone", example: board }
               - { label: Alerts, example: alerts }
               - { label: "CanvasSidebarTitle: a quiet title, a count, small buttons", example: right }
           - label: Layout
@@ -164,7 +164,7 @@ entries:
           - level: should
             statement: "In `comments`, put the list in a `ScrollArea fade scrollbar={false}`, so it scrolls like the other sections and the title and filter stay."
     uses:
-      - to: avatar
+      - to: avatar-group
       - to: canvas-header
       - to: scroll-area
       - to: page-list
