@@ -47,6 +47,9 @@ export type TopicModel = {
   path: string[];
   /** On a components page, a whole component that's one of several variants: its letter, title and note. */
   variant: DirectionModel | null;
+  /** On a components page: the component's blocks/ file, and the system component it's based on, if any. */
+  block: string | null;
+  base: string | null;
   rows: RowModel[];
   directions: DirectionModel[];
   prototypes: PrototypeModel[];
@@ -141,6 +144,8 @@ function topicModel(topic: StructureTopic, page: { key: string; kind: PageKind }
     parent: null,
     path: [],
     variant: null,
+    block: page.kind === "components" ? (topic.block ?? null) : null,
+    base: page.kind === "components" ? (topic.base ?? null) : null,
     rows,
     directions,
     prototypes: rows.flatMap((r) => (r.prototype ? [r.prototype] : [])),

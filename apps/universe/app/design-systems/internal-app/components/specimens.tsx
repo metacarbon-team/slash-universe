@@ -4650,7 +4650,7 @@ function FrameSpecimen() {
       <Playground
         id="example-component-tree"
         title="Component tree"
-        description="A components page as a tree of a component's parts: the whole component first, then the parts it's made of to its right. Each part is a panel with its heading, playground and states inside; its heading is its path, and the whole component's is its name alone."
+        description="A components page as a tree of a component's parts: the whole component first, then the parts it's made of to its right. Each part is a panel with its heading, playground and states inside; its heading is its path, and the whole component's is its name alone. A part that restyles a system component says which, after its title."
         code={[
           `<CanvasGroup>`,
           `  <CanvasTopic path={[]} title="Chat" note="The whole chat panel." />`,
@@ -4658,7 +4658,7 @@ function FrameSpecimen() {
           `</CanvasGroup>`,
           ``,
           `<CanvasGroup>`,
-          `  <CanvasTopic path={["Chat"]} title="Composer" note="Where you write to Twin." />`,
+          `  <CanvasTopic path={["Chat"]} title="Composer" note="Where you write to Twin." base={<Link href="…/textarea">Textarea</Link>} />`,
           `  <CanvasFrame className="w-60">…</CanvasFrame>`,
           `</CanvasGroup>`,
           ``,
@@ -4679,8 +4679,8 @@ function FrameSpecimen() {
                 </CanvasFrameScreen>
               </CanvasFrame>
             </CanvasGroup>
-            <CanvasGroup className="flex w-72 shrink-0 flex-col gap-5">
-              <CanvasTopic path={["Chat"]} title="Composer" note="Where you write to Twin." />
+            <CanvasGroup className="flex w-80 shrink-0 flex-col gap-5">
+              <CanvasTopic path={["Chat"]} title="Composer" note="Where you write to Twin." base="Textarea" />
               <CanvasFrame className="w-60">
                 <CanvasFrameLabel icon={<Cube />} title="Playground" />
                 <CanvasFrameScreen size={COMPOSER_SIZE}>

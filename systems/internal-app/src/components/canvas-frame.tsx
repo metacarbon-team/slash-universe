@@ -84,6 +84,10 @@ export const canvasFrameStyles = tv({
     topicSlash: "shrink-0 text-label-14 text-disabled",
     topicPathTitle: "truncate text-primary",
     topicTree: "gap-2",
+    // A custom component's base: the system component it changes, in a quiet chip after the title.
+    topicRow: "flex min-w-0 items-center gap-2",
+    topicBase: "flex h-5 shrink-0 items-center gap-1 rounded-sm bg-muted px-1.5 text-label-12-medium text-primary",
+    topicBaseLabel: "text-label-12 text-secondary",
     // A part of a component, with everything about it inside: a quiet panel on the board.
     group: "rounded-lg bg-tertiary p-6 shadow-[0_0_0_1px_var(--background-color-muted)]",
     mark: "flex shrink-0 items-center justify-center rounded-sm bg-muted text-primary select-none",
@@ -267,27 +271,47 @@ export type CanvasTopicProps = Omit<ComponentProps<"div">, "title" | "children">
    * empty list for the whole component at the tree's root.
    */
   path?: ReactNode[];
+  /**
+   * On a components page: the system component this custom one restyles or rebuilds, like Button.
+   * A quiet chip after the title, "Based on Button". Pass the name, or a link to its page.
+   */
+  base?: ReactNode;
 };
 
 /**
  * A topic's heading on the board, above its frames: its title, and its note under it. With `path`,
- * a part of a component: where it sits, then its name, and its note under it.
+ * a part of a component: where it sits, then its name, and its note under it. With `base`, the
+ * system component it's based on, in a chip after the title.
  */
-export function CanvasTopic({ title, note, path, className, ...props }: CanvasTopicProps) {
+export function CanvasTopic({ title, note, path, base, className, ...props }: CanvasTopicProps) {
+  const chip = base ? (
+    <span className={s.topicBase()}>
+      <span className={s.topicBaseLabel()}>Based on</span>
+      {base}
+    </span>
+  ) : null;
   return (
     <div className={s.topic({ className: cn(path && s.topicTree(), className) })} {...props}>
       {path ? (
-        <h2 className={s.topicPath()}>
-          {path.map((crumb, i) => (
-            <Fragment key={i}>
-              <span className={s.topicCrumb()}>{crumb}</span>
-              <span className={s.topicSlash()} aria-hidden>
-                /
-              </span>
-            </Fragment>
-          ))}
-          <span className={s.topicPathTitle()}>{title}</span>
-        </h2>
+        <div className={s.topicRow()}>
+          <h2 className={s.topicPath()}>
+            {path.map((crumb, i) => (
+              <Fragment key={i}>
+                <span className={s.topicCrumb()}>{crumb}</span>
+                <span className={s.topicSlash()} aria-hidden>
+                  /
+                </span>
+              </Fragment>
+            ))}
+            <span className={s.topicPathTitle()}>{title}</span>
+          </h2>
+          {chip}
+        </div>
+      ) : chip ? (
+        <div className={s.topicRow()}>
+          <h2 className={s.topicTitle()}>{title}</h2>
+          {chip}
+        </div>
       ) : (
         <h2 className={s.topicTitle()}>{title}</h2>
       )}

@@ -10,7 +10,7 @@ import { componentFrame, DEFAULT_PAGE, pagesOf, withPages } from "./structure";
 export class DraftProblem extends Error {}
 
 export type PageInput = { key: string; title: string; kind: StructurePage["kind"]; note?: string };
-export type TopicInput = { key: string; title: string; note?: string; parent?: string; variant?: StructureVariant };
+export type TopicInput = { key: string; title: string; note?: string; parent?: string; variant?: StructureVariant; block?: string; base?: string };
 export type SectionInput = StructureSection;
 export type DirectionInput = StructureDirection;
 
@@ -68,6 +68,8 @@ const asScreens = (topics: StructurePage["topics"]) =>
     const topic = { ...t, sections: t.sections.map((s) => { const section = { ...s }; delete section.frame; return section; }) };
     delete topic.parent;
     delete topic.variant;
+    delete topic.block;
+    delete topic.base;
     return topic;
   });
 
@@ -98,6 +100,7 @@ export function withTopicsSet(structure: Structure, topics: TopicInput[], pageKe
     const was = everywhere.get(t.key);
     return { key: t.key, title: t.title, ...(t.note ? { note: t.note } : {}), ...(t.parent ? { parent: t.parent } : {}),
       ...(t.variant ? { variant: { ...(t.variant.of ? { of: t.variant.of } : {}), title: t.variant.title, ...(t.variant.note ? { note: t.variant.note } : {}) } } : {}),
+      ...(t.block ? { block: t.block } : {}), ...(t.base ? { base: t.base } : {}),
       ...(was?.directions?.length ? { directions: was.directions } : {}), sections: was?.sections ?? [] };
   });
   // A topic that moved from a components page leaves its frame sizes and parent behind: screens run in a window, in a column.
@@ -111,6 +114,10 @@ export function withTopicsSet(structure: Structure, topics: TopicInput[], pageKe
  */
 function checkTree(topics: TopicInput[], kind: StructurePage["kind"]) {
   const byKey = new Map(topics.map((t) => [t.key, t]));
+  for (const t of topics) {
+    if ((t.block || t.base) && kind !== "components") throw new DraftProblem(`${t.key} names a ${t.block ? "block" : "base"}, but only topics on a components page are components.`);
+    if (t.base && !t.block) throw new DraftProblem(`${t.key} names ${t.base} as its base but no block: base says which system component the block changes.`);
+  }
   for (const t of topics) {
     if (!t.parent) continue;
     if (kind !== "components") throw new DraftProblem(`${t.key} names a parent, but only topics on a components page can be parts of another.`);

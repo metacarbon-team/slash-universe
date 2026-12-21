@@ -6,6 +6,13 @@
     "bump": "major",
     "changes": [
       {
+        "bump": "minor",
+        "names": [
+          "Canvas frame"
+        ],
+        "text": "CanvasTopic takes a base, the system component a custom one is based on, in a chip after its title."
+      },
+      {
         "bump": "patch",
         "names": [
           "Canvas sidebar",

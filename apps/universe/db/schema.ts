@@ -38,7 +38,19 @@ export const via = pgEnum("via", ["app", "claude"]);
 export type CanvasLink = { url: string; label?: string };
 
 /** What a draft file imports: other draft files (as paths without extensions) and icons by name. */
-export type FileImports = { draft: string[]; icons: string[] };
+/**
+ * What a file builds with, found as it's written (lib/prototypes/components.ts), for the rule that a
+ * prototype builds only with components: the system's, or custom ones in blocks/, each with a topic.
+ * `defines`: its own components (capitalized functions that return JSX). `restyled`: the system's
+ * components it gives look classes or a style to. `drawn`: plain elements it draws a surface on,
+ * like a div with a border and rounded corners.
+ */
+export type FileComponents = {
+  defines: { name: string; exported: boolean; default: boolean; line: number }[];
+  restyled: { component: string; classes: string[]; style: boolean; line: number }[];
+  drawn: { tag: string; classes: string[]; line: number }[];
+};
+export type FileImports = { draft: string[]; icons: string[]; components?: FileComponents };
 /** One file of a version: its source and compiled module, each in Blob under its content hash. */
 export type FileRef = { source: string; module: string; size: number; imports: FileImports; classes: string[] };
 /** A published version's files, by path. A draft's live files are in draft_files. */
@@ -72,6 +84,11 @@ export type StructureVariant = { of?: string; title: string; note?: string };
  * One part of the work: a row on a page of screens, or one component on a components page. There,
  * `parent` names the topic of the component it's a part of, so the page reads as a tree: the whole
  * component, then its parts. A whole component (no parent) can be a `variant`.
+ *
+ * On a components page each topic is a custom component of the prototype's own: `block` is its file,
+ * like blocks/chat/Composer.tsx, which the screens import too, so a change to it shows everywhere.
+ * `base` names the design system component it changes, like Button, when it restyles or rebuilds
+ * one: reviewers see what it's based on, and can decide to add a prop to the original instead.
  */
 export type StructureTopic = {
   key: string;
@@ -79,6 +96,8 @@ export type StructureTopic = {
   note?: string;
   parent?: string;
   variant?: StructureVariant;
+  block?: string;
+  base?: string;
   directions?: StructureDirection[];
   sections: StructureSection[];
 };

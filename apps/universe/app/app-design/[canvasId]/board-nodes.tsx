@@ -71,6 +71,8 @@ export type BoardState = {
   source: FrameSource | null;
   /** "v1", or "draft v2". */
   versionLabel: string;
+  /** The design system it renders on, like slash-app. */
+  system: string;
   /** The awake frame's node id: the playing Prototype, or one step's frame. */
   awake: string | null;
   /** The hand tool, or Space held: a drag pans the board, over an awake frame too. */
@@ -552,12 +554,24 @@ export function PrototypePlayer({ topic, prototype: first, from, onClose }: { to
 // ---- Nodes ---------------------------------------------------------------------------------
 
 export function TopicNodeView({ data }: NodeProps<TopicNode>) {
+  const board = useBoard();
+  // A custom component's base links to that component's page in the system, to compare with the original.
+  const base = data.base ? (
+    <a
+      href={`/design-systems/${board.system}/components/${data.base.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+      target="_blank"
+      rel="noreferrer"
+      className="nodrag nopan underline-offset-2 hover:underline"
+    >
+      {data.base}
+    </a>
+  ) : undefined;
   // On a components page's tree the heading sits inside its part's panel, 24px from its edge: zoomed
   // in, it stays there; zoomed out, it rises as the frame labels under it grow, and the panel with it.
   // Elsewhere it rises as the labels grow, and falls as they shrink.
   return (
     <div className={cn("flex h-full", data.path ? "board-part-heading items-start" : "board-above-labels items-end")}>
-      <CanvasTopic title={data.title} note={data.note} path={data.path} />
+      <CanvasTopic title={data.title} note={data.note} path={data.path} base={base} />
     </div>
   );
 }

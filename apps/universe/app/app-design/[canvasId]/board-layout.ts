@@ -65,7 +65,7 @@ export const boxFor = (frame: FrameSize | null): Box => (frame ? { width: Math.r
 // ---- Nodes and edges ---------------------------------------------------------------------
 
 /** `path`: on a components page's tree, the titles of the parts it sits in; empty at the root. */
-export type TopicNode = Node<{ title: string; note?: string; path?: string[] }, "topic">;
+export type TopicNode = Node<{ title: string; note?: string; path?: string[]; base?: string }, "topic">;
 /** A part's panel on a components page's tree, under its heading and frames. `handle`: how far down its playground's middle is, where arrows meet it. */
 export type GroupNode = Node<{ topic: string; handle: number }, "part">;
 /** `rail`: how far down the line to the next direction's letter runs, from this one's top; null for the last. */
@@ -188,7 +188,7 @@ function placeTopic(model: BoardModel, topic: TopicModel, x: number, y: number, 
     width: width - lane,
     height: header,
     selectable: false,
-    data: { title: topic.title, note: topic.note, path: tree ? topic.path : undefined },
+    data: { title: topic.title, note: topic.note, path: tree ? topic.path : undefined, base: topic.base ?? undefined },
   });
   let ry = y + header + HEADER_GAP;
   const lanes: DirectionNode[] = [];

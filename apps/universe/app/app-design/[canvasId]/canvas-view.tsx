@@ -267,6 +267,7 @@ function Canvas({ data, shown, account }: { data: CanvasData; shown: ShownVersio
           page={page}
           source={notice ? null : source}
           versionLabel={versionLabel}
+          system={shown.system}
           onMessage={reporter.onMessage}
           movedRef={movedRef}
           tool={comments.state.tool}
@@ -609,6 +610,8 @@ type BoardProps = {
   page: PageModel | null;
   source: BoardState["source"];
   versionLabel: string;
+  /** The design system the version renders on, like slash-app: a custom component's base links to its page there. */
+  system: string;
   onMessage: (frame: FrameKey, m: FrameMessage) => void;
   /** Someone moved the board, or asked to look at something on it. */
   movedRef: RefObject<boolean>;
@@ -618,7 +621,7 @@ type BoardProps = {
   onOpen: (open: OpenComment) => void;
 };
 
-function Board({ canvasId, model, page, source, versionLabel, onMessage, movedRef, tool, onTool, open, onOpen }: BoardProps) {
+function Board({ canvasId, model, page, source, versionLabel, system, onMessage, movedRef, tool, onTool, open, onOpen }: BoardProps) {
   const flow = useFlow();
   const box = useRef<HTMLDivElement>(null);
   const { nodes, edges } = useMemo(() => boardElements(model, page), [model, page]);
@@ -769,8 +772,8 @@ function Board({ canvasId, model, page, source, versionLabel, onMessage, movedRe
   const panMode = panning || tool === "hand";
 
   const state = useMemo<BoardState>(
-    () => ({ source, versionLabel, awake, panning: panMode, resets, starts, current, wake, sleep, restart, play, present, views, setView, zoomTo, onMessage, onStep, stepTitle, queue }),
-    [source, versionLabel, awake, panMode, resets, starts, current, wake, sleep, restart, play, present, views, setView, zoomTo, onMessage, onStep, stepTitle, queue],
+    () => ({ source, versionLabel, system, awake, panning: panMode, resets, starts, current, wake, sleep, restart, play, present, views, setView, zoomTo, onMessage, onStep, stepTitle, queue }),
+    [source, versionLabel, system, awake, panMode, resets, starts, current, wake, sleep, restart, play, present, views, setView, zoomTo, onMessage, onStep, stepTitle, queue],
   );
 
   return (

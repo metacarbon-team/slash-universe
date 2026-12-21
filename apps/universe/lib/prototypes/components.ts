@@ -1,0 +1,278 @@
+// The rule that a prototype builds only with components: the system's, used as they are, or custom
+// ones of its own, each in a blocks/ file with a topic on a components page, which the screens
+// import too. So a change to a component shows everywhere it's used, and the canvas shows how much
+// is new. A custom component that restyles or rebuilds a system one names it as its base, so
+// reviewers can decide to add a prop to the original instead.
+//
+// Two halves:
+//   1. analyzeComponents reads one file as it's written: the components it defines, the system's
+//      components it gives look classes or a style to, and the plain elements it draws a surface on.
+//      What it finds is kept with the file's imports.
+//   2. componentProblems reads the whole draft's findings against its layout, for canvases_get and
+//      versions_publish: each problem a line Claude can act on.
+//
+// It reads code, it doesn't run it: classes built at runtime from variables can slip past.
+
+import "server-only";
+import { parse } from "acorn";
+import type { FileComponents, Structure, StructureTopic } from "@/db/schema";
+import { pagesOf } from "../structure";
+
+// ---- Classes --------------------------------------------------------------------------
+
+/** A surface: what makes a plain element look like a component of its own. */
+const SURFACE = /^(border|rounded|shadow|ring|inset-ring|divide|material|outline)(-|$)/;
+/** What changes a system component's look: its surface, fill, text and padding. Its variants and props do that. */
+const LOOK = /^(bg|from|via|to|border|rounded|shadow|ring|inset-ring|divide|material|outline|fill|stroke|backdrop|opacity|typography|font|leading|tracking|p|px|py|pt|pr|pb|pl|ps|pe)(-|$)/;
+/** text- classes that place or wrap text, not color or size it. */
+const TEXT_LAYOUT = /^text-(left|center|right|justify|start|end|wrap|nowrap|balance|pretty|ellipsis|clip)$/;
+
+/** A class without its variants (hover:, md:, dark:) and its ! or - marks. */
+function utility(name: string) {
+  return name.split(":").pop()!.replace(/^[!-]+/, "");
+}
+
+/** Classes that restyle a system component: the look its props and variants are for. */
+export function lookClasses(classes: string[]) {
+  return classes.filter((c) => {
+    const u = utility(c);
+    if (u === "outline-none") return false;
+    if (u.startsWith("[")) return true;
+    if (u.startsWith("text-")) return !TEXT_LAYOUT.test(u);
+    return LOOK.test(u);
+  });
+}
+
+/** Classes that draw a surface on a plain element, like a card's border and corners. */
+export function surfaceClasses(classes: string[]) {
+  return classes.filter((c) => {
+    const u = utility(c);
+    return u !== "outline-none" && SURFACE.test(u);
+  });
+}
+
+// ---- 1. One file ------------------------------------------------------------------------
+
+type Node = { type: string; start: number; end: number; [key: string]: unknown };
+const JSX_CALLS = new Set(["jsx", "jsxs", "jsxDEV"]);
+
+function walk(node: unknown, visit: (n: Node) => void) {
+  if (!node || typeof node !== "object") return;
+  if (Array.isArray(node)) {
+    for (const child of node) walk(child, visit);
+    return;
+  }
+  const n = node as Node;
+  if (typeof n.type === "string") visit(n);
+  for (const [k, value] of Object.entries(n)) if (k !== "type" && value && typeof value === "object") walk(value, visit);
+}
+
+/** Every string written in an expression: a className's literal, template or cn(...) arguments. */
+function strings(node: unknown): string[] {
+  const out: string[] = [];
+  walk(node, (n) => {
+    if (n.type === "Literal" && typeof n.value === "string") out.push(n.value);
+    if (n.type === "TemplateElement") out.push(String((n.value as { cooked?: string }).cooked ?? ""));
+  });
+  return out.flatMap((s) => s.split(/\s+/)).filter(Boolean);
+}
+
+/** A JSX element's type as written: "div", "Button", "Card.Body". */
+function elementName(node: Node): string | null {
+  if (node.type === "Literal" && typeof node.value === "string") return node.value;
+  if (node.type === "Identifier") return node.name as string;
+  if (node.type === "MemberExpression") {
+    const object = elementName(node.object as Node);
+    const property = (node.property as Node).type === "Identifier" ? ((node.property as Node).name as string) : null;
+    return object && property ? `${object}.${property}` : null;
+  }
+  return null;
+}
+
+function containsJsx(node: unknown) {
+  let found = false;
+  walk(node, (n) => {
+    if (n.type === "CallExpression" && (n.callee as Node).type === "Identifier" && JSX_CALLS.has((n.callee as Node).name as string)) found = true;
+  });
+  return found;
+}
+
+/** The function a const holds, through memo(...) or forwardRef(...). */
+function functionOf(init: Node | null): Node | null {
+  if (!init) return null;
+  if (init.type === "ArrowFunctionExpression" || init.type === "FunctionExpression") return init;
+  if (init.type === "CallExpression") {
+    const [first] = init.arguments as Node[];
+    return first ? functionOf(first) : null;
+  }
+  return null;
+}
+
+/** The line in the source where `needle` first shows as a whole word or class, from 1; 1 when it doesn't. */
+function lineOf(source: string, needle: string) {
+  const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const match = new RegExp(`(?<![\\w:-])${escaped}(?![\\w-])`).exec(source);
+  return match ? source.slice(0, match.index).split("\n").length : 1;
+}
+
+/**
+ * What one draft file builds with. Reads the file through esbuild (no bundling) to plain JS with
+ * jsx() calls, then walks it. `system` is the package the canvas is on, like slash-app.
+ */
+export async function analyzeComponents(path: string, source: string, system: string): Promise<FileComponents> {
+  const facts: FileComponents = { defines: [], restyled: [], drawn: [] };
+  if (!path.endsWith(".tsx")) return facts;
+  const esbuild = await import("esbuild");
+  const { code } = await esbuild.transform(source, { loader: "tsx", jsx: "automatic", format: "esm", target: "es2022", sourcefile: path });
+  const ast = parse(code, { ecmaVersion: "latest", sourceType: "module" }) as unknown as { body: Node[] };
+
+  // The system's components, by the names this file gives them.
+  const runtime = `@slash-universe/${system}`;
+  const systemNames = new Map<string, string>();
+  for (const node of ast.body) {
+    if (node.type !== "ImportDeclaration" || (node.source as Node).value !== runtime) continue;
+    for (const spec of node.specifiers as Node[]) {
+      const local = (spec.local as Node).name as string;
+      if (spec.type === "ImportSpecifier") systemNames.set(local, ((spec.imported as Node).name as string) ?? local);
+      else systemNames.set(local, local);
+    }
+  }
+
+  // Its own components: capitalized functions at the top that return JSX.
+  const exported = new Set<string>();
+  let defaultName: string | null = null;
+  for (const node of ast.body) {
+    if (node.type === "ExportNamedDeclaration" && node.specifiers) {
+      for (const spec of node.specifiers as Node[]) {
+        const local = (spec.local as Node).name as string;
+        exported.add(local);
+        if ((spec.exported as Node).name === "default") defaultName = local;
+      }
+    }
+    if (node.type === "ExportDefaultDeclaration") {
+      const d = node.declaration as Node;
+      if (d.type === "Identifier") defaultName = d.name as string;
+      else if (d.id) defaultName = (d.id as Node).name as string;
+    }
+  }
+  for (const top of ast.body) {
+    const isExport = top.type === "ExportNamedDeclaration" || top.type === "ExportDefaultDeclaration";
+    const node = isExport ? (top.declaration as Node | null) : top;
+    if (!node) continue;
+    const found: { name: string; fn: Node }[] = [];
+    if (node.type === "FunctionDeclaration" && node.id) found.push({ name: (node.id as Node).name as string, fn: node });
+    if (node.type === "VariableDeclaration") {
+      for (const d of node.declarations as Node[]) {
+        const fn = functionOf(d.init as Node | null);
+        if ((d.id as Node).type === "Identifier" && fn) found.push({ name: (d.id as Node).name as string, fn });
+      }
+    }
+    for (const { name, fn } of found) {
+      if (!/^[A-Z]/.test(name) || !containsJsx(fn.body)) continue;
+      const line = source.includes(`function ${name}`) ? lineOf(source, `function ${name}`) : lineOf(source, `${name} =`);
+      facts.defines.push({ name, exported: isExport || exported.has(name), default: name === defaultName, line });
+    }
+  }
+
+  // Each element it draws: a system component restyled, or a plain element given a surface.
+  walk(ast, (n) => {
+    if (n.type !== "CallExpression" || (n.callee as Node).type !== "Identifier" || !JSX_CALLS.has((n.callee as Node).name as string)) return;
+    const [type, props] = n.arguments as Node[];
+    const name = type ? elementName(type) : null;
+    if (!name || !props || props.type !== "ObjectExpression") return;
+    let classes: string[] = [];
+    let style = false;
+    for (const prop of props.properties as Node[]) {
+      if (prop.type !== "Property") continue;
+      const key = (prop.key as Node).type === "Identifier" ? ((prop.key as Node).name as string) : String((prop.key as Node).value);
+      if (key === "className") classes = strings(prop.value);
+      if (key === "style") style = true;
+    }
+    const root = name.split(".")[0];
+    if (systemNames.has(root)) {
+      const look = lookClasses(classes);
+      if (!look.length && !style) return;
+      const component = [systemNames.get(root)!, ...name.split(".").slice(1)].join(".");
+      facts.restyled.push({ component, classes: look, style, line: lineOf(source, look[0] ?? `<${name}`) });
+    } else if (/^[a-z]/.test(name)) {
+      const surface = surfaceClasses(classes);
+      if (surface.length) facts.drawn.push({ tag: name, classes: surface, line: lineOf(source, surface[0]) });
+    }
+  });
+  return facts;
+}
+
+// ---- 2. The whole draft ------------------------------------------------------------------
+
+type DraftFileFacts = { path: string; components?: FileComponents };
+
+/** The components pages' topics, with the block each names. */
+function componentTopics(structure: Structure): StructureTopic[] {
+  return pagesOf(structure)
+    .filter((p) => p.kind === "components")
+    .flatMap((p) => p.topics);
+}
+
+/** A system component's entry, as base names it: Card.Body is a part of Card. */
+const entryOf = (name: string) => name.split(".")[0].toLowerCase().replace(/[^a-z0-9]/g, "");
+
+/**
+ * Where the draft breaks the rule, as lines Claude can act on. `files` need their findings; a file
+ * written before they were kept has none, and the caller reads it first.
+ */
+export function componentProblems(files: DraftFileFacts[], structure: Structure, system: string): string[] {
+  const problems: string[] = [];
+  const paths = new Set(files.map((f) => f.path));
+  const topics = componentTopics(structure);
+  const topicsOf = (path: string) => topics.filter((t) => t.block === path);
+  const blocksPage = `a topic on a components page (topics_set with block: "<the file>")`;
+
+  for (const t of topics) {
+    if (!t.block) problems.push(`The components page's topic ${t.key} names no block. Give it block: the blocks/ file of the component it shows, the same one the screens import.`);
+    else if (!paths.has(t.block)) problems.push(`Topic ${t.key} names ${t.block} as its block, which isn't in the draft. Write it, or change the topic's block.`);
+  }
+
+  for (const file of files) {
+    const facts = file.components;
+    if (!facts) continue;
+    const screen = file.path.startsWith("screens/");
+    const block = file.path.startsWith("blocks/");
+    if (!screen && !block) continue;
+
+    if (screen) {
+      // A screen composes: its default export is the screen, and everything in it comes from the system or a block.
+      for (const d of facts.defines.filter((d) => !d.default)) {
+        problems.push(`${file.path}:${d.line}: defines ${d.name}, a component of its own inside a screen. Move it to its own blocks/ file, with ${blocksPage}, and import it here; or use a ${system} component.`);
+      }
+      for (const r of facts.restyled) {
+        const what = [r.classes.length ? r.classes.join(" ") : null, r.style ? "a style" : null].filter(Boolean).join(" and ");
+        problems.push(`${file.path}:${r.line}: restyles ${system}'s ${r.component} with ${what}. Use its props and variants, with className for layout only; or make a block based on it, with ${blocksPage} and base: "${r.component.split(".")[0]}".`);
+      }
+      for (const d of facts.drawn) {
+        problems.push(`${file.path}:${d.line}: draws a ${d.tag} with ${d.classes.join(" ")}: a component built by hand. Use a ${system} component, or move it to a block with ${blocksPage}.`);
+      }
+      continue;
+    }
+
+    // A block is one custom component, shown on a components page.
+    const components = facts.defines.filter((d) => d.exported);
+    if (!components.length) continue;
+    const named = topicsOf(file.path);
+    if (!named.length) {
+      problems.push(`${file.path} is a component (${components.map((c) => c.name).join(", ")}) with no topic on a components page. Show it there: ${blocksPage}, its playground and states, so reviewers see it and every screen uses the same one.`);
+      continue;
+    }
+    // A block based on a component may wrap it without restyling it; one that restyles names what it changes.
+    const restyled = new Set(facts.restyled.map((r) => entryOf(r.component)));
+    for (const t of named) {
+      if (t.base && facts.restyled.length && !restyled.has(entryOf(t.base))) {
+        problems.push(`Topic ${t.key} says ${file.path} is based on ${t.base}, but it restyles ${[...new Set(facts.restyled.map((r) => r.component))].join(", ")}. Name the one it changes as base.`);
+      }
+      if (!t.base && facts.restyled.length) {
+        const first = facts.restyled[0];
+        problems.push(`${file.path}:${first.line}: restyles ${system}'s ${first.component}, but topic ${t.key} names no base. Give it base: "${first.component.split(".")[0]}", so reviewers see the original beside it and can choose a new prop instead.`);
+      }
+    }
+  }
+  return problems;
+}

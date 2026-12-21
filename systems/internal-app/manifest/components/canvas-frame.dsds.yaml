@@ -139,6 +139,7 @@ entries:
               - { label: "The heading is a path: the parts it sits in, a slash between, then its name", example: component-tree }
               - { label: "The whole component, at the root, is its name alone", example: component-tree }
               - { label: "A connector from each part's panel to the panels of the parts inside it", example: component-tree }
+              - { label: "A part based on a system component: a chip after its title, Based on Button", example: component-tree }
               - { label: Variants, example: variants }
               - { label: "A lane per variant: its letter, title and what's different", example: variants }
               - { label: "A rail joins one component's letters, A to B to C; the last has none", example: variants }
@@ -202,6 +203,8 @@ entries:
             definition: "Part. A topic's heading above its frames, its left edge on theirs: the title in `text-heading-16-semibold`, primary, and the note under it in `text-label-14`, tertiary, two lines at most. 4px apart, 640px wide at most."
           - term: path
             definition: "Prop on CanvasTopic. The heading as a path in `text-label-14-medium`: the parts it sits in, in tertiary, each followed by a `/` in `text-label-14`, disabled, 8px apart, then the title in primary, truncating. The note is 8px under it."
+          - term: base
+            definition: "Prop on CanvasTopic. On a components page, the system component a custom one restyles or rebuilds: a chip 8px after the title, 20px high, `rounded-sm`, `bg-muted`, 6px side padding, \"Based on\" in `text-label-12`, secondary, then the name in `text-label-12-medium`, primary, 4px apart. The name can be a link to the component's page."
           - term: CanvasGroup
             definition: "Part. One part of a component on a components page's tree: `rounded-lg`, `bg-tertiary`, a 1px ring in `bg-muted`, 24px padding. The board sets its size; its heading, playground and states sit inside."
           - term: CanvasDirection
@@ -340,6 +343,10 @@ entries:
             refines:
               - to: canvas-frame#connector
             statement: "Draw every line between things on the board with `CanvasConnector`, a Prototype's to its flows and a part's to its parts, never a path of the board's own. In a React Flow edge, pass the edge's source and target as `from` and `to`."
+          - level: should
+            refines:
+              - to: canvas-frame#tree
+            statement: "Pass `base` to a custom component's `CanvasTopic` when it restyles or rebuilds a system component, as a link to that component's page, so reviewers can compare it with the original and choose a new prop instead."
           - level: should
             refines:
               - to: canvas-frame#variants

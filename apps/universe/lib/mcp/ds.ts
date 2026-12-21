@@ -45,7 +45,11 @@ export function searchEntries(system: PrototypeSystem, query: string, kinds?: st
 /** One entry by id or name: its DSDS file as YAML. The system's entry adds its skill and the prototype guide. */
 export function getEntry(system: PrototypeSystem, idOrName: string) {
   const needle = idOrName.trim().toLowerCase();
-  const found = entries(system).find(({ entry }) => entry.id.toLowerCase() === needle || entry.name.toLowerCase() === needle);
+  // An export's name finds its entry too: IconButton is Icon button.
+  const bare = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const found =
+    entries(system).find(({ entry }) => entry.id.toLowerCase() === needle || entry.name.toLowerCase() === needle) ??
+    entries(system).find(({ entry }) => bare(entry.id) === bare(needle) || bare(entry.name) === bare(needle));
   if (!found) return null;
   const { entry, file } = found;
   const tokenCount = PROTOTYPE_SYSTEMS[system].tokens.length;

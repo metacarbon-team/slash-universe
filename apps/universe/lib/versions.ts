@@ -2,7 +2,8 @@
 // lib/drafts.ts, this doesn't check roles; the MCP tool that calls it already has.
 //
 // A publish checks the whole draft first (every file built together against the runtimes'
-// exports), then, in one batch with its activity row:
+// exports, and the components rule: lib/prototypes/components.ts), then, in one batch with its
+// activity row:
 //   1. freezes the draft as version N: its files (sources and modules by hash), its layout, its
 //      prototype CSS and the system, kit, React and icon versions it renders on
 //   2. starts draft N + 1 with the same files and layout, on whatever runtimes are latest
@@ -16,7 +17,7 @@ import { getDb, schema } from "@/db";
 import type { FileMap, Structure } from "@/db/schema";
 import type { Actor } from "./canvases";
 import { moveThreadsQuery, openThreadsToMove } from "./comments";
-import { activityRow, DraftProblem, draftFor, listDraftFiles, missingImports, revisionOf } from "./drafts";
+import { activityRow, DraftProblem, draftComponentProblems, draftFor, listDraftFiles, missingImports, revisionOf } from "./drafts";
 import { canvasPaths, readText } from "./prototypes/blob";
 import { checkDraft, CompileError } from "./prototypes/compile";
 import { latestPins, missingRuntime } from "./prototypes/runtimes";
@@ -72,6 +73,8 @@ export async function publishDraft(canvasId: string, actor: Actor): Promise<Publ
     problems.push(`${file} imports ${imports.join(", ")}, which ${imports.length === 1 ? "isn't" : "aren't"} in the draft.`);
   }
   problems.push(...missingFlows(draft.structure, new Set(files.map((f) => f.path))).map((p) => `The layout: ${p}. Write it, or change the section with sections_set.`));
+  // The prototype builds only with components: the system's as they are, or its own, each on a components page.
+  problems.push(...(await draftComponentProblems(canvasId, draft, files)));
   if (!problems.length) {
     try {
       await checkDraft(await readSources(canvasId, files), draft.system);
