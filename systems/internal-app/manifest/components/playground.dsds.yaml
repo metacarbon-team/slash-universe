@@ -95,7 +95,7 @@ entries:
         title: Anatomy
         items:
           - term: header
-            definition: Optional. The title in `text-label-14-medium`, the base label at medium weight, and under it an optional description in `text-body-13` `text-secondary`, which wraps if it has to. Then any actions, reset when there are properties, and expand, as icon buttons on the title's line, not centred on the description. On a divider. 8px top and bottom, 16px at the start, 8px at the end; 36px tall with a title alone, 44px with reset, and 20px more per line of description.
+            definition: There when there's a title, actions or properties. The title in `text-label-14-medium`, the base label at medium weight, and under it an optional description in `text-body-13` `text-secondary`, which wraps if it has to. Then any actions, reset when there are properties, and expand, as icon buttons on the title's line, not centred on the description. On a divider. 8px top and bottom, 16px at the start, 8px at the end; 44px tall, and 20px more per line of description.
           - term: content row
             definition: The canvas, and the properties panel beside it when there is one. At most 512px tall; the header and footer sit outside that. Expanded, it takes the height they leave.
           - term: canvas

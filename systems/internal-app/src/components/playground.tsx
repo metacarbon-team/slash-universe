@@ -420,7 +420,8 @@ export function Playground<const C extends Record<string, PlaygroundControl> = R
           : undefined
         : props.code;
   // Every canvas can expand. With a header row the button sits in it; without one, on the canvas's top right.
-  const hasHeader = Boolean(title && !section) || Boolean(actions);
+  // Properties always get the header row, for reset and expand, so nothing floats over the properties panel.
+  const hasHeader = Boolean(title && !section) || Boolean(actions) || hasControls;
   const expandButton = (
     <IconButton
       icon={expanded ? <CornersIn /> : <CornersOut />}
