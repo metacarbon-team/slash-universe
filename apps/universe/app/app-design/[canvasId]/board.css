@@ -46,8 +46,9 @@
   pointer-events: none;
 }
 
-/* Titles, labels and captions keep their size on screen as the board zooms, as frame names do in
-   Figma: --label-scale undoes the zoom. Each grows from the frame edge it sits on, a label up from
+/* Titles, labels and captions zoom with the board: nothing sets --label-scale, so it stays 1 and
+   these rules leave them as laid out. Set to 1 / zoom, they'd keep their size on screen, as frame
+   names do in Figma, but zoomed out they grew over the rows below them. Each grows from the frame edge it sits on, a label up from
    the frame's top, a caption down from its bottom. One spanning its frame stays as wide as the frame
    on screen, so its buttons keep to the frame's right edge and its text truncates as the frame
    gets small. */
