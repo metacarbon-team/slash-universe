@@ -59,7 +59,7 @@ entries:
         title: Anatomy
         items:
           - term: CommentPin
-            definition: "The author's initials in a 24px speech bubble, round but for its bottom-left corner, which sits on the spot. White with a ring while it waits; dark (`bg-inverse-primary`) while it has a comment the viewer hasn't read, and dark and raised when its thread is open or a new comment is being written; quiet when resolved."
+            definition: "The author's initials in a 24px speech bubble, round but for its bottom-left corner, which sits on the spot. White with a ring while it waits; dark (`bg-inverse-primary`) while it has a comment by someone else the viewer hasn't read, and dark and raised when its thread is open or a new comment is being written; quiet when resolved."
           - term: CommentPopup
             definition: "A `w-popover` card, `rounded-md`, `material-popover`, beside its pin with their top edges level. A 36px top row says where it is (`text-label-12-medium`, tertiary) with its icon buttons; then the comments; then a reply field, or a new comment's composer and Post."
           - term: Comment

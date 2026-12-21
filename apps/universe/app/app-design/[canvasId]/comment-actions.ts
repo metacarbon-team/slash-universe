@@ -64,22 +64,23 @@ export async function resolveThread(input: z.input<typeof resolve>): Promise<Com
   });
 }
 
-const read = z.object({ threadId: z.uuid() });
+const read = z.object({ threadId: z.uuid(), upTo: z.uuid() });
 
 /**
- * Marks a thread read for the viewer, as they open it. Every role reads every thread. No refresh:
- * the page already shows it read.
+ * Marks a thread read for the viewer, up to the newest comment their page showed them, as they open
+ * it or close it. Every role reads every thread. No refresh: the page already shows it read. False
+ * when it didn't save, so the page shows it unread again.
  */
-export async function readThread(input: z.input<typeof read>): Promise<void> {
+export async function readThread(input: z.input<typeof read>): Promise<boolean> {
   const viewer = await requireUser();
   const parsed = read.safeParse(input);
-  if (!parsed.success) return;
+  if (!parsed.success) return false;
   try {
     const thread = await getThread(parsed.data.threadId);
-    if (thread) await markThreadRead(viewer.userId, thread.root.id);
+    return thread ? await markThreadRead(viewer.userId, thread, parsed.data.upTo) : false;
   } catch (error) {
-    // A read that doesn't save only leaves the pin dark until the next one.
     console.error("Marking a thread read failed", error);
+    return false;
   }
 }
 

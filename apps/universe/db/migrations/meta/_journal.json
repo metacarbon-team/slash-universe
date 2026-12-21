@@ -71,6 +71,13 @@
       "when": 1797872803351,
       "tag": "0009_mark-existing-threads-read",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797873098959,
+      "tag": "0010_mark-threads-read-for-former-assignees",
+      "breakpoints": true
     }
   ]
 }

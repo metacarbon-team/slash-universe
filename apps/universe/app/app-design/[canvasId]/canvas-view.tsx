@@ -362,8 +362,13 @@ function useCanvasComments(data: CanvasData, shown: ShownVersion, model: BoardMo
     (id: string | null) => {
       const thread = id ? data.comments.threads.find((t) => t.id === id) : undefined;
       if (!thread?.unread || (seen.has(thread.id) && seen.get(thread.id) === thread.lastFromOthers)) return;
-      setSeen((s) => new Map(s).set(thread.id, thread.lastFromOthers));
-      void readThread({ threadId: thread.id });
+      const mark = thread.lastFromOthers;
+      setSeen((s) => new Map(s).set(thread.id, mark));
+      // Read up to the newest comment shown here: one that came after it stays unread.
+      void readThread({ threadId: thread.id, upTo: thread.replies.at(-1)?.id ?? thread.id }).then((saved) => {
+        // Not saved: show it unread again, so the next open tries again.
+        if (!saved) setSeen((s) => (s.get(thread.id) === mark ? new Map([...s].filter(([id]) => id !== thread.id)) : s));
+      });
     },
     [data.comments.threads, seen],
   );

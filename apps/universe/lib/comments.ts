@@ -18,7 +18,7 @@
 // New threads start on the draft or the latest published version, the ones people review.
 
 import "server-only";
-import { and, asc, eq, inArray, isNull, ne } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import type { Comment, Structure } from "@/db/schema";
 import type { Actor } from "./canvases";
@@ -89,13 +89,22 @@ export function isUnread(thread: Pick<ThreadRecord, "root" | "replies">, userId:
   return [thread.root, ...thread.replies].some((c) => c.authorId !== userId && (!readAt || c.createdAt > readAt));
 }
 
-/** Marks a thread read for a person, now. */
-export async function markThreadRead(userId: string, threadId: string): Promise<void> {
-  const now = new Date();
-  await getDb()
+/**
+ * Marks a thread read for a person up to one of its comments: the newest one they were shown, so a
+ * reply that came after it stays unread. The time never moves back. False when that comment isn't
+ * in the thread.
+ */
+export async function markThreadRead(userId: string, thread: { root: Comment; replies: Comment[] }, upToId: string): Promise<boolean> {
+  const upTo = [thread.root, ...thread.replies].find((c) => c.id === upToId);
+  if (!upTo) return false;
+  const db = getDb();
+  // The comment's own time, read in the database, so it keeps its full precision.
+  const at = sql`(select ${comments.createdAt} from ${comments} where ${comments.id} = ${upTo.id})`;
+  await db
     .insert(commentReads)
-    .values({ userId, threadId, readAt: now })
-    .onConflictDoUpdate({ target: [commentReads.userId, commentReads.threadId], set: { readAt: now } });
+    .values({ userId, threadId: thread.root.id, readAt: at })
+    .onConflictDoUpdate({ target: [commentReads.userId, commentReads.threadId], set: { readAt: sql`greatest(${commentReads.readAt}, excluded.read_at)` } });
+  return true;
 }
 
 /**
