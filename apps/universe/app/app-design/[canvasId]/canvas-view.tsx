@@ -66,9 +66,11 @@ import { BoardComments, CanvasTools, CommentsContext, CommentsPanel, type Commen
 import {
   BoardContext,
   BootQueue,
+  BranchEdgeView,
   ConnectorEdgeView,
   DEFAULT_VIEW,
   DirectionNodeView,
+  GroupNodeView,
   PrototypeNodeView,
   PrototypePlayer,
   SectionNodeView,
@@ -173,6 +175,7 @@ const ZOOM = { min: 0.1, max: 16 } as const;
 const NOTCH = 0.2;
 
 const nodeTypes: NodeTypes = {
+  group: GroupNodeView,
   topic: TopicNodeView,
   direction: DirectionNodeView,
   prototype: PrototypeNodeView,
@@ -180,7 +183,7 @@ const nodeTypes: NodeTypes = {
   step: StepNodeView,
   waiting: WaitingNodeView,
 };
-const edgeTypes: EdgeTypes = { connector: ConnectorEdgeView };
+const edgeTypes: EdgeTypes = { connector: ConnectorEdgeView, branch: BranchEdgeView };
 
 /** `account` is the account box, made on the server: it goes at the foot of the left sidebar. */
 export function CanvasView({ data, account }: { data: CanvasData; account: ReactNode }) {
@@ -970,32 +973,37 @@ function BoardLayers({ model, page, movedRef }: { model: BoardModel; page: PageM
       </Layer>
     )),
   ];
+  // On a components page's tree, a part's layer sits inside its component's, after its own rows.
+  const partsOf = (key: string) => topics.filter((t) => t.parent === key);
+  const roots = topics.filter((t) => !t.parent);
+  const topicLayer = (topic: TopicModel): ReactNode => (
+    <Layer key={topic.nodeId} id={topic.nodeId} icon={components ? <Cube /> : <Rows />} title={topic.title} onAction={zoom({ topic: topic.key })}>
+      {topic.directions.length
+        ? topic.rows.map((row) =>
+            row.direction ? (
+              <Layer
+                key={row.direction.nodeId}
+                id={row.direction.nodeId}
+                icon={<CanvasDirectionMark size="sm">{row.direction.mark}</CanvasDirectionMark>}
+                title={row.direction.title}
+                count={(row.prototype ? 1 : 0) + row.sections.reduce((n, s) => n + s.steps.length, 0) || undefined}
+                onAction={zoom({ topic: topic.key, direction: row.direction.key })}
+              >
+                {rowLayers(topic, row)}
+              </Layer>
+            ) : null,
+          )
+        : rowLayers(topic, topic.rows[0])}
+      {partsOf(topic.key).map(topicLayer)}
+    </Layer>
+  );
   return (
     <Layers
         foldable={parents}
         expandedKeys={parents.filter((key) => !folded.has(key))}
         onExpandedChange={(open) => setFolded(new Set(parents.filter((key) => !open.has(key))))}
       >
-        {topics.map((topic) => (
-          <Layer key={topic.nodeId} id={topic.nodeId} icon={components ? <Cube /> : <Rows />} title={topic.title} onAction={zoom({ topic: topic.key })}>
-            {topic.directions.length
-              ? topic.rows.map((row) =>
-                  row.direction ? (
-                    <Layer
-                      key={row.direction.nodeId}
-                      id={row.direction.nodeId}
-                      icon={<CanvasDirectionMark size="sm">{row.direction.mark}</CanvasDirectionMark>}
-                      title={row.direction.title}
-                      count={(row.prototype ? 1 : 0) + row.sections.reduce((n, s) => n + s.steps.length, 0) || undefined}
-                      onAction={zoom({ topic: topic.key, direction: row.direction.key })}
-                    >
-                      {rowLayers(topic, row)}
-                    </Layer>
-                  ) : null,
-                )
-              : rowLayers(topic, topic.rows[0])}
-          </Layer>
-        ))}
+        {roots.map(topicLayer)}
     </Layers>
   );
 }

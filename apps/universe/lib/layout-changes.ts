@@ -10,7 +10,7 @@ import { componentFrame, DEFAULT_PAGE, pagesOf, withPages } from "./structure";
 export class DraftProblem extends Error {}
 
 export type PageInput = { key: string; title: string; kind: StructurePage["kind"]; note?: string };
-export type TopicInput = { key: string; title: string; note?: string };
+export type TopicInput = { key: string; title: string; note?: string; parent?: string };
 export type SectionInput = StructureSection;
 export type DirectionInput = StructureDirection;
 
@@ -56,13 +56,19 @@ export function withPagesSet(structure: Structure, pages: PageInput[]): Structur
         kind: p.kind,
         ...(p.note ? { note: p.note } : {}),
         // A page that turns into screens drops its frame sizes: screens run in a window.
-        topics: p.kind === "screens" ? withoutSizes(topics) : topics,
+        topics: p.kind === "screens" ? asScreens(topics) : topics,
       };
     }),
   );
 }
 
-const withoutSizes = (topics: StructurePage["topics"]) => topics.map((t) => ({ ...t, sections: t.sections.map(({ frame: _frame, ...s }) => s) }));
+/** Topics as a screens page keeps them: no frame sizes, and no parents, since screens aren't a tree. */
+const asScreens = (topics: StructurePage["topics"]) =>
+  topics.map((t) => {
+    const topic = { ...t, sections: t.sections.map((s) => { const section = { ...s }; delete section.frame; return section; }) };
+    delete topic.parent;
+    return topic;
+  });
 
 /**
  * Sets one page's topics, in order. A topic that keeps its key keeps its sections, and one that's on
@@ -81,6 +87,7 @@ export function withTopicsSet(structure: Structure, topics: TopicInput[], pageKe
         : `The canvas has ${pages.length} pages (${listKeys(pages)}): name the page these topics go on.`,
     );
   }
+  checkTree(topics, page.kind);
   const everywhere = new Map(pages.flatMap((p) => p.topics.map((t) => [t.key, t] as const)));
   for (const p of pages) {
     // Topics named here leave the page they were on; this page's own list is replaced below.
@@ -88,11 +95,32 @@ export function withTopicsSet(structure: Structure, topics: TopicInput[], pageKe
   }
   const next = topics.map((t) => {
     const was = everywhere.get(t.key);
-    return { key: t.key, title: t.title, ...(t.note ? { note: t.note } : {}), ...(was?.directions?.length ? { directions: was.directions } : {}), sections: was?.sections ?? [] };
+    return { key: t.key, title: t.title, ...(t.note ? { note: t.note } : {}), ...(t.parent ? { parent: t.parent } : {}), ...(was?.directions?.length ? { directions: was.directions } : {}), sections: was?.sections ?? [] };
   });
-  // A topic that moved from a components page leaves its frame sizes behind: screens run in a window.
-  page.topics = page.kind === "screens" ? withoutSizes(next) : next;
+  // A topic that moved from a components page leaves its frame sizes and parent behind: screens run in a window, in a column.
+  page.topics = page.kind === "screens" ? asScreens(next) : next;
   return withPages(structure, pages);
+}
+
+/**
+ * A components page can be a tree: a topic names the component it's a part of as `parent`, another
+ * topic on the same page. Screens pages are a column of topics, with no parents.
+ */
+function checkTree(topics: TopicInput[], kind: StructurePage["kind"]) {
+  const byKey = new Map(topics.map((t) => [t.key, t]));
+  for (const t of topics) {
+    if (!t.parent) continue;
+    if (kind !== "components") throw new DraftProblem(`${t.key} names a parent, but only topics on a components page can be parts of another.`);
+    if (t.parent === t.key) throw new DraftProblem(`${t.key} names itself as its parent.`);
+    if (!byKey.has(t.parent)) throw new DraftProblem(`${t.key}'s parent ${t.parent} isn't one of these topics. Topics: ${listKeys(topics)}.`);
+  }
+  for (const t of topics) {
+    const seen = new Set<string>([t.key]);
+    for (let p = t.parent; p; p = byKey.get(p)?.parent) {
+      if (seen.has(p)) throw new DraftProblem(`${t.key}'s parents go round in a loop through ${p}; a part can't contain the component it's in.`);
+      seen.add(p);
+    }
+  }
 }
 
 /**

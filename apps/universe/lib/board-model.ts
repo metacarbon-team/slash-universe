@@ -8,6 +8,10 @@
 // component: its Prototype is the component's playground, its Flow sections rows of its states, and
 // each frame is the size its section sets.
 
+// A components page can be a tree: a topic that names a parent is a part of that topic's component.
+// The topic carries its parent's key and the titles of the parts it sits in, outermost first; a
+// parent that isn't on the page leaves the topic at the root.
+//
 // With directions, a topic is several ways of solving the same thing: a row each, lettered A, B, C,
 // with its own Prototype and Flow sections. Without, it's one row. Section keys are unique across
 // the topic either way, so frame keys don't name the direction.
@@ -37,6 +41,10 @@ export type TopicModel = {
   note?: string;
   page: string;
   kind: PageKind;
+  /** On a components page's tree: the topic it's a part of, or null at the root. */
+  parent: string | null;
+  /** The titles of the topics it sits in, outermost first: empty at the root. */
+  path: string[];
   rows: RowModel[];
   directions: DirectionModel[];
   prototypes: PrototypeModel[];
@@ -48,6 +56,7 @@ export type BoardModel = { pages: PageModel[]; topics: TopicModel[]; flowsKnown:
 
 export const nodeIds = {
   topic: (topic: string) => `topic:${topic}`,
+  group: (topic: string) => `group:${topic}`,
   prototype: (key: FrameKey) => `frame:${key}`,
   step: (key: FrameKey) => `frame:${key}`,
   section: (topic: string, section: string) => `section:${topic}/${section}`,
@@ -126,11 +135,29 @@ function topicModel(topic: StructureTopic, page: { key: string; kind: PageKind }
     note: topic.note,
     page: page.key,
     kind: page.kind,
+    parent: null,
+    path: [],
     rows,
     directions,
     prototypes: rows.flatMap((r) => (r.prototype ? [r.prototype] : [])),
     sections: rows.flatMap((r) => r.sections),
   };
+}
+
+/** Each topic's parent and path, from the parents the layout names; only on a components page. */
+function withTree(topics: TopicModel[], page: { kind: PageKind; topics: StructureTopic[] }): TopicModel[] {
+  if (page.kind !== "components") return topics;
+  const byKey = new Map(topics.map((t) => [t.key, t]));
+  const parentOf = new Map(page.topics.map((t) => [t.key, t.parent && t.parent !== t.key && byKey.has(t.parent) ? t.parent : null]));
+  return topics.map((topic) => {
+    const path: string[] = [];
+    const seen = new Set([topic.key]);
+    for (let p = parentOf.get(topic.key) ?? null; p && !seen.has(p); p = parentOf.get(p) ?? null) {
+      seen.add(p);
+      path.unshift(byKey.get(p)!.title);
+    }
+    return { ...topic, parent: parentOf.get(topic.key) ?? null, path };
+  });
 }
 
 /** The row a section or Prototype is in, by its key. */
@@ -147,7 +174,7 @@ export function boardModel(structure: Structure, flows: Flows | null): BoardMode
       ? [{ ...DEFAULT_PAGE, topics: [{ key: "prototype", title: "Prototype", sections: [{ key: "prototype", kind: "prototype" as const, title: "Prototype", flow: flows[0].file }] }] }]
       : [];
   const pages = source.map((page) => {
-    const topics = page.topics.map((t) => topicModel(t, page, flows));
+    const topics = withTree(page.topics.map((t) => topicModel(t, page, flows)), page);
     const frames = topics.reduce((n, t) => n + t.prototypes.length + t.sections.reduce((m, s) => m + s.steps.length, 0), 0);
     return { key: page.key, title: page.title, kind: page.kind, note: page.note, topics, frames };
   });

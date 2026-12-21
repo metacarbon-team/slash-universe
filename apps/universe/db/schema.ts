@@ -61,7 +61,12 @@ export type StructureSection = {
  * A, B, C in order. `note` says what's different about it.
  */
 export type StructureDirection = { key: string; title: string; note?: string };
-export type StructureTopic = { key: string; title: string; note?: string; directions?: StructureDirection[]; sections: StructureSection[] };
+/**
+ * One part of the work: a row on a page of screens, or one component on a components page. There,
+ * `parent` names the topic of the component it's a part of, so the page reads as a tree: the whole
+ * component, then its parts.
+ */
+export type StructureTopic = { key: string; title: string; note?: string; parent?: string; directions?: StructureDirection[]; sections: StructureSection[] };
 /**
  * A page of the canvas. Screens: full pages of the app, played in a browser-sized window.
  * Components: proposed components, each shown on its own, sized to fit.

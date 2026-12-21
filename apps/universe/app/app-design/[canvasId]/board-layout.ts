@@ -9,7 +9,7 @@
 // different about it, and a rail joins the letters, so the rows read as one topic.
 
 import type { Edge, Node } from "@xyflow/react";
-import { nodeIds, type BoardModel, type DirectionModel, type PageModel, type PrototypeModel, type RowModel, type SectionModel, type StepModel } from "@/lib/board-model";
+import { nodeIds, type BoardModel, type DirectionModel, type PageModel, type PrototypeModel, type RowModel, type SectionModel, type StepModel, type TopicModel } from "@/lib/board-model";
 import type { FrameKey } from "@/lib/frame-keys";
 import type { FrameSize } from "@/lib/structure";
 
@@ -46,6 +46,13 @@ const HEADER = 24;
 const HEADER_NOTE = 68;
 const HEADER_GAP = 20;
 const TOPIC_GAP = 88;
+/** On a components page's tree: a path heading, one 20px line, and with a note 8px and two lines more. */
+const TREE_HEADER = 20;
+const TREE_HEADER_NOTE = 68;
+/** A part's panel: its padding, the room between a panel and its parts', and between parts. */
+const GROUP_PAD = 24;
+const BRANCH_GAP = 160;
+const PART_GAP = 80;
 /** A direction's lane: its letter, title and note, then a gap before its frames. */
 const LANE = 220;
 const LANE_GAP = 40;
@@ -60,22 +67,30 @@ export const boxFor = (frame: FrameSize | null): Box => (frame ? { width: Math.r
 
 // ---- Nodes and edges ---------------------------------------------------------------------
 
-export type TopicNode = Node<{ title: string; note?: string }, "topic">;
+/** `path`: on a components page's tree, the titles of the parts it sits in; empty at the root. */
+export type TopicNode = Node<{ title: string; note?: string; path?: string[] }, "topic">;
+/** A part's panel on a components page's tree, under its heading and frames. */
+export type GroupNode = Node<{ topic: string }, "group">;
 /** `rail`: how far down the line to the next direction's letter runs, from this one's top; null for the last. */
 export type DirectionNode = Node<{ direction: DirectionModel; rail: number | null }, "direction">;
 export type PrototypeNode = Node<{ topic: string; prototype: PrototypeModel; box: Box }, "prototype">;
 export type SectionNode = Node<{ section: SectionModel }, "section">;
 export type StepNode = Node<{ topic: string; section: SectionModel; step: StepModel; prototype: PrototypeModel | null; box: Box }, "step">;
 export type WaitingNode = Node<{ text: string }, "waiting">;
-export type BoardNode = TopicNode | DirectionNode | PrototypeNode | SectionNode | StepNode | WaitingNode;
+export type BoardNode = GroupNode | TopicNode | DirectionNode | PrototypeNode | SectionNode | StepNode | WaitingNode;
 /** prototype: its frame key; home: the flow it plays from the top; flow: the section's. */
 export type ConnectorEdge = Edge<{ prototype: FrameKey; home: string; flow: string }, "connector">;
+/** On a components page's tree: from a part's panel to the panel of a part inside it. */
+export type BranchEdge = Edge<Record<string, never>, "branch">;
+export type BoardEdge = ConnectorEdge | BranchEdge;
 
 /** Where a frame's middle is, from the top of its node: edges meet frames there. */
 export const HANDLE_TOP = {
   prototype: (box: Box) => CHIP + CHIP_GAP + box.height / 2,
   step: (box: Box) => box.height / 2,
   waiting: 12,
+  /** A branch meets a panel level with its path heading's middle. */
+  group: GROUP_PAD + TREE_HEADER / 2,
 };
 
 export const SIZES = { chip: CHIP, chipGap: CHIP_GAP, caption: CAPTION, captionGap: CAPTION_GAP, controls: CONTROLS, stepGap: STEP_GAP, mark: MARK, railInset: RAIL_INSET };
@@ -155,42 +170,100 @@ function placeRow(model: BoardModel, topic: string, row: RowModel, x: number, y:
   return height;
 }
 
-export function boardElements(model: BoardModel, page: PageModel | null): { nodes: BoardNode[]; edges: ConnectorEdge[] } {
+/** Places a topic's heading and rows from (x, y). Returns how much room they take. */
+function placeTopic(model: BoardModel, topic: TopicModel, x: number, y: number, nodes: BoardNode[], edges: ConnectorEdge[], tree: boolean): Box {
+  const lane = topic.directions.length ? LANE + LANE_GAP : 0;
+  const width = lane + Math.max(...topic.rows.map(widthOf));
+  // Frames are what the select tool picks; titles and labels aren't. The title lines up with the
+  // frames' left edge, past the directions' lane, and a note under it makes it taller. On a tree the
+  // heading is a path, one 20px line, with the note 8px under it.
+  const header = tree ? (topic.note ? TREE_HEADER_NOTE : TREE_HEADER) : topic.note ? HEADER_NOTE : HEADER;
+  nodes.push({
+    id: topic.nodeId,
+    type: "topic",
+    position: { x: x + lane, y },
+    width: width - lane,
+    height: header,
+    selectable: false,
+    data: { title: topic.title, note: topic.note, path: tree ? topic.path : undefined },
+  });
+  let ry = y + header + HEADER_GAP;
+  const lanes: DirectionNode[] = [];
+  topic.rows.forEach((row, i) => {
+    // A Prototype's frame sits under its 24px label: the letter lines up with the label.
+    const height = placeRow(model, topic.key, row, x + lane, ry, nodes, edges);
+    if (row.direction) {
+      const node: DirectionNode = {
+        id: row.direction.nodeId,
+        type: "direction",
+        position: { x, y: ry },
+        width: LANE,
+        height,
+        selectable: false,
+        data: { direction: row.direction, rail: null },
+      };
+      if (lanes.length) lanes[lanes.length - 1].data.rail = ry - lanes[lanes.length - 1].position.y;
+      lanes.push(node);
+      nodes.push(node);
+    }
+    ry += height + (i < topic.rows.length - 1 ? DIRECTION_GAP : 0);
+  });
+  return { width, height: ry - y };
+}
+
+/**
+ * A components page as a tree: the whole component, then the parts it's made of to its right, one
+ * under another, and theirs to their right. Each part is a panel with its heading, playground and
+ * states inside; a line runs from each panel to the panels of its parts. Returns how tall the
+ * topic's branch is.
+ */
+function placeBranch(
+  model: BoardModel,
+  topic: TopicModel,
+  childrenOf: Map<string | null, TopicModel[]>,
+  placed: Set<string>,
+  x: number,
+  y: number,
+  groups: GroupNode[],
+  nodes: BoardNode[],
+  edges: BoardEdge[],
+): number {
+  placed.add(topic.key);
+  const inner = placeTopic(model, topic, x + GROUP_PAD, y + GROUP_PAD, nodes, edges as ConnectorEdge[], true);
+  const group: Box = { width: inner.width + GROUP_PAD * 2, height: inner.height + GROUP_PAD * 2 };
+  groups.push({ id: nodeIds.group(topic.key), type: "group", position: { x, y }, width: group.width, height: group.height, selectable: false, zIndex: -1, data: { topic: topic.key } });
+  const parts = (childrenOf.get(topic.key) ?? []).filter((t) => !placed.has(t.key));
+  let cy = y;
+  parts.forEach((part, i) => {
+    edges.push({ id: `branch:${topic.key}->${part.key}`, type: "branch", selectable: false, source: nodeIds.group(topic.key), sourceHandle: "out", target: nodeIds.group(part.key), targetHandle: "in" });
+    cy += placeBranch(model, part, childrenOf, placed, x + group.width + BRANCH_GAP, cy, groups, nodes, edges) + (i < parts.length - 1 ? PART_GAP : 0);
+  });
+  return Math.max(group.height, cy - y);
+}
+
+export function boardElements(model: BoardModel, page: PageModel | null): { nodes: BoardNode[]; edges: BoardEdge[] } {
   const nodes: BoardNode[] = [];
-  const edges: ConnectorEdge[] = [];
+  const edges: BoardEdge[] = [];
+  const topics = page?.topics ?? [];
+
+  if (page?.kind === "components") {
+    // Panels go first, so they're drawn under the frames inside them.
+    const groups: GroupNode[] = [];
+    const childrenOf = new Map<string | null, TopicModel[]>();
+    for (const t of topics) childrenOf.set(t.parent, [...(childrenOf.get(t.parent) ?? []), t]);
+    const placed = new Set<string>();
+    let y = 0;
+    // The roots in order, then anything a broken parent left out, at the root too.
+    for (const topic of [...(childrenOf.get(null) ?? []), ...topics]) {
+      if (placed.has(topic.key)) continue;
+      y += placeBranch(model, topic, childrenOf, placed, 0, y, groups, nodes, edges) + TOPIC_GAP;
+    }
+    return { nodes: [...groups, ...nodes], edges };
+  }
+
   let y = 0;
-
-  for (const topic of page?.topics ?? []) {
-    const lane = topic.directions.length ? LANE + LANE_GAP : 0;
-    const width = lane + Math.max(...topic.rows.map(widthOf));
-    // Frames are what the select tool picks; titles and labels aren't. The title lines up with the
-    // frames' left edge, past the directions' lane, and a note under it makes it taller.
-    const header = topic.note ? HEADER_NOTE : HEADER;
-    nodes.push({ id: topic.nodeId, type: "topic", position: { x: lane, y }, width: width - lane, height: header, selectable: false, data: { title: topic.title, note: topic.note } });
-    y += header + HEADER_GAP;
-
-    let ry = y;
-    const lanes: DirectionNode[] = [];
-    topic.rows.forEach((row, i) => {
-      // A Prototype's frame sits under its 24px label: the letter lines up with the label.
-      const height = placeRow(model, topic.key, row, lane, ry, nodes, edges);
-      if (row.direction) {
-        const node: DirectionNode = {
-          id: row.direction.nodeId,
-          type: "direction",
-          position: { x: 0, y: ry },
-          width: LANE,
-          height,
-          selectable: false,
-          data: { direction: row.direction, rail: null },
-        };
-        if (lanes.length) lanes[lanes.length - 1].data.rail = ry - lanes[lanes.length - 1].position.y;
-        lanes.push(node);
-        nodes.push(node);
-      }
-      ry += height + (i < topic.rows.length - 1 ? DIRECTION_GAP : 0);
-    });
-    y = ry + TOPIC_GAP;
+  for (const topic of topics) {
+    y += placeTopic(model, topic, 0, y, nodes, edges as ConnectorEdge[], false).height + TOPIC_GAP;
   }
   return { nodes, edges };
 }
@@ -208,7 +281,7 @@ export function layerNodes(model: BoardModel, layer: { topic: string; direction?
     const row = topic.rows.find((r) => r.direction?.key === layer.direction);
     return row ? rowNodes(row) : [];
   }
-  if (!layer.section) return [topic.nodeId, ...topic.rows.flatMap(rowNodes)];
+  if (!layer.section) return [...(topic.kind === "components" ? [nodeIds.group(topic.key)] : []), topic.nodeId, ...topic.rows.flatMap(rowNodes)];
   const proto = topic.prototypes.find((p) => p.key === layer.section);
   if (proto) return [proto.nodeId];
   const section = topic.sections.find((s) => s.key === layer.section);

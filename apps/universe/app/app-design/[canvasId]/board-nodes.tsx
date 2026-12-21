@@ -31,6 +31,7 @@ import {
   cn,
   CanvasDirection,
   CanvasDirectionMark,
+  CanvasGroup,
   CanvasTopic,
   CanvasFrame,
   CanvasFrameCaption,
@@ -53,7 +54,7 @@ import {
 import type { FrameKey } from "@/lib/frame-keys";
 import { DEFAULT_WIDTH, PrototypeFrame, WIDTHS, type FrameMessage, type FrameSource, type FrameWidth } from "@/components/frames/prototype-frame";
 import { rowOf } from "@/lib/board-model";
-import { HANDLE_TOP, SIZES, type ConnectorEdge, type DirectionNode, type TopicModel, type PrototypeModel, type PrototypeNode, type SectionNode, type StepNode, type TopicNode, type WaitingNode } from "./board-layout";
+import { HANDLE_TOP, SIZES, type BranchEdge, type ConnectorEdge, type DirectionNode, type TopicModel, type PrototypeModel, type PrototypeNode, type SectionNode, type StepNode, type TopicNode, type WaitingNode } from "./board-layout";
 import { FrameComments } from "./comments";
 
 // ---- The board's state -------------------------------------------------------------------
@@ -552,7 +553,21 @@ export function PrototypePlayer({ topic, prototype: first, from, onClose }: { to
 export function TopicNodeView({ data }: NodeProps<TopicNode>) {
   return (
     <div className="board-above-labels flex h-full items-end">
-      <CanvasTopic title={data.title} note={data.note} />
+      <CanvasTopic title={data.title} note={data.note} path={data.path} />
+    </div>
+  );
+}
+
+/**
+ * A part's panel on a components page's tree, under its heading and frames. Its top moves up with
+ * the heading, which rises as the frame labels under it grow on screen, so the heading stays inside.
+ */
+export function GroupNodeView() {
+  return (
+    <div className="relative size-full">
+      <Handle type="target" position={Position.Left} id="in" isConnectable={false} style={{ ...hidden, top: HANDLE_TOP.group }} />
+      <CanvasGroup className="absolute inset-x-0 bottom-0 top-[calc(32px*(1-var(--label-scale,1)))]" />
+      <Handle type="source" position={Position.Right} id="out" isConnectable={false} style={{ ...hidden, top: HANDLE_TOP.group }} />
     </div>
   );
 }
@@ -777,6 +792,17 @@ export function WaitingNodeView({ data }: NodeProps<WaitingNode>) {
 }
 
 // ---- Connectors ------------------------------------------------------------------------------
+
+/** On a components page's tree: from a part's panel to the panel of a part inside it. */
+export function BranchEdgeView({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition }: EdgeProps<BranchEdge>) {
+  const [path] = getSmoothStepPath({ sourceX: sourceX + 5, sourceY, sourcePosition, targetX, targetY, targetPosition, borderRadius: 8 });
+  return (
+    <g className="fill-none stroke-current text-disabled">
+      <path d={path} strokeWidth={1.25} />
+      <circle cx={sourceX + 2.5} cy={sourceY} r={2.5} strokeWidth={1.25} style={{ fill: "var(--background-color-primary)" }} />
+    </g>
+  );
+}
 
 /** From the Prototype to a flow section: darker for the flow the Prototype plays. */
 export function ConnectorEdgeView({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, data }: EdgeProps<ConnectorEdge>) {

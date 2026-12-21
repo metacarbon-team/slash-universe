@@ -177,6 +177,8 @@ import {
   type Key,
   CanvasDirection,
   CanvasDirectionMark,
+  CanvasGroup,
+  CanvasTopic,
   CanvasFrame,
   CanvasFrameCaption,
   CanvasFrameFullScreen,
@@ -4642,6 +4644,47 @@ function FrameSpecimen() {
               ))}
             </div>
           </div>
+        </div>
+      </Playground>
+      <Playground
+        id="example-component-tree"
+        title="Component tree"
+        description="A components page as a tree of a component's parts: the whole component first, then the parts it's made of to its right. Each part is a panel with its heading, playground and states inside; its heading is its path, and the whole component's is its name alone."
+        code={[
+          `<CanvasGroup>`,
+          `  <CanvasTopic path={[]} title="Chat" note="The whole chat panel." />`,
+          `  <CanvasFrame className="w-60">…</CanvasFrame>`,
+          `</CanvasGroup>`,
+          ``,
+          `<CanvasGroup>`,
+          `  <CanvasTopic path={["Chat"]} title="Composer" note="Where you write to Twin." />`,
+          `  <CanvasFrame className="w-60">…</CanvasFrame>`,
+          `</CanvasGroup>`,
+        ].join("\n")}
+      >
+        <div className="flex flex-wrap items-start gap-8">
+          <Playground.Item caption="the whole component">
+            <CanvasGroup className="flex flex-col gap-5">
+              <CanvasTopic path={[]} title="Chat" note="The whole chat panel: header, conversation and composer." />
+              <CanvasFrame className="w-60">
+                <CanvasFrameLabel icon={<Cube />} title="Playground" />
+                <CanvasFrameScreen size={COMPOSER_SIZE}>
+                  <FrameComposer state="typing" />
+                </CanvasFrameScreen>
+              </CanvasFrame>
+            </CanvasGroup>
+          </Playground.Item>
+          <Playground.Item caption="a part">
+            <CanvasGroup className="flex flex-col gap-5">
+              <CanvasTopic path={["Chat"]} title="Composer" note="Where you write to Twin." />
+              <CanvasFrame className="w-60">
+                <CanvasFrameLabel icon={<Cube />} title="Playground" />
+                <CanvasFrameScreen size={COMPOSER_SIZE}>
+                  <FrameComposer state="empty" />
+                </CanvasFrameScreen>
+              </CanvasFrame>
+            </CanvasGroup>
+          </Playground.Item>
         </div>
       </Playground>
       <Playground

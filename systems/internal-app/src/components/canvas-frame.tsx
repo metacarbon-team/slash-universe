@@ -17,6 +17,8 @@
 //                          the prototype has got to, with small buttons at the end, in a chip like
 //                          the label's.
 //   CanvasTopic            a topic's heading, above its frames: its title, and its note under it.
+//                          On a components page's tree, a path: the parts it sits in, then its name.
+//   CanvasGroup            one part of a component on that tree, a quiet panel with all of it inside.
 //   CanvasDirection        at the start of a direction's row: its letter, its title, and a note on
 //                          what's different. Directions are ways of solving the same thing, side
 //                          by side; flows are different journeys.
@@ -39,7 +41,7 @@
 
 import { Dialog as Base } from "@base-ui/react/dialog";
 import { ArrowLineDown, ArrowLineUp, Play } from "@phosphor-icons/react";
-import { useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { cn, tv } from "../lib/tv";
 import { Button } from "./button";
 import { IconButton } from "./icon-button";
@@ -68,6 +70,14 @@ export const canvasFrameStyles = tv({
     topic: "flex max-w-160 min-w-0 flex-col gap-1",
     topicTitle: "truncate text-heading-16-semibold text-primary",
     topicNote: "line-clamp-2 text-label-14 text-tertiary",
+    // On a components page's tree: the heading is a path, the parts it sits in then its own name.
+    topicPath: "flex min-w-0 items-center gap-2 text-label-14-medium",
+    topicCrumb: "shrink-0 text-tertiary",
+    topicSlash: "shrink-0 text-label-14 text-disabled",
+    topicPathTitle: "truncate text-primary",
+    topicTree: "gap-2",
+    // A part of a component, with everything about it inside: a quiet panel on the board.
+    group: "rounded-lg bg-tertiary p-6 shadow-[0_0_0_1px_var(--background-color-muted)]",
     mark: "flex shrink-0 items-center justify-center rounded-sm bg-muted text-primary select-none",
     screen: "relative aspect-8/5 w-full rounded-sm bg-primary transition",
     // The page, clipped to the screen's corners; the overlay sits over it, unclipped, so a comment's
@@ -225,16 +235,49 @@ export type CanvasTopicProps = Omit<ComponentProps<"div">, "title" | "children">
   title: ReactNode;
   /** What it's about, in a sentence or two. Two lines at most. */
   note?: ReactNode;
+  /**
+   * On a components page's tree: the parts this one sits in, outermost first, like Chat then
+   * Conversation. With it the heading is a path, "Chat / Conversation / Chat bubble". Pass an
+   * empty list for the whole component at the tree's root.
+   */
+  path?: ReactNode[];
 };
 
-/** A topic's heading on the board, above its frames: its title, and its note under it. */
-export function CanvasTopic({ title, note, className, ...props }: CanvasTopicProps) {
+/**
+ * A topic's heading on the board, above its frames: its title, and its note under it. With `path`,
+ * a part of a component: where it sits, then its name, and its note under it.
+ */
+export function CanvasTopic({ title, note, path, className, ...props }: CanvasTopicProps) {
   return (
-    <div className={s.topic({ className })} {...props}>
-      <h2 className={s.topicTitle()}>{title}</h2>
+    <div className={s.topic({ className: cn(path && s.topicTree(), className) })} {...props}>
+      {path ? (
+        <h2 className={s.topicPath()}>
+          {path.map((crumb, i) => (
+            <Fragment key={i}>
+              <span className={s.topicCrumb()}>{crumb}</span>
+              <span className={s.topicSlash()} aria-hidden>
+                /
+              </span>
+            </Fragment>
+          ))}
+          <span className={s.topicPathTitle()}>{title}</span>
+        </h2>
+      ) : (
+        <h2 className={s.topicTitle()}>{title}</h2>
+      )}
       {note ? <p className={s.topicNote()}>{note}</p> : null}
     </div>
   );
+}
+
+export type CanvasGroupProps = ComponentProps<"div">;
+
+/**
+ * One part of a component on a components page's tree, with everything about it inside: its
+ * heading, playground and states. A quiet panel the board sizes; the tree's lines join the panels.
+ */
+export function CanvasGroup({ className, ...props }: CanvasGroupProps) {
+  return <div className={s.group({ className })} {...props} />;
 }
 
 // ---- Screen ---------------------------------------------------------------------------

@@ -20,7 +20,7 @@ entries:
         file: ../../src/components/canvas-frame.tsx
     imports:
       - platform: react
-        code: import { CanvasDirection, CanvasDirectionMark, CanvasFrame, CanvasFrameCaption, CanvasFrameFullScreen, CanvasFrameFullScreenDivider, CanvasFrameLabel, CanvasFrameResizeHandle, CanvasFrameScreen, CanvasTopic } from "@slash-universe/internal-app";
+        code: import { CanvasDirection, CanvasDirectionMark, CanvasFrame, CanvasFrameCaption, CanvasFrameFullScreen, CanvasFrameFullScreenDivider, CanvasFrameLabel, CanvasFrameResizeHandle, CanvasFrameScreen, CanvasGroup, CanvasTopic } from "@slash-universe/internal-app";
         package: "@slash-universe/internal-app"
     traits:
       - kind: enum
@@ -60,6 +60,11 @@ entries:
         id: direction
         name: Direction
         description: A row that's one direction of a topic, another way of solving the same thing beside the others. CanvasDirection starts the row with its letter, its title and a note on what's different; CanvasDirectionMark is the letter alone, like a Layer's icon.
+      - kind: boolean
+        traitType: variant
+        id: tree
+        name: Component tree
+        description: A components page as a tree of a component's parts. The whole component first, then the parts it's made of to its right, and theirs to their right. Each part is a CanvasGroup panel with everything about it inside, headed by its path, like "Chat / Conversation", and lines join each part to the parts inside it.
       - kind: boolean
         traitType: variant
         id: overlay
@@ -112,6 +117,12 @@ entries:
               - { label: "Its letter, title and a note on what's different, at the start of its row", example: directions }
               - { label: "The letter alone, 20px or 16px, as a list row's icon", example: directions }
               - { label: "A long note wraps; a long title truncates", example: directions }
+          - label: Component tree
+            items:
+              - { label: Component tree, example: component-tree }
+              - { label: "Each part in its own panel: heading, playground and states inside", example: component-tree }
+              - { label: "The heading is a path: the parts it sits in, a slash between, then its name", example: component-tree }
+              - { label: "The whole component, at the root, is its name alone", example: component-tree }
           - label: States
             items:
               - { label: asleep, example: states }
@@ -164,6 +175,10 @@ entries:
             definition: "Slot on CanvasFrameLabel. A chip of its own at the right end, 8px from the tag: 24px high, `rounded-sm`, `bg-primary`, `material-small`, no padding, so xs Buttons and IconButtons fill its height. With it, the label spans the frame and the tag's title truncates first."
           - term: CanvasTopic
             definition: "Part. A topic's heading above its frames, its left edge on theirs: the title in `text-heading-16-semibold`, primary, and the note under it in `text-label-14`, tertiary, two lines at most. 4px apart, 640px wide at most."
+          - term: path
+            definition: "Prop on CanvasTopic. The heading as a path in `text-label-14-medium`: the parts it sits in, in tertiary, each followed by a `/` in `text-label-14`, disabled, 8px apart, then the title in primary, truncating. The note is 8px under it."
+          - term: CanvasGroup
+            definition: "Part. One part of a component on a components page's tree: `rounded-lg`, `bg-tertiary`, a 1px ring in `bg-muted`, 24px padding. The board sets its size; its heading, playground and states sit inside."
           - term: CanvasDirection
             definition: "Part. A row's start: the mark, then the title in `text-label-13-medium`, primary, and the note under it in `text-label-12`, tertiary, wrapping. 8px between the mark and the text. The board sets its width."
           - term: CanvasDirectionMark
@@ -238,6 +253,9 @@ entries:
           - id: directions
             level: should
             statement: Show other ways of solving the same thing as directions, a row each under one topic, lettered A, B, C, each with a note on what's different. Keep separate flows for different journeys.
+          - id: tree
+            level: should
+            statement: Show a component made of parts as a tree. Start from the whole component, then put the parts it's made of to its right, each in its own panel with its playground and states, headed by its path. Keep the tree to components pages; a page of screens stays a column of topics.
           - level: should
             statement: Show loading until the page says it's ready, not an empty white screen.
           - level: should-not
@@ -287,6 +305,10 @@ entries:
             statement: "On a React Flow board, wrap the actions and the hover action in an element with `nodrag nopan`, and the screen of an awake frame in `nodrag nopan nowheel`, so the board doesn't pan or zoom under them. Stop the click on a play button, so the cover under it doesn't take it too."
           - level: should
             refines:
+              - to: canvas-frame#tree
+            statement: "On a components page's tree, draw each part's `CanvasGroup` under its frames, and pass `CanvasTopic` the titles of the parts it sits in as `path`, outermost first, or an empty list at the root."
+          - level: should
+            refines:
               - to: canvas-frame#labels
             statement: "Use `CanvasFrameLabel` on its own for a flow's label, with a `FlowArrow` icon and the step count as `meta`, like \"4 steps\"."
     uses:
@@ -300,5 +322,8 @@ entries:
       - to: material.popover
       - to: radius.sm
       - to: radius.md
+      - to: radius.lg
+      - to: color.bg.tertiary
+      - to: color.bg.muted
       - to: color.bg.primary
       - to: color.bg.success-solid

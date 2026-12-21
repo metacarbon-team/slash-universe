@@ -488,7 +488,7 @@ export function registerTools(server: McpServer, role: Role | null) {
     {
       title: "Set a page's topics",
       description:
-        "Sets the topics of one page of a canvas's draft, in order: one row on the page each, for one part of the work, or on a components page one component. A topic that keeps its key keeps its sections; set those with sections_set. Topic keys are unique across the canvas: naming a topic that's on another page moves it here with its sections and comments. A topic left out is removed.",
+        "Sets the topics of one page of a canvas's draft, in order: one row on the page each, for one part of the work, or on a components page one component. A topic that keeps its key keeps its sections; set those with sections_set. Topic keys are unique across the canvas: naming a topic that's on another page moves it here with its sections and comments. A topic left out is removed. On a components page, show a component made of parts as a tree: a topic for the whole component, then a topic for each part it's made of, naming the whole as its parent, and so on down to the smallest parts worth showing. Each part keeps its own playground and states; reviewers see the whole component first, and its parts to its right.",
       inputSchema: z.object({
         canvas_id: canvasId,
         page: key.optional().describe("The page's key, from pages_set. Leave it out when the canvas has one page, or none yet (the topics start a screens page)."),
@@ -498,6 +498,9 @@ export function registerTools(server: McpServer, role: Role | null) {
               key,
               title: z.string().trim().min(1).max(80).describe("Sentence case, like Approvals."),
               note: z.string().trim().max(500).optional().describe("A line of context reviewers see on the topic."),
+              parent: key
+                .optional()
+                .describe("Components pages only: the key of the topic whose component this one is a part of, one of these topics. Like composer, with parent chat. Leave it out for a whole component."),
             }),
           )
           .max(12),

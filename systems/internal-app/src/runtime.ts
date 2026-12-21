@@ -34,6 +34,8 @@ export {
   canvasFrameStyles,
   CanvasDirection,
   CanvasDirectionMark,
+  CanvasGroup,
+  type CanvasGroupProps,
   CanvasTopic,
   type CanvasTopicProps,
   type CanvasDirectionProps,
