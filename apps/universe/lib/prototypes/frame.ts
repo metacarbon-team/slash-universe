@@ -10,7 +10,7 @@ import type { CanvasVersion, FileImports, RuntimePins } from "@/db/schema";
 import { listDraftFiles, revisionOf } from "../drafts";
 import { canvasPaths, signedLinks } from "./blob";
 import { stem } from "./compile";
-import { ICONS_PACKAGE, KIT_PACKAGE, latestPins, missingRuntime, REACT_FILES, systemPackage, systemRuntime } from "./runtimes";
+import { ICONS_PACKAGE, iconNames as phosphorIconNames, KIT_PACKAGE, latestPins, missingRuntime, REACT_FILES, systemPackage, systemRuntime } from "./runtimes";
 
 export type FrameSource = {
   /** Specifier to signed link: what the frame's import map holds. */
@@ -94,7 +94,9 @@ export async function systemFrameSource(system: string, iconNames: string[]) {
   const pins = latestPins(system);
   if (!runtime || !pins) return { problem: missingRuntime(system) ?? `${system} isn't published here.` };
   const fontFiles = [...new Set([...pins.system.fontFaces.matchAll(/url\((fonts\/[^)]+)\)/g)].map((m) => m[1]))];
-  const icons = [...new Set(iconNames)].filter((n) => /^[A-Z][A-Za-z0-9]*$/.test(n)).slice(0, 200);
+  // Phosphor's icons only: the system's own, like SlashLogo, come with its runtime.
+  const phosphor = phosphorIconNames();
+  const icons = [...new Set(iconNames)].filter((n) => /^[A-Z][A-Za-z0-9]*$/.test(n) && phosphor.has(n)).slice(0, 200);
   const react = Object.fromEntries(Object.entries(REACT_FILES).map(([spec, file]) => [spec, pins.react.path + file]));
   const links = await signedLinks([
     ...Object.values(react),

@@ -41,9 +41,10 @@
 //     {(p) => <Button variant={p.variant} disabled={p.disabled}>{p.children}</Button>}
 //   </Playground>
 //
-// A playground with properties can expand, for big components like a table:
-// it lays itself over the content pane it scrolls in, in place, so its values
-// and whatever the component keeps (a sort, a picked row) stay as they were.
+// Any canvas can expand, to see an example at the pane's size: it lays itself over the content
+// pane it scrolls in, in place, so its values and whatever the component keeps (a sort, a picked
+// row) stay as they were. The expand button sits in the header, or on the canvas's top right when
+// there's no header.
 
 import { ArrowCounterClockwise, Check, Copy, CornersIn, CornersOut } from "@phosphor-icons/react";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
@@ -278,11 +279,18 @@ function Stage({ children }: { children: ReactNode }) {
 // "page", on a design system's entry page, a plain canvas's title and description become a section
 // heading above it, like the page's other sections, and the playground with properties drops its
 // title, since the page's Playground heading names it; its reset and expand buttons keep the row.
-const HeadingsContext = createContext<"card" | "page">("card");
+const HeadingsContext = createContext<{ where: "card" | "page"; className?: string }>({ where: "card" });
 
 /** Puts the titles of every Playground inside it in the page: a canvas's as a section heading, the playground's not at all. */
-export function PlaygroundHeadings({ children }: { children: ReactNode }) {
-  return <HeadingsContext.Provider value="page">{children}</HeadingsContext.Provider>;
+export function PlaygroundHeadings({
+  className,
+  children,
+}: {
+  /** Classes for each section heading's block, like `mx-auto w-full max-w-170` to keep the headings in a centred text column while the canvases take the full width. */
+  className?: string;
+  children: ReactNode;
+}) {
+  return <HeadingsContext.Provider value={{ where: "page", className }}>{children}</HeadingsContext.Provider>;
 }
 
 type Shell = {
@@ -343,7 +351,8 @@ export function Playground<const C extends Record<string, PlaygroundControl> = R
   const { title, description, actions, id, resizable = false, className, children } = props;
   const controls: Record<string, PlaygroundControl> = props.controls ?? {};
   const hasControls = Object.keys(controls).length > 0;
-  const inPage = useContext(HeadingsContext) === "page";
+  const headings = useContext(HeadingsContext);
+  const inPage = headings.where === "page";
   // In the page, a plain canvas's title goes above it as a section heading; the playground's goes away.
   const section = inPage && !hasControls && Boolean(title);
   const headerTitle = inPage ? null : title;
@@ -410,7 +419,18 @@ export function Playground<const C extends Record<string, PlaygroundControl> = R
           ? jsx(props.name, controls, values)
           : undefined
         : props.code;
-  const trailing = Boolean(actions) || hasControls;
+  // Every canvas can expand. With a header row the button sits in it; without one, on the canvas's top right.
+  // Properties always get the header row, for reset and expand, so nothing floats over the properties panel.
+  const hasHeader = Boolean(title && !section) || Boolean(actions) || hasControls;
+  const expandButton = (
+    <IconButton
+      icon={expanded ? <CornersIn /> : <CornersOut />}
+      label={expanded ? "Collapse" : "Expand"}
+      aria-expanded={Boolean(expanded)}
+      size="sm"
+      onClick={toggle}
+    />
+  );
 
   const card = (
     // The content row is at most 512px tall; the header and footer add to it, so long code is never
@@ -430,30 +450,24 @@ export function Playground<const C extends Record<string, PlaygroundControl> = R
         className,
       )}
     >
-      {(title && !section) || actions ? (
+      {hasHeader ? (
         // Actions and the buttons stay on the title's line. Beside them the title gets 4px above and
         // below, so its 20px line centres on their 28px and a description doesn't pull them down.
         <div className="flex shrink-0 items-start gap-2 border-b border-divider-secondary py-2 pr-2 pl-4">
-          <div className={cn("flex min-w-0 flex-1 flex-col", trailing && "py-1")}>
+          <div className="flex min-w-0 flex-1 flex-col py-1">
             {headerTitle ? <span className="truncate text-label-14-medium text-primary">{headerTitle}</span> : null}
             {headerTitle && description ? <p className="text-body-13 text-secondary">{description}</p> : null}
           </div>
           {actions}
           {hasControls ? (
-            <>
-              <IconButton icon={<ArrowCounterClockwise />} label="Reset properties" size="sm" disabled={!changed} onClick={() => setValues(initial())} />
-              <IconButton
-                icon={expanded ? <CornersIn /> : <CornersOut />}
-                label={expanded ? "Collapse" : "Expand"}
-                aria-expanded={Boolean(expanded)}
-                size="sm"
-                onClick={toggle}
-              />
-            </>
+            <IconButton icon={<ArrowCounterClockwise />} label="Reset properties" size="sm" disabled={!changed} onClick={() => setValues(initial())} />
           ) : null}
+          {expandButton}
         </div>
       ) : null}
-      <div className={cn("flex flex-1", hasControls ? "min-h-60" : "min-h-40", !expanded && "max-h-128")}>
+      <div className={cn("relative flex flex-1", hasControls ? "min-h-60" : "min-h-40", !expanded && "max-h-128")}>
+        {/* No header: the expand button floats on the canvas's top right, over what scrolls under it. */}
+        {hasHeader ? null : <div className="absolute top-2 right-2 z-10">{expandButton}</div>}
         {/* Relative, so something absolute in a component on it, like a screen reader's label, stays
             inside the canvas and scrolls with it, rather than stretching the page. */}
         <div
@@ -503,7 +517,7 @@ export function Playground<const C extends Record<string, PlaygroundControl> = R
   if (!section) return card;
   return (
     <section id={id} className="flex min-w-0 scroll-mt-6 flex-col gap-3">
-      <div className="flex flex-col gap-1">
+      <div className={cn("flex flex-col gap-1", headings.className)}>
         <h2 className="text-heading-18-semibold text-primary">{title}</h2>
         {description ? <p className="max-w-170 text-body-14 text-secondary">{description}</p> : null}
       </div>

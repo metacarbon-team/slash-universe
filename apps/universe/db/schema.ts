@@ -10,6 +10,7 @@
 import { sql } from "drizzle-orm";
 import {
   bigint,
+  boolean,
   check,
   index,
   integer,
@@ -274,6 +275,51 @@ export const comments = pgTable(
       sql`(${t.x} is null and ${t.y} is null) or (${t.frameKey} is null and ${t.x} is not null and ${t.y} is not null) or (${t.x} between 0 and 1 and ${t.y} between 0 and 1)`,
     ),
   ],
+);
+
+/**
+ * When each person last read each thread: set as they open it. A thread is unread for them while
+ * it has a comment by someone else newer than this, or no row at all. Not history and not undoable,
+ * so no activity row.
+ */
+export const commentReads = pgTable(
+  "comment_reads",
+  {
+    /** Clerk user id. */
+    userId: text("user_id").notNull(),
+    /** The thread's first comment. */
+    threadId: uuid("thread_id")
+      .notNull()
+      .references(() => comments.id, { onDelete: "cascade" }),
+    readAt: timestamp("read_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.threadId] })],
+);
+
+// ---- Presence ----------------------------------------------------------------------------
+
+/**
+ * Who has a canvas open right now: one row per person, canvas and browser tab, touched every few
+ * seconds while the page is open. Someone whose rows are all older than 45 seconds has left; old
+ * rows are swept now and then. Not history and not undoable, so no activity row.
+ */
+export const canvasPresence = pgTable(
+  "canvas_presence",
+  {
+    canvasId: uuid("canvas_id")
+      .notNull()
+      .references(() => canvases.id, { onDelete: "cascade" }),
+    /** Clerk user id. */
+    userId: text("user_id").notNull(),
+    /** A random id for the browser tab, so closing one tab leaves the person's others. */
+    tab: text("tab").notNull().default(""),
+    /** The page of the canvas they're on, by key; null before their board has picked one. */
+    page: text("page"),
+    /** Their tab is in the background. */
+    idle: boolean("idle").notNull().default(false),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.canvasId, t.userId, t.tab] }), index("canvas_presence_seen_idx").on(t.lastSeenAt)],
 );
 
 // ---- Activity ----------------------------------------------------------------------------

@@ -32,7 +32,7 @@ entries:
           - id: left
             description: "The default. header, alerts, pages, layers: what the canvas is and what's on it; account at the foot."
           - id: right
-            description: "review, comments: where the work stands and what people say about it."
+            description: "presence and actions in a top row, then review, comments: who's here, where the work stands and what people say about it."
       - kind: boolean
         traitType: variant
         id: alerts
@@ -62,7 +62,9 @@ entries:
               - { label: "header, alerts, pages, layers, in that order", example: left }
               - { label: "account at the foot: who's signed in, as in the app's Sidebar", example: board }
               - { label: right, example: right }
-              - { label: "review, comments, in that order", example: right }
+              - { label: "A top row: who's here on the left, actions like Copy link on the right", example: right }
+              - { label: "review, comments, in that order, under the top row", example: right }
+              - { label: "Who's here, more than four people: four avatars, then +N, which lists everyone", example: board }
               - { label: Alerts, example: alerts }
               - { label: "CanvasSidebarTitle: a quiet title, a count, small buttons", example: right }
           - label: Layout
@@ -77,6 +79,8 @@ entries:
               - { label: Loading, example: loading }
               - { label: "An empty canvas: no pages, and Layers' place says what will show up", example: left }
               - { label: "No comments: the comments section says how to leave one", example: right }
+              - { label: "Only the viewer here: their own avatar, alone", example: right }
+              - { label: "Someone away: their avatar lighter, still in the row", example: board }
           - label: Content
             items:
               - { label: "Rows in pages and layers line up with the header's 12px", example: board }
@@ -107,8 +111,12 @@ entries:
             definition: "Slot, left. Layers, spaced like pages. Takes the rest of the height; its label row stays and its tree scrolls, with no scrollbar and faded edges."
           - term: account
             definition: "Slot, left. An AccountBox, 10px all round like Sidebar's footer, pinned to the foot whatever is above it."
+          - term: presence
+            definition: "Slot, right. An AvatarGroup, at the start of a 40px top row, 12px in from the sides."
+          - term: actions
+            definition: "Slot, right. Small buttons at the end of the top row, like Copy link."
           - term: review
-            definition: "Slot, right. A CanvasSidebarTitle, then a PropertyList, in 12px."
+            definition: "Slot, right. A PropertyList, in 12px, under the top row."
           - term: comments
             definition: "Slot, right. Takes the rest of the height with no padding; its title, filter and list set their own, and the list scrolls."
           - term: resize handle
@@ -129,6 +137,8 @@ entries:
           - level: should-not
             statement: Put anything over the board between the sidebars except the canvas toolbar at the bottom.
           - level: should
+            statement: Show who has the canvas open in the right sidebar's top row, with Copy link at its end.
+          - level: should
             statement: Put the AccountBox in the left sidebar's account section on a canvas page, so people can see their MCP status and connect without leaving the canvas.
           - id: warnings
             level: should
@@ -142,7 +152,7 @@ entries:
         title: React
         items:
           - level: must
-            statement: "Put `CanvasSidebar` inside the board's own box, which has to be `relative`. Pass each section to its slot: `header`, `alerts`, `pages`, `layers` and `account` on the left, `review` and `comments` with `side=\"right\"`."
+            statement: "Put `CanvasSidebar` inside the board's own box, which has to be `relative`. Pass each section to its slot: `header`, `alerts`, `pages`, `layers` and `account` on the left, `presence`, `actions`, `review` and `comments` with `side=\"right\"`."
           - level: should
             statement: "Pass `resizable` on the canvas page, on both sides. Leave the width to the sidebar; it keeps each side's in localStorage."
           - level: should
@@ -154,6 +164,7 @@ entries:
           - level: should
             statement: "In `comments`, put the list in a `ScrollArea fade scrollbar={false}`, so it scrolls like the other sections and the title and filter stay."
     uses:
+      - to: avatar-group
       - to: canvas-header
       - to: scroll-area
       - to: page-list

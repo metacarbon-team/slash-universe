@@ -5,7 +5,7 @@ entries:
   - kind: component
     id: table
     name: Table
-    description: "Records in rows, as Slash's table views show them. Single-line tables have 40px rows; double-line ones 56px, room for a cell with a second line. A caption header over a rule, a fill on hover, text cut with an ellipsis, never wrapped, and 16px visuals. A row with an onClick opens its record, like in a Drawer; a cell with one does something with its value. Columns sort and pin to either side, rows can be picked, on hover or always, and carry their own actions."
+    description: "Records in rows, as Slash's table views show them. Single-line tables have 40px rows; double-line ones 56px, room for a cell with a second line. A caption header over a rule, a fill on hover, text cut with an ellipsis, never wrapped, and 16px visuals. A row with an onClick opens its record, like in a Drawer; a cell with one does something with its value. Columns sort and pin to either side, rows can be picked, on hover or always, and carry their own actions. Built on React Aria's table, so a long list can be virtualized: only the rows in view are drawn."
     metadata:
       status: { status: experimental }
       since: 0.1.0
@@ -22,10 +22,16 @@ entries:
           useSort to reorder rows; the box and action columns are their own cells that stop the click from opening the
           row; Slash's entity cell is Table.Cell's icon, leftSlot and subtitle; the first and last columns sit 24px
           from the table's edges, as in Slash's views, so they line up with the page header and a Table toolbar, and the
-          section header's sides are 24px too. Pinned columns take their offsets from the header's widths, measured in the browser. Date splitters aren't here yet.
+          section header's sides are 24px too. Pinned columns take their offsets from the header's widths, measured in the browser. Date dividers are Table.GroupRow, a row of their own, since React Aria's table has no sections; in a virtualized table the current one sticks under the header, as in Slash's transactions.
+          Built on React Aria's Table, with its Virtualizer for long lists: React Aria keeps the keyboard (arrows move
+          between rows and cells), picked rows and the sort, so the boxes come from selectionMode on Table.Root rather
+          than cells of their own, and rows need an id. Virtualized, the table is drawn with divs and fixed row heights
+          (40px and 56px), and columns take their widths from the header rather than their content.
     sourceFiles:
       - platform: react
         file: ../../src/components/table.tsx
+      - platform: react
+        file: ../../src/components/html-table.tsx
     imports:
       - platform: react
         code: import { Table } from "@slash-universe/slash-app";
@@ -45,7 +51,7 @@ entries:
         traitType: variant
         id: selection
         name: Selection
-        description: Set on Table.Root, for Table.SelectHeaderCell and Table.SelectCell.
+        description: Set on Table.Root with selectionMode="multiple", for how the boxes show.
         values:
           - id: hover
             description: No column of its own. The box sits in the 24px before the first column and shows on the row's hover, when it's picked, and on every row once any is.
@@ -75,12 +81,12 @@ entries:
         traitType: variant
         id: clickable
         name: Clickable rows
-        description: A row with onClick opens its record. Pointer, Enter and Space, and a focus ring.
+        description: A row with onClick opens its record, on a click or Enter, with a focus ring. Once rows are picked, a click on a row picks it instead, as React Aria does.
       - kind: boolean
         traitType: variant
-        id: selected
-        name: Selected row
-        description: The row whose record is open keeps the hover fill.
+        id: current
+        name: Current row
+        description: Table.Row's current, the row whose record is open, keeps the hover fill.
       - kind: boolean
         traitType: variant
         id: numeric
@@ -90,7 +96,7 @@ entries:
         traitType: variant
         id: empty
         name: Empty
-        description: Table.Empty, a row across every column that says there's nothing to show.
+        description: Table.Body's empty, shown across every column when there are no rows.
       - kind: enum
         traitType: state
         id: sort
@@ -98,16 +104,16 @@ entries:
         description: A sortable header's state, set by sortKey on Table.HeaderCell. A click cycles ascending, descending, off.
         values:
           - id: none
-            description: Not sorted by this column. An up and down caret, in the subtle color.
+            description: Not sorted by this column. An up and down caret, both halves in the subtle color.
           - id: ascending
-            description: Lowest or A first. A caret up.
+            description: Lowest or A first. The same caret, its up half prominent and its down half subtle.
           - id: descending
-            description: Highest or Z first. A caret down.
+            description: Highest or Z first. The same caret, its down half prominent and its up half subtle.
       - kind: boolean
         traitType: variant
         id: selection
         name: Row selection
-        description: Table.SelectHeaderCell and Table.SelectCell, a box per row to act on several, and a header box that picks them all.
+        description: selectionMode="multiple" on Table.Root, a box per row to act on several, and a header box that picks them all. Picked rows are their ids, in selectedKeys and onSelectionChange.
       - kind: boolean
         traitType: variant
         id: actions
@@ -118,6 +124,21 @@ entries:
         id: identity
         name: Name cell
         description: "Table.Cell with one visual before the name, a bare icon, an Avatar with an icon or initials, an Entity icon or a crypto mark, sized by the table's lines, and a subtitle under it."
+      - kind: boolean
+        traitType: variant
+        id: virtualized
+        name: Long lists
+        description: virtualized on Table.Root, for a list that can pass 50 rows. Only the rows in view are drawn, in a fixed height that scrolls with the header on top. Columns take their widths from Table.HeaderCell's width, minWidth and maxWidth.
+      - kind: boolean
+        traitType: variant
+        id: group-rows
+        name: Date dividers
+        description: Table.GroupRow over the rows it names, like a day over its transactions. A neutral Badge across every column, never picked or opened. In a virtualized table, the one whose rows are in view sticks under the header, over them, until the next one slides over it.
+      - kind: boolean
+        traitType: variant
+        id: group-headers
+        name: Groups
+        description: Table.GroupHeader over each group's rows, like transactions by status. A light band with a caret, the group's name, a Counter of its rows and its actions on hover. A press folds the group to its header and opens it again. In a virtualized table, the headers of the groups scrolled into pile up under the column header, each a full row, never over one another. A table has groups or date dividers, never both.
       - kind: boolean
         traitType: variant
         id: section-header
@@ -152,10 +173,13 @@ entries:
               - { label: Cell action, example: pinned }
               - { label: Two-line header }
               - { label: Bordered }
-              - { label: Clickable rows }
-              - { label: Selected row }
+              - { label: Clickable rows, example: default }
+              - { label: Current row, example: default }
               - { label: Numeric cells }
-              - { label: Empty }
+              - { label: Empty, example: empty }
+              - { label: Long lists, example: virtualized }
+              - { label: Date dividers, example: group-rows }
+              - { label: Groups, example: group-headers }
           - label: Sort
             items:
               - { label: none, example: sorting }
@@ -174,11 +198,14 @@ entries:
               - { label: Keyboard focus }
           - label: Keyboard
             items:
-              - { label: Tab moves between clickable rows }
-              - { label: Enter or Space opens a row }
-              - { label: Tab to a sortable header; Enter or Space sorts by it, example: sorting }
-              - { label: Space on a row's box picks it without opening the row, example: selection }
+              - { label: Tab moves into the table and out of it, example: default }
+              - { label: Up and down arrows move between rows, example: virtualized }
+              - { label: Left and right arrows move between a row's cells and back to the row, example: default }
+              - { label: Enter opens a row while none is picked, example: default }
+              - { label: Space picks a row when rows can be picked, example: selection }
+              - { label: Enter on a sortable header sorts by it, example: sorting }
               - { label: Enter on a row action runs it without opening the row, example: row-actions }
+              - { label: Enter on a group header folds or opens its group, example: group-headers }
           - label: Errors
             items:
               - { label: None, none: true }
@@ -188,7 +215,7 @@ entries:
         title: Anatomy
         items:
           - term: root
-            definition: "Table.Root: a table that scrolls sideways when it's wider than its space."
+            definition: "Table.Root: a table that scrolls sideways when it's wider than its space. Virtualized, it fills its parent's height and scrolls both ways, the header on top."
           - term: header
             definition: "Table.Header of Table.HeaderCell: caption medium in neutral normal, a rule under it."
           - term: row
@@ -196,11 +223,15 @@ entries:
           - term: cell
             definition: "Table.Cell: 16px side padding, 24px at the table's edges. One line, at most 320px, cut with an ellipsis. Icons are 16px, 6px before the text. `align` and `numeric` for amounts; `onClick` makes the value a button with a fill 8px around it."
           - term: empty
-            definition: "Table.Empty: Empty state's table row with a title, a line and an optional icon, across every column."
+            definition: "Table.Body's empty: Table.Empty, Empty state's table look with a title, a line and an optional icon, across every column."
           - term: sort header
-            definition: "Table.HeaderCell with sortKey: the label and a 16px caret in a button that takes the neutral wash on hover. aria-sort on the cell."
+            definition: "Table.HeaderCell with sortKey: the label and a 16px up and down caret, the sorted way's half prominent, in a button that takes the neutral wash on hover. aria-sort on the cell."
           - term: select cells
-            definition: "Table.SelectHeaderCell and Table.SelectCell: a Checkbox.Control. With selection hover, in no column of its own, 4px from the table's edge, in the first column's 24px; with selection always, in a column as narrow as the box."
+            definition: "Added by selectionMode=\"multiple\": a Checkbox box per row and one in the header. With selection hover, in no column of its own, 4px from the table's edge, in the first column's 24px; with selection always, in a column as narrow as the box."
+          - term: group row
+            definition: "Table.GroupRow: a row as tall as the others with one cell across every column, a small neutral Badge 24px from the table's edge, and no fill of its own. Stuck, it floats over the rows under the header."
+          - term: group header
+            definition: "Table.GroupHeader: a row as tall as the others, the subtle neutral fill, a rule under it and one over it after a row, the subtle surface on hover. A 12px filled caret, down open and right folded, in the 24px before the first column; the name in body medium, neutral normal; a Counter 6px after it; actions at the end, 16px from the edge, shown on hover. Piled, the headers stack under the column header in order."
           - term: actions cell
             definition: "Table.ActionsCell: medium IconButtons, 32px, 4px apart; 4px from the edges of a single-line row, at the row's end."
           - term: name cell
@@ -244,10 +275,23 @@ entries:
           - level: should
             statement: Keep row actions to one or two quick ones, like edit and delete. Anything more goes in the record's Drawer.
           - level: must
-            statement: Name every box and every row action after its row, like Select Figma invoice or Delete Figma invoice.
+            statement: Name every row action after its row, like Delete Figma invoice. Boxes take their row's name from its first cell, or its textValue.
             tags: [accessibility]
+          - id: long-lists
+            level: must
+            statement: Virtualize a table that can pass 50 rows, like transactions or canvases, and give it a fixed height. Below that, draw every row.
+            tags: [performance]
           - level: should
             statement: Put a section header above a table that shares a page with others, to say what it lists.
+          - id: groups
+            level: should
+            statement: Group a list by what people sort it into, like a status or an account, with a group header over each group's rows and its count. Let people fold groups they're done with; a folded group keeps its header and count, so folding every group leaves a list of groups.
+          - id: groups-or-dates
+            level: must
+            statement: Use groups or date dividers in a table, never both. Group headers pile up as you scroll; date dividers replace one another.
+          - id: date-dividers
+            level: should
+            statement: Divide a list by day with a group row over each day's rows, newest first, and scheduled days above today, like Scheduled for Jan 1st, 2027. Only while it's sorted by date; sorted by anything else, leave the dividers out.
       - kind: guidelines
         for: agent
         title: React
@@ -255,15 +299,15 @@ entries:
           - level: must
             refines:
               - to: table#one-action-per-row
-            statement: "Give Table.Root an aria-label. Write a row as `<Table.Row onClick={() => setOpenId(r.id)} selected={r.id === openId}>`, and its cells as `<Table.Cell>`; `<Table.Cell align=\"end\" numeric>` for an amount."
+            statement: "Give Table.Root an aria-label. Map rows with an id each: `<Table.Row id={r.id} onClick={() => setOpenId(r.id)} current={r.id === openId}>`, and its cells as `<Table.Cell>`; `<Table.Cell align=\"end\" numeric>` for an amount. Give a row textValue when its first cell isn't plain text."
           - level: should
-            statement: "Map an empty list to `<Table.Empty colSpan={columns} title=… description=… />` inside Table.Body; for actions too, `<EmptyState.Root variant=\"table\" colSpan={columns}>`."
+            statement: "Pass what shows when there are no rows to Table.Body: `<Table.Body empty={<Table.Empty title=… description=… />}>`; for actions too, `empty={<EmptyState.Root variant=\"table\">…</EmptyState.Root>}`. No colSpan: it spans every column."
           - level: must
             refines:
               - to: table#sort-what-people-compare
             statement: "Sort with `const { sorted, sort, onSortChange } = useSort(rows, { amount: (r) => r.cents })`, pass `sort` and `onSortChange` to Table.Root, give the header `sortKey=\"amount\"`, and render `sorted`. Sort amounts by their number, not their formatted text."
           - level: must
-            statement: "Write the box column as `<Table.SelectHeaderCell aria-label=\"Select all bills\" checked={all} indeterminate={some} onCheckedChange={toggleAll} />` and `<Table.SelectCell aria-label=\"Select Figma invoice\" checked={picked} onCheckedChange={() => toggle(row.id)} />`. Don't wrap them in a click handler; they already stop the row's."
+            statement: "Let rows be picked with `<Table.Root selectionMode=\"multiple\" selectedKeys={picked} onSelectionChange={setPicked}>`: the boxes, the header box and Space come with it, and a box never opens the row. onSelectionChange gives a Set of row ids, or \"all\"."
           - level: should
             statement: "Pin from the header: `<Table.HeaderCell pin=\"start\">Merchant</Table.HeaderCell>`, and `pin=\"end\"` on the actions header. Body cells follow their header's pin. Pass `selection=\"always\"` to Table.Root for a column of boxes."
           - level: should
@@ -280,8 +324,22 @@ entries:
             statement: "Write a card as `<Table.Cell entity={{ type: \"card\", variant: \"gold\" }} last4=\"4021\">Design team</Table.Cell>`: last4 adds ` · 4021` in the subtle color. Never write the digits into the name."
           - level: should
             statement: "Put `<Table.SectionHeader title=\"Bills\" description=\"Due this month.\">…actions…</Table.SectionHeader>` right before Table.Root."
+          - level: must
+            refines:
+              - to: table#long-lists
+            statement: "Virtualize a long list as `<div className=\"flex h-[480px] flex-col\"><Table.Root virtualized …>`, the parent giving the height, and give each Table.HeaderCell a width, like `width={160}` or `minWidth={200}` for the one that fills the rest. Pass rows as `<Table.Body items={rows}>{(r) => <Table.Row id={r.id}>…</Table.Row>}</Table.Body>`, so only the rows in view render."
+          - level: should
+            refines:
+              - to: table#date-dividers
+            statement: "Put `<Table.GroupRow id=\"2026-12-18\">Dec 18th, 2026</Table.GroupRow>` in Table.Body before the day's rows; with items, map days and rows into one list and render either. Pass virtualized for the divider to stick."
+          - level: should
+            refines:
+              - to: table#groups
+            statement: "Put `<Table.GroupHeader id=\"pending\" count={pending.length} actions={<IconButton size=\"sm\" icon={DotsThree} label=\"Pending actions\" />}>Pending</Table.GroupHeader>` before the group's rows; with items, map groups and rows into one list. The table folds and opens groups itself, leaving a folded group's rows out; `defaultExpanded={false}` starts one folded. To control it, pass `expanded` and `onExpandedChange`."
     uses:
       - to: color.bg.surface.neutral
+      - to: color.bg.neutral.subtle.default
+      - to: typography.body.medium
       - to: color.bg.surface.subtle
       - to: color.border.neutral.normal.default
       - to: typography.caption.medium
@@ -289,5 +347,7 @@ entries:
       - to: typography.title.medium
       - to: typography.caption.regular
       - to: checkbox
+      - to: badge
+      - to: counter
       - to: icon-button
       - to: empty-state

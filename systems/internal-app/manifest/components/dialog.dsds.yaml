@@ -80,7 +80,7 @@ entries:
           - term: popup
             definition: "`w-dialog`, `rounded-lg`, `material-modal`, as tall as the window at most. It clips the card's ring at its edges, so only the line above the tray shows."
           - term: card
-            definition: "`bg-primary`, `rounded-lg`, `material-small`. Holds the header, the body and the actions."
+            definition: "`bg-primary`, `rounded-lg`, `material-flat`. Holds the header, the body and the actions."
           - term: header
             definition: Optional icon tile, the title in `text-heading-16-semibold`, the description in `text-body-13` `text-secondary`, and a close button. 16px around, 12px on the right; an alert dialog has no close button, and 16px on the right.
           - term: body
@@ -137,7 +137,7 @@ entries:
       - to: icon-button
       - to: button
       - to: material.modal
-      - to: material.small
+      - to: material.flat
       - to: radius.lg
       - to: size.dialog
       - to: color.bg.overlay

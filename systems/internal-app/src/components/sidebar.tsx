@@ -42,7 +42,7 @@ export type SidebarProps = {
 
 export function Sidebar({ header, search, children, footer, label = "Main", className }: SidebarProps) {
   return (
-    <aside className={cn("flex w-sidebar shrink-0 flex-col gap-3 rounded-sm bg-primary p-2.5 material-small", className)}>
+    <aside className={cn("flex w-sidebar shrink-0 flex-col gap-3 rounded-sm bg-primary p-2.5 material-flat", className)}>
       {header ? <div className="flex items-center gap-1">{header}</div> : null}
       {search ? <div className="shrink-0">{search}</div> : null}
       {/* The nav fades at an edge where there's more to scroll, under the search and over the footer. */}

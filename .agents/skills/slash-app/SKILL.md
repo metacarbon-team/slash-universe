@@ -35,7 +35,7 @@ type         typography-{group}-{variant}, family and weight included
              number-{medium|small|extra-small}  counter-default   (IBM Plex Mono)
              default app text: typography-body-regular; labels typography-caption-regular
 space        Tailwind's 4px step, everywhere: px-2 gap-1 h-8; no named spacing
-             steps 0 0.5 1 1.5 2 2.5 3 4 5 6 8 10 12 16   page sides px-6 (24)  drawer sides px-3 (12)
+             steps 0 0.5 1 1.5 2 2.5 3 4 5 6 8 10 12 16   page sides px-6 (24); a container's sides are its own (see Insets), never px-0
 size         size-icons-{xxs xs sm md m lg xl 2xl 3xl}   w-sidebar-width  w-sidebar-collapsed-width
              controls h-6 (sm) h-8 (md) h-10 (lg)
 radius       rounded-2xs 2  xs 4  sm 6  md 8  lg 10  xl 12  2xl 16  3xl 24  full   (Slash's rounded-border-radius-*)
@@ -48,6 +48,8 @@ motion       transition-colors duration-100 ease-out hover:transition-none; draw
 Import components from the runtime. Each has an entry in `manifest/components/`; read its `for: agent` guidelines before using it. Icons are Phosphor components, passed by component: `icon={Check}`.
 
 Patterns have no code. Each is an entry in `manifest/patterns/` on a situation screens keep meeting, like creating something: which of these components to use, and how, so every screen answers it the same way. Before you build a situation that has a pattern, read it.
+
+- Transaction list, `manifest/patterns/transaction-list.dsds.yaml`: money that moved, read one by one, in a panel, a card or a drawer. Days newest first, scheduled on top; an Avatar with a direction badge; the amount signed, muted until it settles, danger when declined, success coming in; one flag for what's missing.
 
 ```
 action      Button (solid-cta · solid-neutral · solid-filter · solid-accent · solid-danger ·
@@ -66,8 +68,11 @@ display     Badge (type filled · outlined; color neutral accent info success wa
             Counter (color neutral · accent; the number as its child): a count after a tab's or item's label
             Skeleton (shape rect · circle · text; width height size lines; loading around children): content
             still loading, in its shape; set aria-busy on the region
-            Table.Root / Header / HeaderCell / Body / Row / Cell / Empty (lines double 56 · single 40, for the
-            tallest cell; selection hover · always; HeaderCell pin start · end, wrap; Row onClick + selected; Cell
+            Table.Root / Header / HeaderCell / Body / Row / Cell / Empty (React Aria; lines double 56 · single 40, for the
+            tallest cell; selectionMode="multiple" + selectedKeys/onSelectionChange, selection hover · always;
+            virtualized for anything past 50 rows, in a parent with a fixed height, every HeaderCell with width
+            or minWidth, rows from Body items={rows}; HeaderCell pin start · end, wrap only when not virtualized; Row id (required) + onClick + current;
+            Body empty={<Table.Empty …/>}; GroupRow id + label for a day's divider over its rows, sticky when virtualized; GroupHeader id + count + actions for a group that folds (defaultExpanded, or expanded + onExpandedChange), headers pile up when virtualized, never with GroupRow; Cell
             align="end" numeric for amounts, onClick on every value but the name; one line, ellipsis, 16px visuals;
             a card: entity + last4="4021", shown Design team · 4021, never ••4021 or a CreditCard icon;
             the name prominent, values normal, subtle only for empty or unknown; amounts in body text, not mono;
@@ -83,18 +88,24 @@ display     Badge (type filled · outlined; color neutral accent info success wa
 feedback    Alert.Root (color neutral · info · success · warning · danger; layout column, the default · row) / Icon (the color's
             icon unless icon=) / Title (always) / Description (optional, never alone) / Actions of Action (medium, in the color; icon) / Dismiss (hides it); role="alert"
             only when it appears after an action
-            EmptyState.Root (variant default · table; colSpan with table) / Icon (icon=) / Title / Description /
-            Actions; in a table it's the Table.Body's only child, with colSpan = the header cells
+            EmptyState.Root (variant default · table; colSpan only in a Spreadsheet) / Icon (icon=) / Title / Description /
+            Actions; in a Table it's Table.Body's empty prop; in a Spreadsheet the body's only child, colSpan = the header cells
             Separator (orientation horizontal · vertical; variant subtle · strong; no margin: space it with
             the parent's gap)
             ScrollArea (orientation vertical · horizontal · both; fade; its size in className, content layout in
-            contentClassName; scrollbar={false} for none): a fixed box that scrolls, never overflow-auto on a div
+            contentClassName; scrollbar={false} for none; by default fade on and scrollbar off): a fixed box that
+            scrolls, never overflow-auto on a div
             Avatar (name required: initials and accessible name; src for a photo or logo, icon={Bank} for a
             thing; size xs 20 · sm 24 · md 32 · lg 40 · xl 48 · 2xl 56; color only for a state) /
             Avatar.Group (size, max: overlaps, then +N)
             DescriptionList.Root (layout row · stacked; align start · end; dividers) / Item / Label /
             Value (icon, truncate) / Action (copy or onClick, label) / Section (title) / More (showLabel), last /
             Slot, a whole row of anything; in a panel align="end" dividers; a Badge goes in a Value
+            List.Root (size sm · md · lg; variant inset · flush; dividers) / Group (title, meta, pill for a date divider, like Table's GroupRow), a ul of
+            ListItems; ListItem.Root (onClick or href makes the whole row one button, never wrap it; isSelected;
+            disabled; color muted · danger colors the whole row, for pending or declined) / Leading (icon={Bank}, avatar={{ name, src }} or entityIcon={{ type, … }}, sized by the row; else children) / Content /
+            Title (color, flags) / Flag (label, icon, color warning · danger · info · neutral; a button, after the title) / Description (icon or entityIcon before the text) / Trailing / Value (color) / Actions (controls, raised over the row) /
+            Caret; for rows read one by one; a Table when they're compared by column
             Truncate (position end · middle · start; keepStart, keepEnd; fill): one line of plain text cut to fit;
             in a value, cell or title, for any cut a Value's own truncate doesn't make
             Timestamp (date; format default · accounting; relative; time): every date in the product, never
@@ -114,7 +125,7 @@ feedback    Spinner (size sm md lg xl, the icon sizes; takes the text color; lab
             ProgressCircle (value required, min, max, color, size sm 16 · md 20 · lg 24; no null: a Spinner): a ring; alone an
             aria-label, beside a figure that says the same aria-hidden; in aggregations use Item's progressCircle
             Table additions: HeaderCell sortKey + Root sort/onSortChange from useSort(rows, values);
-            SelectHeaderCell / SelectCell (Checkbox.Control props, aria-label); ActionsCell of md (32px) IconButtons;
+            boxes come from Root selectionMode, never cells by hand; ActionsCell of md (32px) IconButtons;
             Cell icon/leftSlot + subtitle for a name; SectionHeader (title, description, actions) above Root
 form        Form.Root (onSubmit; never leaves the page) / Section (title, description, action, disabled) / Row
             (columns 2 · 1 · 3 · 4, or className grid-cols-[…]) / Actions (align end · start · between); the
@@ -145,6 +156,8 @@ form        Form.Root (onSubmit; never leaves the page) / Section (title, descri
             Description; for a setting that takes effect at once, never a form's choice; alone needs an aria-label
             RadioGroup.Root (label, value or defaultValue, onValueChange, disabled) / Item (value, disabled, labelPosition end · start) / Label /
             Description; the item draws the radio; two to five options, more is a Select
+            Choicebox.Root (type radio · checkbox, label, value or defaultValue, onValueChange, layout column · row, which wraps, controlPosition end · start, disabled) /
+            Item (value, title, description, trailing, icon · avatar · entityIcon, disabled) / Leading and Trailing children for anything else; options as cards, a picture or a line each; the item draws the control
             SegmentedControl.Root (aria-label, value or defaultValue, onValueChange, size sm · md · lg, fullWidth) /
             Item (value, icon, label for an icon alone); switches a view, never a form's choice; one is always on
             Calendar (aria-label; value "2026-12-18" or, with range, { start, end }: ISO strings, not Dates;
@@ -202,7 +215,7 @@ A list with a detail drawer and an approve action, in parts:
 <main className="flex flex-col">
   <h1 className="typography-h3-semibold text-neutral-prominent-default px-6 py-4">Action center</h1>
   <Tabs.Root value={tab} onValueChange={setTab} divider className="px-6">…</Tabs.Root>
-  <Table.Root aria-label="Requests">…<Table.Row onClick={() => setOpenId(r.id)} selected={r.id === openId}>…</Table.Row>…</Table.Root>
+  <Table.Root aria-label="Requests">…<Table.Row id={r.id} onClick={() => setOpenId(r.id)} current={r.id === openId}>…</Table.Row>…</Table.Root>
   <Drawer.Root open={Boolean(openId)} onOpenChange={(o) => !o && setOpenId(null)}>
     <Drawer.Popup><Drawer.XClose /><Drawer.Card>
       <Drawer.Header><Drawer.Title>{request.title}</Drawer.Title></Drawer.Header>

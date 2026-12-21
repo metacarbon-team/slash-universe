@@ -27,6 +27,7 @@ export { Form, formStyles, type FormActionsProps, type FormRootProps, type FormR
 export { UploadZone, uploadZoneStyles, type UploadZoneFileProps, type UploadZoneRootProps, type UploadZoneTitleProps } from "./components/upload-zone";
 export { ButtonGroup, buttonGroupStyles, type ButtonGroupProps } from "./components/button-group";
 export { Checkbox, checkboxStyles, type CheckboxBoxProps, type CheckboxControlProps, type CheckboxRootProps } from "./components/checkbox";
+export { Choicebox, choiceboxStyles, type ChoiceboxItemProps, type ChoiceboxRootProps, type ChoiceboxType, type ChoiceboxControlPosition, type ChoiceboxLayout } from "./components/choicebox";
 export {
   Combobox,
   comboboxStyles,
@@ -62,14 +63,15 @@ export { Aggregations, aggregationsStyles, type AggregationsItemProps } from "./
 export { TableToolbar, tableToolbarStyles } from "./components/table-toolbar";
 export { Popover, popoverStyles, type PopoverPopupProps, type PopoverRootProps, type PopoverTriggerProps } from "./components/popover";
 export { Drawer, drawerStyles, type DrawerRootProps } from "./components/drawer";
-export { Dialog, dialogStyles, type DialogPopupProps, type DialogRootProps } from "./components/dialog";
+export { Dialog, dialogStyles, type DialogHeaderProps, type DialogPopupProps, type DialogRootProps, type DialogSideProps, type DialogTabsProps } from "./components/dialog";
 export { createToastManager, Toast, toastStyles, useToast, type ToastManager, type ToastOptions, type ToastManagerApi, type ToastProviderProps, type ToastColor } from "./components/toast";
 export { HoverCard, hoverCardStyles, type HoverCardPopupProps, type HoverCardRootProps, type HoverCardTriggerProps } from "./components/hover-card";
 export { Tooltip, tooltipStyles, type TooltipPopupProps, type TooltipProviderProps, type TooltipRootProps, type TooltipTriggerProps } from "./components/tooltip";
 export { Select, selectStyles, type SelectItemProps, type SelectOption, type SelectRootProps, type SelectTriggerProps, type SelectVariant } from "./components/select";
 export { Sidebar, sidebarStyles, type SidebarAccount, type SidebarAccountSwitcherProps, type SidebarGroupProps, type SidebarItemProps, type SidebarRootProps, type SidebarSectionProps } from "./components/sidebar";
-export { Table, tableStyles, type TableRootProps, type TableRowProps } from "./components/table";
-export { useSort, type TableCellProps, type TableHeaderCellProps, type TableSectionHeaderProps, type TableSort } from "./components/table";
+export { Table, TableCollection, type TableBodyProps, type TableEmptyProps, type TableGroupHeaderProps, type TableGroupRowProps, type TableRootProps, type TableRowProps } from "./components/table";
+export { type Key, type Selection, type TableCellProps, type TableHeaderCellProps } from "./components/table";
+export { useSort, type TableSectionHeaderProps, type TableSort } from "./components/html-table";
 export {
   Spreadsheet,
   spreadsheetStyles,
@@ -96,6 +98,7 @@ export { DatePicker, datePickerStyles, type DatePickerProps, type DatePreset } f
 export { FilterPill, filterPillStyles, type FilterOption, type FilterPillDateProps, type FilterPillProps, type FilterPillSearchProps, type FilterPillSortProps } from "./components/filter-pill";
 export { ScrollArea, scrollAreaStyles, type ScrollAreaProps } from "./components/scroll-area";
 export { Separator, separatorStyles, type SeparatorProps } from "./components/separator";
+export { Bleed, bleedStyles, type BleedProps } from "./components/bleed";
 export { Skeleton, skeletonStyles, type SkeletonProps } from "./components/skeleton";
 export { Spinner, spinnerStyles, type SpinnerProps } from "./components/spinner";
 export { Avatar, avatarBadgeStyles, avatarGroupStyles, avatarStyles, type AvatarBadge, type AvatarBadgeCorner, type AvatarGroupProps, type AvatarProps } from "./components/avatar";
@@ -103,6 +106,8 @@ export { CRYPTO_ICON_NAMES, CryptoIcon, cryptoIconStyles, type CryptoIconName, t
 export { ProgressBar, progressBarStyles, type ProgressBarRootProps, type ProgressBarValueProps } from "./components/progress-bar";
 export { ProgressCircle, progressCircleStyles, type ProgressCircleProps } from "./components/progress-circle";
 export { DescriptionList, descriptionListStyles, type DescriptionListActionProps, type DescriptionListMoreProps, type DescriptionListRootProps, type DescriptionListSectionProps, type DescriptionListValueProps } from "./components/description-list";
+export { ListItem, listItemStyles, type ListItemDescriptionProps, type ListItemFlagProps, type ListItemLeadingProps, type ListItemRootProps, type ListItemSize, type ListItemTitleProps, type ListItemTone, type ListItemValueProps, type ListItemVariant } from "./components/list-item";
+export { List, listStyles, type ListGroupProps, type ListRootProps } from "./components/list";
 export { EntityIcon, entityIconStyles, type EntityIconColor, type EntityIconProps, type EntityIconTone } from "./components/entity-icon";
 
 // ---- Icons ------------------------------------------------------------------------

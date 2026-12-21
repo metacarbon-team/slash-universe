@@ -186,8 +186,8 @@ function ThreadPin({ thread }: { thread: ThreadView }) {
     <Spot x={thread.x} y={thread.y} onBoard={thread.frameKey === null} raised={open}>
       <CommentPin
         name={thread.author.name}
-        label={`${thread.author.name}'s comment${open ? ", open" : ""}`}
-        state={open ? "open" : thread.resolved ? "resolved" : "default"}
+        label={`${thread.author.name}'s comment${open ? ", open" : thread.unread ? ", unread" : ""}`}
+        state={open ? "open" : thread.unread ? "unread" : thread.resolved ? "resolved" : "default"}
         className="nodrag nopan pointer-events-auto absolute bottom-0 left-0"
         onClick={(event) => {
           event.stopPropagation();
@@ -396,7 +396,7 @@ export function CommentsPanel({ onPick, onFilter, latest }: { onPick: (thread: T
       ) : null}
       {inPanel ? (
         <ScrollArea fade scrollbar={false} contentClassName="flex flex-col gap-2 p-2">
-          <ThreadCard thread={inPanel} className="w-full bg-secondary material-small" />
+          <ThreadCard thread={inPanel} className="w-full bg-secondary material-flat" />
         </ScrollArea>
       ) : null}
       {c.threads.length ? (

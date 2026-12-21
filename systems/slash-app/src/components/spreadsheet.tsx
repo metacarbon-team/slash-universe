@@ -50,7 +50,7 @@ import { floating, listIndicator, listItem, popupMotion } from "../lib/styles";
 import { cn, tv } from "../lib/tv";
 import type { CheckboxControlProps } from "./checkbox";
 import type { ComboboxOption } from "./combobox";
-import { Table, tableStyles, type TableCellProps, type TableHeaderCellProps, type TableRootProps, type TableRowProps } from "./table";
+import { HtmlTable as Table, tableStyles, type TableCellProps, type TableHeaderCellProps, type TableRootProps, type TableRowProps } from "./html-table";
 import { Tooltip } from "./tooltip";
 
 export const spreadsheetStyles = tv({

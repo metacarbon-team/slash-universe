@@ -30,7 +30,7 @@ entries:
           - level: should
             statement: Use a step from the scale. Tighter gaps group things; wider ones separate them.
           - level: should
-            statement: Give a drawer's or dialog's header, body and footer 12px of side padding, and a page 24px, so edges line up across screens.
+            statement: Give a page 24px of side padding. Containers set their own, as Insets lists; don't change it.
           - level: must-not
             statement: Space with an arbitrary pixel value, like `p-[13px]`.
       - kind: guidelines
@@ -40,7 +40,7 @@ entries:
           - level: must
             refines:
               - to: space#tailwind-step
-            statement: "`--spacing` is Tailwind's default 0.25rem. Allowed steps: 0, 0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 16. Page side padding is `px-6`, a drawer's or dialog's is `px-3`. There are no named spacing utilities: `p-general-md`, `gap-list-item-default`, `px-panel` and `px-page` don't exist."
+            statement: "`--spacing` is Tailwind's default 0.25rem. Allowed steps: 0, 0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 16. Page side padding is `px-6`; a container's is its own, as Insets lists. There are no named spacing utilities: `p-general-md`, `gap-list-item-default`, `px-panel` and `px-page` don't exist."
     uses:
       - to: space.unit
       - to: size

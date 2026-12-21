@@ -5,7 +5,7 @@ entries:
   - kind: entry
     id: material
     name: Materials
-    description: The edge and lift of a surface, as one box-shadow. A 1px transparent ring makes the edge crisp on any background (0.5px with `material-thin`); soft shadows under it set how high the surface sits. Three base materials for surfaces on the page, three floating ones for surfaces above it.
+    description: The edge and lift of a surface, as one box-shadow. A 1px transparent ring makes the edge crisp on any background (0.5px with `material-thin`); soft shadows under it set how high the surface sits. Four base materials for surfaces on the page, three floating ones for surfaces above it.
     metadata:
       status:
         status: experimental
@@ -21,12 +21,14 @@ entries:
         for: all
         title: Materials
         items:
+          - term: flat
+            definition: Base. Panels, tables, code blocks, alerts and anything that holds content flat on the page. A ring and a soft shadow.
           - term: small
-            definition: Base. Panels and cards that sit on the page. Pairs with `rounded-sm`.
+            definition: Base. A card or control that feels raised, like a kbd, a switch's thumb or a frame on the canvas. Flat plus a dark bevel along the bottom edge.
           - term: medium
-            definition: Base. A card that stands out a little, or a small card on hover. Pairs with `rounded-md`.
+            definition: Base. A card that stands out a little, or a small card on hover. Same bevel as small.
           - term: large
-            definition: Base. The most prominent surface on a page. Pairs with `rounded-lg`.
+            definition: Base. The most prominent surface on a page. Same bevel as small.
           - term: tooltip
             definition: Floating. Tooltips. Pairs with `rounded-sm`.
           - term: popover
@@ -45,7 +47,9 @@ entries:
             level: must-not
             statement: Add a border to a surface that has a material. The ring is its edge.
           - level: should
-            statement: Give anything that holds content a base material, and anything above the page a floating one. Borders are for inputs, badges and dividers.
+            statement: Give anything that holds content a base material, and anything above the page a floating one. Panels and tables take flat; small, medium and large are for things that should feel raised. Borders are for inputs, badges and dividers.
+          - level: should
+            statement: Pick a base surface's radius by its size and what it holds (see Radius), not by its material. Moving a card from small to medium changes its lift, never its corners.
           - level: should
             statement: Use the floating material that matches the job, not the size of the thing. A large menu is still a popover.
           - level: should
@@ -59,8 +63,9 @@ entries:
           - level: must
             refines:
               - to: material#ring-is-the-edge
-            statement: Materials are `material-small`, `material-medium`, `material-large`, `material-tooltip`, `material-popover` and `material-modal`. Pair one with a background and a radius, like `bg-primary rounded-md material-popover`, and no `border`. To recolor the ring add `material-info`, `material-success`, `material-warning` or `material-danger`, like `bg-info rounded-md material-small material-info`. For a 0.5px ring add `material-thin`. `shadow-*` utilities don't exist here.
+            statement: Materials are `material-flat`, `material-small`, `material-medium`, `material-large`, `material-tooltip`, `material-popover` and `material-modal`. Pair one with a background and a radius, like `bg-primary rounded-md material-popover`, and no `border`. To recolor the ring add `material-info`, `material-success`, `material-warning` or `material-danger`, like `bg-info rounded-md material-flat material-info`. For a 0.5px ring add `material-thin`. `shadow-*` utilities don't exist here.
     uses:
+      - to: material.flat
       - to: material.small
 
   - kind: token
@@ -81,9 +86,17 @@ entries:
     $extensions: { slash-universe.tailwind: { utility: material-thin } }
 
   - kind: token
+    id: material.flat
+    name: Flat
+    description: Base. Panels, tables and anything that holds content flat on the page.
+    tokenType: shadow
+    source: ../tokens/material.tokens.json#/material/flat
+    metadata: { group: material.base, since: 2.0.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: material-flat } }
+  - kind: token
     id: material.small
     name: Small
-    description: Base. Panels and cards that sit on the page.
+    description: Base. A card or control that feels raised, with a dark bevel along its bottom edge.
     tokenType: shadow
     source: ../tokens/material.tokens.json#/material/small
     metadata: { group: material.base, since: 0.1.0, status: { status: experimental } }
@@ -91,7 +104,7 @@ entries:
   - kind: token
     id: material.medium
     name: Medium
-    description: Base. A card that stands out a little, or a small card on hover.
+    description: Base. A card that stands out a little, or a small card on hover. Same bevel as small.
     tokenType: shadow
     source: ../tokens/material.tokens.json#/material/medium
     metadata: { group: material.base, since: 0.1.0, status: { status: experimental } }
@@ -99,7 +112,7 @@ entries:
   - kind: token
     id: material.large
     name: Large
-    description: Base. The most prominent surface on a page, like a featured card or a selected frame.
+    description: Base. The most prominent surface on a page, like a featured card or a selected frame. Bevelled like small.
     tokenType: shadow
     source: ../tokens/material.tokens.json#/material/large
     metadata: { group: material.base, since: 0.1.0, status: { status: experimental } }

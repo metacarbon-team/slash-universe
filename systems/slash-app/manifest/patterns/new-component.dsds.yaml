@@ -274,6 +274,29 @@ entries:
           - level: should
             statement: "Check dark mode: put `data-theme=\"dark\"` on a container and the same classes flip. Use `dark:` only where the reference's dark version differs."
 
+      # ---- Insets ----------------------------------------------------------------------
+      - kind: guidelines
+        for: all
+        title: Insets
+        description: "Containers publish their side padding as `--inset-x`, and what runs to the edges reads it. See Insets."
+        items:
+          - id: container-sets-inset
+            level: must
+            statement: "Give a container's padded part, like a body, its side padding as `--inset-x`, and pad with that: `[--inset-x:1.25rem] px-(--inset-x) [--bleed-x:var(--inset-x)]`. Then flush lists, tables and Bleed inside it run to its edges with no change. Add it to the containers in Insets."
+          - id: edge-reads-inset
+            level: must
+            statement: "Make a part that runs to its container's edges pull out by `--inset-x` and keep it inside: `mx-[calc(var(--bleed-x,0px)*-1)]` on its outer box, and `px-[var(--inset-x,1.5rem)]` where its text starts and ends. Add it to what bleeds in Insets."
+          - level: must-not
+            statement: Give a component a zero-padding variant, or a prop for its container's padding. The container's padding stays; content bleeds.
+      - kind: guidelines
+        for: agent
+        title: Insets
+        items:
+          - level: must
+            refines:
+              - to: new-component#edge-reads-inset
+            statement: "Keep both fallbacks: `0px` on the margin, so it doesn't move outside a container, and `1.5rem` on the padding, so its text sits 24px in, like a page's. Set a fixed width with `w-[calc(100%+2*var(--bleed-x,0px))]` when the box has `w-full`."
+
       # ---- Accessibility -----------------------------------------------------------------
       - kind: guidelines
         for: all

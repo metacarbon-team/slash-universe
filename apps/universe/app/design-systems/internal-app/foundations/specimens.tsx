@@ -166,22 +166,24 @@ export function RadiusSpecimen({ tokens }: { tokens: Named[] }) {
   return (
     <TokenTable
       label="Radii"
-      rows={tokens.map((t) => tokenRow(t, <span className={`h-8 w-12 shrink-0 bg-primary material-small ${RADIUS_CLASS[t.id]}`} />))}
+      rows={tokens.map((t) => tokenRow(t, <span className={`h-8 w-12 shrink-0 bg-primary material-flat ${RADIUS_CLASS[t.id]}`} />))}
     />
   );
 }
 
-// Literal class names, so Tailwind sees them in source: each material on the background and the
-// radius it pairs with, and the radius said in words for the table.
-const MATERIAL_SAMPLE: Record<string, { className: string; pairs: string }> = {
-  "material.small": { className: "rounded-sm bg-primary material-small", pairs: "rounded-sm" },
-  "material.medium": { className: "rounded-md bg-primary material-medium", pairs: "rounded-md" },
-  "material.large": { className: "rounded-lg bg-primary material-large", pairs: "rounded-lg" },
+// Literal class names, so Tailwind sees them in source: each material on the background. Base
+// materials and the rings share one radius, since a base material doesn't set the corners;
+// a floating one says in words the radius its components use.
+const MATERIAL_SAMPLE: Record<string, { className: string; pairs?: string }> = {
+  "material.flat": { className: "rounded-md bg-primary material-flat" },
+  "material.small": { className: "rounded-md bg-primary material-small" },
+  "material.medium": { className: "rounded-md bg-primary material-medium" },
+  "material.large": { className: "rounded-md bg-primary material-large" },
   "material.tooltip": { className: "rounded-sm bg-inverse-primary material-tooltip", pairs: "rounded-sm" },
   "material.popover": { className: "rounded-md bg-primary material-popover", pairs: "rounded-md" },
   "material.modal": { className: "rounded-lg bg-primary material-modal", pairs: "rounded-lg" },
-  "ring.width.default": { className: "rounded-sm bg-primary material-small", pairs: "" },
-  "ring.width.thin": { className: "rounded-sm bg-primary material-small material-thin", pairs: "" },
+  "ring.width.default": { className: "rounded-md bg-primary material-flat" },
+  "ring.width.thin": { className: "rounded-md bg-primary material-flat material-thin" },
 };
 
 /** "0px 4px 8px -2px #0000000a" and the like: the widest blur of a material's shadows, under its ring. */
@@ -200,7 +202,7 @@ export function MaterialSpecimen({ tokens }: { tokens: Named[] }) {
       ...tokenRow(t, <span className={`h-8 w-12 shrink-0 ${sample?.className ?? ""}`} />),
       // A material's value is a ring and soft shadows; the widest shadow says how high it sits.
       value: ring ? t.css : shadowOf(t.css),
-      use: ring || !sample ? (t.description ?? undefined) : `${t.description} With ${sample.pairs}.`,
+      use: ring || !sample?.pairs ? (t.description ?? undefined) : `${t.description} With ${sample.pairs}.`,
     };
   });
   return <TokenTable label="Materials" rows={rows} />;

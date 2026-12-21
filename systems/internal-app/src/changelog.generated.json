@@ -1,9 +1,9 @@
 {
   "system": "@slash-universe/internal-app",
-  "version": "1.3.0",
+  "version": "2.1.0",
   "unreleased": {
-    "next": "2.0.0",
-    "bump": "major",
+    "next": "2.2.0",
+    "bump": "minor",
     "changes": [
       {
         "bump": "minor",
@@ -11,46 +11,6 @@
           "Canvas frame"
         ],
         "text": "CanvasTopic takes a base, the system component a custom one is based on, in a chip after its title."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Canvas sidebar",
-          "Link chip"
-        ],
-        "text": "The first section keeps no hairline beside a resize handle, a blocked localStorage starts the width at 320 and still resizes for the visit, and hidden dots let a tap through to the link."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Dialog"
-        ],
-        "text": "The body no longer cuts off the focus ring of a field at its top."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Canvas frame",
-          "Comments",
-          "Canvas toolbar",
-          "Page list",
-          "Layers"
-        ],
-        "text": "Tagged canvas, and listed in a Canvas section of their own."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Sidebar"
-        ],
-        "text": "The account box's status is for any MCP client, not only Claude: MCP status, Connect MCP."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Canvas sidebar"
-        ],
-        "text": "The left side takes an account section at its foot, for the AccountBox."
       },
       {
         "bump": "minor",
@@ -62,59 +22,187 @@
       {
         "bump": "minor",
         "names": [
-          "Link chip"
-        ],
-        "text": "A plus adds a link, and each chip's dots menu edits, copies or removes it."
-      },
-      {
-        "bump": "major",
-        "names": [
-          "Layers",
-          "Link chip"
-        ],
-        "text": "Layers drops meta's count for one toggle that collapses or expands every row, given foldable. A link chip's dots sit on its own fill while its name fades out, and go when a click lands elsewhere. The rows in +N's list get the same menu."
-      },
-      {
-        "bump": "major",
-        "names": [
-          "Canvas sidebar",
-          "Canvas header"
-        ],
-        "text": "One full-height panel a side, cut into sections, replaces Canvas side panel's stacked cards. The header's name wraps instead of truncating."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Sidebar"
-        ],
-        "text": "The account box's avatar is square, to match the box."
-      },
-      {
-        "bump": "minor",
-        "names": [
           "Canvas frame"
         ],
         "text": "CanvasConnector draws the board's lines, and CanvasDirection takes a rail to join a component's variants."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Scroll area",
-          "Canvas sidebar",
-          "Layers"
-        ],
-        "text": "A scroll area can leave out its scrollbar, and its own Tab stop. The sidebar's alerts and Layers' tree scroll with no scrollbar and faded edges; only the tree also drops the Tab stop, and Layers' label row stays put."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Canvas sidebar"
-        ],
-        "text": "Resizable, from a handle on the edge that faces the board, 280 to 560px, kept per side."
       }
     ]
   },
   "releases": [
+    {
+      "version": "2.1.0",
+      "date": "2026-12-21",
+      "bump": "minor",
+      "changes": [
+        {
+          "bump": "minor",
+          "names": [
+            "Comments"
+          ],
+          "text": "Pins take an unread state, dark and flat, for a thread with a comment the viewer hasn't read.",
+          "commit": "70c5755"
+        }
+      ]
+    },
+    {
+      "version": "2.0.0",
+      "date": "2026-12-21",
+      "bump": "major",
+      "changes": [
+        {
+          "bump": "major",
+          "names": [
+            "Layers",
+            "Link chip"
+          ],
+          "text": "Layers drops meta's count for one toggle that collapses or expands every row, given foldable. A link chip's dots sit on its own fill while its name fades out, and go when a click lands elsewhere. The rows in +N's list get the same menu.",
+          "commit": "211fcc6"
+        },
+        {
+          "bump": "major",
+          "names": [
+            "Canvas sidebar",
+            "Canvas header"
+          ],
+          "text": "One full-height panel a side, cut into sections, replaces Canvas side panel's stacked cards. The header's name wraps instead of truncating.",
+          "commit": "55c677a"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Avatar group",
+            "Canvas sidebar"
+          ],
+          "text": "Avatar group shows who's here; the right sidebar takes it in a top row with actions, above review.",
+          "commit": "6eea48d"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Canvas sidebar"
+          ],
+          "text": "The left side takes an account section at its foot, for the AccountBox.",
+          "commit": "6bdba0a"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Playground"
+          ],
+          "text": "Every canvas can expand; with no header, its expand button sits on the canvas's top right.",
+          "commit": "304feee"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Link chip"
+          ],
+          "text": "A plus adds a link, and each chip's dots menu edits, copies or removes it.",
+          "commit": "55c677a"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Materials"
+          ],
+          "text": "New flat material, today's small without change; small, medium and large add a dark bevel along the bottom edge. The Materials page shows the base materials on one shared radius; pick a radius by the surface, not the material.",
+          "commit": "8784d90"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Scroll area",
+            "Canvas sidebar",
+            "Layers"
+          ],
+          "text": "A scroll area can leave out its scrollbar, and its own Tab stop. The sidebar's alerts and Layers' tree scroll with no scrollbar and faded edges; only the tree also drops the Tab stop, and Layers' label row stays put.",
+          "commit": "16568ff"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Table of contents",
+            "Playground"
+          ],
+          "text": "Table of contents takes appearance=\"lines\", short lines at a wide page's edge that open a named card on hover; PlaygroundHeadings takes a className for its headings.",
+          "commit": "00ce9a6"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Canvas sidebar"
+          ],
+          "text": "Resizable, from a handle on the edge that faces the board, 280 to 560px, kept per side.",
+          "commit": "d357364"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Canvas sidebar",
+            "Link chip"
+          ],
+          "text": "The first section keeps no hairline beside a resize handle, a blocked localStorage starts the width at 320 and still resizes for the visit, and hidden dots let a tap through to the link.",
+          "commit": "675c6b4"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Dialog"
+          ],
+          "text": "The body no longer cuts off the focus ring of a field at its top.",
+          "commit": "57c4961"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Canvas frame",
+            "Comments",
+            "Canvas toolbar",
+            "Page list",
+            "Layers"
+          ],
+          "text": "Tagged canvas, and listed in a Canvas section of their own.",
+          "commit": "701af83"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "App shell",
+            "Sidebar",
+            "Table",
+            "Code block",
+            "Alert",
+            "Dialog"
+          ],
+          "text": "Use material-flat instead of material-small, so they keep today's look.",
+          "commit": "15aceef"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Sidebar"
+          ],
+          "text": "The account box's status is for any MCP client, not only Claude: MCP status, Connect MCP.",
+          "commit": "84038d9"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Sidebar"
+          ],
+          "text": "The account box's avatar is square, to match the box.",
+          "commit": "3050ad2"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Materials"
+          ],
+          "text": "The token list shows each material's dark value with the dark theme's ring.",
+          "commit": "7c95e6d"
+        }
+      ]
+    },
     {
       "version": "1.3.0",
       "date": "2026-12-17",

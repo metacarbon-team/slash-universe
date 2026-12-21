@@ -122,6 +122,19 @@
   mask-composite: intersect;
 }
 
+/* Under List groups' sticky pills, the top edge isn't masked, so the stuck pill and the next one sliding
+   over it stay sharp, as Table's dates under its header. Plain CSS: Tailwind drops a nested :has()
+   inside an @utility. */
+.scroll-fade-y:has([data-slot="list-group-header"][data-sticky]),
+.scroll-fade-both:has([data-slot="list-group-header"][data-sticky]) {
+  --scroll-fade-y: linear-gradient(
+    to bottom,
+    #000,
+    #000 calc(100% - min(24px, var(--scroll-area-overflow-y-end, 24px))),
+    transparent
+  );
+}
+
 /* Progress with no value: a bar 40% of the track wide slides across, from just off the left edge to
    just off the right, then starts again. */
 @keyframes progress-slide {

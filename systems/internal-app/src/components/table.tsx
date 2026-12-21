@@ -208,7 +208,7 @@ export function Table({
   );
   // The frame scrolls sideways when the table is wider than it, so no column is cut off; its
   // rounded corners still clip the header's fill.
-  return frame ? <div className={cn("overflow-x-auto rounded-md bg-primary material-small", className)}>{table}</div> : table;
+  return frame ? <div className={cn("overflow-x-auto rounded-md bg-primary material-flat", className)}>{table}</div> : table;
 }
 
 export type TableHeaderProps<T extends object> = Styled<AriaTableHeaderProps<T>> & {

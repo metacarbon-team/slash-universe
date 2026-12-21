@@ -22,6 +22,8 @@ entries:
     sourceFiles:
       - platform: react
         file: ../../src/components/spreadsheet.tsx
+      - platform: react
+        file: ../../src/components/html-table.tsx
     imports:
       - platform: react
         code: import { Spreadsheet } from "@slash-universe/slash-app";

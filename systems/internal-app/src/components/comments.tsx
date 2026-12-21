@@ -28,6 +28,8 @@ export const commentPinStyles = tv({
     state: {
       // A thread that's waiting: white, with a ring.
       default: "size-6 bg-primary text-primary material-small hover:bg-tertiary",
+      // A thread with a comment the viewer hasn't read: dark, so it stands out on a busy frame.
+      unread: "size-6 bg-inverse-primary text-inverse-primary material-small hover:bg-inverse-secondary",
       // The thread that's open, or a new one being written: dark, and raised.
       open: "size-6 bg-inverse-primary text-inverse-primary material-medium",
       // A resolved thread, when they're shown: quiet.

@@ -122,10 +122,10 @@ entries:
         items:
           - id: panel
             term: panel
-            definition: "`w-sidebar`, `bg-primary`, `rounded-sm`, `material-small`, 10px padding and 12px between its rows. Its width never changes."
+            definition: "`w-sidebar`, `bg-primary`, `rounded-sm`, `material-flat`, 10px padding and 12px between its rows. Its width never changes."
             uses:
               - to: size.sidebar
-              - to: material.small
+              - to: material.flat
           - id: header
             term: header
             definition: The space switcher, filling the row, and an optional ghost icon button after it.
