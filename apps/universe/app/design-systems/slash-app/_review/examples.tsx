@@ -6009,10 +6009,11 @@ const LIST_ITEM_CONTROLS = {
   disabled: control.boolean({ label: "Disabled" }),
   actions: control.boolean({ label: "Actions" }),
   caret: control.boolean({ label: "Caret" }),
+  control: control.enum(["none", "checkbox", "switch"], { default: "none", label: "Control" }),
 };
 
 function ListItemPlayground({ version }: { version: string }) {
-  type P = { size: string; variant: string; leading: string; description: boolean; trailing: string; clickable: boolean; isSelected: boolean; disabled: boolean; actions: boolean; caret: boolean };
+  type P = { size: string; variant: string; leading: string; description: boolean; trailing: string; clickable: boolean; isSelected: boolean; disabled: boolean; actions: boolean; caret: boolean; control: string };
   const avatarSize: Record<string, string> = { sm: "xs", md: "md", lg: "lg" };
   const entitySize: Record<string, string> = { sm: "sm", md: "md", lg: "lg" };
   const tree = (p: P) =>
@@ -6025,6 +6026,8 @@ function ListItemPlayground({ version }: { version: string }) {
         ...(p.isSelected ? { isSelected: true } : {}),
         ...(p.disabled ? { disabled: true } : {}),
       },
+      // A checkbox first, for picking several rows; a switch at the end, for turning what the row is on or off.
+      p.control === "checkbox" ? h("ListItem.Leading", null, h("Checkbox.Control", { "aria-label": "Select Figma" })) : null,
       p.leading === "avatar"
         ? h("ListItem.Leading", null, h("Avatar", { name: "Figma", ...(p.size === "md" ? {} : { size: avatarSize[p.size] }) }))
         : p.leading === "entity icon"
@@ -6038,7 +6041,14 @@ function ListItemPlayground({ version }: { version: string }) {
         : p.trailing === "badge"
           ? h("ListItem.Trailing", null, h("Badge", { color: "success", size: "xs" }, "Settled"))
           : null,
-      p.actions ? h("ListItem.Actions", null, h("IconButton", { icon: icon("DotsThree"), label: "More actions for Figma" })) : null,
+      p.control === "switch" || p.actions
+        ? h(
+            "ListItem.Actions",
+            null,
+            p.control === "switch" ? h("Switch.Control", { "aria-label": "Figma card on" }) : null,
+            p.actions ? h("IconButton", { icon: icon("DotsThree"), label: "More actions for Figma" }) : null,
+          )
+        : null,
       p.caret ? h("ListItem.Caret") : null,
     );
   return (
