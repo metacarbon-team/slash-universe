@@ -785,7 +785,8 @@ async function savedResult(canvas: string, written: WrittenFile) {
     unchanged: written.unchanged || undefined,
     bytes: written.size,
     hash: written.hash,
-    imports: written.imports,
+    // What it imports; its components are for the rule, which component_problems reports.
+    imports: { draft: written.imports.draft, icons: written.imports.icons },
     ...(await draftSummary(canvas)),
     next: "Open the canvas in Slash Universe to render it, then check canvases_get for render errors.",
   });
