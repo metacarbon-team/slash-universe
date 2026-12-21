@@ -4044,6 +4044,404 @@
       }
     },
     {
+      "path": "manifest/components/choicebox.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: choicebox\n    name: Choicebox\n    description: Options as cards, each with a picture, a title over a description and something at its end. Pick one, like how to pay, or any, like which cards a rule applies to. For options that need more than a line of text.\n    metadata:\n      status: { status: experimental }\n      since: 2.5.0\n      group: form\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows the card pickers in Slash's flows, like how to pay a bill or which account to fund from, which its\n          screens draw by hand. Slash's coded system has no card picker of its own. Named and shaped after Geist's\n          Choicebox. Built from scratch on Base UI's RadioGroup and Radio, or CheckboxGroup and Checkbox, with Radio\n          group's radio and Checkbox's box drawn at the card's end, and List item's parts inside. Drift: picked is a\n          2px gold border, the inner pixel a shadow so the card's size never moves; the focus ring goes around the card,\n          not the small control; disabled dims the text and the picture, the card keeps its fill. An error state for\n          the group, and the control at the card's start, aren't here yet.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/choicebox.tsx\n    imports:\n      - platform: react\n        code: import { Choicebox } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: type\n        name: Type\n        description: How many can be picked, set with `type` on Choicebox.Root.\n        values:\n          - id: radio\n            description: The default. Pick one; arrow keys move between cards and pick. `value` is a string.\n          - id: checkbox\n            description: Pick any; Tab moves between cards and Space toggles. `value` is a list of strings.\n      - kind: enum\n        traitType: variant\n        id: layout\n        name: Layout\n        description: How the cards sit, set with `layout` on Choicebox.Root.\n        values:\n          - id: column\n            description: The default. One under the next, each as wide as the group, 12px apart.\n          - id: row\n            description: Side by side, each card as wide as the next and at least 176px; cards that don't fit wrap onto the next line. For short options.\n      - kind: enum\n        traitType: state\n        id: checked\n        name: Checked\n        description: Whether a card is picked. The group holds `value` and `onValueChange`, or `defaultValue`.\n        values:\n          - id: unchecked\n            description: A 1px neutral border, the radio or box off.\n          - id: checked\n            description: A 2px gold border, the radio or box on.\n      - kind: boolean\n        traitType: variant\n        id: groupLabel\n        name: Group label\n        description: The group's name above its cards, from Choicebox.Root's `label`. Without it, an aria-label.\n      - kind: boolean\n        traitType: variant\n        id: leading\n        name: Leading\n        description: \"Choicebox.Leading: an Avatar, an Entity icon, a Crypto icon, or a 20px icon from its `icon`.\"\n      - kind: boolean\n        traitType: variant\n        id: description\n        name: Description\n        description: Choicebox.Description under the title, in the normal text color. The control reads it after its name.\n      - kind: boolean\n        traitType: variant\n        id: trailing\n        name: Trailing\n        description: \"Choicebox.Trailing: a fee, a balance or a Badge, before the control.\"\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: A step darker border; hovering the card hovers its control.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Focus\n        description: The system's gold focus ring around the card, from the keyboard only.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: Dimmed text and picture, and a dimmed gold border when picked. Set on the group, or on one item.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Type\n            items:\n              - { label: radio, example: pay-with }\n              - { label: checkbox, example: notify }\n          - label: Layout\n            items:\n              - { label: column, example: pay-with }\n              - { label: row, example: layouts }\n          - label: Checked\n            items:\n              - { label: unchecked, example: pay-with }\n              - { label: checked, example: pay-with }\n          - label: Parts\n            items:\n              - { label: Group label, example: pay-with }\n              - { label: Leading, example: accounts }\n              - { label: Description, example: pay-with }\n              - { label: Trailing, example: pay-with }\n          - label: States\n            items:\n              - { label: Hover, example: pay-with }\n              - { label: Focus, example: pay-with }\n              - { label: Disabled, example: disabled }\n          - label: Keyboard\n            items:\n              - { label: \"Radio: Tab to the picked card, arrow keys move and pick\", example: pay-with }\n              - { label: \"Checkbox: Tab to each card, Space toggles it\", example: notify }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"Choicebox.Root: the group, a column with an 8px gap between its label and its cards, 12px between cards.\"\n          - term: group label\n            definition: Caption regular, neutral normal, like Radio group's. It names the group.\n          - term: item\n            definition: \"Choicebox.Item: the card, a label with a 1px border, 8px corners and 16px inside, its parts in a row 12px apart. Clicking anywhere on it picks the option.\"\n          - term: leading\n            definition: \"Choicebox.Leading: a slot at least 32px wide, the picture centered in it.\"\n          - term: content\n            definition: \"Choicebox.Content: Title, body medium, neutral prominent, over Description, caption regular, neutral normal.\"\n          - term: trailing\n            definition: \"Choicebox.Trailing: body regular, tabular figures, right aligned.\"\n          - term: control\n            definition: Radio group's 14px radio, or Checkbox's 14px box, at the card's end. Drawn by the item.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: when\n            level: should\n            statement: Use a choicebox for two to six options that each need a picture or a line of explanation, like how to pay a bill or which account to pay from. For options a word or two long, use a Radio group or Checkboxes.\n          - id: named\n            level: must\n            statement: Name the group, with its label or an aria-label, and every card, with Choicebox.Title.\n            tags: [accessibility]\n          - level: should\n            statement: With type radio, pick a sensible default with defaultValue, so the form never starts with nothing picked.\n          - level: should\n            statement: Use column for options with longer descriptions, and row for short ones; a row wraps onto the next line when they don't fit.\n          - level: should\n            statement: Put what decides the pick, like a fee or how long it takes, in the description, so the control reads it. Trailing repeats it at a glance.\n          - level: should-not\n            statement: Use a choicebox for records people open, like transactions. That's a List with List items.\n          - level: should-not\n            statement: Put buttons or links inside a card. A click anywhere on it picks the option.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: choicebox#named\n            statement: \"Write `<Choicebox.Root label=\\\"…\\\" defaultValue=\\\"…\\\">`, then one `<Choicebox.Item value=\\\"…\\\">` per option with `<Choicebox.Content><Choicebox.Title>…</Choicebox.Title><Choicebox.Description>…</Choicebox.Description></Choicebox.Content>` inside. The item draws the radio or box.\"\n          - level: should\n            statement: \"For pick any, set `type=\\\"checkbox\\\"` and give `defaultValue` or `value` a list: `defaultValue={[\\\"declines\\\"]}`. Control either type with `value` and `onValueChange`.\"\n          - level: should\n            statement: \"Set `layout=\\\"row\\\"` for short options side by side; they wrap on their own. Pass `disabled` on the root for the whole group, or on one item.\"\n    uses:\n      - to: radio-group\n      - to: checkbox\n      - to: list-item\n      - to: avatar\n      - to: entity-icon\n      - to: badge\n      - to: color.bg.surface.neutral\n      - to: color.border.neutral.normal.default\n      - to: color.border.accent.bold.default\n      - to: color.focus\n      - to: typography.body.medium\n      - to: typography.body.regular\n      - to: typography.caption.regular\n      - to: radius.lg\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Slash app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "choicebox",
+            "name": "Choicebox",
+            "description": "Options as cards, each with a picture, a title over a description and something at its end. Pick one, like how to pay, or any, like which cards a rule applies to. For options that need more than a line of text.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "2.5.0",
+              "group": "form",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "reconstructed",
+                "author": "generated",
+                "note": "Follows the card pickers in Slash's flows, like how to pay a bill or which account to fund from, which its screens draw by hand. Slash's coded system has no card picker of its own. Named and shaped after Geist's Choicebox. Built from scratch on Base UI's RadioGroup and Radio, or CheckboxGroup and Checkbox, with Radio group's radio and Checkbox's box drawn at the card's end, and List item's parts inside. Drift: picked is a 2px gold border, the inner pixel a shadow so the card's size never moves; the focus ring goes around the card, not the small control; disabled dims the text and the picture, the card keeps its fill. An error state for the group, and the control at the card's start, aren't here yet."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/choicebox.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { Choicebox } from \"@slash-universe/slash-app\";",
+                "package": "@slash-universe/slash-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "type",
+                "name": "Type",
+                "description": "How many can be picked, set with `type` on Choicebox.Root.",
+                "values": [
+                  {
+                    "id": "radio",
+                    "description": "The default. Pick one; arrow keys move between cards and pick. `value` is a string."
+                  },
+                  {
+                    "id": "checkbox",
+                    "description": "Pick any; Tab moves between cards and Space toggles. `value` is a list of strings."
+                  }
+                ]
+              },
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "layout",
+                "name": "Layout",
+                "description": "How the cards sit, set with `layout` on Choicebox.Root.",
+                "values": [
+                  {
+                    "id": "column",
+                    "description": "The default. One under the next, each as wide as the group, 12px apart."
+                  },
+                  {
+                    "id": "row",
+                    "description": "Side by side, each card as wide as the next and at least 176px; cards that don't fit wrap onto the next line. For short options."
+                  }
+                ]
+              },
+              {
+                "kind": "enum",
+                "traitType": "state",
+                "id": "checked",
+                "name": "Checked",
+                "description": "Whether a card is picked. The group holds `value` and `onValueChange`, or `defaultValue`.",
+                "values": [
+                  {
+                    "id": "unchecked",
+                    "description": "A 1px neutral border, the radio or box off."
+                  },
+                  {
+                    "id": "checked",
+                    "description": "A 2px gold border, the radio or box on."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "groupLabel",
+                "name": "Group label",
+                "description": "The group's name above its cards, from Choicebox.Root's `label`. Without it, an aria-label."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "leading",
+                "name": "Leading",
+                "description": "Choicebox.Leading: an Avatar, an Entity icon, a Crypto icon, or a 20px icon from its `icon`."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "description",
+                "name": "Description",
+                "description": "Choicebox.Description under the title, in the normal text color. The control reads it after its name."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "trailing",
+                "name": "Trailing",
+                "description": "Choicebox.Trailing: a fee, a balance or a Badge, before the control."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "hover",
+                "name": "Hover",
+                "description": "A step darker border; hovering the card hovers its control."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "focus",
+                "name": "Focus",
+                "description": "The system's gold focus ring around the card, from the keyboard only."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "disabled",
+                "name": "Disabled",
+                "description": "Dimmed text and picture, and a dimmed gold border when picked. Set on the group, or on one item."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "items": [
+                  {
+                    "label": "Type",
+                    "items": [
+                      {
+                        "label": "radio",
+                        "example": "pay-with"
+                      },
+                      {
+                        "label": "checkbox",
+                        "example": "notify"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Layout",
+                    "items": [
+                      {
+                        "label": "column",
+                        "example": "pay-with"
+                      },
+                      {
+                        "label": "row",
+                        "example": "layouts"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Checked",
+                    "items": [
+                      {
+                        "label": "unchecked",
+                        "example": "pay-with"
+                      },
+                      {
+                        "label": "checked",
+                        "example": "pay-with"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Parts",
+                    "items": [
+                      {
+                        "label": "Group label",
+                        "example": "pay-with"
+                      },
+                      {
+                        "label": "Leading",
+                        "example": "accounts"
+                      },
+                      {
+                        "label": "Description",
+                        "example": "pay-with"
+                      },
+                      {
+                        "label": "Trailing",
+                        "example": "pay-with"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Hover",
+                        "example": "pay-with"
+                      },
+                      {
+                        "label": "Focus",
+                        "example": "pay-with"
+                      },
+                      {
+                        "label": "Disabled",
+                        "example": "disabled"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Radio: Tab to the picked card, arrow keys move and pick",
+                        "example": "pay-with"
+                      },
+                      {
+                        "label": "Checkbox: Tab to each card, Space toggles it",
+                        "example": "notify"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "root",
+                    "definition": "Choicebox.Root: the group, a column with an 8px gap between its label and its cards, 12px between cards."
+                  },
+                  {
+                    "term": "group label",
+                    "definition": "Caption regular, neutral normal, like Radio group's. It names the group."
+                  },
+                  {
+                    "term": "item",
+                    "definition": "Choicebox.Item: the card, a label with a 1px border, 8px corners and 16px inside, its parts in a row 12px apart. Clicking anywhere on it picks the option."
+                  },
+                  {
+                    "term": "leading",
+                    "definition": "Choicebox.Leading: a slot at least 32px wide, the picture centered in it."
+                  },
+                  {
+                    "term": "content",
+                    "definition": "Choicebox.Content: Title, body medium, neutral prominent, over Description, caption regular, neutral normal."
+                  },
+                  {
+                    "term": "trailing",
+                    "definition": "Choicebox.Trailing: body regular, tabular figures, right aligned."
+                  },
+                  {
+                    "term": "control",
+                    "definition": "Radio group's 14px radio, or Checkbox's 14px box, at the card's end. Drawn by the item."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "when",
+                    "level": "should",
+                    "statement": "Use a choicebox for two to six options that each need a picture or a line of explanation, like how to pay a bill or which account to pay from. For options a word or two long, use a Radio group or Checkboxes."
+                  },
+                  {
+                    "id": "named",
+                    "level": "must",
+                    "statement": "Name the group, with its label or an aria-label, and every card, with Choicebox.Title.",
+                    "tags": [
+                      "accessibility"
+                    ]
+                  },
+                  {
+                    "level": "should",
+                    "statement": "With type radio, pick a sensible default with defaultValue, so the form never starts with nothing picked."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use column for options with longer descriptions, and row for short ones; a row wraps onto the next line when they don't fit."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Put what decides the pick, like a fee or how long it takes, in the description, so the control reads it. Trailing repeats it at a glance."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Use a choicebox for records people open, like transactions. That's a List with List items."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Put buttons or links inside a card. A click anywhere on it picks the option."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "choicebox#named"
+                      }
+                    ],
+                    "statement": "Write `<Choicebox.Root label=\"…\" defaultValue=\"…\">`, then one `<Choicebox.Item value=\"…\">` per option with `<Choicebox.Content><Choicebox.Title>…</Choicebox.Title><Choicebox.Description>…</Choicebox.Description></Choicebox.Content>` inside. The item draws the radio or box."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "For pick any, set `type=\"checkbox\"` and give `defaultValue` or `value` a list: `defaultValue={[\"declines\"]}`. Control either type with `value` and `onValueChange`."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Set `layout=\"row\"` for short options side by side; they wrap on their own. Pass `disabled` on the root for the whole group, or on one item."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "radio-group"
+              },
+              {
+                "to": "checkbox"
+              },
+              {
+                "to": "list-item"
+              },
+              {
+                "to": "avatar"
+              },
+              {
+                "to": "entity-icon"
+              },
+              {
+                "to": "badge"
+              },
+              {
+                "to": "color.bg.surface.neutral"
+              },
+              {
+                "to": "color.border.neutral.normal.default"
+              },
+              {
+                "to": "color.border.accent.bold.default"
+              },
+              {
+                "to": "color.focus"
+              },
+              {
+                "to": "typography.body.medium"
+              },
+              {
+                "to": "typography.body.regular"
+              },
+              {
+                "to": "typography.caption.regular"
+              },
+              {
+                "to": "radius.lg"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "path": "manifest/components/collapsible.dsds.yaml",
       "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: collapsible\n    name: Collapsible\n    description: One section that opens and closes under its trigger, like a card's spend controls or a form's advanced settings. The trigger is a full-width ghost button with a caret at the end.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: display\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's Collapsible in its UI kit and the trigger its stories build, a full-width ghost or solid\n          neutral button with the label at the start and a caret at the end, built from scratch on Base UI's\n          Collapsible. Drift: the trigger draws that button itself, with variant ghost-neutral or solid-neutral, where\n          Slash passes any button in and a separate RotatedIcon part; the caret always sits at the end and points down\n          while closed and up while open, like Sidebar's groups, where Slash's points back at the label; the panel's padding lives inside it, so it closes all the way,\n          and closed it still opens for find in page; the panel opens over 200ms, where Slash's has no set duration.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/collapsible.tsx\n    imports:\n      - platform: react\n        code: import { Collapsible } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: The trigger's look, set on Collapsible.Trigger, as Button's.\n        values:\n          - id: ghost-neutral\n            description: The default. No fill until hovered, for a section in a panel or a form.\n          - id: solid-neutral\n            description: A light, bordered button, where the section needs an edge.\n      - kind: enum\n        traitType: state\n        id: open\n        name: Open\n        description: Whether the section shows. Uncontrolled with defaultOpen, or controlled with open and onOpenChange on Collapsible.Root.\n        values:\n          - id: closed\n            description: The default. The panel takes no room, and the caret points down.\n          - id: open\n            description: The panel shows at its content's height, and the caret points up.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: On Collapsible.Root. The trigger dims and doesn't open or close.\n      - kind: enum\n        traitType: variant\n        id: caret\n        name: Caret\n        description: On Collapsible.Trigger, which way the caret points while closed. By default it follows the caret position, down at the end and right at the start.\n        values:\n          - id: down\n            description: The default at the end. Flips to point up while open.\n          - id: right\n            description: The default at the start. Turns a quarter to point down while open, like a tree or a list of sections.\n      - kind: enum\n        traitType: variant\n        id: caretPosition\n        name: Caret position\n        description: On Collapsible.Trigger, where the caret sits.\n        values:\n          - id: end\n            description: The default. Across from the label, at the trigger's end.\n          - id: start\n            description: Right before the label, 8px from it, for a section heading or a stack of collapsibles.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Variants\n            items:\n              - { label: ghost-neutral, example: default }\n              - { label: solid-neutral, example: variants }\n          - label: Open\n            items:\n              - { label: closed, example: default }\n              - { label: open, example: variants }\n          - label: Caret\n            items:\n              - { label: down, example: default }\n              - { label: right, example: caret }\n          - label: Caret position\n            items:\n              - { label: end, example: default }\n              - { label: start, example: caret }\n          - label: States\n            items:\n              - { label: Disabled, example: variants }\n          - label: Keyboard\n            items:\n              - { label: Tab to the trigger, example: default }\n              - { label: Enter or Space opens and closes it, example: default }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"Collapsible.Root: a column holding the trigger and the panel.\"\n          - term: trigger\n            definition: \"Collapsible.Trigger: a 32px Button at full width, button medium; the label at the start, 8px between its parts.\"\n          - term: caret\n            definition: A 12px caret at the end. It points down while closed and turns up over 100ms while open.\n          - term: panel\n            definition: \"Collapsible.Panel: opens to its content's height over 200ms, its content 8px under the trigger.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: should\n            statement: Hide what most people don't need, like advanced settings or a card's spend controls, behind one collapsible.\n          - id: label-says-what\n            level: must\n            statement: Name the trigger for what the section holds, like Spend controls, not Show more.\n          - level: should\n            statement: Start it open when the section has something to fix, like a field with an error.\n          - level: should-not\n            statement: Hide what people need to finish the task, like a required field.\n          - id: one-caret-style\n            level: should\n            statement: Keep the caret at the end, pointing down, in a form or a panel. Put it before the label, pointing right, for a section heading or a stack of sections. Use one style across a screen.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: collapsible#label-says-what\n            statement: \"Write `<Collapsible.Root><Collapsible.Trigger>Spend controls</Collapsible.Trigger><Collapsible.Panel>…</Collapsible.Panel></Collapsible.Root>`. Don't add a caret or a button of your own; the trigger has both.\"\n          - level: should\n            refines:\n              - to: collapsible#one-caret-style\n            statement: \"Pass `caretPosition=\\\"start\\\"` on Collapsible.Trigger for a section heading; the caret points right on its own. Leave both off in a form, and set `caret` only to break the default.\"\n          - level: should\n            statement: \"Lay out the panel's content with its `className`, like `className=\\\"flex flex-col gap-4\\\"`. Pass `defaultOpen` on Collapsible.Root to start it open.\"\n    uses:\n      - to: button\n      - to: typography.button.medium\n      - to: color.bg.interactive.neutral.normal.hover\n",
       "doc": {
@@ -10643,7 +11041,7 @@
     },
     {
       "path": "manifest/components/list-item.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: list-item\n    name: List item\n    description: One row of a list, like a transaction, a card, a person or a chat. A picture, a title over a description, and at its end a value, badges, actions or a caret. Static, or one click target that opens or picks what it shows.\n    metadata:\n      status: { status: experimental }\n      since: 2.5.0\n      group: display\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's List item in its coded system (list-item-v2), built from scratch, and the rows Slash's screens\n          draw by hand: the compact transaction rows on Home, a card's redemptions in the cashback panel, and Table's\n          name cell, whose lead slot, body title and subtle caption it shares. Drift: list-item-v2 is only the text\n          column, a label, caption, paragraph and support paragraph; here the row is whole, with Leading, Content,\n          Trailing, Value, Actions and Caret parts; its paragraph and support paragraph are one Description; its five\n          label tones are Title's and Value's color, neutral, muted, success, warning and danger; three sizes, 40, 56 and\n          64px, where list-item-v2 has a prominent and a regular label; a click target stretched over the row, so\n          actions at its end still take their own clicks, is new; the inset edge, a fill 8px past the text, follows the\n          cashback panel's clickable redemptions, and the flush edge, Home's transaction rows. Not here yet: a leading\n          checkbox for picking several, drag to reorder, and swipe actions on mobile.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/list-item.tsx\n    imports:\n      - platform: react\n        code: import { ListItem } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The row's height and what fits in it. A List sets it for its items.\n        values:\n          - id: sm\n            description: At least 40px, 8px between parts, a 20px slot before the text. One line, like a setting or an account in a menu-like list.\n          - id: md\n            description: The default. At least 56px, 12px between parts, a 32px slot. A title over a description, like a transaction.\n          - id: lg\n            description: At least 64px, a 40px slot, the title and value in title medium and the description in body text. For what people pick from, like accounts or cards.\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: How the row meets the edge of what it's in. A List sets it for its items.\n        values:\n          - id: inset\n            description: The default. The text lines up with what's around the row; its fill reaches 8px past it, with 6px corners.\n          - id: flush\n            description: The fill runs edge to edge, square, the text 24px in. For a list that fills a panel or a card, like Table's rows.\n      - kind: boolean\n        traitType: variant\n        id: interactive\n        name: Clickable\n        description: \"With `onClick` or `href`, the whole row is one button or link, named by its text: a fill on hover and press, and Slash's focus ring.\"\n      - kind: boolean\n        traitType: variant\n        id: selected\n        name: Selected\n        description: \"`isSelected`: the row that's open or picked, in Table's selected row's fill, with `aria-current`.\"\n      - kind: boolean\n        traitType: variant\n        id: disabled\n        name: Disabled\n        description: \"`disabled`: can't be clicked; drawn at half strength.\"\n      - kind: boolean\n        traitType: variant\n        id: leading\n        name: Leading\n        description: \"ListItem.Leading: an Avatar, an Entity icon, a Crypto icon, or a Phosphor icon with `icon`, centered in a slot as wide as the size's avatar, so titles line up.\"\n      - kind: boolean\n        traitType: variant\n        id: description\n        name: Description\n        description: \"ListItem.Description: a second line, in caption regular, subtle, under the title or under the value.\"\n      - kind: boolean\n        traitType: variant\n        id: trailing\n        name: Trailing\n        description: \"ListItem.Trailing: right-aligned and never cut, a Value over a Description, or a Badge.\"\n      - kind: boolean\n        traitType: variant\n        id: actions\n        name: Actions\n        description: \"ListItem.Actions: controls at the end, like an IconButton or a Switch, raised over the row's click target, so they take their own clicks.\"\n      - kind: boolean\n        traitType: variant\n        id: caret\n        name: Caret\n        description: \"ListItem.Caret: a caret at the end, for a row that opens something deeper.\"\n      - kind: enum\n        traitType: variant\n        id: color\n        name: Color\n        description: \"`color` on a Title or a Value.\"\n        values:\n          - id: neutral\n            description: The default, prominent.\n          - id: muted\n            description: Subtle, for something inactive, like a frozen card.\n          - id: success\n            description: For money in, or a positive change, where the sign alone isn't enough.\n          - id: warning\n            description: For something that needs a look.\n          - id: danger\n            description: For a negative balance or a failure.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Size\n            items:\n              - { label: sm, example: sizes }\n              - { label: md, example: sizes }\n              - { label: lg, example: sizes }\n          - label: Variant\n            items:\n              - { label: inset, example: edges }\n              - { label: flush, example: edges }\n          - label: Parts\n            items:\n              - { label: Leading, example: leading }\n              - { label: Description, example: transaction }\n              - { label: Trailing, example: transaction }\n              - { label: Actions, example: actions }\n              - { label: Caret, example: clickable }\n          - label: Color\n            items:\n              - { label: neutral, example: colors }\n              - { label: muted, example: colors }\n              - { label: success, example: colors }\n              - { label: warning, example: colors }\n              - { label: danger, example: colors }\n          - label: States\n            items:\n              - { label: Clickable, example: clickable }\n              - { label: Hovered, example: clickable }\n              - { label: Selected, example: clickable }\n              - { label: Disabled, example: clickable }\n          - label: Content\n            items:\n              - { label: A long title or description is cut with an ellipsis; the end never is, example: truncation }\n              - { label: \"On its own in a card, or flush as the whole card\", example: in-a-card }\n          - label: Keyboard\n            items:\n              - { label: \"Tab to a clickable row, then to each of its actions\", example: actions }\n              - { label: Enter or Space runs the row's button; Enter follows its link, example: clickable }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"ListItem.Root: a row, an `li` in a List, a `div` on its own. At least 40, 56 or 64px tall, 6, 8 or 12px above and below, its parts 8 or 12px apart. Inset, 8px of padding pulled out by 8px, 6px corners; flush, 24px of padding. Hovered, `bg-interactive-neutral-normal-hover`, or `bg-surface-subtle` flush; pressed, `bg-interactive-neutral-prominent-hover`; selected, `bg-surface-subtle`.\"\n          - term: hit\n            definition: \"A button, or a link with `href`, over the whole row, named by the content and the trailing part, with `focusRing`.\"\n          - term: leading\n            definition: \"ListItem.Leading: a slot 20, 32 or 40px wide, its picture centered; an `icon` 16, 20 or 24px, `text-neutral-normal-default`.\"\n          - term: content\n            definition: \"ListItem.Content: a column that takes the free width, 2px between its lines from md up.\"\n          - term: title\n            definition: \"ListItem.Title: body regular, or title medium at lg, `text-neutral-prominent-default`, one line.\"\n          - term: description\n            definition: \"ListItem.Description: caption regular, `text-neutral-subtle-default`; body regular, `text-neutral-normal-default` at lg. One line.\"\n          - term: trailing\n            definition: \"ListItem.Trailing: a right-aligned column, never cut.\"\n          - term: value\n            definition: \"ListItem.Value: in the title's style, with even-width digits, on one line.\"\n          - term: actions\n            definition: \"ListItem.Actions: controls 4px apart, raised over the row's click target.\"\n          - term: caret\n            definition: \"ListItem.Caret: a 16px caret right, `text-neutral-subtle-default`.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: when\n            level: should\n            statement: Use list items for records read one by one, like recent transactions, a card's redemptions or chats. For records compared column by column, sorted or picked in bulk, use a Table; for one record's details, a Description list.\n          - level: should\n            statement: Use md for a title and a description, sm for one line, and lg only for what people pick from, like accounts.\n          - level: should\n            statement: Put the same kind of picture before every item in a list, or none, so the titles line up.\n          - level: should\n            statement: Put an amount at the end as a Value, with what it was paid with, or when, as a Description under it.\n          - id: clickable\n            level: should\n            statement: Make the whole row clickable when it opens what it shows, like a transaction's panel. Add a caret only when it opens something deeper in the same place, like a sub-screen.\n          - level: must-not\n            statement: Put a button or a link in the title or description of a clickable row. Put controls in Actions, at the end.\n          - level: should\n            statement: Use inset where the list sits in a page or a panel's padding, and flush where it fills a panel or a card edge to edge.\n          - level: should-not\n            statement: Color a title or a value for decoration. Use a status color only for what it means, like danger for a negative balance.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: list-item#when\n            statement: \"Write `<ListItem.Root>` with, in order, an optional `<ListItem.Leading>`, a `<ListItem.Content>` holding a `<ListItem.Title>` and an optional `<ListItem.Description>`, then an optional `<ListItem.Trailing>`, `<ListItem.Actions>` and `<ListItem.Caret />`. Put items in a `<List.Root>` when there's more than one.\"\n          - level: must\n            refines:\n              - to: list-item#clickable\n            statement: \"Make a row clickable with `onClick` or `href` on `<ListItem.Root>`, never by wrapping it in a button or a link. Set `isSelected` on the row whose panel is open.\"\n          - level: should\n            statement: \"Write `<ListItem.Leading><Avatar name={tx.merchant} src={tx.logo} /></ListItem.Leading>` for a person or a company, `<ListItem.Leading><EntityIcon … /></ListItem.Leading>` for a card or an account, and `<ListItem.Leading icon={Bank} />` for a plain icon. Size the Avatar to the row: xs at sm, md at md, lg at lg.\"\n          - level: should\n            statement: \"Write `<ListItem.Trailing><ListItem.Value>$14,250.00</ListItem.Value><ListItem.Description>Operations · 4821</ListItem.Description></ListItem.Trailing>` for an amount, and `<ListItem.Value color=\\\"danger\\\">` only for a negative balance.\"\n    uses:\n      - to: list\n      - to: avatar\n      - to: entity-icon\n      - to: badge\n      - to: icon-button\n      - to: table\n      - to: description-list\n      - to: color.bg.interactive.neutral.normal.hover\n      - to: color.bg.interactive.neutral.prominent.hover\n      - to: color.content.neutral.prominent.default\n      - to: color.content.neutral.normal.default\n      - to: color.content.neutral.subtle.default\n      - to: color.border.neutral.subtle.default\n      - to: color.focus\n      - to: typography.body.regular\n      - to: typography.caption.regular\n      - to: typography.title.medium\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: list-item\n    name: List item\n    description: One row of a list, like a transaction, a card, a person or a chat. A picture, a title over a description, and at its end a value, badges, actions or a caret. Static, or one click target that opens or picks what it shows.\n    metadata:\n      status: { status: experimental }\n      since: 2.5.0\n      group: display\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's List item in its coded system (list-item-v2), built from scratch, and the rows Slash's screens\n          draw by hand: the compact transaction rows on Home, a card's redemptions in the cashback panel, and Table's\n          name cell, whose lead slot, body title and subtle caption it shares. Drift: list-item-v2 is only the text\n          column, a label, caption, paragraph and support paragraph; here the row is whole, with Leading, Content,\n          Trailing, Value, Actions and Caret parts; its paragraph and support paragraph are one Description; its five\n          label tones are Title's and Value's color, neutral, muted, success, warning and danger; three sizes, 40, 56 and\n          64px, where list-item-v2 has a prominent and a regular label; a click target stretched over the row, so\n          actions at its end still take their own clicks, is new; the inset edge, a fill 8px past the text, follows the\n          cashback panel's clickable redemptions, and the flush edge, Home's transaction rows. Not here yet: a leading\n          checkbox for picking several, drag to reorder, and swipe actions on mobile.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/list-item.tsx\n    imports:\n      - platform: react\n        code: import { ListItem } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The row's height and what fits in it. A List sets it for its items.\n        values:\n          - id: sm\n            description: At least 40px, 8px between parts, a 20px slot before the text. One line, like a setting or an account in a menu-like list.\n          - id: md\n            description: The default. At least 56px, 12px between parts, a 32px slot. A title over a description, like a transaction.\n          - id: lg\n            description: At least 64px, a 40px slot, the title and value in title medium and the description in body text. For what people pick from, like accounts or cards.\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: How the row meets the edge of what it's in. A List sets it for its items.\n        values:\n          - id: inset\n            description: The default. The text lines up with what's around the row; its fill reaches 8px past it, with 6px corners.\n          - id: flush\n            description: The fill runs edge to edge, square, the text 24px in. For a list that fills a panel or a card, like Table's rows.\n      - kind: boolean\n        traitType: variant\n        id: interactive\n        name: Clickable\n        description: \"With `onClick` or `href`, the whole row is one button or link, named by its text: a fill on hover and press, and Slash's focus ring.\"\n      - kind: boolean\n        traitType: variant\n        id: selected\n        name: Selected\n        description: \"`isSelected`: the row that's open or picked, in Table's selected row's fill, with `aria-current`.\"\n      - kind: boolean\n        traitType: variant\n        id: disabled\n        name: Disabled\n        description: \"`disabled`: can't be clicked; drawn at half strength.\"\n      - kind: boolean\n        traitType: variant\n        id: leading\n        name: Leading\n        description: \"ListItem.Leading: an Avatar, an Entity icon, a Crypto icon, or a Phosphor icon with `icon`, centered in a slot as wide as the size's avatar, so titles line up.\"\n      - kind: boolean\n        traitType: variant\n        id: description\n        name: Description\n        description: \"ListItem.Description: a second line, in caption regular, neutral normal, under the title or under the value.\"\n      - kind: boolean\n        traitType: variant\n        id: trailing\n        name: Trailing\n        description: \"ListItem.Trailing: right-aligned and never cut, a Value over a Description, or a Badge.\"\n      - kind: boolean\n        traitType: variant\n        id: actions\n        name: Actions\n        description: \"ListItem.Actions: controls at the end, like an IconButton or a Switch, raised over the row's click target, so they take their own clicks.\"\n      - kind: boolean\n        traitType: variant\n        id: caret\n        name: Caret\n        description: \"ListItem.Caret: a caret at the end, for a row that opens something deeper.\"\n      - kind: enum\n        traitType: variant\n        id: color\n        name: Color\n        description: \"`color` on a Title or a Value.\"\n        values:\n          - id: neutral\n            description: The default, prominent.\n          - id: muted\n            description: Subtle, for something inactive, like a frozen card.\n          - id: success\n            description: For money in, or a positive change, where the sign alone isn't enough.\n          - id: warning\n            description: For something that needs a look.\n          - id: danger\n            description: For a negative balance or a failure.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Size\n            items:\n              - { label: sm, example: sizes }\n              - { label: md, example: sizes }\n              - { label: lg, example: sizes }\n          - label: Variant\n            items:\n              - { label: inset, example: edges }\n              - { label: flush, example: edges }\n          - label: Parts\n            items:\n              - { label: Leading, example: leading }\n              - { label: Description, example: transaction }\n              - { label: Trailing, example: transaction }\n              - { label: Actions, example: actions }\n              - { label: Caret, example: clickable }\n          - label: Color\n            items:\n              - { label: neutral, example: colors }\n              - { label: muted, example: colors }\n              - { label: success, example: colors }\n              - { label: warning, example: colors }\n              - { label: danger, example: colors }\n          - label: States\n            items:\n              - { label: Clickable, example: clickable }\n              - { label: Hovered, example: clickable }\n              - { label: Selected, example: clickable }\n              - { label: Disabled, example: clickable }\n          - label: Content\n            items:\n              - { label: A long title or description is cut with an ellipsis; the end never is, example: truncation }\n              - { label: \"On its own in a card, or flush as the whole card\", example: in-a-card }\n          - label: Keyboard\n            items:\n              - { label: \"Tab to a clickable row, then to each of its actions\", example: actions }\n              - { label: Enter or Space runs the row's button; Enter follows its link, example: clickable }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"ListItem.Root: a row, an `li` in a List, a `div` on its own. At least 40, 56 or 64px tall, 6, 8 or 12px above and below, its parts 8 or 12px apart. Inset, 8px of padding pulled out by 8px, 6px corners; flush, 24px of padding. Hovered, `bg-interactive-neutral-normal-hover`, or `bg-surface-subtle` flush; pressed, `bg-interactive-neutral-prominent-hover`; selected, `bg-surface-subtle`.\"\n          - term: hit\n            definition: \"A button, or a link with `href`, over the whole row, named by the content and the trailing part, with `focusRing`.\"\n          - term: leading\n            definition: \"ListItem.Leading: a slot 20, 32 or 40px wide, its picture centered; an `icon` 16, 20 or 24px, `text-neutral-normal-default`.\"\n          - term: content\n            definition: \"ListItem.Content: a column that takes the free width, 2px between its lines from md up.\"\n          - term: title\n            definition: \"ListItem.Title: body regular, or title medium at lg, `text-neutral-prominent-default`, one line.\"\n          - term: description\n            definition: \"ListItem.Description: caption regular, `text-neutral-normal-default`; body regular at lg. One line.\"\n          - term: trailing\n            definition: \"ListItem.Trailing: a right-aligned column, never cut.\"\n          - term: value\n            definition: \"ListItem.Value: in the title's style, with even-width digits, on one line.\"\n          - term: actions\n            definition: \"ListItem.Actions: controls 4px apart, raised over the row's click target.\"\n          - term: caret\n            definition: \"ListItem.Caret: a 16px caret right, `text-neutral-subtle-default`.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: when\n            level: should\n            statement: Use list items for records read one by one, like recent transactions, a card's redemptions or chats. For records compared column by column, sorted or picked in bulk, use a Table; for one record's details, a Description list.\n          - level: should\n            statement: Use md for a title and a description, sm for one line, and lg only for what people pick from, like accounts.\n          - level: should\n            statement: Put the same kind of picture before every item in a list, or none, so the titles line up.\n          - level: should\n            statement: Put an amount at the end as a Value, with what it was paid with, or when, as a Description under it.\n          - id: clickable\n            level: should\n            statement: Make the whole row clickable when it opens what it shows, like a transaction's panel. Add a caret only when it opens something deeper in the same place, like a sub-screen.\n          - level: must-not\n            statement: Put a button or a link in the title or description of a clickable row. Put controls in Actions, at the end.\n          - level: should\n            statement: Use inset where the list sits in a page or a panel's padding, and flush where it fills a panel or a card edge to edge.\n          - level: should-not\n            statement: Color a title or a value for decoration. Use a status color only for what it means, like danger for a negative balance.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: list-item#when\n            statement: \"Write `<ListItem.Root>` with, in order, an optional `<ListItem.Leading>`, a `<ListItem.Content>` holding a `<ListItem.Title>` and an optional `<ListItem.Description>`, then an optional `<ListItem.Trailing>`, `<ListItem.Actions>` and `<ListItem.Caret />`. Put items in a `<List.Root>` when there's more than one.\"\n          - level: must\n            refines:\n              - to: list-item#clickable\n            statement: \"Make a row clickable with `onClick` or `href` on `<ListItem.Root>`, never by wrapping it in a button or a link. Set `isSelected` on the row whose panel is open.\"\n          - level: should\n            statement: \"Write `<ListItem.Leading><Avatar name={tx.merchant} src={tx.logo} /></ListItem.Leading>` for a person or a company, `<ListItem.Leading><EntityIcon … /></ListItem.Leading>` for a card or an account, and `<ListItem.Leading icon={Bank} />` for a plain icon. Size the Avatar to the row: xs at sm, md at md, lg at lg.\"\n          - level: should\n            statement: \"Write `<ListItem.Trailing><ListItem.Value>$14,250.00</ListItem.Value><ListItem.Description>Operations · 4821</ListItem.Description></ListItem.Trailing>` for an amount, and `<ListItem.Value color=\\\"danger\\\">` only for a negative balance.\"\n    uses:\n      - to: list\n      - to: avatar\n      - to: entity-icon\n      - to: badge\n      - to: icon-button\n      - to: table\n      - to: description-list\n      - to: color.bg.interactive.neutral.normal.hover\n      - to: color.bg.interactive.neutral.prominent.hover\n      - to: color.content.neutral.prominent.default\n      - to: color.content.neutral.normal.default\n      - to: color.content.neutral.subtle.default\n      - to: color.border.neutral.subtle.default\n      - to: color.focus\n      - to: typography.body.regular\n      - to: typography.caption.regular\n      - to: typography.title.medium\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -10753,7 +11151,7 @@
                 "traitType": "variant",
                 "id": "description",
                 "name": "Description",
-                "description": "ListItem.Description: a second line, in caption regular, subtle, under the title or under the value."
+                "description": "ListItem.Description: a second line, in caption regular, neutral normal, under the title or under the value."
               },
               {
                 "kind": "boolean",
@@ -10978,7 +11376,7 @@
                   },
                   {
                     "term": "description",
-                    "definition": "ListItem.Description: caption regular, `text-neutral-subtle-default`; body regular, `text-neutral-normal-default` at lg. One line."
+                    "definition": "ListItem.Description: caption regular, `text-neutral-normal-default`; body regular at lg. One line."
                   },
                   {
                     "term": "trailing",
@@ -32087,7 +32485,7 @@
     },
     {
       "path": "manifest/slash-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 2.4.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/alert.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/app-shell.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/calendar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/card.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/chart.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/combobox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/collapsible.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/date-picker.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/filter-pill.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/flow-shell.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/form.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/upload-zone.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/page-header.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table-toolbar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/aggregations.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/drawer.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toast.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/hover-card.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/radio-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/stepper.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/sidebar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spreadsheet.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/textarea.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/inline-chip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/counter.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/kbd.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/payment-card.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/truncate.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/timestamp.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/crypto-icon.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/scroll-area.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/separator.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/skeleton.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spinner.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress-bar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress-circle.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/description-list.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/list.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/list-item.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/entity-icon.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 2.4.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/alert.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/app-shell.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/calendar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/card.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/chart.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/combobox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/collapsible.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/date-picker.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/filter-pill.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/flow-shell.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/form.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/upload-zone.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/page-header.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table-toolbar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/aggregations.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/drawer.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toast.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/hover-card.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/radio-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/choicebox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/stepper.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/sidebar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spreadsheet.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/textarea.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/inline-chip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/counter.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/kbd.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/payment-card.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/truncate.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/timestamp.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/crypto-icon.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/scroll-area.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/separator.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/skeleton.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spinner.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress-bar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress-circle.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/description-list.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/list.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/list-item.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/entity-icon.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -32355,6 +32753,11 @@
           },
           {
             "href": "./components/radio-group.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/choicebox.dsds.yaml",
             "rel": "file",
             "role": "component"
           },

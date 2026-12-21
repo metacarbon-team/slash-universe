@@ -150,6 +150,8 @@ form        Form.Root (onSubmit; never leaves the page) / Section (title, descri
             Description; for a setting that takes effect at once, never a form's choice; alone needs an aria-label
             RadioGroup.Root (label, value or defaultValue, onValueChange, disabled) / Item (value, disabled, labelPosition end · start) / Label /
             Description; the item draws the radio; two to five options, more is a Select
+            Choicebox.Root (type radio · checkbox, label, value or defaultValue, onValueChange, layout column · row, which wraps, disabled) /
+            Item (value, disabled) / Leading (icon) / Content / Title / Description / Trailing; options as cards, a picture or a line each; the item draws the control
             SegmentedControl.Root (aria-label, value or defaultValue, onValueChange, size sm · md · lg, fullWidth) /
             Item (value, icon, label for an icon alone); switches a view, never a form's choice; one is always on
             Calendar (aria-label; value "2026-12-18" or, with range, { start, end }: ISO strings, not Dates;

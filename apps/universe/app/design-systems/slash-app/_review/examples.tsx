@@ -3069,6 +3069,119 @@ const LIST_ITEM: Canvas[] = [
   },
 ];
 
+const CHOICE_PAY = [
+  { value: "ach", icon: "Bank", title: "ACH", description: "1 to 3 business days, no fee", trailing: "Free" },
+  { value: "same-day", icon: "Lightning", title: "Same-day ACH", description: "Arrives today if sent by 2 pm ET", trailing: "$1.00" },
+  { value: "wire", icon: "Globe", title: "Wire", description: "Arrives in hours, a $15 fee", trailing: "$15.00" },
+];
+const CHOICE_NOTIFY = [
+  { value: "declines", icon: "Prohibit", title: "Declined transactions", description: "Right away, by email and push" },
+  { value: "large", icon: "CurrencyDollar", title: "Spend over $10,000", description: "Right away, by push" },
+  { value: "weekly", icon: "CalendarBlank", title: "Weekly summary", description: "Mondays, by email" },
+];
+type ChoiceOption = { value: string; icon?: string; title: string; description?: string; trailing?: string };
+const choiceItem = (o: ChoiceOption, itemProps: Record<string, PropValue> = {}) =>
+  h(
+    "Choicebox.Item",
+    { value: o.value, ...itemProps },
+    o.icon ? h("Choicebox.Leading", { icon: icon(o.icon) }) : null,
+    h("Choicebox.Content", null, h("Choicebox.Title", null, o.title), o.description ? h("Choicebox.Description", null, o.description) : null),
+    o.trailing ? h("Choicebox.Trailing", null, o.trailing) : null,
+  );
+
+const CHOICEBOX: Canvas[] = [
+  {
+    id: "pay-with",
+    title: "Pick one",
+    description: "How to pay a bill: each way with what it costs and how long it takes. Arrow keys move between the cards and pick.",
+    items: [{ width: 420, tree: h("Choicebox.Root", { label: "Pay with", defaultValue: "ach" }, ...CHOICE_PAY.map((o) => choiceItem(o))) }],
+  },
+  {
+    id: "notify",
+    title: "Pick any",
+    description: "Type checkbox: any number of cards, its value a list. Tab moves to each card and Space toggles it.",
+    items: [{ width: 420, tree: h("Choicebox.Root", { type: "checkbox", label: "Notify me about", defaultValue: ["declines", "weekly"] }, ...CHOICE_NOTIFY.map((o) => choiceItem(o))) }],
+  },
+  {
+    id: "layouts",
+    title: "Column and row",
+    description: "Column, the default, for longer descriptions; row for short options, each card as wide as the next and at least 176px, wrapping onto the next line when they don't fit.",
+    items: [
+      {
+        caption: "row",
+        width: 520,
+        tree: h(
+          "Choicebox.Root",
+          { label: "Card type", defaultValue: "virtual", layout: "row" },
+          choiceItem({ value: "virtual", icon: "DeviceMobile", title: "Virtual", description: "Ready right away" }),
+          choiceItem({ value: "physical", icon: "CreditCard", title: "Physical", description: "Ships in 5 to 7 days" }),
+        ),
+      },
+      {
+        caption: "row, wrapping",
+        width: 520,
+        tree: h(
+          "Choicebox.Root",
+          { type: "checkbox", label: "Spend categories", defaultValue: ["travel", "software"], layout: "row" },
+          ...[
+            ["travel", "AirplaneTilt", "Travel"],
+            ["meals", "ForkKnife", "Meals"],
+            ["software", "Code", "Software"],
+            ["ads", "Megaphone", "Advertising"],
+            ["office", "Buildings", "Office"],
+            ["fuel", "GasPump", "Fuel"],
+          ].map(([value, i, title]) => choiceItem({ value, icon: i, title })),
+        ),
+      },
+    ],
+  },
+  {
+    id: "accounts",
+    title: "Accounts to pay from",
+    description: "An Entity icon before the text and the balance at the end, like List item's accounts.",
+    items: [
+      {
+        width: 420,
+        tree: h(
+          "Choicebox.Root",
+          { label: "Pay from", defaultValue: "Operating" },
+          ...LIST_ACCOUNTS.map((a) =>
+            h(
+              "Choicebox.Item",
+              { value: a.name },
+              h("Choicebox.Leading", null, h("EntityIcon", { type: "account", color: a.color })),
+              h("Choicebox.Content", null, h("Choicebox.Title", null, a.name), h("Choicebox.Description", null, a.detail)),
+              h("Choicebox.Trailing", null, a.balance),
+            ),
+          ),
+        ),
+      },
+    ],
+  },
+  {
+    id: "disabled",
+    title: "Disabled",
+    description: "One card off, with why in its description; or the whole group, with disabled on the root.",
+    items: [
+      {
+        caption: "one card",
+        width: 420,
+        tree: h(
+          "Choicebox.Root",
+          { label: "Pay with", defaultValue: "ach" },
+          choiceItem(CHOICE_PAY[0]),
+          choiceItem({ ...CHOICE_PAY[2], description: "Not set up for this vendor" }, { disabled: true }),
+        ),
+      },
+      {
+        caption: "the group",
+        width: 420,
+        tree: h("Choicebox.Root", { label: "Pay with", defaultValue: "ach", disabled: true }, choiceItem(CHOICE_PAY[0]), choiceItem(CHOICE_PAY[2])),
+      },
+    ],
+  },
+];
+
 const LIST: Canvas[] = [
   {
     id: "grouped",
@@ -4441,6 +4554,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   "description-list": DESCRIPTION_LIST,
   "list-item": LIST_ITEM,
   list: LIST,
+  choicebox: CHOICEBOX,
   truncate: TRUNCATE,
   timestamp: TIMESTAMP,
   "entity-icon": ENTITY_ICON,
@@ -6102,6 +6216,40 @@ function ListPlayground({ version }: { version: string }) {
   );
 }
 
+const CHOICEBOX_CONTROLS = {
+  type: control.enum(["radio", "checkbox"], { default: "radio" }),
+  layout: control.enum(["column", "row"], { default: "column" }),
+  label: control.boolean({ default: true, label: "Group label" }),
+  leading: control.boolean({ default: true, label: "Leading" }),
+  description: control.boolean({ default: true, label: "Description" }),
+  trailing: control.boolean({ default: true, label: "Trailing" }),
+  disabled: control.boolean({ label: "Disable one" }),
+};
+
+function ChoiceboxPlayground({ version }: { version: string }) {
+  type P = { type: string; layout: string; label: boolean; leading: boolean; description: boolean; trailing: boolean; disabled: boolean };
+  const tree = (p: P) =>
+    h(
+      "Choicebox.Root",
+      {
+        ...(p.type === "checkbox" ? { type: "checkbox", defaultValue: ["ach"] } : { defaultValue: "ach" }),
+        ...(p.label ? { label: "Pay with" } : { "aria-label": "Pay with" }),
+        ...(p.layout === "column" ? {} : { layout: p.layout }),
+      },
+      ...CHOICE_PAY.map((o, i) =>
+        choiceItem(
+          { value: o.value, title: o.title, icon: p.leading ? o.icon : undefined, description: p.description ? o.description : undefined, trailing: p.trailing ? o.trailing : undefined },
+          p.disabled && i === 2 ? { disabled: true } : {},
+        ),
+      ),
+    );
+  return (
+    <Playground title="Choicebox" controls={CHOICEBOX_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Choicebox playground" items={[{ tree: tree(p), width: p.layout === "column" ? 420 : 640 }]} />}
+    </Playground>
+  );
+}
+
 const TRUNCATE_CONTROLS = {
   text: control.text(FILE, { label: "Text" }),
   position: control.enum(["end", "middle", "start"], { default: "end" }),
@@ -6285,6 +6433,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   "description-list": DescriptionListPlayground,
   "list-item": ListItemPlayground,
   list: ListPlayground,
+  choicebox: ChoiceboxPlayground,
   truncate: TruncatePlayground,
   timestamp: TimestampPlayground,
   "entity-icon": EntityIconPlayground,

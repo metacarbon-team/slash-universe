@@ -15,6 +15,20 @@
       {
         "bump": "patch",
         "names": [
+          "List item"
+        ],
+        "text": "The description is in the normal text color, not subtle."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Choicebox"
+        ],
+        "text": "New. Options as cards, each with a picture, a title over a description and something at its end; pick one, type radio, or any, type checkbox; in a column, or a row that wraps onto the next line."
+      },
+      {
+        "bump": "patch",
+        "names": [
           "Slash app"
         ],
         "text": "Keyboard focus shows Slash's gold ring again; outline-none had turned it off in every component that uses focusRing, Scroll area and Chart."
@@ -25,6 +39,13 @@
           "List"
         ],
         "text": "New. List items one under another, with their size and edge, dividers in line with the text, and groups under a header, like a day, with something at its end."
+      },
+      {
+        "bump": "patch",
+        "names": [
+          "List item"
+        ],
+        "text": "A checkbox in Leading takes only the box's width, 8px before the picture."
       }
     ]
   },

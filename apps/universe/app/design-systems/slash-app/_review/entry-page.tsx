@@ -30,6 +30,7 @@ const PLAYGROUNDS = new Set([
   "description-list",
   "list-item",
   "list",
+  "choicebox",
   "truncate",
   "timestamp",
   "dialog",

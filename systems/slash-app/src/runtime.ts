@@ -27,6 +27,7 @@ export { Form, formStyles, type FormActionsProps, type FormRootProps, type FormR
 export { UploadZone, uploadZoneStyles, type UploadZoneFileProps, type UploadZoneRootProps, type UploadZoneTitleProps } from "./components/upload-zone";
 export { ButtonGroup, buttonGroupStyles, type ButtonGroupProps } from "./components/button-group";
 export { Checkbox, checkboxStyles, type CheckboxBoxProps, type CheckboxControlProps, type CheckboxRootProps } from "./components/checkbox";
+export { Choicebox, choiceboxStyles, type ChoiceboxItemProps, type ChoiceboxLeadingProps, type ChoiceboxRootProps, type ChoiceboxType } from "./components/choicebox";
 export {
   Combobox,
   comboboxStyles,
