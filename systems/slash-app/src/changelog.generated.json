@@ -1,331 +1,376 @@
 {
   "system": "@slash-universe/slash-app",
-  "version": "2.4.0",
-  "unreleased": {
-    "next": "3.0.0",
-    "bump": "major",
-    "changes": [
-      {
-        "bump": "minor",
-        "names": [
-          "Scroll area"
-        ],
-        "text": "A guideline to use it with fade on and the scrollbar off, unless the content needs a scrollbar; the props' defaults don't change."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "List item"
-        ],
-        "text": "New. One row of a list, like a transaction or a card: a picture, a title over a description, and a value, badges, actions or a caret at its end; sm, md and lg, inset or flush, static or one click target, selected and disabled."
-      },
-      {
-        "bump": "major",
-        "names": [
-          "Bleed",
-          "Card",
-          "List",
-          "Table",
-          "Table toolbar",
-          "Dialog",
-          "Drawer",
-          "Popover",
-          "Hover card"
-        ],
-        "text": "Containers set their side padding as --inset-x; a flush List, Table, Table toolbar and the new Bleed run to a container's edges by it. Never zero a container's padding, a must rule; Card's p-0 rule is gone."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Dialog"
-        ],
-        "text": "The playground adds a header avatar and Dialog.Left."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "List"
-        ],
-        "text": "A Group's date divider (pill) sticks to the top while the list scrolls; in a Scroll area with fade, rows fade out under it."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "List item"
-        ],
-        "text": "The description is in the normal text color, not subtle."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Transaction list"
-        ],
-        "text": "New pattern. Days newest first, scheduled on top; a direction badge on every picture; muted until settled, danger when declined, success coming in; one flag for what's missing."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Table"
-        ],
-        "text": "GroupHeader, a header over each group's rows with its count and actions, that folds the group and piles up under the column header as a virtualized table scrolls."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Empty state"
-        ],
-        "text": "colSpan only wraps it in a row for a Spreadsheet; in a Table it goes in Table.Body's empty."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Dialog",
-          "Tabs"
-        ],
-        "text": "Top-level tabs go in Dialog.Header's tabs, on the header's rule, and scroll sideways in a ScrollArea when they don't fit; inside the body, a segmented control or filled tabs."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "List"
-        ],
-        "text": "Dividers that touch a hovered or selected row's fill fade out."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "List item"
-        ],
-        "text": "A Description takes an icon or an Entity icon before its text; flags sit 6px after the title."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Dialog"
-        ],
-        "text": "On a short phone, a stacked side column takes at most 30% of the screen, so the card's footer stays in view."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "List item"
-        ],
-        "text": "The selected row takes filled tabs' current fill, darker than hover and visible on any surface, like a dialog's frame."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "List item"
-        ],
-        "text": "Leading takes avatar and entityIcon, sized to the row."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Icons"
-        ],
-        "text": "SlashLogo, Slash's S, for an avatar standing for Slash, like cashback in a transaction list."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "List"
-        ],
-        "text": "Date dividers, a Group's pill header renamed to match Table, stick as Table's do: the stuck one stays put and the next slides over it, with no fill of their own."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Transaction list"
-        ],
-        "text": "The flag sits right after the title, as a List item Flag in the warning color."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Choicebox"
-        ],
-        "text": "A card's title, description, end and picture are props; icon, avatar and entityIcon draw the picture at the card's size. Content, Title and Description parts are gone."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Choicebox"
-        ],
-        "text": "The radio or box can sit at the card's start, with controlPosition start."
-      },
-      {
-        "bump": "major",
-        "names": [
-          "Dialog"
-        ],
-        "text": "Dialog.Left and Dialog.Right are the side columns, the same look on either side; Dialog.Preview is now Dialog.Right."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Choicebox"
-        ],
-        "text": "New. Options as cards, each with a picture, a title over a description and something at its end; pick one, type radio, or any, type checkbox; in a column, or a row that wraps onto the next line."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Card",
-          "List"
-        ],
-        "text": "A flush List in a Card.Body runs edge to edge, its text in line with the card's header, not padded twice."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Table"
-        ],
-        "text": "GroupRow, a divider over the rows it names, like a day over its transactions; in a virtualized table it sticks under the header until the next one pushes it up."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Table",
-          "Spreadsheet"
-        ],
-        "text": "A sorted column keeps the up and down caret; the half that points the sort's way turns prominent."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "List"
-        ],
-        "text": "The next day's pill stays sharp on its way up; a stuck pill covers the rows and fades them out itself."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Transaction list"
-        ],
-        "text": "Days under date dividers; a card's art or the rail's icon before the method."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Transaction list"
-        ],
-        "text": "Pending and declined color the whole row; money in colors only the amount."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Transaction list"
-        ],
-        "text": "Pictures by who it is: a merchant's logo over a shopping bag, Slash's S for money from Slash, a recipient's initials."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "List item",
-          "List",
-          "Table",
-          "Spreadsheet",
-          "Dialog"
-        ],
-        "text": "Links and flush rows show the pressed fill; a header that stops being a date divider loses its clip; meta={0} shows; Table keeps one-shot items and redraws on dependencies, and piled headers' actions stay out of tab order; a resized pinned column moves its neighbors; a two-column dialog stacks under 640px."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Transaction list",
-          "List item"
-        ],
-        "text": "A flag people act on, like a missing memo, opens a Popover on click, not a Hover card, so it works on touch screens."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Dialog"
-        ],
-        "text": "A two-column dialog takes a fixed height, never auto."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Slash app"
-        ],
-        "text": "Keyboard focus shows Slash's gold ring again; outline-none had turned it off in every component that uses focusRing, Scroll area and Chart."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Dialog"
-        ],
-        "text": "Dialog.Left's list is List items, each card's figure as its value and the picked one selected, not vertical tabs."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "List item"
-        ],
-        "text": "Flag, a small icon after the title, in the warning color by default, that can open a Hover card; Title takes them in flags."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Dialog"
-        ],
-        "text": "A dialog with Dialog.Left or Dialog.Right is lg tall unless height says otherwise, and takes one side column."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "List"
-        ],
-        "text": "A Group's title can be a pill, a neutral Badge, like the dates in Slash's transactions."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "List item"
-        ],
-        "text": "color on the Root colors the whole row, Title, Value and Descriptions; a part's own color wins."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "List"
-        ],
-        "text": "New. List items one under another, with their size and edge, dividers in line with the text, and groups under a header, like a day, with something at its end."
-      },
-      {
-        "bump": "major",
-        "names": [
-          "Table"
-        ],
-        "text": "Rebuilt on React Aria's table, with virtualization for long lists. Rows need an id; selectionMode on Table.Root replaces Table.SelectHeaderCell and Table.SelectCell; Row's selected is now current; Table.Body's empty replaces an Empty child with colSpan; HeaderCell takes width, minWidth and maxWidth."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Dialog"
-        ],
-        "text": "Dialog.Left and Dialog.Right take a size, sm 280px, md 380px or lg 480px; the card keeps its width, and the column gives way first in a narrow window."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "List item",
-          "Dialog"
-        ],
-        "text": "A List item's focus ring sits inside the row, so a scrolling column never clips it; Dialog.Left is 12px from the card, so a picked row's fill is 4px from the card and the frame alike."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "List item"
-        ],
-        "text": "A checkbox in Leading takes only the box's width, 8px before the picture."
-      }
-    ]
-  },
+  "version": "3.0.0",
+  "unreleased": null,
   "releases": [
+    {
+      "version": "3.0.0",
+      "date": "2026-12-21",
+      "bump": "major",
+      "changes": [
+        {
+          "bump": "major",
+          "names": [
+            "Bleed",
+            "Card",
+            "List",
+            "Table",
+            "Table toolbar",
+            "Dialog",
+            "Drawer",
+            "Popover",
+            "Hover card"
+          ],
+          "text": "Containers set their side padding as --inset-x; a flush List, Table, Table toolbar and the new Bleed run to a container's edges by it. Never zero a container's padding, a must rule; Card's p-0 rule is gone.",
+          "commit": "f352936"
+        },
+        {
+          "bump": "major",
+          "names": [
+            "Dialog"
+          ],
+          "text": "Dialog.Left and Dialog.Right are the side columns, the same look on either side; Dialog.Preview is now Dialog.Right.",
+          "commit": "402589c"
+        },
+        {
+          "bump": "major",
+          "names": [
+            "Table"
+          ],
+          "text": "Rebuilt on React Aria's table, with virtualization for long lists. Rows need an id; selectionMode on Table.Root replaces Table.SelectHeaderCell and Table.SelectCell; Row's selected is now current; Table.Body's empty replaces an Empty child with colSpan; HeaderCell takes width, minWidth and maxWidth.",
+          "commit": "9a11ad5"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Scroll area"
+          ],
+          "text": "A guideline to use it with fade on and the scrollbar off, unless the content needs a scrollbar; the props' defaults don't change.",
+          "commit": "14a3d43"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "List item"
+          ],
+          "text": "New. One row of a list, like a transaction or a card: a picture, a title over a description, and a value, badges, actions or a caret at its end; sm, md and lg, inset or flush, static or one click target, selected and disabled.",
+          "commit": "721c6b6"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Dialog"
+          ],
+          "text": "The playground adds a header avatar and Dialog.Left.",
+          "commit": "aec7fbd"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "List"
+          ],
+          "text": "A Group's date divider (pill) sticks to the top while the list scrolls; in a Scroll area with fade, rows fade out under it.",
+          "commit": "14a3d43"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Transaction list"
+          ],
+          "text": "New pattern. Days newest first, scheduled on top; a direction badge on every picture; muted until settled, danger when declined, success coming in; one flag for what's missing.",
+          "commit": "1f8f36d"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Table"
+          ],
+          "text": "GroupHeader, a header over each group's rows with its count and actions, that folds the group and piles up under the column header as a virtualized table scrolls.",
+          "commit": "33e0fbb"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Dialog",
+            "Tabs"
+          ],
+          "text": "Top-level tabs go in Dialog.Header's tabs, on the header's rule, and scroll sideways in a ScrollArea when they don't fit; inside the body, a segmented control or filled tabs.",
+          "commit": "d6f30de"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "List"
+          ],
+          "text": "Dividers that touch a hovered or selected row's fill fade out.",
+          "commit": "14a3d43"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "List item"
+          ],
+          "text": "A Description takes an icon or an Entity icon before its text; flags sit 6px after the title.",
+          "commit": "3384dbc"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "List item"
+          ],
+          "text": "Leading takes avatar and entityIcon, sized to the row.",
+          "commit": "ecb9068"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Icons"
+          ],
+          "text": "SlashLogo, Slash's S, for an avatar standing for Slash, like cashback in a transaction list.",
+          "commit": "c4520ae"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "List"
+          ],
+          "text": "Date dividers, a Group's pill header renamed to match Table, stick as Table's do: the stuck one stays put and the next slides over it, with no fill of their own.",
+          "commit": "adb4eb2"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Choicebox"
+          ],
+          "text": "A card's title, description, end and picture are props; icon, avatar and entityIcon draw the picture at the card's size. Content, Title and Description parts are gone.",
+          "commit": "ecb9068"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Choicebox"
+          ],
+          "text": "The radio or box can sit at the card's start, with controlPosition start.",
+          "commit": "61acf6b"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Choicebox"
+          ],
+          "text": "New. Options as cards, each with a picture, a title over a description and something at its end; pick one, type radio, or any, type checkbox; in a column, or a row that wraps onto the next line.",
+          "commit": "d4559c2"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Table"
+          ],
+          "text": "GroupRow, a divider over the rows it names, like a day over its transactions; in a virtualized table it sticks under the header until the next one pushes it up.",
+          "commit": "b33b304"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Table",
+            "Spreadsheet"
+          ],
+          "text": "A sorted column keeps the up and down caret; the half that points the sort's way turns prominent.",
+          "commit": "b2f78b0"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Transaction list"
+          ],
+          "text": "Pictures by who it is: a merchant's logo over a shopping bag, Slash's S for money from Slash, a recipient's initials.",
+          "commit": "c4520ae"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Transaction list",
+            "List item"
+          ],
+          "text": "A flag people act on, like a missing memo, opens a Popover on click, not a Hover card, so it works on touch screens.",
+          "commit": "76d4c28"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Dialog"
+          ],
+          "text": "A two-column dialog takes a fixed height, never auto.",
+          "commit": "733b3e0"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Dialog"
+          ],
+          "text": "Dialog.Left's list is List items, each card's figure as its value and the picked one selected, not vertical tabs.",
+          "commit": "0f257d1"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "List item"
+          ],
+          "text": "Flag, a small icon after the title, in the warning color by default, that can open a Hover card; Title takes them in flags.",
+          "commit": "3384dbc"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Dialog"
+          ],
+          "text": "A dialog with Dialog.Left or Dialog.Right is lg tall unless height says otherwise, and takes one side column.",
+          "commit": "9a61d65"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "List"
+          ],
+          "text": "A Group's title can be a pill, a neutral Badge, like the dates in Slash's transactions.",
+          "commit": "3384dbc"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "List item"
+          ],
+          "text": "color on the Root colors the whole row, Title, Value and Descriptions; a part's own color wins.",
+          "commit": "11424df"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "List"
+          ],
+          "text": "New. List items one under another, with their size and edge, dividers in line with the text, and groups under a header, like a day, with something at its end.",
+          "commit": "721c6b6"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Dialog"
+          ],
+          "text": "Dialog.Left and Dialog.Right take a size, sm 280px, md 380px or lg 480px; the card keeps its width, and the column gives way first in a narrow window.",
+          "commit": "5245f43"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "List item"
+          ],
+          "text": "The description is in the normal text color, not subtle.",
+          "commit": "62c6e85"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Empty state"
+          ],
+          "text": "colSpan only wraps it in a row for a Spreadsheet; in a Table it goes in Table.Body's empty.",
+          "commit": "9a11ad5"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Dialog"
+          ],
+          "text": "On a short phone, a stacked side column takes at most 30% of the screen, so the card's footer stays in view.",
+          "commit": "1b54bf4"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "List item"
+          ],
+          "text": "The selected row takes filled tabs' current fill, darker than hover and visible on any surface, like a dialog's frame.",
+          "commit": "0f257d1"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Transaction list"
+          ],
+          "text": "The flag sits right after the title, as a List item Flag in the warning color.",
+          "commit": "3384dbc"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Card",
+            "List"
+          ],
+          "text": "A flush List in a Card.Body runs edge to edge, its text in line with the card's header, not padded twice.",
+          "commit": "005a3b2"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "List"
+          ],
+          "text": "The next day's pill stays sharp on its way up; a stuck pill covers the rows and fades them out itself.",
+          "commit": "11424df"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Transaction list"
+          ],
+          "text": "Days under date dividers; a card's art or the rail's icon before the method.",
+          "commit": "3384dbc"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Transaction list"
+          ],
+          "text": "Pending and declined color the whole row; money in colors only the amount.",
+          "commit": "11424df"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "List item",
+            "List",
+            "Table",
+            "Spreadsheet",
+            "Dialog"
+          ],
+          "text": "Links and flush rows show the pressed fill; a header that stops being a date divider loses its clip; meta={0} shows; Table keeps one-shot items and redraws on dependencies, and piled headers' actions stay out of tab order; a resized pinned column moves its neighbors; a two-column dialog stacks under 640px.",
+          "commit": "70c5755"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Slash app"
+          ],
+          "text": "Keyboard focus shows Slash's gold ring again; outline-none had turned it off in every component that uses focusRing, Scroll area and Chart.",
+          "commit": "20b3fe6"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "List item",
+            "Dialog"
+          ],
+          "text": "A List item's focus ring sits inside the row, so a scrolling column never clips it; Dialog.Left is 12px from the card, so a picked row's fill is 4px from the card and the frame alike.",
+          "commit": "d1e7743"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "List item"
+          ],
+          "text": "A checkbox in Leading takes only the box's width, 8px before the picture.",
+          "commit": "62c6e85"
+        }
+      ]
+    },
     {
       "version": "2.4.0",
       "date": "2026-12-17",

@@ -2,6 +2,60 @@
 
 One version line for the whole system. Tags look like `slash-app@0.1.0`. Each change adds a changeset, and `pnpm ds:version` writes them here as a release with its date. Every line starts with the entries it changes.
 
+## 3.0.0 (2026-12-21)
+
+### Major Changes
+
+- f352936: Bleed, Card, List, Table, Table toolbar, Dialog, Drawer, Popover, Hover card: Containers set their side padding as --inset-x; a flush List, Table, Table toolbar and the new Bleed run to a container's edges by it. Never zero a container's padding, a must rule; Card's p-0 rule is gone.
+- 402589c: Dialog: Dialog.Left and Dialog.Right are the side columns, the same look on either side; Dialog.Preview is now Dialog.Right.
+- 9a11ad5: Table: Rebuilt on React Aria's table, with virtualization for long lists. Rows need an id; selectionMode on Table.Root replaces Table.SelectHeaderCell and Table.SelectCell; Row's selected is now current; Table.Body's empty replaces an Empty child with colSpan; HeaderCell takes width, minWidth and maxWidth.
+
+### Minor Changes
+
+- 14a3d43: Scroll area: A guideline to use it with fade on and the scrollbar off, unless the content needs a scrollbar; the props' defaults don't change.
+- 721c6b6: List item: New. One row of a list, like a transaction or a card: a picture, a title over a description, and a value, badges, actions or a caret at its end; sm, md and lg, inset or flush, static or one click target, selected and disabled.
+- aec7fbd: Dialog: The playground adds a header avatar and Dialog.Left.
+- 14a3d43: List: A Group's date divider (pill) sticks to the top while the list scrolls; in a Scroll area with fade, rows fade out under it.
+- 1f8f36d: Transaction list: New pattern. Days newest first, scheduled on top; a direction badge on every picture; muted until settled, danger when declined, success coming in; one flag for what's missing.
+- 33e0fbb: Table: GroupHeader, a header over each group's rows with its count and actions, that folds the group and piles up under the column header as a virtualized table scrolls.
+- d6f30de: Dialog, Tabs: Top-level tabs go in Dialog.Header's tabs, on the header's rule, and scroll sideways in a ScrollArea when they don't fit; inside the body, a segmented control or filled tabs.
+- 14a3d43: List: Dividers that touch a hovered or selected row's fill fade out.
+- 3384dbc: List item: A Description takes an icon or an Entity icon before its text; flags sit 6px after the title.
+- ecb9068: List item: Leading takes avatar and entityIcon, sized to the row.
+- c4520ae: Icons: SlashLogo, Slash's S, for an avatar standing for Slash, like cashback in a transaction list.
+- adb4eb2: List: Date dividers, a Group's pill header renamed to match Table, stick as Table's do: the stuck one stays put and the next slides over it, with no fill of their own.
+- ecb9068: Choicebox: A card's title, description, end and picture are props; icon, avatar and entityIcon draw the picture at the card's size. Content, Title and Description parts are gone.
+- 61acf6b: Choicebox: The radio or box can sit at the card's start, with controlPosition start.
+- d4559c2: Choicebox: New. Options as cards, each with a picture, a title over a description and something at its end; pick one, type radio, or any, type checkbox; in a column, or a row that wraps onto the next line.
+- b33b304: Table: GroupRow, a divider over the rows it names, like a day over its transactions; in a virtualized table it sticks under the header until the next one pushes it up.
+- b2f78b0: Table, Spreadsheet: A sorted column keeps the up and down caret; the half that points the sort's way turns prominent.
+- c4520ae: Transaction list: Pictures by who it is: a merchant's logo over a shopping bag, Slash's S for money from Slash, a recipient's initials.
+- 76d4c28: Transaction list, List item: A flag people act on, like a missing memo, opens a Popover on click, not a Hover card, so it works on touch screens.
+- 733b3e0: Dialog: A two-column dialog takes a fixed height, never auto.
+- 0f257d1: Dialog: Dialog.Left's list is List items, each card's figure as its value and the picked one selected, not vertical tabs.
+- 3384dbc: List item: Flag, a small icon after the title, in the warning color by default, that can open a Hover card; Title takes them in flags.
+- 9a61d65: Dialog: A dialog with Dialog.Left or Dialog.Right is lg tall unless height says otherwise, and takes one side column.
+- 3384dbc: List: A Group's title can be a pill, a neutral Badge, like the dates in Slash's transactions.
+- 11424df: List item: color on the Root colors the whole row, Title, Value and Descriptions; a part's own color wins.
+- 721c6b6: List: New. List items one under another, with their size and edge, dividers in line with the text, and groups under a header, like a day, with something at its end.
+- 5245f43: Dialog: Dialog.Left and Dialog.Right take a size, sm 280px, md 380px or lg 480px; the card keeps its width, and the column gives way first in a narrow window.
+
+### Patch Changes
+
+- 62c6e85: List item: The description is in the normal text color, not subtle.
+- 9a11ad5: Empty state: colSpan only wraps it in a row for a Spreadsheet; in a Table it goes in Table.Body's empty.
+- 1b54bf4: Dialog: On a short phone, a stacked side column takes at most 30% of the screen, so the card's footer stays in view.
+- 0f257d1: List item: The selected row takes filled tabs' current fill, darker than hover and visible on any surface, like a dialog's frame.
+- 3384dbc: Transaction list: The flag sits right after the title, as a List item Flag in the warning color.
+- 005a3b2: Card, List: A flush List in a Card.Body runs edge to edge, its text in line with the card's header, not padded twice.
+- 11424df: List: The next day's pill stays sharp on its way up; a stuck pill covers the rows and fades them out itself.
+- 3384dbc: Transaction list: Days under date dividers; a card's art or the rail's icon before the method.
+- 11424df: Transaction list: Pending and declined color the whole row; money in colors only the amount.
+- 70c5755: List item, List, Table, Spreadsheet, Dialog: Links and flush rows show the pressed fill; a header that stops being a date divider loses its clip; meta={0} shows; Table keeps one-shot items and redraws on dependencies, and piled headers' actions stay out of tab order; a resized pinned column moves its neighbors; a two-column dialog stacks under 640px.
+- 20b3fe6: Slash app: Keyboard focus shows Slash's gold ring again; outline-none had turned it off in every component that uses focusRing, Scroll area and Chart.
+- d1e7743: List item, Dialog: A List item's focus ring sits inside the row, so a scrolling column never clips it; Dialog.Left is 12px from the card, so a picked row's fill is 4px from the card and the frame alike.
+- 62c6e85: List item: A checkbox in Leading takes only the box's width, 8px before the picture.
+
 ## 2.4.0 (2026-12-17)
 
 ### Minor Changes
