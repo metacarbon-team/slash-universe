@@ -79,7 +79,7 @@ entries:
         traitType: variant
         id: description
         name: Description
-        description: "ListItem.Description: a second line, in caption regular, subtle, under the title or under the value."
+        description: "ListItem.Description: a second line, in caption regular, neutral normal, under the title or under the value."
       - kind: boolean
         traitType: variant
         id: trailing
@@ -172,7 +172,7 @@ entries:
           - term: title
             definition: "ListItem.Title: body regular, or title medium at lg, `text-neutral-prominent-default`, one line."
           - term: description
-            definition: "ListItem.Description: caption regular, `text-neutral-subtle-default`; body regular, `text-neutral-normal-default` at lg. One line."
+            definition: "ListItem.Description: caption regular, `text-neutral-normal-default`; body regular at lg. One line."
           - term: trailing
             definition: "ListItem.Trailing: a right-aligned column, never cut."
           - term: value

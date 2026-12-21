@@ -55,11 +55,16 @@ export const listItemStyles = tv({
     // The click target: a button or a link over the whole row, named by the row's text.
     hit: ["absolute inset-0 z-0 cursor-pointer rounded-[inherit] disabled:cursor-not-allowed", focusRing],
     // A slot as wide as the size's avatar, the picture centered in it, so titles line up whatever is before them.
-    leading: ["flex shrink-0 items-center justify-center text-neutral-normal-default", raised],
+    leading: [
+      "flex shrink-0 items-center justify-center text-neutral-normal-default",
+      // A checkbox on its own, for picking rows: as wide as the box, 8px before the picture or text.
+      "has-[>[role=checkbox]]:min-w-0 has-[>[role=checkbox]]:-me-1",
+      raised,
+    ],
     leadingIcon: "shrink-0",
     content: "flex min-w-0 flex-1 flex-col",
     title: "min-w-0 truncate",
-    description: "min-w-0 truncate typography-caption-regular text-neutral-subtle-default",
+    description: "min-w-0 truncate typography-caption-regular text-neutral-normal-default",
     trailing: ["flex shrink-0 flex-col items-end text-right", raised],
     value: "whitespace-nowrap tabular-nums",
     actions: "relative z-10 flex shrink-0 items-center gap-1",
@@ -89,7 +94,7 @@ export const listItemStyles = tv({
         leadingIcon: "size-icons-xl",
         content: "gap-0.5",
         title: "typography-title-medium",
-        description: "typography-body-regular text-neutral-normal-default",
+        description: "typography-body-regular",
         trailing: "gap-0.5",
         value: "typography-title-medium",
       },
