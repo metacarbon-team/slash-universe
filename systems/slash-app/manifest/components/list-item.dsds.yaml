@@ -74,7 +74,7 @@ entries:
         traitType: variant
         id: leading
         name: Leading
-        description: "ListItem.Leading: an Avatar, an Entity icon, a Crypto icon, or a Phosphor icon with `icon`, centered in a slot as wide as the size's avatar, so titles line up."
+        description: "ListItem.Leading: `icon`, `avatar` or `entityIcon`, one at a time and sized to the row, or anything else as children, like a Crypto icon or a Checkbox; centered in a slot as wide as the size's avatar, so titles line up."
       - kind: boolean
         traitType: variant
         id: description
@@ -216,7 +216,7 @@ entries:
               - to: list-item#clickable
             statement: "Make a row clickable with `onClick` or `href` on `<ListItem.Root>`, never by wrapping it in a button or a link. Set `isSelected` on the row whose panel is open."
           - level: should
-            statement: "Write `<ListItem.Leading><Avatar name={tx.merchant} src={tx.logo} /></ListItem.Leading>` for a person or a company, `<ListItem.Leading><EntityIcon … /></ListItem.Leading>` for a card or an account, and `<ListItem.Leading icon={Bank} />` for a plain icon. Size the Avatar to the row: xs at sm, md at md, lg at lg."
+            statement: "Write `<ListItem.Leading avatar={{ name: tx.merchant, src: tx.logo }} />` for a person or a company, `<ListItem.Leading entityIcon={{ type: \"card\", variant: \"virtual\" }} />` for a card or an account, and `<ListItem.Leading icon={Bank} />` for a plain icon. Never give them a size: the row sizes them, xs, md or lg. Put anything else, like a Crypto icon or a Checkbox, inside as children."
           - level: should
             statement: "Write `<ListItem.Trailing><ListItem.Value>$14,250.00</ListItem.Value><ListItem.Description>Operations · 4821</ListItem.Description></ListItem.Trailing>` for an amount, and `<ListItem.Value color=\"danger\">` only for a negative balance."
     uses:

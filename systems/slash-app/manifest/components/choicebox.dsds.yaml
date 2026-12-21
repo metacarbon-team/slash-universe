@@ -79,17 +79,17 @@ entries:
         traitType: variant
         id: leading
         name: Leading
-        description: "Choicebox.Leading: an Avatar, an Entity icon, a Crypto icon, or a 20px icon from its `icon`."
+        description: "The picture before the text: `icon`, a 20px icon; `avatar`, an md Avatar; or `entityIcon`, an md Entity icon, one at a time. Anything else, like a Crypto icon, goes in a Choicebox.Leading child."
       - kind: boolean
         traitType: variant
         id: description
         name: Description
-        description: Choicebox.Description under the title, in the normal text color. The control reads it after its name.
+        description: "`description`: a line under the title, in the normal text color. The control reads it after its name."
       - kind: boolean
         traitType: variant
         id: trailing
         name: Trailing
-        description: "Choicebox.Trailing: text, like a fee or a balance, a Badge, or a Counter, before the control."
+        description: "`trailing`: text, like a fee or a balance, an xs Badge, or a Counter, before the control. Anything longer goes in a Choicebox.Trailing child."
       - kind: boolean
         traitType: state
         id: hover
@@ -161,11 +161,11 @@ entries:
           - term: item
             definition: "Choicebox.Item: the card, a label with a 1px border, 8px corners and 16px inside, its parts in a row 12px apart. Clicking anywhere on it picks the option."
           - term: leading
-            definition: "Choicebox.Leading: a slot at least 32px wide, the picture centered in it."
+            definition: "A slot at least 32px wide, the picture centered in it. Filled by `icon`, `avatar` or `entityIcon`, sized to fit, or by a Choicebox.Leading child."
           - term: content
-            definition: "Choicebox.Content: Title, body medium, neutral prominent, over Description, caption regular, neutral normal."
+            definition: "`title`, body medium, neutral prominent, over `description`, caption regular, neutral normal."
           - term: trailing
-            definition: "Choicebox.Trailing: body regular, tabular figures, right aligned. Holds text, an xs Badge or a Counter."
+            definition: "`trailing`, or a Choicebox.Trailing child: body regular, tabular figures, right aligned. Holds text, an xs Badge or a Counter."
           - term: control
             definition: Radio group's 14px radio, or Checkbox's 14px box, at the card's end, or its start with controlPosition start. Drawn by the item.
       - kind: guidelines
@@ -177,7 +177,7 @@ entries:
             statement: Use a choicebox for two to six options that each need a picture or a line of explanation, like how to pay a bill or which account to pay from. For options a word or two long, use a Radio group or Checkboxes.
           - id: named
             level: must
-            statement: Name the group, with its label or an aria-label, and every card, with Choicebox.Title.
+            statement: Name the group, with its label or an aria-label, and every card, with its `title`.
             tags: [accessibility]
           - level: should
             statement: With type radio, pick a sensible default with defaultValue, so the form never starts with nothing picked.
@@ -200,7 +200,9 @@ entries:
           - level: must
             refines:
               - to: choicebox#named
-            statement: "Write `<Choicebox.Root label=\"…\" defaultValue=\"…\">`, then one `<Choicebox.Item value=\"…\">` per option with `<Choicebox.Content><Choicebox.Title>…</Choicebox.Title><Choicebox.Description>…</Choicebox.Description></Choicebox.Content>` inside. The item draws the radio or box."
+            statement: "Write `<Choicebox.Root label=\"…\" defaultValue=\"…\">`, then one `<Choicebox.Item value=\"…\" title=\"…\" description=\"…\" />` per option. The item draws the radio or box."
+          - level: must
+            statement: "Give a card's picture as a prop: `icon={Bank}`, `avatar={{ name, src }}` or `entityIcon={{ type: \"account\", color }}`, never with a size; the card sizes it. Use a `<Choicebox.Leading>` child only for a picture none of them draws."
           - level: should
             statement: "For pick any, set `type=\"checkbox\"` and give `defaultValue` or `value` a list: `defaultValue={[\"declines\"]}`. Control either type with `value` and `onValueChange`."
           - level: should

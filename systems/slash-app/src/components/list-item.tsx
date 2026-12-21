@@ -23,8 +23,9 @@
 //     <ListItem.Actions><IconButton icon={DotsThree} label="More" /></ListItem.Actions>
 //   </ListItem.Root>
 
-import { CaretRight, type Icon as PhosphorIcon } from "@phosphor-icons/react";
-import { createContext, useContext, useId, type ComponentPropsWithoutRef, type MouseEventHandler } from "react";
+import { CaretRight } from "@phosphor-icons/react";
+import { createContext, useContext, useId, type ComponentPropsWithoutRef, type MouseEventHandler, type ReactNode } from "react";
+import { renderPicture, type PictureProps } from "../lib/picture";
 import { focusRing } from "../lib/styles";
 import { tv, type VariantProps } from "../lib/tv";
 
@@ -173,17 +174,27 @@ function Root({ size: sizeProp, variant: variantProp, onClick, href, isSelected 
   );
 }
 
-export type ListItemLeadingProps = ComponentPropsWithoutRef<"div"> & {
-  /** A Phosphor icon by its component, drawn without a tile: 16px, 20px or 24px by size. */
-  icon?: PhosphorIcon;
-};
+// The picture props' sizes, by the row's: an Avatar xs, md or lg; an Entity icon sm, md or lg.
+const PICTURE_SIZES = {
+  sm: { avatar: "xs", entityIcon: "sm" },
+  md: { avatar: "md", entityIcon: "md" },
+  lg: { avatar: "lg", entityIcon: "lg" },
+} as const;
 
-/** What's before the text: an Avatar, an Entity icon, a Crypto icon, a Checkbox, or an icon. */
-function Leading({ icon: Shown, className, children, ...props }: ListItemLeadingProps) {
-  const s = listItemStyles({ size: useContext(ItemContext).size });
+/**
+ * `icon` (16px, 20px or 24px by size, no tile), `avatar` or `entityIcon`, sized to the row; one at a time.
+ * For anything else, like a Crypto icon or a Checkbox, pass it as children.
+ */
+export type ListItemLeadingProps = Omit<ComponentPropsWithoutRef<"div">, "children"> & PictureProps & { children?: ReactNode };
+
+/** What's before the text: an icon, an Avatar or an Entity icon from its props, or anything as children. */
+function Leading({ icon, avatar, entityIcon, className, children, ...props }: ListItemLeadingProps) {
+  const size = useContext(ItemContext).size;
+  const s = listItemStyles({ size });
+  const picture = renderPicture({ icon, avatar, entityIcon } as PictureProps, { ...PICTURE_SIZES[size], iconClassName: s.leadingIcon() });
   return (
     <div data-slot="list-item-leading" className={s.leading({ className })} {...props}>
-      {Shown ? <Shown aria-hidden className={s.leadingIcon()} /> : children}
+      {picture ?? children}
     </div>
   );
 }

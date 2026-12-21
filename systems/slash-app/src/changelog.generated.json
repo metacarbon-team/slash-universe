@@ -22,6 +22,20 @@
       {
         "bump": "minor",
         "names": [
+          "List item"
+        ],
+        "text": "Leading takes avatar and entityIcon, sized to the row."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Choicebox"
+        ],
+        "text": "A card's title, description, end and picture are props; icon, avatar and entityIcon draw the picture at the card's size. Content, Title and Description parts are gone."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Choicebox"
         ],
         "text": "The radio or box can sit at the card's start, with controlPosition start."

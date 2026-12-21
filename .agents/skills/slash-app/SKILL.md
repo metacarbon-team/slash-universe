@@ -97,7 +97,7 @@ feedback    Alert.Root (color neutral · info · success · warning · danger; l
             Slot, a whole row of anything; in a panel align="end" dividers; a Badge goes in a Value
             List.Root (size sm · md · lg; variant inset · flush; dividers) / Group (title, meta), a ul of
             ListItems; ListItem.Root (onClick or href makes the whole row one button, never wrap it; isSelected;
-            disabled) / Leading (Avatar sized xs · md · lg to the row, EntityIcon, or icon={Bank}) / Content /
+            disabled) / Leading (icon={Bank}, avatar={{ name, src }} or entityIcon={{ type, … }}, sized by the row; else children) / Content /
             Title (color) / Description / Trailing / Value (color) / Actions (controls, raised over the row) /
             Caret; for rows read one by one; a Table when they're compared by column
             Truncate (position end · middle · start; keepStart, keepEnd; fill): one line of plain text cut to fit;
@@ -151,7 +151,7 @@ form        Form.Root (onSubmit; never leaves the page) / Section (title, descri
             RadioGroup.Root (label, value or defaultValue, onValueChange, disabled) / Item (value, disabled, labelPosition end · start) / Label /
             Description; the item draws the radio; two to five options, more is a Select
             Choicebox.Root (type radio · checkbox, label, value or defaultValue, onValueChange, layout column · row, which wraps, controlPosition end · start, disabled) /
-            Item (value, disabled) / Leading (icon) / Content / Title / Description / Trailing; options as cards, a picture or a line each; the item draws the control
+            Item (value, title, description, trailing, icon · avatar · entityIcon, disabled) / Leading and Trailing children for anything else; options as cards, a picture or a line each; the item draws the control
             SegmentedControl.Root (aria-label, value or defaultValue, onValueChange, size sm · md · lg, fullWidth) /
             Item (value, icon, label for an icon alone); switches a view, never a form's choice; one is always on
             Calendar (aria-label; value "2026-12-18" or, with range, { start, end }: ISO strings, not Dates;

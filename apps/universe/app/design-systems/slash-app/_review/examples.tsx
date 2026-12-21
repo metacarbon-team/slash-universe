@@ -2884,7 +2884,7 @@ const listTx = (t: ListTx, rootProps: Record<string, PropValue> | null = { onCli
   h(
     "ListItem.Root",
     rootProps,
-    h("ListItem.Leading", null, h("Avatar", { name: t.merchant })),
+    h("ListItem.Leading", { avatar: { name: t.merchant } }),
     h("ListItem.Content", null, h("ListItem.Title", null, t.merchant), h("ListItem.Description", null, t.kind)),
     h("ListItem.Trailing", null, h("ListItem.Value", t.color ? { color: t.color } : null, t.amount), h("ListItem.Description", null, t.method)),
     ...extra,
@@ -2898,7 +2898,7 @@ const listAccount = (a: (typeof LIST_ACCOUNTS)[number], rootProps: Record<string
   h(
     "ListItem.Root",
     { onClick: noop(), ...rootProps },
-    h("ListItem.Leading", null, h("EntityIcon", { type: "account", color: a.color, size: "lg" })),
+    h("ListItem.Leading", { entityIcon: { type: "account", color: a.color } }),
     h("ListItem.Content", null, h("ListItem.Title", null, a.name), h("ListItem.Description", null, a.detail)),
     h("ListItem.Trailing", null, h("ListItem.Value", null, a.balance)),
   );
@@ -2951,11 +2951,11 @@ const LIST_ITEM: Canvas[] = [
         tree: h(
           "List.Root",
           null,
-          h("ListItem.Root", null, h("ListItem.Leading", null, h("Avatar", { name: "Maya Chen" })), h("ListItem.Content", null, h("ListItem.Title", null, "Maya Chen"), h("ListItem.Description", null, "Admin"))),
+          h("ListItem.Root", null, h("ListItem.Leading", { avatar: { name: "Maya Chen" } }), h("ListItem.Content", null, h("ListItem.Title", null, "Maya Chen"), h("ListItem.Description", null, "Admin"))),
           h(
             "ListItem.Root",
             null,
-            h("ListItem.Leading", null, h("EntityIcon", { type: "card", variant: "virtual" })),
+            h("ListItem.Leading", { entityIcon: { type: "card", variant: "virtual" } }),
             h("ListItem.Content", null, h("ListItem.Title", null, "Marketing tools"), h("ListItem.Description", null, "Virtual card · 4021")),
           ),
           h("ListItem.Root", null, h("ListItem.Leading", { icon: icon("Bank") }), h("ListItem.Content", null, h("ListItem.Title", null, "Wire to Northwind"), h("ListItem.Description", null, "Scheduled for Dec 22"))),
@@ -2990,7 +2990,7 @@ const LIST_ITEM: Canvas[] = [
           h(
             "ListItem.Root",
             null,
-            h("ListItem.Leading", null, h("EntityIcon", { type: "card", state: "paused" })),
+            h("ListItem.Leading", { entityIcon: { type: "card", state: "paused" } }),
             h("ListItem.Content", null, h("ListItem.Title", { color: "muted" }, "Travel card"), h("ListItem.Description", null, "Paused · 7730")),
             h("ListItem.Trailing", null, h("Badge", { color: "warning", size: "xs" }, "Needs receipt")),
           ),
@@ -3012,7 +3012,7 @@ const LIST_ITEM: Canvas[] = [
           h(
             "ListItem.Root",
             { onClick: noop() },
-            h("ListItem.Leading", null, h("EntityIcon", { type: "card", variant: "virtual" })),
+            h("ListItem.Leading", { entityIcon: { type: "card", variant: "virtual" } }),
             h("ListItem.Content", null, h("ListItem.Title", null, "Marketing tools"), h("ListItem.Description", null, "$2,000 a month")),
             h("ListItem.Actions", null, h("Switch.Root", null, h("Switch.Control", { "aria-label": "Card on", defaultChecked: true }))),
           ),
@@ -3043,7 +3043,7 @@ const LIST_ITEM: Canvas[] = [
             h(
               "ListItem.Root",
               null,
-              h("ListItem.Leading", null, h("EntityIcon", { type: "account", color: "info" })),
+              h("ListItem.Leading", { entityIcon: { type: "account", color: "info" } }),
               h("ListItem.Content", null, h("ListItem.Title", null, "Chase Business Checking"), h("ListItem.Description", null, "Linked for ACH · 6620")),
               h("ListItem.Trailing", null, h("Badge", { color: "success", size: "xs" }, "Connected")),
             ),
@@ -3059,7 +3059,7 @@ const LIST_ITEM: Canvas[] = [
           h(
             "ListItem.Root",
             { variant: "flush", onClick: noop() },
-            h("ListItem.Leading", null, h("EntityIcon", { type: "card", variant: "virtual" })),
+            h("ListItem.Leading", { entityIcon: { type: "card", variant: "virtual" } }),
             h("ListItem.Content", null, h("ListItem.Title", null, "Operations · 4821"), h("ListItem.Description", null, "$14,250.00 of $20,000.00 this month")),
             h("ListItem.Caret"),
           ),
@@ -3083,10 +3083,14 @@ type ChoiceOption = { value: string; icon?: string; title: string; description?:
 const choiceItem = (o: ChoiceOption, itemProps: Record<string, PropValue> = {}) =>
   h(
     "Choicebox.Item",
-    { value: o.value, ...itemProps },
-    o.icon ? h("Choicebox.Leading", { icon: icon(o.icon) }) : null,
-    h("Choicebox.Content", null, h("Choicebox.Title", null, o.title), o.description ? h("Choicebox.Description", null, o.description) : null),
-    o.trailing ? h("Choicebox.Trailing", null, o.trailing) : null,
+    {
+      value: o.value,
+      ...(o.icon ? { icon: icon(o.icon) } : {}),
+      title: o.title,
+      ...(o.description ? { description: o.description } : {}),
+      ...(o.trailing ? { trailing: o.trailing } : {}),
+      ...itemProps,
+    },
   );
 
 const CHOICEBOX: Canvas[] = [
@@ -3156,13 +3160,7 @@ const CHOICEBOX: Canvas[] = [
             { value: "jon", name: "Jon Ortiz", role: "Operations", end: h("Counter", { color: "accent" }, "4") },
             { value: "priya", name: "Priya Shah", role: "Engineering", end: h("Counter", null, "0") },
           ].map((o) =>
-            h(
-              "Choicebox.Item",
-              { value: o.value },
-              h("Choicebox.Leading", null, h("Avatar", { name: o.name })),
-              h("Choicebox.Content", null, h("Choicebox.Title", null, o.name), h("Choicebox.Description", null, o.role)),
-              h("Choicebox.Trailing", null, o.end),
-            ),
+            h("Choicebox.Item", { value: o.value, avatar: { name: o.name }, title: o.name, description: o.role, trailing: o.end }),
           ),
         ),
       },
@@ -3179,13 +3177,7 @@ const CHOICEBOX: Canvas[] = [
           "Choicebox.Root",
           { label: "Pay from", defaultValue: "Operating" },
           ...LIST_ACCOUNTS.map((a) =>
-            h(
-              "Choicebox.Item",
-              { value: a.name },
-              h("Choicebox.Leading", null, h("EntityIcon", { type: "account", color: a.color })),
-              h("Choicebox.Content", null, h("Choicebox.Title", null, a.name), h("Choicebox.Description", null, a.detail)),
-              h("Choicebox.Trailing", null, a.balance),
-            ),
+            h("Choicebox.Item", { value: a.name, entityIcon: { type: "account", color: a.color }, title: a.name, description: a.detail, trailing: a.balance }),
           ),
         ),
       },
@@ -6161,8 +6153,6 @@ const LIST_ITEM_CONTROLS = {
 
 function ListItemPlayground({ version }: { version: string }) {
   type P = { size: string; variant: string; leading: string; description: boolean; trailing: string; clickable: boolean; isSelected: boolean; disabled: boolean; actions: boolean; caret: boolean; control: string };
-  const avatarSize: Record<string, string> = { sm: "xs", md: "md", lg: "lg" };
-  const entitySize: Record<string, string> = { sm: "sm", md: "md", lg: "lg" };
   const tree = (p: P) =>
     h(
       "ListItem.Root",
@@ -6176,9 +6166,9 @@ function ListItemPlayground({ version }: { version: string }) {
       // A checkbox first, for picking several rows; a switch at the end, for turning what the row is on or off.
       p.control === "checkbox" ? h("ListItem.Leading", null, h("Checkbox.Control", { "aria-label": "Select Figma" })) : null,
       p.leading === "avatar"
-        ? h("ListItem.Leading", null, h("Avatar", { name: "Figma", ...(p.size === "md" ? {} : { size: avatarSize[p.size] }) }))
+        ? h("ListItem.Leading", { avatar: { name: "Figma" } })
         : p.leading === "entity icon"
-          ? h("ListItem.Leading", null, h("EntityIcon", { type: "card", variant: "virtual", ...(p.size === "md" ? {} : { size: entitySize[p.size] }) }))
+          ? h("ListItem.Leading", { entityIcon: { type: "card", variant: "virtual" } })
           : p.leading === "icon"
             ? h("ListItem.Leading", { icon: icon("Storefront") })
             : null,
@@ -6217,13 +6207,12 @@ const LIST_CONTROLS = {
 
 function ListPlayground({ version }: { version: string }) {
   type P = { size: string; variant: string; dividers: boolean; groups: boolean; meta: boolean; clickable: boolean; selected: boolean };
-  const avatarSize: Record<string, string> = { sm: "xs", md: "md", lg: "lg" };
   const tree = (p: P) => {
     const row = (t: ListTx, picked = false) =>
       h(
         "ListItem.Root",
         p.clickable ? { onClick: noop(), ...(picked ? { isSelected: true } : {}) } : null,
-        h("ListItem.Leading", null, h("Avatar", { name: t.merchant, ...(p.size === "md" ? {} : { size: avatarSize[p.size] }) })),
+        h("ListItem.Leading", { avatar: { name: t.merchant } }),
         h("ListItem.Content", null, h("ListItem.Title", null, t.merchant), p.size === "sm" ? null : h("ListItem.Description", null, t.kind)),
         h("ListItem.Trailing", null, h("ListItem.Value", null, t.amount), p.size === "sm" ? null : h("ListItem.Description", null, t.method)),
       );
@@ -6276,25 +6265,26 @@ function ChoiceboxPlayground({ version }: { version: string }) {
         ...(p.controlPosition === "end" ? {} : { controlPosition: p.controlPosition }),
       },
       ...CHOICE_PAY.map((o, i) =>
-        h(
-          "Choicebox.Item",
-          { value: o.value, ...(p.disabled && i === 2 ? { disabled: true } : {}) },
-          p.leading === "icon"
-            ? h("Choicebox.Leading", { icon: icon(o.icon) })
+        h("Choicebox.Item", {
+          value: o.value,
+          ...(p.leading === "icon"
+            ? { icon: icon(o.icon) }
             : p.leading === "avatar"
-              ? h("Choicebox.Leading", null, h("Avatar", { name: o.title, icon: icon(o.icon) }))
+              ? { avatar: { name: o.title, icon: icon(o.icon) } }
               : p.leading === "entity icon"
-                ? h("Choicebox.Leading", null, h("EntityIcon", { type: "account", color: CHOICE_PAY_COLOR[i] }))
-                : null,
-          h("Choicebox.Content", null, h("Choicebox.Title", null, o.title), p.description ? h("Choicebox.Description", null, o.description) : null),
-          p.trailing === "text"
-            ? h("Choicebox.Trailing", null, o.trailing)
+                ? { entityIcon: { type: "account", color: CHOICE_PAY_COLOR[i] } }
+                : {}),
+          title: o.title,
+          ...(p.description ? { description: o.description } : {}),
+          ...(p.trailing === "text"
+            ? { trailing: o.trailing }
             : p.trailing === "badge"
-              ? h("Choicebox.Trailing", null, h("Badge", { color: CHOICE_PAY_BADGE[i].color, size: "xs" }, CHOICE_PAY_BADGE[i].text))
+              ? { trailing: h("Badge", { color: CHOICE_PAY_BADGE[i].color, size: "xs" }, CHOICE_PAY_BADGE[i].text) }
               : p.trailing === "counter"
-                ? h("Choicebox.Trailing", null, h("Counter", null, CHOICE_PAY_COUNT[i]))
-                : null,
-        ),
+                ? { trailing: h("Counter", null, CHOICE_PAY_COUNT[i]) }
+                : {}),
+          ...(p.disabled && i === 2 ? { disabled: true } : {}),
+        }),
       ),
     );
   return (

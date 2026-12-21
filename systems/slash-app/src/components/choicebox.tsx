@@ -9,24 +9,23 @@
 // is one card, a label around its parts and the radio or box at its end, so clicking anywhere on it
 // picks the option.
 //
-//   <Choicebox.Root label="Pay with" defaultValue="ach" layout="row">
-//     <Choicebox.Item value="ach">
-//       <Choicebox.Leading icon={Bank} />
-//       <Choicebox.Content>
-//         <Choicebox.Title>ACH</Choicebox.Title>
-//         <Choicebox.Description>1 to 3 business days</Choicebox.Description>
-//       </Choicebox.Content>
-//       <Choicebox.Trailing>Free</Choicebox.Trailing>
-//     </Choicebox.Item>
+// The card's text, picture and end are props; Choicebox.Leading and Choicebox.Trailing, as children,
+// fill those slots with anything the props don't cover.
+//
+//   <Choicebox.Root label="Pay with" defaultValue="ach">
+//     <Choicebox.Item value="ach" icon={Bank} title="ACH" description="1 to 3 business days" trailing="Free" />
+//     <Choicebox.Item value="wire" icon={Globe} title="Wire" description="Arrives in hours" trailing="$15.00" />
 //   </Choicebox.Root>
+//
+//   <Choicebox.Item value="maya" avatar={{ name: "Maya Chen" }} title="Maya Chen" trailing={<Badge size="xs">Admin</Badge>} />
 //
 //   <Choicebox.Root type="checkbox" label="Notify me about" defaultValue={["declines"]}>…</Choicebox.Root>
 
 import { CheckboxGroup as BaseCheckboxGroup } from "@base-ui/react/checkbox-group";
 import { Radio as BaseRadio } from "@base-ui/react/radio";
 import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
-import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
-import { createContext, useContext, useEffect, useId, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import { Children, createContext, isValidElement, useContext, useId, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import { renderPicture, type PictureProps } from "../lib/picture";
 import { cn, tv, type VariantProps } from "../lib/tv";
 import { Checkbox } from "./checkbox";
 import { radioGroupStyles } from "./radio-group";
@@ -78,9 +77,6 @@ export type ChoiceboxLayout = NonNullable<VariantProps<typeof choiceboxStyles>["
 export type ChoiceboxControlPosition = "end" | "start";
 
 const GroupContext = createContext<{ type: ChoiceboxType; disabled: boolean; controlPosition: ChoiceboxControlPosition }>({ type: "radio", disabled: false, controlPosition: "end" });
-// Each card gives its title and description ids, and its control points at them.
-type CardContext = { labelId: string; descriptionId: string; setHasDescription: (has: boolean) => void };
-const ItemContext = createContext<CardContext | null>(null);
 
 type Common = {
   /** Names the group, shown above it. Without one, pass aria-label. */
@@ -144,22 +140,31 @@ function Root(props: ChoiceboxRootProps) {
   );
 }
 
-export type ChoiceboxItemProps = {
+export type ChoiceboxItemProps = PictureProps & {
   /** What the group holds when this card is picked. */
   value: string;
+  /** The option, in sentence case. It names the control. */
+  title: ReactNode;
+  /** A line under the title: what picking it means. The control reads it after its name. */
+  description?: ReactNode;
+  /** At the end, before the control: text, like a fee or a balance; an xs Badge; or a Counter. */
+  trailing?: ReactNode;
   disabled?: boolean;
-  /** Names the option when it has no Title. */
+  /** Names the option when its title isn't plain text. */
   "aria-label"?: string;
-  /** Leading, Content with a Title and a Description, and Trailing. */
+  /** Choicebox.Leading or Choicebox.Trailing, for a picture or an end the props don't cover. They win over the props. */
   children?: ReactNode;
   className?: string;
 };
 
-/** One option: a card around its parts, with the radio or box at its end, or its start. */
-function Item({ value, disabled, "aria-label": ariaLabel, className, children }: ChoiceboxItemProps) {
+const s = choiceboxStyles();
+// The picture props' sizes in a card's 32px slot.
+const PICTURE_SIZES = { avatar: "md", entityIcon: "md", iconClassName: s.leadingIcon() } as const;
+
+/** One option: a card with its picture, title, description and end, and the radio or box at its end, or its start. */
+function Item({ value, title, description, trailing, icon, avatar, entityIcon, disabled, "aria-label": ariaLabel, className, children }: ChoiceboxItemProps) {
   const id = useId();
   const group = useContext(GroupContext);
-  const [hasDescription, setHasDescription] = useState(false);
   const off = disabled ?? group.disabled;
   const labelId = `${id}-label`;
   const descriptionId = `${id}-description`;
@@ -167,7 +172,7 @@ function Item({ value, disabled, "aria-label": ariaLabel, className, children }:
     id: `${id}-control`,
     "aria-label": ariaLabel,
     "aria-labelledby": ariaLabel ? undefined : labelId,
-    "aria-describedby": hasDescription ? descriptionId : undefined,
+    "aria-describedby": description ? descriptionId : undefined,
   };
   const control =
     group.type === "radio" ? (
@@ -177,63 +182,44 @@ function Item({ value, disabled, "aria-label": ariaLabel, className, children }:
     ) : (
       <Checkbox.Control {...name} value={value} disabled={disabled} className="focus-visible:outline-none" />
     );
+  // A Leading or Trailing part, written as a child, takes its slot whatever order it's written in.
+  const parts = Children.toArray(children).filter(isValidElement);
+  const picture = renderPicture({ icon, avatar, entityIcon } as PictureProps, PICTURE_SIZES);
+  const leading = parts.find((part) => part.type === Leading) ?? (picture ? <Leading>{picture}</Leading> : null);
+  const end = parts.find((part) => part.type === Trailing) ?? (trailing != null && trailing !== false ? <Trailing>{trailing}</Trailing> : null);
   return (
-    <ItemContext.Provider value={{ labelId, descriptionId, setHasDescription }}>
-      {/* Pointed at the control, so a click anywhere on the card picks it. The group name hovers the control with the card. */}
-      <label
-        htmlFor={name.id}
-        data-disabled={off || undefined}
-        className={cn(group.type === "radio" ? "group/radio" : "group/checkbox", choiceboxStyles().card({ className }))}
-      >
-        {group.controlPosition === "start" ? control : null}
-        {children}
-        {group.controlPosition === "end" ? control : null}
-      </label>
-    </ItemContext.Provider>
+    // Pointed at the control, so a click anywhere on the card picks it. The group name hovers the control with the card.
+    <label
+      htmlFor={name.id}
+      data-disabled={off || undefined}
+      className={cn(group.type === "radio" ? "group/radio" : "group/checkbox", s.card({ className }))}
+    >
+      {group.controlPosition === "start" ? control : null}
+      {leading}
+      <span className={s.content()}>
+        <span id={labelId} className={s.title()}>
+          {title}
+        </span>
+        {description ? (
+          <span id={descriptionId} className={s.description()}>
+            {description}
+          </span>
+        ) : null}
+      </span>
+      {end}
+      {group.controlPosition === "end" ? control : null}
+    </label>
   );
 }
 
-const s = choiceboxStyles();
-
-export type ChoiceboxLeadingProps = ComponentPropsWithoutRef<"span"> & {
-  /** A Phosphor icon by its component, drawn at 20px without a tile. Or pass an Avatar, an Entity icon or a Crypto icon as children. */
-  icon?: PhosphorIcon;
-};
-
-/** What's before the text: an Avatar, an Entity icon, a Crypto icon, or an icon. */
-function Leading({ icon: Icon, className, children, ...props }: ChoiceboxLeadingProps) {
-  return (
-    <span className={s.leading({ className })} {...props}>
-      {Icon ? <Icon className={s.leadingIcon()} aria-hidden /> : children}
-    </span>
-  );
+/** The picture slot, filled with anything the picture props don't cover, like a Crypto icon or an Avatar with a status. A child of Choicebox.Item. */
+function Leading({ className, ...props }: ComponentPropsWithoutRef<"span">) {
+  return <span className={s.leading({ className })} {...props} />;
 }
 
-/** The text: a Title over a Description. */
-function Content({ className, ...props }: ComponentPropsWithoutRef<"span">) {
-  return <span className={s.content({ className })} {...props} />;
-}
-
-/** The option, in sentence case. It names the control. */
-function Title({ className, ...props }: ComponentPropsWithoutRef<"span">) {
-  const ctx = useContext(ItemContext);
-  return <span id={ctx?.labelId} className={s.title({ className })} {...props} />;
-}
-
-/** A line under the title: what picking it means. The control reads it after its name. */
-function Description({ className, ...props }: ComponentPropsWithoutRef<"span">) {
-  const ctx = useContext(ItemContext);
-  const setHasDescription = ctx?.setHasDescription;
-  useEffect(() => {
-    setHasDescription?.(true);
-    return () => setHasDescription?.(false);
-  }, [setHasDescription]);
-  return <span id={ctx?.descriptionId} className={s.description({ className })} {...props} />;
-}
-
-/** At the end, before the control: a fee, a balance or a Badge. Say it in the description too if it matters to the pick. */
+/** The end, filled with anything the trailing prop doesn't cover, like two lines. A child of Choicebox.Item. */
 function Trailing({ className, ...props }: ComponentPropsWithoutRef<"span">) {
   return <span className={s.trailing({ className })} {...props} />;
 }
 
-export const Choicebox = { Root, Item, Leading, Content, Title, Description, Trailing };
+export const Choicebox = { Root, Item, Leading, Trailing };
