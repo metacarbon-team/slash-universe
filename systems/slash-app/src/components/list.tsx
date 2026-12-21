@@ -39,7 +39,8 @@ export const listStyles = tv({
     // The header's text lines up with its items' text.
     variant: {
       inset: {},
-      flush: { groupTitle: "px-[var(--list-flush-px,1.5rem)]", groupPill: "px-[var(--list-flush-px,1.5rem)]" },
+      // Out to its container's edges, by the container's --inset-x; the headers keep that much inside.
+      flush: { root: "mx-[calc(var(--bleed-x,0px)*-1)]", groupTitle: "px-[var(--inset-x,1.5rem)]", groupPill: "px-[var(--inset-x,1.5rem)]" },
     },
   },
   defaultVariants: { variant: "inset" },
@@ -48,7 +49,7 @@ export const listStyles = tv({
 export type ListRootProps = ComponentPropsWithoutRef<"ul"> & {
   /** Every item's size: sm, md or lg. md by default. */
   size?: ListItemSize;
-  /** Inset, the default: the text lines up with what's around the list, each row's fill reaching 8px past it. Flush: fills edge to edge, the text 24px in, for a list that fills a panel or a card. In a Card.Body the card's side padding gives way to it, and the text lines up with the card's header. */
+  /** Inset, the default: the text lines up with what's around the list, each row's fill reaching 8px past it. Flush: fills edge to edge, the text 24px in, for a list that fills a panel or a card. In a Card, Dialog, Drawer or Popover it bleeds out to the edges by the container's padding, and its text keeps that padding, in line with the header. */
   variant?: ListItemVariant;
   /** A subtle line between items, in line with their text; none after the last of a group. */
   dividers?: boolean;

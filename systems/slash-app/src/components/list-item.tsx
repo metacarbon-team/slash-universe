@@ -131,8 +131,8 @@ export const listItemStyles = tv({
     // Flush: the fill runs edge to edge, square, the text 24px in, like a table's rows in a panel.
     variant: {
       inset: { root: "-mx-2 rounded-md px-2 after:inset-x-2" },
-      // 24px in, or a container's --list-flush-px, like a Card's padding, so the text lines up with it.
-      flush: { root: "px-[var(--list-flush-px,1.5rem)] after:inset-x-0" },
+      // The container's padding, --inset-x, or 24px outside one, so the text lines up with the header.
+      flush: { root: "px-[var(--inset-x,1.5rem)] after:inset-x-0" },
     },
     interactive: { true: {} },
     // The open or picked row, in the fill filled tabs give their current tab: a 10% wash, darker than

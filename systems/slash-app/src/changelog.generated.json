@@ -20,6 +20,21 @@
         "text": "New. One row of a list, like a transaction or a card: a picture, a title over a description, and a value, badges, actions or a caret at its end; sm, md and lg, inset or flush, static or one click target, selected and disabled."
       },
       {
+        "bump": "major",
+        "names": [
+          "Bleed",
+          "Card",
+          "List",
+          "Table",
+          "Table toolbar",
+          "Dialog",
+          "Drawer",
+          "Popover",
+          "Hover card"
+        ],
+        "text": "Containers set their side padding as --inset-x; a flush List, Table, Table toolbar and the new Bleed run to a container's edges by it. Never zero a container's padding, a must rule; Card's p-0 rule is gone."
+      },
+      {
         "bump": "minor",
         "names": [
           "Dialog"

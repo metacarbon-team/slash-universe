@@ -46,7 +46,8 @@ export const drawerStyles = tv({
       "flex flex-col gap-0.5 border-b border-neutral-normal-default bg-surface-neutral px-3 py-4 group-data-[dividers=false]/drawer:border-b-0 group-data-[dividers=false]/drawer:pb-0",
     title: "typography-title-semibold text-neutral-prominent-default",
     description: "typography-caption-regular text-neutral-normal-default",
-    body: "flex-1 px-3 py-4",
+    // Its side padding is --inset-x, which what bleeds to the edges reads.
+    body: "flex-1 px-(--inset-x) [--bleed-x:var(--inset-x)] py-4 [--inset-x:0.75rem]",
     footer:
       "flex justify-end gap-2 border-t border-neutral-normal-default bg-surface-neutral px-3 py-3 group-data-[dividers=false]/drawer:border-t-0 group-data-[dividers=false]/drawer:pt-0",
     close: "",
@@ -70,7 +71,7 @@ export const drawerStyles = tv({
         content: "w-full max-w-none rounded-none rounded-t-xl border-x-0 border-b-0",
         // 24px at the sides, like a page.
         header: "ps-6 pe-16",
-        body: "px-6",
+        body: "[--inset-x:1.5rem]",
         footer: "px-6",
         close: "absolute end-5 top-3 z-20",
       },

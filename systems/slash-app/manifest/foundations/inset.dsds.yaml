@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: entry
+    id: inset
+    name: Insets
+    description: How containers pad their sides, and how content runs to their edges without undoing that padding.
+    metadata:
+      status:
+        status: experimental
+      since: 3.0.0
+      tags:
+        - foundation
+      origin:
+        method: generated
+        author: generated
+        note: >-
+          Slash's screens zero a card's or a panel's padding for a table or a list and pad the rows again by hand, each
+          a little differently. Here a container always keeps its padding and publishes it, and content that runs to the
+          edges reads it, as Polaris's Bleed and Radix Themes' Inset do.
+    sections:
+      - kind: definitions
+        for: all
+        title: Concepts
+        items:
+          - term: inset
+            definition: "A container's side padding, set once as `--inset-x` and used for its own `px`. It differs by container and size, and the content inside never has to know the value."
+          - term: bleed
+            definition: "Running out to the container's edges: a negative side margin of `--bleed-x`, so it's flush whatever the padding. Text inside keeps `--inset-x` as padding, so it still lines up with the container's header."
+          - term: "--inset-x and --bleed-x"
+            definition: "A container sets both to its padding. `--inset-x` is where text starts; `--bleed-x` is how far is left to pull out. Inside a Bleed, `--bleed-x` is 0, since it's already at the edges, and `--inset-x` stays, so a flush List in a Scroll area in a Bleed keeps its text in line."
+          - term: nearest container
+            definition: The closest part above that sets `--inset-x`. A Card in a Dialog sets its own, so what's in the card bleeds to the card's edges, not the dialog's.
+      - kind: definitions
+        for: all
+        title: Containers
+        description: The parts that set `--inset-x`, and what it is.
+        items:
+          - term: Card.Body
+            definition: 24px, or 16px with `padding="sm"`.
+          - term: Dialog.Body
+            definition: 20px.
+          - term: Drawer.Body
+            definition: 12px, or 24px for a full drawer.
+          - term: Popover
+            definition: 16px.
+          - term: Hover card
+            definition: 10px.
+          - term: Anything else
+            definition: Unset. What bleeds outside a container doesn't move, and its edge text sits 24px in, like a page's.
+      - kind: definitions
+        for: all
+        title: What bleeds
+        items:
+          - term: List, flush
+            definition: Its rows' fills and dividers run to the edges; their text and the date dividers keep the inset.
+          - term: Table and HTML table
+            definition: The rows run to the edges; the first and last columns keep the inset.
+          - term: Table toolbar
+            definition: Its rule runs to the edges; the search and filters keep the inset.
+          - term: Bleed
+            definition: Anything else, like an image, a map or a band with a figure. With `padded`, it keeps the inset inside.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: never-zero
+            level: must
+            statement: Keep a container's padding. For content that runs to the edges, use a part that bleeds, or Bleed.
+          - id: one-level
+            level: should
+            statement: Put what bleeds straight in the container's padded part, not inside another padded box.
+          - id: scroll
+            level: must
+            statement: Put a Scroll area that holds a flush List or a Table in a Bleed, so its fades and its rows run to the edges.
+          - level: should-not
+            statement: Bleed text that isn't in a fill or next to a rule. On its own it should line up with the header, inside the padding.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must-not
+            refines:
+              - to: inset#never-zero
+            statement: "Write `p-0`, `px-0` or a negative margin on Card.Body, Dialog.Body, Drawer.Body or a Popover, or pad a list's or a table's rows yourself. Write `<List.Root variant=\"flush\">`, `<Table.Root>` or `<Bleed>` in the body as it is."
+          - level: must-not
+            statement: "Set `--inset-x` or `--bleed-x` in a screen. Only the system's containers and Bleed set them."
+          - level: must
+            refines:
+              - to: inset#scroll
+            statement: "Write `<Card.Body><Bleed><ScrollArea fade scrollbar={false} style={{ height: 360 }}><List.Root variant=\"flush\">…</List.Root></ScrollArea></Bleed></Card.Body>`."
+    uses:
+      - to: space
+      - to: bleed
+      - to: card
+      - to: list
+      - to: table

@@ -76,7 +76,8 @@ export const dialogStyles = tv({
     title: "typography-title-medium text-neutral-prominent-default",
     description: "typography-body-regular text-neutral-normal-default",
     // Without dividers the parts sit 16px apart: the header and footer drop their inner padding.
-    body: "min-h-0 flex-1 overflow-y-auto p-5 group-data-[dividers=false]/dialog:py-4",
+    // Its side padding is --inset-x, which what bleeds to the edges reads.
+    body: "min-h-0 flex-1 overflow-y-auto px-(--inset-x) [--bleed-x:var(--inset-x)] py-5 [--inset-x:1.25rem] group-data-[dividers=false]/dialog:py-4",
     // The main action last; with more than one button, the first, like Cancel, sits at the start.
     // Straight after the header, with no body between, the header's rule is enough.
     footer:

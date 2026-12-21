@@ -25,7 +25,8 @@ export const popoverStyles = tv({
   slots: {
     positioner: "z-50 outline-none",
     // Content lays itself out: a title, a line under it, then whatever follows.
-    popup: [floating, popupMotion, "relative max-w-(--available-width) p-4"],
+    // Its side padding is --inset-x, which what bleeds to the edges reads.
+    popup: [floating, popupMotion, "relative max-w-(--available-width) px-(--inset-x) [--bleed-x:var(--inset-x)] py-4 [--inset-x:1rem]"],
     // A square turned 45°, bordered on its two outer sides, half over the popup's edge.
     arrow: [
       "absolute size-2.5 rotate-45 border-neutral-normal-default bg-surface-neutral",

@@ -141,8 +141,8 @@ const grid = tv({
       "[&_[role=row]>[role=presentation]:has(>[data-pin=end])]:sticky! [&_[role=row]>[role=presentation]:has(>[data-pin=end])]:right-0! [&_[role=row]>[role=presentation]:has(>[data-pin=end])]:left-auto!",
       "[&_[role=row]>[role=presentation]:has(>[data-pin-edge=end])]:ms-auto",
     ],
-    headerCell: "bg-surface-neutral px-4 py-2 text-left whitespace-nowrap outline-none data-first:pl-6 data-last:pr-6 data-after-box:pl-0",
-    cell: "px-4 text-left whitespace-nowrap outline-none data-first:pl-6 data-last:pr-6 data-after-box:pl-0",
+    headerCell: "bg-surface-neutral px-4 py-2 text-left whitespace-nowrap outline-none data-first:pl-[var(--inset-x,1.5rem)] data-last:pr-[var(--inset-x,1.5rem)] data-after-box:pl-0",
+    cell: "px-4 text-left whitespace-nowrap outline-none data-first:pl-[var(--inset-x,1.5rem)] data-last:pr-[var(--inset-x,1.5rem)] data-after-box:pl-0",
     // In a virtualized row a cell fills its box, its value centred on the row's height.
     virtualCell: "flex size-full min-w-0 items-center",
     // The box's 24px: before the first column, where the first column's padding would be, so text stays
@@ -440,8 +440,10 @@ function Root({
   return (
     <TableContext.Provider value={context}>
       <SortContext.Provider value={sort}>
-      {/* The table's box: it scrolls a plain table sideways, and a virtualized one fills it and scrolls inside. */}
-      <div data-has-selection={hasSelection || undefined} className={cn("group/table w-full", virtualized ? "relative flex min-h-0 flex-1 flex-col" : "overflow-x-auto", className)}>
+      {/* The table's box: it scrolls a plain table sideways, and a virtualized one fills it and scrolls inside.
+          In a Card, Dialog, Drawer or Popover it runs out to the edges by the container's --inset-x, and its
+          edge columns keep that much inside, so they line up with the header. */}
+      <div data-has-selection={hasSelection || undefined} className={cn("group/table mx-[calc(var(--bleed-x,0px)*-1)] w-[calc(100%+2*var(--bleed-x,0px))]", virtualized ? "relative flex min-h-0 flex-1 flex-col" : "overflow-x-auto", className)}>
         {virtualized ? (
           <>
             <Virtualizer layout={PinnedTableLayout} layoutOptions={{ rowHeight: ROW_HEIGHT[lines], headingHeight: HEADER_HEIGHT }}>
@@ -700,7 +702,7 @@ function GroupRow({ id, children, textValue, className }: TableGroupRowProps) {
         className,
       )}
     >
-      <AriaCell colSpan={columns.length + (checkboxes ? 1 : 0)} className={cn("px-6 py-0 align-middle", virtualized && "flex size-full items-center")}>
+      <AriaCell colSpan={columns.length + (checkboxes ? 1 : 0)} className={cn("px-[var(--inset-x,1.5rem)] py-0 align-middle", virtualized && "flex size-full items-center")}>
         <Badge size="sm" type="filled" color="neutral" className={stuck ? "invisible" : undefined}>
           {children}
         </Badge>
@@ -737,7 +739,7 @@ const groupBand = tv({
       "transition-colors duration-100 ease-out hover:bg-surface-subtle hover:transition-none",
     ],
     // The caret sits in the 24px before the first column, where a row's box would.
-    content: "relative flex size-full min-w-0 items-center pr-4 pl-6",
+    content: "relative flex size-full min-w-0 items-center pr-4 pl-[var(--inset-x,1.5rem)]",
     caret: "absolute top-1/2 left-1.5 size-icons-xs -translate-y-1/2 text-neutral-subtle-default",
     name: "flex min-w-0 flex-1 items-center gap-1.5",
     label: "truncate typography-body-medium",
@@ -935,7 +937,7 @@ function StuckGroup({ scroller, groups, rowHeight }: { scroller: HTMLElement | n
   // Once a new badge is drawn, put it where the scroll has it.
   useLayoutEffect(() => place.current(), [labels]);
   if (!labels.stuck) return null;
-  const layer = "absolute inset-x-0 top-0 flex items-center px-6";
+  const layer = "absolute inset-x-0 top-0 flex items-center px-[var(--inset-x,1.5rem)]";
   return (
     <div aria-hidden className="pointer-events-none absolute inset-x-0 z-10 overflow-hidden" style={{ top: HEADER_HEIGHT, height: rowHeight * 2 }}>
       <div ref={stuckLayer} className={layer} style={{ height: rowHeight }}>

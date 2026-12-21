@@ -49,6 +49,7 @@ const PLAYGROUNDS = new Set([
   "segmented-control",
   "select",
   "separator",
+  "bleed",
   "spinner",
   "skeleton",
   "switch",

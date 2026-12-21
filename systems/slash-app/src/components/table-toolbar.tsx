@@ -19,7 +19,7 @@ export const tableToolbarStyles = tv({
   slots: {
     // Slash's toolbar section: 24px sides, as the page header and the table's first column, 16px over
     // and under, the aggregations 16px over the filters, a rule under it.
-    root: "flex min-w-0 flex-col gap-4 border-b border-neutral-normal-default bg-surface-neutral px-6 py-4",
+    root: "flex min-w-0 flex-col gap-4 border-b border-neutral-normal-default bg-surface-neutral px-[var(--inset-x,1.5rem)] py-4 mx-[calc(var(--bleed-x,0px)*-1)]",
     filters: "flex min-w-0 flex-wrap items-center gap-2",
     actions: "ml-auto flex shrink-0 items-center gap-2",
   },

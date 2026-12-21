@@ -98,6 +98,7 @@ export { DatePicker, datePickerStyles, type DatePickerProps, type DatePreset } f
 export { FilterPill, filterPillStyles, type FilterOption, type FilterPillDateProps, type FilterPillProps, type FilterPillSearchProps, type FilterPillSortProps } from "./components/filter-pill";
 export { ScrollArea, scrollAreaStyles, type ScrollAreaProps } from "./components/scroll-area";
 export { Separator, separatorStyles, type SeparatorProps } from "./components/separator";
+export { Bleed, bleedStyles, type BleedProps } from "./components/bleed";
 export { Skeleton, skeletonStyles, type SkeletonProps } from "./components/skeleton";
 export { Spinner, spinnerStyles, type SpinnerProps } from "./components/spinner";
 export { Avatar, avatarBadgeStyles, avatarGroupStyles, avatarStyles, type AvatarBadge, type AvatarBadgeCorner, type AvatarGroupProps, type AvatarProps } from "./components/avatar";

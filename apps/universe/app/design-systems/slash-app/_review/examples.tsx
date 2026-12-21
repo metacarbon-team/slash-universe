@@ -3377,6 +3377,137 @@ const listSetting = (iconName: string, title: string, value?: string) =>
 const listCard = (child: Tree, flush = false) =>
   h("div", { className: `rounded-lg border border-neutral-subtle-default bg-surface-neutral ${flush ? "py-2" : "p-4"}` }, child);
 
+// ---- Bleed ----
+
+// A card with a header, then a line of text, what bleeds, and another line, so the edges and the text show.
+const bleedCard = (bled: Tree, padding?: string) =>
+  h(
+    "Card.Root",
+    { dividers: true, ...(padding && padding !== "md" ? { padding } : {}) },
+    h("Card.Header", null, h("Card.Title", null, "Marketing ads")),
+    h(
+      "Card.Body",
+      { className: "flex flex-col gap-3" },
+      h("p", { className: "typography-body-regular text-neutral-normal-default" }, "Spent this month across 12 cards."),
+      bled,
+      h("p", { className: "typography-body-regular text-neutral-normal-default" }, "Resets on Jan 1."),
+    ),
+  );
+const bleedImage = () =>
+  h("Bleed", null, h("div", { style: { height: 96, background: "linear-gradient(135deg, #e7e5e4, #a8a29e)" }, "aria-label": "A map of where the cards were used", role: "img" }));
+const bleedBand = () =>
+  h("Bleed", { padded: true, className: "bg-surface-subtle py-3 typography-body-regular text-neutral-prominent-default" }, "$48,912.33 available");
+
+const BLEED: Canvas[] = [
+  {
+    id: "image",
+    title: "To the edges",
+    description: "Bleed takes an image or a map out to its container's edges, by exactly the container's padding: 24px in a card, 16px in a small one.",
+    items: [
+      { caption: "md card", width: 360, tree: bleedCard(bleedImage()) },
+      { caption: "sm card", width: 360, tree: bleedCard(bleedImage(), "sm") },
+    ],
+  },
+  {
+    id: "padded",
+    title: "Padded",
+    description: "padded keeps the padding inside, so a fill runs to the edges while the text in it stays in line with the header.",
+    items: [
+      { caption: "md card", width: 360, tree: bleedCard(bleedBand()) },
+      { caption: "sm card", width: 360, tree: bleedCard(bleedBand(), "sm") },
+    ],
+  },
+  {
+    id: "built-in",
+    title: "Parts that bleed on their own",
+    description: "A flush List, a Table and a Table toolbar run to the edges of a Card, Dialog, Drawer or Popover without a Bleed around them, their edge text in line with the header.",
+    items: [
+      { caption: "flush List in a card", width: 360, tree: bleedCard(h("List.Root", { variant: "flush" }, listTx(LIST_TX[0]), listTx(LIST_TX[1]))) },
+      { caption: "in a small card", width: 360, tree: bleedCard(h("List.Root", { variant: "flush" }, listTx(LIST_TX[0]), listTx(LIST_TX[1])), "sm") },
+    ],
+  },
+];
+
+const BLEED_CONTROLS = {
+  padded: control.boolean(),
+  padding: control.enum(["md", "sm"], { default: "md", label: "Card padding" }),
+};
+
+function BleedPlayground({ version }: { version: string }) {
+  const tree = (p: { padded: boolean; padding: string }) => bleedCard(p.padded ? bleedBand() : bleedImage(), p.padding);
+  return (
+    <Playground title="Bleed" controls={BLEED_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Bleed playground" items={[{ tree: tree(p), width: 360 }]} />}
+    </Playground>
+  );
+}
+
+// ---- Insets (a foundation) ----
+
+// A small and a regular card side by side, each holding the same content, so the text stays in line
+// with the header while what bleeds reaches the edges.
+const insetCard = (title: string, padding: string, ...body: Tree[]) =>
+  h(
+    "Card.Root",
+    { dividers: true, ...(padding === "sm" ? { padding: "sm" } : {}) },
+    h("Card.Header", null, h("Card.Title", null, title)),
+    h("Card.Body", { className: "flex flex-col gap-3" }, ...body),
+  );
+const insetText = (text: string) => h("p", { className: "typography-body-regular text-neutral-normal-default" }, text);
+const insetPair = (title: string, body: () => Tree[]): FrameItem[] => [
+  { caption: "md card · 24px", width: 380, tree: insetCard(title, "md", ...body()) },
+  { caption: "sm card · 16px", width: 380, tree: insetCard(title, "sm", ...body()) },
+];
+const insetTable = () =>
+  h(
+    "Table.Root",
+    { "aria-label": "Cards", lines: "single" },
+    h("Table.Header", null, h("Table.HeaderCell", null, "Card"), h("Table.HeaderCell", { align: "end" }, "Spent")),
+    h(
+      "Table.Body",
+      null,
+      ...[["Marketing ads", "$4,812.20"], ["Office supplies", "$1,204.10"], ["Travel expenses", "$3,398.00"]].map(([card, spent], i) =>
+        h("Table.Row", { id: `inset-${i}`, textValue: card }, h("Table.Cell", null, card), h("Table.Cell", { align: "end", numeric: true }, spent)),
+      ),
+    ),
+  );
+
+const INSET: Canvas[] = [
+  {
+    id: "text",
+    title: "Text keeps the inset",
+    description: "A container pads its sides by its own inset: 24px in a card, 16px in a small one. Text sits inside it, in line with the header.",
+    items: insetPair("Marketing ads", () => [insetText("Spent this month across 12 cards."), insetText("Resets on Jan 1.")]),
+  },
+  {
+    id: "list",
+    title: "A flush List bleeds",
+    description: "The rows' fills and dividers run to the card's edges; their text keeps the card's inset. Hover a row.",
+    items: insetPair("Transactions", () => [h("List.Root", { variant: "flush" }, listTx(LIST_TX[0]), listTx(LIST_TX[1]), listTx(LIST_TX[2]))]),
+  },
+  {
+    id: "table",
+    title: "A Table bleeds",
+    description: "The rows and the header's rule run to the edges; the first and last columns keep the inset.",
+    items: insetPair("Cards", () => [insetTable()]),
+  },
+  {
+    id: "bleed",
+    title: "Bleed, for anything else",
+    description: "An image or a map in a Bleed touches the edges. A padded Bleed runs its fill to the edges and keeps its text in line.",
+    items: insetPair("Marketing ads", () => [insetText("Where the cards were used."), bleedImage(), bleedBand(), insetText("Resets on Jan 1.")]),
+  },
+  {
+    id: "scroll",
+    title: "A Scroll area in a Bleed",
+    description: "A Scroll area clips what's in it, so it goes in a Bleed: its fades and rows reach the edges, and the List inside keeps its text in line.",
+    minHeight: 420,
+    items: insetPair("Transactions", () => [
+      h("Bleed", null, h("ScrollArea", { fade: true, scrollbar: false, style: { height: 240 } }, h("List.Root", { variant: "flush" }, ...[...LIST_TX, ...LIST_TX_YESTERDAY].map((t) => listTx(t))))),
+    ]),
+  },
+];
+
 const LIST_ITEM: Canvas[] = [
   {
     id: "transaction",
@@ -5176,6 +5307,29 @@ const TX_DAYS: { day: string; rows: Tx[] }[] = [
       { who: "Bill.com", kind: "Card transaction", amount: "-$258.86", method: "Print services · 1052", status: "declined" },
     ],
   },
+  {
+    day: "Dec 19, 2026",
+    rows: [
+      { who: "American Airlines", kind: "Card transaction", amount: "-$1,412.40", method: "Travel expenses · 8144" },
+      { who: "Etsy", kind: "Card transaction", amount: "$29.30", method: "Affiliate platform · 8208", direction: "refund" },
+      { who: "Northwind Office Supply", kind: "Card transaction", amount: "-$342.10", method: "Office supplies · 3620", missing: "Missing receipt" },
+    ],
+  },
+  {
+    day: "Dec 18, 2026",
+    rows: [
+      { who: "Priya Patel", kind: "ACH payment", amount: "-$4,800.00", method: "ACH", face: "recipient" },
+      { who: "Amazon Web Services", kind: "Card transaction", amount: "-$3,332.44", method: "Engineering · 1182" },
+    ],
+  },
+  {
+    day: "Dec 17, 2026",
+    rows: [
+      { who: "Slash", kind: "Cashback", amount: "$96.75", method: "Operating · 0093", face: "slash", direction: "in" },
+      { who: "Figma", kind: "Card transaction", amount: "-$540.00", method: "Design tools · 4410" },
+      { who: "Uber", kind: "Card transaction", amount: "-$38.12", method: "Travel expenses · 8144", status: "declined" },
+    ],
+  },
 ];
 const txPanel = (body: Tree) =>
   h(
@@ -5189,11 +5343,23 @@ const TRANSACTION_LIST: Canvas[] = [
   {
     id: "in-a-panel",
     title: "In a panel",
-    description: "Days newest first, with scheduled payments on top. Faded until it settles, red when it's declined, green when money comes in. Hover the flag to add the memo; the row opens the transaction.",
+    description: "Days newest first, with scheduled payments on top, in a Scroll area that fades at its edges. Each day's divider sticks and the next slides over it; scroll it. Faded until it settles, red when it's declined, green when money comes in. Hover the flag to add the memo; the row opens the transaction.",
+    minHeight: 560,
     items: [
       {
         width: 440,
-        tree: txPanel(h("List.Root", { variant: "flush" }, ...TX_DAYS.map((d) => h("List.Group", { title: d.day, pill: true }, ...d.rows.map((t) => txRow(t)))))),
+        // A Scroll area of fixed height, in a Bleed so its fades and rows run to the card's edges.
+        tree: txPanel(
+          h(
+            "Bleed",
+            null,
+            h(
+              "ScrollArea",
+              { fade: true, scrollbar: false, style: { height: 420 } },
+              h("List.Root", { variant: "flush" }, ...TX_DAYS.map((d) => h("List.Group", { title: d.day, pill: true }, ...d.rows.map((t) => txRow(t))))),
+            ),
+          ),
+        ),
       },
     ],
   },
@@ -5294,6 +5460,8 @@ const EXAMPLES: Record<string, Canvas[]> = {
   "date-picker": DATE_PICKER,
   "filter-pill": FILTER_PILL,
   separator: SEPARATOR,
+  bleed: BLEED,
+  inset: INSET,
   spinner: SPINNER,
   skeleton: SKELETON,
   avatar: [...AVATAR, AVATAR_BADGE_CORNERS],
@@ -7216,6 +7384,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   "date-picker": DatePickerPlayground,
   "filter-pill": FilterPillPlayground,
   separator: SeparatorPlayground,
+  bleed: BleedPlayground,
   spinner: SpinnerPlayground,
   skeleton: SkeletonPlayground,
   card: CardPlayground,

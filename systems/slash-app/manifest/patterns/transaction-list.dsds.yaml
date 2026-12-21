@@ -122,7 +122,7 @@ entries:
         title: React
         items:
           - level: must
-            statement: "Write `<List.Root variant=\"flush\">` inside the panel's `<Card.Body>`, then one `<List.Group title=\"Dec 21, 2026\" pill>` per day holding a `<ListItem.Root onClick={…}>` per transaction."
+            statement: "Write `<List.Root variant=\"flush\">` inside the panel's `<Card.Body>`, or, for a panel of fixed height, inside `<Bleed><ScrollArea fade scrollbar={false}>` there; then one `<List.Group title=\"Dec 21, 2026\" pill>` per day holding a `<ListItem.Root onClick={…}>` per transaction."
           - level: must
             refines:
               - to: transaction-list#direction
@@ -148,6 +148,8 @@ entries:
               - to: transaction-list#open
             statement: "Keep the open transaction's id in state; the row's `onClick` sets it, and a `<Drawer.Root open={Boolean(openId)}>` shows its details."
     uses:
+      - to: bleed
+      - to: inset
       - to: list
       - to: list-item
       - to: avatar

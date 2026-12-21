@@ -37,19 +37,20 @@ const pinned = [
 
 export const tableStyles = tv({
   slots: {
-    scroll: "w-full overflow-x-auto",
+    // Out to its container's edges by the container's --inset-x, its edge columns keeping that much inside.
+    scroll: "overflow-x-auto mx-[calc(var(--bleed-x,0px)*-1)] w-[calc(100%+2*var(--bleed-x,0px))]",
     table: "w-full min-w-fit border-collapse bg-surface-neutral",
     headerRow: "group/row border-b border-neutral-normal-default bg-surface-neutral typography-caption-medium text-neutral-normal-default",
     // 24px at the table's edges, as the page header and the table toolbar, so columns line up with them.
     // After a box that shows on hover, the first column keeps the 24px: the box sits in it.
     headerCell: [
-      "px-4 py-2 text-left whitespace-nowrap first:pl-6 last:pr-6 [[data-select-cell=hover]+&]:pl-6",
+      "px-4 py-2 text-left whitespace-nowrap first:pl-[var(--inset-x,1.5rem)] last:pr-[var(--inset-x,1.5rem)] [[data-select-cell=hover]+&]:pl-[var(--inset-x,1.5rem)]",
       pinned,
     ],
     row: "group/row bg-surface-neutral typography-body-regular text-neutral-normal-default transition-colors duration-100 ease-out hover:bg-surface-subtle hover:transition-none",
     // One line per cell: what doesn't fit is cut with an ellipsis. Every icon is 14px.
     cell: [
-      "px-4 text-left whitespace-nowrap first:pl-6 last:pr-6 [[data-select-cell=hover]+&]:pl-6",
+      "px-4 text-left whitespace-nowrap first:pl-[var(--inset-x,1.5rem)] last:pr-[var(--inset-x,1.5rem)] [[data-select-cell=hover]+&]:pl-[var(--inset-x,1.5rem)]",
       pinned,
     ],
     // An icon before a value is 14px, as in the name cell's box, and 6px from the text.
@@ -88,7 +89,7 @@ export const tableStyles = tv({
     // A card's or an account's last four after its name, like Design team · 4021: never cut.
     last4: "shrink-0 typography-body-regular text-neutral-subtle-default",
     identitySubtitle: "truncate typography-caption-regular text-neutral-subtle-default",
-    sectionHeader: "flex items-center justify-between gap-4 px-6 py-4",
+    sectionHeader: "flex items-center justify-between gap-4 px-[var(--inset-x,1.5rem)] py-4",
     sectionText: "flex min-w-0 flex-col gap-0.5",
     sectionTitle: "typography-title-medium text-neutral-prominent-default",
     sectionDescription: "typography-body-regular text-neutral-normal-default",

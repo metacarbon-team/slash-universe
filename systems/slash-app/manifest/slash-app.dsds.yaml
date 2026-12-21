@@ -62,6 +62,9 @@ refs:
   - href: ./foundations/space.dsds.yaml
     rel: file
     role: foundation
+  - href: ./foundations/inset.dsds.yaml
+    rel: file
+    role: foundation
   - href: ./foundations/size.dsds.yaml
     rel: file
     role: foundation
@@ -228,6 +231,9 @@ refs:
     rel: file
     role: component
   - href: ./components/separator.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/bleed.dsds.yaml
     rel: file
     role: component
   - href: ./components/skeleton.dsds.yaml
