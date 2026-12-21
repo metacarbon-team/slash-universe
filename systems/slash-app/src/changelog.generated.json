@@ -2,8 +2,8 @@
   "system": "@slash-universe/slash-app",
   "version": "2.4.0",
   "unreleased": {
-    "next": "2.5.0",
-    "bump": "minor",
+    "next": "3.0.0",
+    "bump": "major",
     "changes": [
       {
         "bump": "minor",
@@ -39,6 +39,20 @@
           "Transaction list"
         ],
         "text": "New pattern. Days newest first, scheduled on top; a direction badge on every picture; muted until settled, danger when declined, success coming in; one flag for what's missing."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Table"
+        ],
+        "text": "GroupHeader, a header over each group's rows with its count and actions, that folds the group and piles up under the column header as a virtualized table scrolls."
+      },
+      {
+        "bump": "patch",
+        "names": [
+          "Empty state"
+        ],
+        "text": "colSpan only wraps it in a row for a Spreadsheet; in a Table it goes in Table.Body's empty."
       },
       {
         "bump": "minor",
@@ -88,6 +102,21 @@
           "Choicebox"
         ],
         "text": "New. Options as cards, each with a picture, a title over a description and something at its end; pick one, type radio, or any, type checkbox; in a column, or a row that wraps onto the next line."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Table"
+        ],
+        "text": "GroupRow, a divider over the rows it names, like a day over its transactions; in a virtualized table it sticks under the header until the next one pushes it up."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Table",
+          "Spreadsheet"
+        ],
+        "text": "A sorted column keeps the up and down caret; the half that points the sort's way turns prominent."
       },
       {
         "bump": "patch",
@@ -144,6 +173,13 @@
           "List"
         ],
         "text": "New. List items one under another, with their size and edge, dividers in line with the text, and groups under a header, like a day, with something at its end."
+      },
+      {
+        "bump": "major",
+        "names": [
+          "Table"
+        ],
+        "text": "Rebuilt on React Aria's table, with virtualized for long lists. Rows need an id; selectionMode on Table.Root replaces Table.SelectHeaderCell and Table.SelectCell; Row's selected is now current; Table.Body's empty replaces an Empty child with colSpan; HeaderCell takes width, minWidth and maxWidth."
       },
       {
         "bump": "patch",

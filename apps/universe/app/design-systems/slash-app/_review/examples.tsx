@@ -24,6 +24,11 @@ type Canvas = {
   resizable?: boolean;
   /** Below 1, for a whole screen: drawn at 1/scale the canvas's width, then zoomed out to fit. */
   scale?: number;
+  /**
+   * The footer's code, instead of the items' JSX: for a canvas with hundreds of rows, whose JSX
+   * would be thousands of lines the page draws, open or not.
+   */
+  code?: string;
 };
 
 // ---- Examples ------------------------------------------------------------------------------
@@ -442,13 +447,13 @@ const table = (rootProps: Record<string, unknown> = {}, opts: { clickable?: bool
     h("Table.Header", null, h("Table.HeaderCell", null, "Request"), h("Table.HeaderCell", null, "Requested by"), h("Table.HeaderCell", null, "Status"), h("Table.HeaderCell", { align: "end" }, "Amount")),
     h(
       "Table.Body",
-      null,
+      opts.empty ? { empty: h("Table.Empty", { icon: icon("Tray"), title: "Nothing needs you", description: "Requests that need your approval show up here." }) } : null,
       ...(opts.empty
-        ? [h("Table.Empty", { colSpan: 4, icon: icon("Tray"), title: "Nothing needs you", description: "Requests that need your approval show up here." })]
+        ? []
         : ROWS.map(([title, type, who, color, status, amount], i) =>
             h(
               "Table.Row",
-              opts.clickable !== false ? { onClick: noop(), selected: opts.selected === i || undefined } : null,
+              { id: `request-${i}`, textValue: title, ...(opts.clickable !== false ? { onClick: noop(), current: opts.selected === i || undefined } : {}) },
               h("Table.Cell", rootProps.lines === "single" ? null : { subtitle: type }, title),
               h("Table.Cell", { onClick: noop() }, who),
               h("Table.Cell", null, h("Badge", { color }, status)),
@@ -459,9 +464,9 @@ const table = (rootProps: Record<string, unknown> = {}, opts: { clickable?: bool
   );
 
 const BILLS = [
-  { vendor: "Figma", category: "Software", icon: "Storefront", due: "Dec 18", amount: "$14,250.00", picked: true },
-  { vendor: "Gusto", category: "Payroll", icon: "Users", due: "Dec 20", amount: "$48,912.33", picked: true },
-  { vendor: "Amazon Web Services", category: "Cloud hosting", icon: "Cloud", due: "Dec 28", amount: "$6,104.87", picked: false },
+  { id: "figma", vendor: "Figma", category: "Software", icon: "Storefront", due: "Dec 18", amount: "$14,250.00", picked: true },
+  { id: "gusto", vendor: "Gusto", category: "Payroll", icon: "Users", due: "Dec 20", amount: "$48,912.33", picked: true },
+  { id: "aws", vendor: "Amazon Web Services", category: "Cloud hosting", icon: "Cloud", due: "Dec 28", amount: "$6,104.87", picked: false },
 ] as const;
 
 /** Bills, highest amount first: the order a table sorted by amount, descending, shows. */
@@ -472,13 +477,14 @@ const billsTable = (opts: { sortable?: boolean; selection?: "hover" | "always"; 
     "Table.Root",
     {
       "aria-label": "Bills",
+      ...(opts.selection ? { selectionMode: "multiple" } : {}),
+      ...(opts.selection && opts.picked !== false ? { defaultSelectedKeys: BILLS.filter((b) => b.picked).map((b) => b.id) } : {}),
       ...(opts.selection === "always" ? { selection: "always" } : {}),
       ...(opts.sortable ? { defaultSort: { column: "amount", direction: "descending" } } : {}),
     },
     h(
       "Table.Header",
       null,
-      opts.selection ? h("Table.SelectHeaderCell", { "aria-label": "Select all bills", indeterminate: opts.picked !== false || undefined }) : null,
       h("Table.HeaderCell", opts.sortable ? { sortKey: "vendor" } : null, "Vendor"),
       h("Table.HeaderCell", opts.sortable ? { sortKey: "due" } : null, "Due"),
       h("Table.HeaderCell", opts.sortable ? { sortKey: "amount", align: "end" } : { align: "end" }, "Amount"),
@@ -490,8 +496,7 @@ const billsTable = (opts: { sortable?: boolean; selection?: "hover" | "always"; 
       ...billsByAmount.map((b) =>
         h(
           "Table.Row",
-          { ...(opts.clickable !== false ? { onClick: noop() } : {}), ...(opts.selection && opts.picked !== false && b.picked ? { selected: true } : {}) },
-          opts.selection ? h("Table.SelectCell", { "aria-label": `Select ${b.vendor}`, defaultChecked: (opts.picked !== false && b.picked) || undefined }) : null,
+          { id: b.id, textValue: b.vendor, ...(opts.clickable !== false ? { onClick: noop() } : {}) },
           h("Table.Cell", { icon: icon(b.icon), subtitle: b.category }, b.vendor),
           h("Table.Cell", { onClick: noop() }, b.due),
           h("Table.Cell", { align: "end", numeric: true, onClick: noop() }, b.amount),
@@ -529,7 +534,7 @@ const nameCellsTable = (lines: "single" | "double") =>
       ).map(([lead, name, sub, kind, amount]) =>
         h(
           "Table.Row",
-          { onClick: noop() },
+          { id: name, onClick: noop() },
           h("Table.Cell", { ...lead, ...(lines === "double" ? { subtitle: sub } : {}) }, name),
           h("Table.Cell", { onClick: noop() }, kind),
           h("Table.Cell", { align: "end", numeric: true, onClick: noop() }, amount),
@@ -548,11 +553,10 @@ const TRANSACTIONS = [
 const pinnedTable = (opts: { pinEnd?: number } = {}) =>
   h(
     "Table.Root",
-    { "aria-label": "Transactions", lines: "single" },
+    { "aria-label": "Transactions", lines: "single", selectionMode: "multiple" },
     h(
       "Table.Header",
       null,
-      h("Table.SelectHeaderCell", { "aria-label": "Select all transactions" }),
       h("Table.HeaderCell", { pin: "start" }, "Merchant"),
       h("Table.HeaderCell", null, "Category"),
       h("Table.HeaderCell", null, "Card"),
@@ -568,8 +572,7 @@ const pinnedTable = (opts: { pinEnd?: number } = {}) =>
       ...TRANSACTIONS.map((t) =>
         h(
           "Table.Row",
-          { onClick: noop() },
-          h("Table.SelectCell", { "aria-label": `Select ${t.merchant}` }),
+          { id: t.merchant, onClick: noop() },
           h("Table.Cell", null, t.merchant),
           h("Table.Cell", { onClick: noop(), actionLabel: `Filter by ${t.category}` }, t.category),
           h("Table.Cell", { entity: { type: "card" }, last4: t.last4, onClick: noop() }, t.card),
@@ -579,6 +582,175 @@ const pinnedTable = (opts: { pinEnd?: number } = {}) =>
           h("Table.Cell", { align: "end", numeric: true, onClick: noop() }, t.amount),
           h("Table.ActionsCell", null, h("IconButton", { size: "md", icon: icon("DotsThree"), label: `More for ${t.merchant}` })),
         ),
+      ),
+    ),
+  );
+
+const LONG_MERCHANTS = ["Figma", "Amazon Web Services", "United Airlines", "Notion", "Hilton", "Starbucks", "Waymo", "Gusto", "Linear", "Delta"];
+const LONG_CATEGORIES = ["Software", "Cloud hosting", "Travel", "Software", "Lodging", "Meals", "Travel", "Payroll", "Software", "Travel"];
+const LONG_CARDS = ["Design team", "Engineering", "Maya Chen", "Operations", "Sales team", "Office", "Maya Chen", "Finance", "Engineering", "Sales team"];
+
+/** 2,000 made-up transactions: the same ten merchants, amounts and dates spread out. */
+const LONG_TRANSACTIONS = Array.from({ length: 2000 }, (_, i) => {
+  const m = i % 10;
+  const cents = ((i * 7919) % 900000) + 1200;
+  return {
+    id: `tx-${i + 1}`,
+    merchant: LONG_MERCHANTS[m],
+    category: LONG_CATEGORIES[m],
+    card: LONG_CARDS[m],
+    last4: String(1000 + ((i * 37) % 9000)),
+    date: `Dec ${18 - Math.floor(i / 120)}`,
+    amount: `$${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}`,
+  };
+});
+
+/** A long list in a fixed height: only the rows in view are drawn, and the header stays on top. */
+const virtualTable = () =>
+  h(
+    "div",
+    { style: { display: "flex", flexDirection: "column", height: 480 } },
+    h(
+      "Table.Root",
+      { "aria-label": "Transactions", lines: "single", virtualized: true, selectionMode: "multiple" },
+      h(
+        "Table.Header",
+        null,
+        h("Table.HeaderCell", { width: 240, pin: "start" }, "Merchant"),
+        h("Table.HeaderCell", { width: 160 }, "Category"),
+        h("Table.HeaderCell", { minWidth: 200 }, "Card"),
+        h("Table.HeaderCell", { width: 120 }, "Date"),
+        h("Table.HeaderCell", { width: 140, align: "end" }, "Amount"),
+      ),
+      h(
+        "Table.Body",
+        null,
+        ...LONG_TRANSACTIONS.map((t) =>
+          h(
+            "Table.Row",
+            { id: t.id, onClick: noop(), textValue: t.merchant },
+            h("Table.Cell", null, t.merchant),
+            h("Table.Cell", null, t.category),
+            h("Table.Cell", { entity: { type: "card" }, last4: t.last4 }, t.card),
+            h("Table.Cell", null, t.date),
+            h("Table.Cell", { align: "end", numeric: true }, t.amount),
+          ),
+        ),
+      ),
+    ),
+  );
+
+const ordinal = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th"}`;
+
+/** Transactions by day, newest first: two scheduled days, then a day's divider over each day's rows. */
+const GROUPED_TRANSACTIONS = (() => {
+  const items: ({ kind: "day"; id: string; label: string } | { kind: "row"; id: string; merchant: string; category: string; amount: string })[] = [];
+  const days = [
+    { id: "2027-01-01", label: "Scheduled for Jan 1st, 2027" },
+    { id: "2026-12-25", label: "Scheduled for Dec 25th, 2026" },
+    ...Array.from({ length: 60 }, (_, d) => {
+      const date = new Date(Date.UTC(2026, 11, 18 - d));
+      const month = date.toLocaleString("en-US", { month: "short", timeZone: "UTC" });
+      return { id: date.toISOString().slice(0, 10), label: `${month} ${ordinal(date.getUTCDate())}, ${date.getUTCFullYear()}` };
+    }),
+  ];
+  days.forEach((day, d) => {
+    items.push({ kind: "day", ...day });
+    const count = d < 2 ? 1 : 2 + ((d * 7) % 5);
+    for (let i = 0; i < count; i++) {
+      const m = (d * 3 + i) % 10;
+      const cents = ((d * 131 + i * 7919) % 90000) + 1200;
+      items.push({ kind: "row", id: `${day.id}-${i}`, merchant: LONG_MERCHANTS[m], category: LONG_CATEGORIES[m], amount: `$${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}` });
+    }
+  });
+  return items;
+})();
+
+/** Days over their transactions, virtualized: the day in view sticks under the header. */
+const groupedTable = () =>
+  h(
+    "div",
+    { style: { display: "flex", flexDirection: "column", height: 480 } },
+    h(
+      "Table.Root",
+      { "aria-label": "Transactions", virtualized: true },
+      h(
+        "Table.Header",
+        null,
+        h("Table.HeaderCell", { minWidth: 280 }, "Transaction"),
+        h("Table.HeaderCell", { width: 200 }, "Category"),
+        h("Table.HeaderCell", { width: 160, align: "end" }, "Amount"),
+      ),
+      h(
+        "Table.Body",
+        null,
+        ...GROUPED_TRANSACTIONS.map((t) =>
+          t.kind === "day"
+            ? h("Table.GroupRow", { id: t.id }, t.label)
+            : h(
+                "Table.Row",
+                { id: t.id, onClick: noop(), textValue: t.merchant },
+                h("Table.Cell", { icon: icon("Storefront"), subtitle: "Card transaction" }, t.merchant),
+                h("Table.Cell", null, t.category),
+                h("Table.Cell", { align: "end", numeric: true }, t.amount),
+              ),
+        ),
+      ),
+    ),
+  );
+
+/** Transactions by status: a header over each group, one folded to start, and a long group to scroll through. */
+const STATUS_GROUPS = [
+  { id: "needs-receipt", name: "Needs receipt", count: 24 },
+  { id: "pending", name: "Pending", count: 6, folded: true },
+  { id: "in-review", name: "In review", count: 12 },
+  { id: "settled", name: "Settled", count: 180 },
+  { id: "declined", name: "Declined", count: 4 },
+].map((g, gi) => ({
+  ...g,
+  rows: Array.from({ length: g.count }, (_, i) => {
+    const m = (gi * 3 + i) % 10;
+    const cents = ((gi * 131 + i * 7919) % 90000) + 1200;
+    return { id: `${g.id}-${i}`, merchant: LONG_MERCHANTS[m], category: LONG_CATEGORIES[m], card: LONG_CARDS[m], last4: String(1000 + ((gi * 7 + i * 37) % 9000)), amount: `$${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}` };
+  }),
+}));
+
+/** Groups over their transactions, virtualized: the headers scrolled past pile up under the column header. */
+const groupHeadersTable = () =>
+  h(
+    "div",
+    { style: { display: "flex", flexDirection: "column", height: 480 } },
+    h(
+      "Table.Root",
+      { "aria-label": "Transactions", lines: "single", virtualized: true, selectionMode: "multiple" },
+      h(
+        "Table.Header",
+        null,
+        h("Table.HeaderCell", { minWidth: 280 }, "To or from"),
+        h("Table.HeaderCell", { width: 180 }, "Category"),
+        h("Table.HeaderCell", { width: 240 }, "Card"),
+        h("Table.HeaderCell", { width: 160, align: "end" }, "Amount"),
+      ),
+      h(
+        "Table.Body",
+        null,
+        ...STATUS_GROUPS.flatMap((g) => [
+          h(
+            "Table.GroupHeader",
+            { id: g.id, count: g.count, defaultExpanded: !g.folded, actions: h("IconButton", { size: "sm", icon: icon("DotsThree"), label: `${g.name} actions`, onClick: noop() }) },
+            g.name,
+          ),
+          ...g.rows.map((t) =>
+            h(
+              "Table.Row",
+              { id: t.id, onClick: noop(), textValue: t.merchant },
+              h("Table.Cell", { icon: icon("Storefront") }, t.merchant),
+              h("Table.Cell", null, t.category),
+              h("Table.Cell", { entity: { type: "card" }, last4: t.last4 }, t.card),
+              h("Table.Cell", { align: "end", numeric: true }, t.amount),
+            ),
+          ),
+        ]),
       ),
     ),
   );
@@ -823,6 +995,102 @@ const TABLE: Canvas[] = [
     description: "Pin as many as you need on each side: here the date and amount stay on the right with the actions.",
     layout: "fill",
     items: [{ tree: pinnedTable({ pinEnd: 2 }) }],
+  },
+  {
+    id: "virtualized",
+    title: "Long lists",
+    description: "virtualized: 2,000 transactions in a fixed height. Only the rows in view are drawn, so it opens, picks and sorts as fast as 25 rows. Give every column a width, since rows come and go as you scroll. Scroll it, and pick a few.",
+    layout: "fill",
+    items: [{ tree: virtualTable() }],
+    code: `<div className="flex h-[480px] flex-col">
+  <Table.Root aria-label="Transactions" lines="single" virtualized selectionMode="multiple">
+    <Table.Header>
+      <Table.HeaderCell width={240} pin="start">Merchant</Table.HeaderCell>
+      <Table.HeaderCell width={160}>Category</Table.HeaderCell>
+      <Table.HeaderCell minWidth={200}>Card</Table.HeaderCell>
+      <Table.HeaderCell width={120}>Date</Table.HeaderCell>
+      <Table.HeaderCell width={140} align="end">Amount</Table.HeaderCell>
+    </Table.Header>
+    <Table.Body items={transactions}>
+      {(t) => (
+        <Table.Row id={t.id} onClick={() => open(t)} textValue={t.merchant}>
+          <Table.Cell>{t.merchant}</Table.Cell>
+          <Table.Cell>{t.category}</Table.Cell>
+          <Table.Cell entity={{ type: "card" }} last4={t.last4}>{t.card}</Table.Cell>
+          <Table.Cell>{t.date}</Table.Cell>
+          <Table.Cell align="end" numeric>{t.amount}</Table.Cell>
+        </Table.Row>
+      )}
+    </Table.Body>
+  </Table.Root>
+</div>`,
+  },
+  {
+    id: "group-rows",
+    title: "Date dividers",
+    description: "Table.GroupRow over each day's transactions: a neutral badge across every column, never picked or opened. Scroll it: the day in view sticks under the header, over its rows, until the next day pushes it up.",
+    layout: "fill",
+    items: [{ tree: groupedTable() }],
+    code: `<div className="flex h-[480px] flex-col">
+  <Table.Root aria-label="Transactions" virtualized>
+    <Table.Header>
+      <Table.HeaderCell minWidth={280}>Transaction</Table.HeaderCell>
+      <Table.HeaderCell width={200}>Category</Table.HeaderCell>
+      <Table.HeaderCell width={160} align="end">Amount</Table.HeaderCell>
+    </Table.Header>
+    <Table.Body items={daysAndTransactions}>
+      {(item) =>
+        item.kind === "day" ? (
+          <Table.GroupRow id={item.id}>{item.label}</Table.GroupRow>
+        ) : (
+          <Table.Row id={item.id} onClick={() => open(item)} textValue={item.merchant}>
+            <Table.Cell icon={Storefront} subtitle="Card transaction">{item.merchant}</Table.Cell>
+            <Table.Cell>{item.category}</Table.Cell>
+            <Table.Cell align="end" numeric>{item.amount}</Table.Cell>
+          </Table.Row>
+        )
+      }
+    </Table.Body>
+  </Table.Root>
+</div>`,
+  },
+  {
+    id: "group-headers",
+    title: "Groups",
+    description: "Table.GroupHeader over each group's rows: a light band with a caret, the name, a Counter and its actions on hover. Press one to fold its group to the header, and again to open it; Pending starts folded. Scroll it: the headers you pass pile up under the column header.",
+    layout: "fill",
+    items: [{ tree: groupHeadersTable() }],
+    code: `<div className="flex h-[480px] flex-col">
+  <Table.Root aria-label="Transactions" lines="single" virtualized selectionMode="multiple">
+    <Table.Header>
+      <Table.HeaderCell minWidth={280}>To or from</Table.HeaderCell>
+      <Table.HeaderCell width={180}>Category</Table.HeaderCell>
+      <Table.HeaderCell width={240}>Card</Table.HeaderCell>
+      <Table.HeaderCell width={160} align="end">Amount</Table.HeaderCell>
+    </Table.Header>
+    <Table.Body items={groupsAndTransactions}>
+      {(item) =>
+        item.kind === "group" ? (
+          <Table.GroupHeader
+            id={item.id}
+            count={item.count}
+            defaultExpanded={item.id !== "pending"}
+            actions={<IconButton size="sm" icon={DotsThree} label={\`\${item.name} actions\`} />}
+          >
+            {item.name}
+          </Table.GroupHeader>
+        ) : (
+          <Table.Row id={item.id} onClick={() => open(item)} textValue={item.merchant}>
+            <Table.Cell icon={Storefront}>{item.merchant}</Table.Cell>
+            <Table.Cell>{item.category}</Table.Cell>
+            <Table.Cell entity={{ type: "card" }} last4={item.last4}>{item.card}</Table.Cell>
+            <Table.Cell align="end" numeric>{item.amount}</Table.Cell>
+          </Table.Row>
+        )
+      }
+    </Table.Body>
+  </Table.Root>
+</div>`,
   },
   {
     id: "row-actions",
@@ -1611,28 +1879,21 @@ const CHECKBOX: Canvas[] = [
   {
     id: "in-a-table",
     title: "In a table",
-    description: "Boxes alone, each named with an aria-label. The header box is mixed while some rows are picked.",
+    description: "A table picks its rows itself, with selectionMode: a box per row, named after it, and a header box that's mixed while some rows are picked.",
     layout: "fill",
     items: [
       {
         tree: h(
           "Table.Root",
-          { "aria-label": "Bills to pay", lines: "single" },
-          h(
-            "Table.Header",
-            null,
-            h("Table.HeaderCell", { style: { width: 40 } }, h("Checkbox.Control", { "aria-label": "Select all bills", indeterminate: true })),
-            h("Table.HeaderCell", null, "Bill"),
-            h("Table.HeaderCell", { align: "end" }, "Amount"),
-          ),
+          { "aria-label": "Bills to pay", lines: "single", selectionMode: "multiple", selection: "always", defaultSelectedKeys: PICK_ROWS.filter(([, , picked]) => picked).map(([bill]) => bill) },
+          h("Table.Header", null, h("Table.HeaderCell", null, "Bill"), h("Table.HeaderCell", { align: "end" }, "Amount")),
           h(
             "Table.Body",
             null,
-            ...PICK_ROWS.map(([bill, amount, picked]) =>
+            ...PICK_ROWS.map(([bill, amount]) =>
               h(
                 "Table.Row",
-                { selected: picked || undefined },
-                h("Table.Cell", null, h("Checkbox.Control", { "aria-label": `Select ${bill}`, defaultChecked: picked || undefined })),
+                { id: bill },
                 h("Table.Cell", null, bill),
                 h("Table.Cell", { align: "end", numeric: true }, amount),
               ),
@@ -1721,7 +1982,7 @@ const SWITCH: Canvas[] = [
             ...AUTO_PAY.map(([vendor, amount, on]) =>
               h(
                 "Table.Row",
-                null,
+                { id: vendor },
                 h("Table.Cell", null, vendor),
                 h("Table.Cell", { align: "end", numeric: true }, amount),
                 h("Table.Cell", { align: "end" }, h("Switch.Control", { "aria-label": `Auto-pay ${vendor}`, size: "sm", defaultChecked: on || undefined })),
@@ -1961,10 +2222,10 @@ const ALERT: Canvas[] = [
   },
 ];
 
-const emptyState = (opts: { variant?: string; colSpan?: number; description?: boolean; actions?: boolean } = {}) =>
+const emptyState = (opts: { variant?: string; description?: boolean; actions?: boolean } = {}) =>
   h(
     "EmptyState.Root",
-    { variant: opts.variant, colSpan: opts.colSpan },
+    { variant: opts.variant },
     h("EmptyState.Icon", { icon: icon("Receipt") }),
     h("EmptyState.Title", null, "No bills yet"),
     opts.description === false ? null : h("EmptyState.Description", null, "Forward invoices to bills@slash.com, or upload them, and they show up here to pay."),
@@ -1992,11 +2253,9 @@ const EMPTY_STATE: Canvas[] = [
           "Table.Root",
           { "aria-label": "Bills" },
           h("Table.Header", null, h("Table.HeaderCell", null, "Vendor"), h("Table.HeaderCell", null, "Due"), h("Table.HeaderCell", null, "Status"), h("Table.HeaderCell", { align: "end" }, "Amount")),
-          h(
-            "Table.Body",
-            null,
-            h("EmptyState.Root", { variant: "table", colSpan: 4 }, h("EmptyState.Icon", { icon: icon("MagnifyingGlass") }), h("EmptyState.Title", null, "No bills match these filters")),
-          ),
+          h("Table.Body", {
+            empty: h("EmptyState.Root", { variant: "table" }, h("EmptyState.Icon", { icon: icon("MagnifyingGlass") }), h("EmptyState.Title", null, "No bills match these filters")),
+          }),
         ),
       },
     ],
@@ -4829,7 +5088,7 @@ export function SlashExamples({ id, version }: { id: string; version: string }) 
   return (
     <div className="flex flex-col gap-6">
       {canvases.map((c) => (
-        <Playground key={c.id} id={`example-${c.id}`} title={c.title} description={c.description} resizable={c.resizable} code={itemsJsx(c.items)}>
+        <Playground key={c.id} id={`example-${c.id}`} title={c.title} description={c.description} resizable={c.resizable} code={c.code ?? itemsJsx(c.items)}>
           {c.scale ? (
             // Drawn at 1/scale the canvas's width, then zoomed out, so a whole screen fits; zoom, unlike a transform, shrinks its height too.
             <div style={{ width: `${100 / c.scale}%`, zoom: c.scale }}>
@@ -5350,12 +5609,12 @@ const playTable = (p: TablePlayValues) => {
           : p.visual === "crypto"
             ? { crypto: r.coin }
             : {};
-  const columns = 8 + (p.selection === "none" ? 0 : 1) + (p.rowActions ? 1 : 0);
   return h(
     "Table.Root",
     {
       "aria-label": "Transactions",
       ...(double ? {} : { lines: "single" }),
+      ...(p.selection === "none" ? {} : { selectionMode: "multiple", defaultSelectedKeys: [PLAY_ROWS[1].merchant] }),
       ...(p.selection === "always" ? { selection: "always" } : {}),
       ...(p.bordered ? { bordered: true } : {}),
       ...(p.sortable ? { defaultSort: { column: "amount", direction: "descending" } } : {}),
@@ -5363,7 +5622,6 @@ const playTable = (p: TablePlayValues) => {
     h(
       "Table.Header",
       null,
-      p.selection === "none" ? null : h("Table.SelectHeaderCell", { "aria-label": "Select all transactions", indeterminate: true }),
       h("Table.HeaderCell", { ...sort("merchant"), ...(pinStart ? { pin: "start" } : {}) }, "Merchant"),
       h("Table.HeaderCell", pinMore ? { pin: "start" } : null, "Category"),
       h("Table.HeaderCell", null, "Card"),
@@ -5376,17 +5634,18 @@ const playTable = (p: TablePlayValues) => {
     ),
     h(
       "Table.Body",
-      null,
+      p.empty ? { empty: h("Table.Empty", { icon: icon("Receipt"), title: "No transactions yet", description: "Card spend and payments show up here as they post." }) } : null,
       ...(p.empty
-        ? [h("Table.Empty", { colSpan: columns, icon: icon("Receipt"), title: "No transactions yet", description: "Card spend and payments show up here as they post." })]
+        ? []
         : PLAY_ROWS.map((r, i) =>
             h(
               "Table.Row",
               {
+                id: r.merchant,
+                textValue: r.merchant,
                 ...(p.clickable ? { onClick: noop() } : {}),
-                ...((p.clickable && i === 0) || (p.selection !== "none" && i === 1) ? { selected: true } : {}),
+                ...(p.clickable && i === 0 ? { current: true } : {}),
               },
-              p.selection === "none" ? null : h("Table.SelectCell", { "aria-label": `Select ${r.merchant}`, ...(i === 1 ? { defaultChecked: true } : {}) }),
               h("Table.Cell", { ...lead(r), ...(double ? { subtitle: r.category } : {}) }, r.merchant),
               h("Table.Cell", act(`Filter by ${r.category}`), r.category),
               h("Table.Cell", { entity: { type: "card", ...(r.art === "virtual" ? {} : { variant: r.art }) }, last4: r.last4, ...act() }, r.card),
@@ -5745,9 +6004,9 @@ const EMPTY_STATE_CONTROLS = {
 
 function EmptyStatePlayground({ version }: { version: string }) {
   const tree = (p: { variant: string; description: boolean; actions: boolean }) => {
-    const state = emptyState({ variant: p.variant === "default" ? undefined : p.variant, colSpan: p.variant === "table" ? 3 : undefined, description: p.description, actions: p.actions });
+    const state = emptyState({ variant: p.variant === "default" ? undefined : p.variant, description: p.description, actions: p.actions });
     return p.variant === "table"
-      ? h("Table.Root", { "aria-label": "Bills" }, h("Table.Header", null, h("Table.HeaderCell", null, "Vendor"), h("Table.HeaderCell", null, "Due"), h("Table.HeaderCell", { align: "end" }, "Amount")), h("Table.Body", null, state))
+      ? h("Table.Root", { "aria-label": "Bills" }, h("Table.Header", null, h("Table.HeaderCell", null, "Vendor"), h("Table.HeaderCell", null, "Due"), h("Table.HeaderCell", { align: "end" }, "Amount")), h("Table.Body", { empty: state }))
       : state;
   };
   return (
