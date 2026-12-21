@@ -3144,7 +3144,7 @@ const listTx = (t: ListTx, rootProps: Record<string, PropValue> | null = { onCli
   h(
     "ListItem.Root",
     rootProps,
-    h("ListItem.Leading", { avatar: { name: t.merchant } }),
+    h("ListItem.Leading", { avatar: { name: t.merchant, icon: icon("ShoppingBag") } }),
     h("ListItem.Content", null, h("ListItem.Title", null, t.merchant), h("ListItem.Description", null, t.kind)),
     h("ListItem.Trailing", null, h("ListItem.Value", t.color ? { color: t.color } : null, t.amount), h("ListItem.Description", null, t.method)),
     ...extra,
@@ -4903,8 +4903,10 @@ type Tx = {
   method: string;
   direction?: TxDirection;
   status?: TxStatus;
-  /** A rail's icon in place of a logo, for a transfer. */
-  rail?: string;
+  /** Who it is, for the picture: a merchant (its logo, or a shopping bag), Slash (the S) or a recipient (initials). Merchant by default. */
+  face?: "merchant" | "slash" | "recipient";
+  /** A merchant's logo. */
+  logo?: string;
   /** What's missing, for the flag. */
   missing?: string;
 };
@@ -4930,26 +4932,45 @@ const txRow = (t: Tx, openFlag = false) => {
   return h(
     "ListItem.Root",
     { onClick: noop(), ...tone },
-    h("ListItem.Leading", { avatar: { name: t.who, ...(t.rail ? { icon: icon(t.rail) } : {}), badge: TX_BADGE[direction] } }),
+    h("ListItem.Leading", { avatar: { name: t.who, ...txFace(t), badge: TX_BADGE[direction] } }),
     h("ListItem.Content", null, h("ListItem.Title", t.missing ? { flags: txFlag(t.missing, openFlag) } : null, t.who), h("ListItem.Description", null, t.kind)),
     h("ListItem.Trailing", null, h("ListItem.Value", valueTone, t.amount), h("ListItem.Description", txMethodPicture(t.method), t.method)),
   );
 };
-// Before the method: a card's art, or the rail's icon.
+// The picture's face: a merchant's logo over a shopping bag, Slash's S, or a recipient's initials.
+const txFace = (t: Tx): Record<string, PropValue> => {
+  const face = t.face ?? "merchant";
+  if (face === "slash") return { icon: icon("SlashLogo") };
+  if (face === "recipient") return {};
+  return { icon: icon("ShoppingBag"), ...(t.logo ? { src: t.logo } : {}) };
+};
+// A made-up merchant's logo, for the examples: mock data only.
+const TX_MOCK_LOGO =
+  "data:image/svg+xml," +
+  encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" fill="#1f6f5c"/><path d="M9 22V10h3l4 7 4-7h3v12h-3v-7l-4 6-4-6v7z" fill="#fff"/></svg>');
+// Before the method: a card's art, the rail's icon, or the account's.
 const txMethodPicture = (method: string): Record<string, PropValue> =>
-  method === "ACH" ? { icon: icon("Bank") } : method === "Wire" ? { icon: icon("ArrowsLeftRight") } : { entityIcon: { type: "card", variant: "black" } };
+  method === "ACH"
+    ? { icon: icon("Bank") }
+    : method === "Wire"
+      ? { icon: icon("ArrowsLeftRight") }
+      : method.startsWith("Operating")
+        ? { entityIcon: { type: "account" } }
+        : { entityIcon: { type: "card", variant: "black" } };
 const TX_DAYS: { day: string; rows: Tx[] }[] = [
-  { day: "Scheduled for Jan 4, 2027", rows: [{ who: "TechServ LLC", kind: "ACH payment", amount: "-$2,750.00", method: "ACH", rail: "Bank", status: "pending" }] },
+  { day: "Scheduled for Jan 4, 2027", rows: [{ who: "TechServ LLC", kind: "ACH payment", amount: "-$2,750.00", method: "ACH", face: "recipient", status: "pending" }] },
   {
     day: "Dec 21, 2026",
     rows: [
       { who: "Doordash", kind: "Card transaction", amount: "-$228.52", method: "Office supplies · 3620", missing: "Missing memo" },
+      { who: "Slash", kind: "Cashback", amount: "$184.20", method: "Operating · 0093", face: "slash", direction: "in" },
+      { who: "Meridian Market", kind: "Card transaction", amount: "-$64.18", method: "Office supplies · 3620", logo: TX_MOCK_LOGO },
     ],
   },
   {
     day: "Dec 20, 2026",
     rows: [
-      { who: "Freelancer Payments", kind: "Wire transfer", amount: "$2,177.22", method: "Wire", rail: "Globe", direction: "in" },
+      { who: "Maya Chen", kind: "Wire transfer", amount: "$2,177.22", method: "Wire", face: "recipient", direction: "in" },
       { who: "Bill.com", kind: "Card transaction", amount: "-$258.86", method: "Print services · 1052", status: "declined" },
     ],
   },
@@ -4981,11 +5002,24 @@ const TRANSACTION_LIST: Canvas[] = [
     items: (
       [
         ["money out", { who: "American Airlines", kind: "Card transaction", amount: "-$16.20", method: "Travel expenses · 8144" }],
-        ["money in", { who: "Freelancer Payments", kind: "Wire transfer", amount: "$2,177.22", method: "Wire", rail: "Globe", direction: "in" }],
+        ["money in", { who: "Maya Chen", kind: "Wire transfer", amount: "$2,177.22", method: "Wire", face: "recipient", direction: "in" }],
         ["refund", { who: "Etsy Partner Network", kind: "Card transaction", amount: "$29.30", method: "Affiliate platform · 8209", direction: "refund" }],
-        ["scheduled or pending", { who: "Office Depot", kind: "ACH payment", amount: "-$895.00", method: "ACH", rail: "Bank", status: "pending" }],
+        ["scheduled or pending", { who: "TechServ LLC", kind: "ACH payment", amount: "-$895.00", method: "ACH", face: "recipient", status: "pending" }],
         ["declined", { who: "Bill.com", kind: "Card transaction", amount: "-$258.86", method: "Print services · 1052", status: "declined" }],
         ["missing a memo", { who: "Doordash", kind: "Card transaction", amount: "-$228.52", method: "Office supplies · 3620", missing: "Missing memo" }],
+      ] as [string, Tx][]
+    ).map(([caption, t]) => ({ caption, width: 400, tree: listCard(h("List.Root", { variant: "flush" }, txRow(t)), true) })),
+  },
+  {
+    id: "pictures",
+    title: "Pictures",
+    description: "Who it is, in the avatar: a merchant's logo, or a shopping bag without one; Slash's S for money from Slash, like cashback; a recipient's initials.",
+    items: (
+      [
+        ["merchant with a logo", { who: "Meridian Market", kind: "Card transaction", amount: "-$64.18", method: "Office supplies · 3620", logo: TX_MOCK_LOGO }],
+        ["merchant without one", { who: "Doordash", kind: "Card transaction", amount: "-$228.52", method: "Office supplies · 3620" }],
+        ["from Slash", { who: "Slash", kind: "Cashback", amount: "$184.20", method: "Operating · 0093", face: "slash", direction: "in" }],
+        ["recipient", { who: "Maya Chen", kind: "Wire transfer", amount: "$2,177.22", method: "Wire", face: "recipient", direction: "in" }],
       ] as [string, Tx][]
     ).map(([caption, t]) => ({ caption, width: 400, tree: listCard(h("List.Root", { variant: "flush" }, txRow(t)), true) })),
   },
@@ -6722,7 +6756,7 @@ function ListPlayground({ version }: { version: string }) {
       h(
         "ListItem.Root",
         p.clickable ? { onClick: noop(), ...(picked ? { isSelected: true } : {}) } : null,
-        h("ListItem.Leading", { avatar: { name: t.merchant } }),
+        h("ListItem.Leading", { avatar: { name: t.merchant, icon: icon("ShoppingBag") } }),
         h("ListItem.Content", null, h("ListItem.Title", null, t.merchant), p.size === "sm" ? null : h("ListItem.Description", null, t.kind)),
         h("ListItem.Trailing", null, h("ListItem.Value", null, t.amount), p.size === "sm" ? null : h("ListItem.Description", null, t.method)),
       );

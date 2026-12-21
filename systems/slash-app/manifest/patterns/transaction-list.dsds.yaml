@@ -25,7 +25,7 @@ entries:
           "Dec 21st, 2026" and a kind in title case, "Card Transaction"; here it's "Dec 21, 2026" and "Card
           transaction". It flags the same missing memo in yellow on some rows and red on others; here a flag is always
           a warning. Its flag is a tinted tile before the amount; here it's a ListItem.Flag right after the title, a
-          warning icon in the warning color, where it reads with what it's about. Merchant logos are initials in the examples, which use mock merchants.
+          warning icon in the warning color, where it reads with what it's about. The examples use mock merchants, so most show the shopping bag a merchant gets without a logo.
     sections:
       - kind: definitions
         context: anatomy
@@ -37,7 +37,7 @@ entries:
           - term: day
             definition: "A List.Group with `pill` for each day, a date divider as in Slash's tables: the date in a neutral Badge, \"Dec 21, 2026\". Scheduled payments come first, each date as \"Scheduled for Jan 4, 2027\". Its meta can hold the day's net, when people add days up."
           - term: picture
-            definition: "An Avatar, md: the merchant's logo, or for a transfer, an icon for how it moved, a bank for ACH and a globe for a wire, with the counterparty's name. Always with a direction badge, bottom right."
+            definition: "An Avatar, md, named for the counterparty, with a direction badge, bottom right. Its face says who it is: a merchant's logo, or a shopping bag when there's none; Slash's S for money from Slash, like cashback; a recipient's initials."
           - term: direction badge
             definition: "On the picture: money out, a down arrow on danger; money in, an up arrow on success; a refund, a counter-clockwise arrow on info. Its label says it, like \"Money out\"."
           - term: title
@@ -81,6 +81,9 @@ entries:
           - id: order
             level: must
             statement: Sort newest first, by when money moved, and group by day. Put scheduled payments above them, soonest last, so the next one sits right on top of today.
+          - id: pictures
+            level: must
+            statement: "Picture the counterparty by who it is. A merchant: its logo, falling back to a shopping bag when there's none or it doesn't load, never initials. Slash, for cashback, rewards and anything else from Slash: the S. A recipient people pay or get paid by, a person or a business: initials only. Never put how the money moved in the picture; that's the method's."
           - id: direction
             level: must
             statement: Badge every picture with its direction. Money out, a down arrow on danger; money in, an up arrow on success; a refund, a counter-clockwise arrow on info.
@@ -123,7 +126,11 @@ entries:
           - level: must
             refines:
               - to: transaction-list#direction
-            statement: "Give the picture as `<ListItem.Leading avatar={{ name: tx.counterparty, src: tx.logo, badge: { icon: ArrowDown, color: \"danger\", label: \"Money out\" } }} />`. For a transfer with no logo, pass `icon: Bank` or `icon: Globe` in place of `src`."
+            statement: "Give the picture as `<ListItem.Leading avatar={{ name: tx.counterparty, …face, badge: { icon: ArrowDown, color: \"danger\", label: \"Money out\" } }} />`, its badge for the direction."
+          - level: must
+            refines:
+              - to: transaction-list#pictures
+            statement: "Set the avatar's face by who it is: a merchant `{ src: tx.logo, icon: ShoppingBag }`, so the bag shows while the logo loads, when it fails and when there's none; Slash `{ icon: SlashLogo }`, imported from the system; a recipient nothing but its name, for initials."
           - level: must
             refines:
               - to: transaction-list#not-settled
@@ -144,6 +151,7 @@ entries:
       - to: list
       - to: list-item
       - to: avatar
+      - to: icons
       - to: card
       - to: hover-card
       - to: drawer

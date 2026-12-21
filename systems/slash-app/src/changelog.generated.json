@@ -78,6 +78,13 @@
       {
         "bump": "minor",
         "names": [
+          "Icons"
+        ],
+        "text": "SlashLogo, Slash's S, for an avatar standing for Slash, like cashback in a transaction list."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "List"
         ],
         "text": "Date dividers, a Group's pill header renamed to match Table, stick as Table's do: the stuck one stays put and the next slides over it, with no fill of their own."
@@ -145,6 +152,13 @@
           "Transaction list"
         ],
         "text": "Pending and declined color the whole row; money in colors only the amount."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Transaction list"
+        ],
+        "text": "Pictures by who it is: a merchant's logo over a shopping bag, Slash's S for money from Slash, a recipient's initials."
       },
       {
         "bump": "patch",
