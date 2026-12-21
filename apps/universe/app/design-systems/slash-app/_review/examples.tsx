@@ -2880,6 +2880,7 @@ const LIST_TX_YESTERDAY: ListTx[] = [
   { merchant: "United Airlines", kind: "Card spend", amount: "$1,284.50", method: "Travel · 7730" },
   { merchant: "Starbucks", kind: "Card spend", amount: "$18.45", method: "Maya Chen · 2214" },
 ];
+const LIST_LONG_DAYS = ["Dec 21, 2026", "Dec 20, 2026", "Dec 19, 2026", "Dec 18, 2026", "Dec 17, 2026", "Dec 16, 2026", "Dec 15, 2026"];
 const listTx = (t: ListTx, rootProps: Record<string, PropValue> | null = { onClick: noop() }, extra: Tree[] = []) =>
   h(
     "ListItem.Root",
@@ -2993,6 +2994,67 @@ const LIST_ITEM: Canvas[] = [
             h("ListItem.Leading", { entityIcon: { type: "card", state: "paused" } }),
             h("ListItem.Content", null, h("ListItem.Title", { color: "muted" }, "Travel card"), h("ListItem.Description", null, "Paused · 7730")),
             h("ListItem.Trailing", null, h("Badge", { color: "warning", size: "xs" }, "Needs receipt")),
+          ),
+        ),
+      },
+    ],
+  },
+  {
+    id: "description-pictures",
+    title: "Pictures in the second line",
+    description: "Either second line can start with an icon or an Entity icon, sized to the line, like a card's art before its name or a bank before ACH. The text is cut before it is.",
+    items: [
+      {
+        width: 400,
+        tree: h(
+          "List.Root",
+          null,
+          h(
+            "ListItem.Root",
+            { onClick: noop() },
+            h("ListItem.Leading", { avatar: { name: "Figma" } }),
+            h("ListItem.Content", null, h("ListItem.Title", null, "Figma"), h("ListItem.Description", { icon: icon("CreditCard") }, "Card spend")),
+            h("ListItem.Trailing", null, h("ListItem.Value", null, "-$14,250.00"), h("ListItem.Description", { entityIcon: { type: "card", variant: "black" } }, "Operations · 4821")),
+          ),
+          h(
+            "ListItem.Root",
+            { onClick: noop() },
+            h("ListItem.Leading", { avatar: { name: "Northwind Office Supply" } }),
+            h("ListItem.Content", null, h("ListItem.Title", null, "Northwind Office Supply"), h("ListItem.Description", { entityIcon: { type: "account", color: "info" } }, "From Payroll")),
+            h("ListItem.Trailing", null, h("ListItem.Value", null, "-$842.10"), h("ListItem.Description", { icon: icon("Bank") }, "ACH")),
+          ),
+        ),
+      },
+    ],
+  },
+  {
+    id: "flags",
+    title: "Flags after the title",
+    description: "Small icons right after the title that say something about the row, like a missing memo, in the warning color by default. The title is cut before they are. Each is a button, so it can open a Hover card.",
+    items: [
+      {
+        width: 400,
+        tree: h(
+          "List.Root",
+          null,
+          h(
+            "ListItem.Root",
+            { onClick: noop() },
+            h("ListItem.Leading", { avatar: { name: "Figma" } }),
+            h("ListItem.Content", null, h("ListItem.Title", { flags: h("ListItem.Flag", { label: "Missing receipt" }) }, "Figma"), h("ListItem.Description", null, "Card spend")),
+            h("ListItem.Trailing", null, h("ListItem.Value", null, "$14,250.00"), h("ListItem.Description", null, "Operations · 4821")),
+          ),
+          h(
+            "ListItem.Root",
+            { onClick: noop() },
+            h("ListItem.Leading", { avatar: { name: "Amazon Web Services" } }),
+            h(
+              "ListItem.Content",
+              null,
+              h("ListItem.Title", { flags: [h("ListItem.Flag", { label: "Missing memo" }), h("ListItem.Flag", { label: "Out of policy", color: "danger", icon: icon("Prohibit") })] }, "Amazon Web Services"),
+              h("ListItem.Description", null, "Card spend"),
+            ),
+            h("ListItem.Trailing", null, h("ListItem.Value", null, "$3,912.44"), h("ListItem.Description", null, "Engineering · 1102")),
           ),
         ),
       },
@@ -3220,6 +3282,46 @@ const LIST: Canvas[] = [
           null,
           h("List.Group", { title: "Today", meta: "$18,162.54" }, ...LIST_TX.map((t) => listTx(t))),
           h("List.Group", { title: "December 20, 2026", meta: "$1,302.95" }, ...LIST_TX_YESTERDAY.map((t) => listTx(t))),
+        ),
+      },
+    ],
+  },
+  {
+    id: "pill-groups",
+    title: "Pill headers",
+    description: "pill puts each header in a neutral Badge, like the dates in Slash's transactions. Every group in a list takes it, or none.",
+    items: [
+      {
+        width: 400,
+        tree: h(
+          "List.Root",
+          null,
+          h("List.Group", { title: "Dec 21, 2026", pill: true }, ...LIST_TX.slice(0, 2).map((t) => listTx(t))),
+          h("List.Group", { title: "Dec 20, 2026", pill: true }, ...LIST_TX_YESTERDAY.map((t) => listTx(t))),
+        ),
+      },
+    ],
+  },
+  {
+    id: "long",
+    title: "A long list that scrolls",
+    description: "A week of transactions under pill headers, in a Scroll area of fixed height with fade, so the edges fade where there's more to scroll. Scroll it.",
+    items: [
+      {
+        width: 400,
+        tree: listCard(
+          h(
+            "ScrollArea",
+            { fade: true, style: { height: 360 } },
+            h(
+              "List.Root",
+              { variant: "flush" },
+              ...LIST_LONG_DAYS.map((day, d) =>
+                h("List.Group", { title: day, pill: true }, ...[...LIST_TX, ...LIST_TX_YESTERDAY].filter((_, i) => (i + d) % 2 === 0).map((t) => listTx(t))),
+              ),
+            ),
+          ),
+          true,
         ),
       },
     ],
@@ -4553,12 +4655,12 @@ const TX_BADGE: Record<TxDirection, Record<string, PropValue>> = {
   refund: { icon: icon("ArrowCounterClockwise"), color: "info", label: "Refund" },
 };
 const txFlag = (missing: string, open = false) => {
-  const card = hoverCard(h("IconButton", { icon: icon("Warning"), label: missing, size: "sm" }), [
+  const card = hoverCard(h("ListItem.Flag", { label: missing }), [
     h("span", { className: "typography-body-medium text-neutral-prominent-default" }, missing),
     h("Textarea", { "aria-label": "Memo", placeholder: "What was it for?" }),
     h("div", { className: "flex justify-end" }, h("Button", { variant: "solid-neutral", size: "sm" }, "Save memo")),
   ]);
-  return h("ListItem.Actions", null, open ? opened(card) : card);
+  return open ? opened(card) : card;
 };
 const txRow = (t: Tx, openFlag = false) => {
   const direction = t.direction ?? "out";
@@ -4569,11 +4671,13 @@ const txRow = (t: Tx, openFlag = false) => {
     "ListItem.Root",
     { onClick: noop() },
     h("ListItem.Leading", { avatar: { name: t.who, ...(t.rail ? { icon: icon(t.rail) } : {}), badge: TX_BADGE[direction] } }),
-    h("ListItem.Content", null, h("ListItem.Title", tone, t.who), h("ListItem.Description", null, t.kind)),
-    t.missing ? txFlag(t.missing, openFlag) : null,
-    h("ListItem.Trailing", null, h("ListItem.Value", valueTone, t.amount), h("ListItem.Description", null, t.method)),
+    h("ListItem.Content", null, h("ListItem.Title", { ...tone, ...(t.missing ? { flags: txFlag(t.missing, openFlag) } : {}) }, t.who), h("ListItem.Description", null, t.kind)),
+    h("ListItem.Trailing", null, h("ListItem.Value", valueTone, t.amount), h("ListItem.Description", txMethodPicture(t.method), t.method)),
   );
 };
+// Before the method: a card's art, or the rail's icon.
+const txMethodPicture = (method: string): Record<string, PropValue> =>
+  method === "ACH" ? { icon: icon("Bank") } : method === "Wire" ? { icon: icon("ArrowsLeftRight") } : { entityIcon: { type: "card", variant: "black" } };
 const TX_DAYS: { day: string; rows: Tx[] }[] = [
   { day: "Scheduled for Jan 4, 2027", rows: [{ who: "TechServ LLC", kind: "ACH payment", amount: "-$2,750.00", method: "ACH", rail: "Bank", status: "pending" }] },
   {
@@ -4606,7 +4710,7 @@ const TRANSACTION_LIST: Canvas[] = [
     items: [
       {
         width: 440,
-        tree: txPanel(h("List.Root", { variant: "flush" }, ...TX_DAYS.map((d) => h("List.Group", { title: d.day }, ...d.rows.map((t) => txRow(t)))))),
+        tree: txPanel(h("List.Root", { variant: "flush" }, ...TX_DAYS.map((d) => h("List.Group", { title: d.day, pill: true }, ...d.rows.map((t) => txRow(t)))))),
       },
     ],
   },
@@ -6323,13 +6427,14 @@ const LIST_CONTROLS = {
   variant: control.enum(["inset", "flush"], { default: "inset" }),
   dividers: control.boolean({ label: "Dividers" }),
   groups: control.boolean({ default: true, label: "Groups" }),
+  pill: control.boolean({ label: "Pill headers" }),
   meta: control.boolean({ default: true, label: "Header meta" }),
   clickable: control.boolean({ default: true, label: "Clickable" }),
   selected: control.boolean({ label: "Select one" }),
 };
 
 function ListPlayground({ version }: { version: string }) {
-  type P = { size: string; variant: string; dividers: boolean; groups: boolean; meta: boolean; clickable: boolean; selected: boolean };
+  type P = { size: string; variant: string; dividers: boolean; groups: boolean; pill: boolean; meta: boolean; clickable: boolean; selected: boolean };
   const tree = (p: P) => {
     const row = (t: ListTx, picked = false) =>
       h(
@@ -6348,8 +6453,8 @@ function ListPlayground({ version }: { version: string }) {
     };
     const body = p.groups
       ? [
-          h("List.Group", { title: "Today", ...(p.meta ? { meta: "$19,004.54" } : {}) }, ...today),
-          h("List.Group", { title: "December 20, 2026", ...(p.meta ? { meta: "$1,302.95" } : {}) }, ...earlier),
+          h("List.Group", { title: "Today", ...(p.pill ? { pill: true } : {}), ...(p.meta ? { meta: "$19,004.54" } : {}) }, ...today),
+          h("List.Group", { title: "December 20, 2026", ...(p.pill ? { pill: true } : {}), ...(p.meta ? { meta: "$1,302.95" } : {}) }, ...earlier),
         ]
       : [...today, ...earlier];
     return h("List.Root", Object.keys(rootProps).length ? rootProps : null, ...body);

@@ -23,9 +23,10 @@
 //     <ListItem.Actions><IconButton icon={DotsThree} label="More" /></ListItem.Actions>
 //   </ListItem.Root>
 
-import { CaretRight } from "@phosphor-icons/react";
+import { CaretRight, Warning, type Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { createContext, useContext, useId, type ComponentPropsWithoutRef, type MouseEventHandler, type ReactNode } from "react";
-import { renderPicture, type PictureProps } from "../lib/picture";
+import { renderPicture, type PictureEntityIcon, type PictureProps } from "../lib/picture";
+import { EntityIcon, type EntityIconProps } from "./entity-icon";
 import { focusRing } from "../lib/styles";
 import { tv, type VariantProps } from "../lib/tv";
 
@@ -65,7 +66,15 @@ export const listItemStyles = tv({
     leadingIcon: "shrink-0",
     content: "flex min-w-0 flex-1 flex-col",
     title: "min-w-0 truncate",
+    // A title with flags: the text cut with an ellipsis, the flags after it, never cut.
+    titleRow: "flex min-w-0 items-center gap-1.5",
+    flags: "flex shrink-0 items-center gap-0.5",
+    flag: ["relative z-10 inline-flex shrink-0 cursor-default items-center justify-center rounded-xs", focusRing],
+    flagIcon: "shrink-0",
     description: "min-w-0 truncate typography-caption-regular text-neutral-normal-default",
+    // A second line with a picture: the picture, then the text cut with an ellipsis.
+    descriptionRow: "flex min-w-0 items-center gap-1 typography-caption-regular text-neutral-normal-default",
+    descriptionIcon: "size-icons-xs shrink-0",
     trailing: ["flex shrink-0 flex-col items-end text-right", raised],
     value: "whitespace-nowrap tabular-nums",
     actions: "relative z-10 flex shrink-0 items-center gap-1",
@@ -77,6 +86,7 @@ export const listItemStyles = tv({
         root: "min-h-10 gap-2 py-1.5",
         leading: "min-w-5",
         leadingIcon: "size-icons-md",
+        flagIcon: "size-icons-md",
         title: "typography-body-regular",
         value: "typography-body-regular",
       },
@@ -84,6 +94,7 @@ export const listItemStyles = tv({
         root: "min-h-14 gap-3 py-2",
         leading: "min-w-8",
         leadingIcon: "size-icons-lg",
+        flagIcon: "size-icons-md",
         content: "gap-0.5",
         title: "typography-body-regular",
         trailing: "gap-0.5",
@@ -93,9 +104,12 @@ export const listItemStyles = tv({
         root: "min-h-16 gap-3 py-3",
         leading: "min-w-10",
         leadingIcon: "size-icons-xl",
+        flagIcon: "size-icons-lg",
         content: "gap-0.5",
         title: "typography-title-medium",
         description: "typography-body-regular",
+        descriptionRow: "typography-body-regular",
+        descriptionIcon: "size-icons-md",
         trailing: "gap-0.5",
         value: "typography-title-medium",
       },
@@ -224,24 +238,91 @@ export type ListItemTone = NonNullable<VariantProps<typeof tones>["color"]>;
 export type ListItemTitleProps = ComponentPropsWithoutRef<"span"> & {
   /** Neutral, the default; muted for something inactive; a status color only for what it means. */
   color?: ListItemTone;
+  /** ListItem.Flags after the title, like a missing receipt. The title is cut before they are. */
+  flags?: ReactNode;
 };
 
-/** What the row is: a merchant, a card's name, a person. One line, cut with an ellipsis. */
-function Title({ color, className, children, ...props }: ListItemTitleProps) {
+/** What the row is: a merchant, a card's name, a person. One line, cut with an ellipsis; its flags after it, never cut. */
+function Title({ color, flags, className, children, ...props }: ListItemTitleProps) {
   const s = listItemStyles({ size: useContext(ItemContext).size });
-  return (
+  const text = (
     <span data-slot="list-item-title" className={s.title({ className: tones({ color, className }) })} title={typeof children === "string" ? children : undefined} {...props}>
       {children}
     </span>
   );
+  if (!flags) return text;
+  return (
+    <span className={s.titleRow()}>
+      {text}
+      <span data-slot="list-item-flags" className={s.flags()}>
+        {flags}
+      </span>
+    </span>
+  );
 }
 
-/** A second line, under the title or under the value: a kind, a date, a card. One line, cut with an ellipsis. */
-function Description({ className, children, ...props }: ComponentPropsWithoutRef<"span">) {
+const flagTones = tv({
+  base: "",
+  variants: {
+    color: {
+      neutral: "text-neutral-normal-default",
+      info: "text-info-normal-default",
+      warning: "text-warning-normal-default",
+      danger: "text-danger-normal-default",
+    },
+  },
+  defaultVariants: { color: "warning" },
+});
+
+export type ListItemFlagProps = Omit<ComponentPropsWithoutRef<"button">, "color" | "children"> & {
+  /** A Phosphor icon by its component. Warning by default. */
+  icon?: PhosphorIcon;
+  /** What it flags, like "Missing memo". Its accessible name. */
+  label: string;
+  /** Warning, the default, for something people owe it; danger when it's overdue or blocks something; info or neutral for a note. */
+  color?: "neutral" | "info" | "warning" | "danger";
+};
+
+/**
+ * A small icon after the title that says something about the row, like a missing receipt. It's a button, so it can be
+ * a Hover card's or a Popover's trigger, where people see or fix what it flags: `<HoverCard.Trigger><ListItem.Flag label="Missing memo" /></HoverCard.Trigger>`.
+ * Goes in Title's `flags`.
+ */
+function Flag({ icon: Shown = Warning, label, color, className, type = "button", ...props }: ListItemFlagProps) {
   const s = listItemStyles({ size: useContext(ItemContext).size });
   return (
+    <button type={type} aria-label={label} data-slot="list-item-flag" className={s.flag({ className: flagTones({ color, className }) })} {...props}>
+      <Shown aria-hidden className={s.flagIcon()} />
+    </button>
+  );
+}
+
+export type ListItemDescriptionProps = ComponentPropsWithoutRef<"span"> & {
+  /** A Phosphor icon before the text, by its component, like a bank before "ACH": 12px, 16px at lg, in the text's color. */
+  icon?: PhosphorIcon;
+  /** An Entity icon before the text, without size, like a card's art before its name: sm, md at lg. */
+  entityIcon?: PictureEntityIcon;
+};
+
+/** A second line, under the title or under the value: a kind, a date, a card. One line, cut with an ellipsis; a picture before it, never cut. */
+function Description({ icon: Shown, entityIcon, className, children, ...props }: ListItemDescriptionProps) {
+  const size = useContext(ItemContext).size;
+  const s = listItemStyles({ size });
+  const text = (
     <span data-slot="list-item-description" className={s.description({ className })} title={typeof children === "string" ? children : undefined} {...props}>
       {children}
+    </span>
+  );
+  const picture = Shown ? (
+    <Shown aria-hidden className={s.descriptionIcon()} />
+  ) : entityIcon ? (
+    <EntityIcon {...(entityIcon as EntityIconProps)} size={size === "lg" ? "md" : "sm"} />
+  ) : null;
+  if (!picture) return text;
+  return (
+    <span className={s.descriptionRow()}>
+      {picture}
+      {text}
     </span>
   );
 }
@@ -273,4 +354,4 @@ function Caret({ className }: { className?: string }) {
   return <CaretRight aria-hidden data-slot="list-item-caret" className={listItemStyles().caret({ className })} />;
 }
 
-export const ListItem = { Root, Leading, Content, Title, Description, Trailing, Value, Actions, Caret };
+export const ListItem = { Root, Leading, Content, Title, Flag, Description, Trailing, Value, Actions, Caret };

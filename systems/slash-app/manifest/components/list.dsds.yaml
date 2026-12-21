@@ -62,6 +62,11 @@ entries:
         description: List.Group, items under a header in caption medium, subtle, like a day; 16px above it, none above the first.
       - kind: boolean
         traitType: variant
+        id: pill
+        name: Pill header
+        description: "`pill` on a Group: its title in a neutral sm Badge, like the dates in Slash's transactions."
+      - kind: boolean
+        traitType: variant
         id: meta
         name: Header meta
         description: "`meta` on a Group: something at the header's end, like a day's total."
@@ -83,6 +88,7 @@ entries:
             items:
               - { label: Dividers, example: dividers }
               - { label: Group, example: grouped }
+              - { label: Pill header, example: pill-groups }
               - { label: Header meta, example: grouped }
           - label: Empty
             items:
@@ -103,7 +109,7 @@ entries:
           - term: group
             definition: "List.Group: an `li` holding a header and a `ul` of its items, named by the header. 16px above it, none above the first."
           - term: header
-            definition: "The group's title, caption medium, `text-neutral-subtle-default`, 4px over its first item, its text in line with theirs; its meta at the end."
+            definition: "The group's title, caption medium, `text-neutral-subtle-default`, 4px over its first item, its text in line with theirs; its meta at the end. With `pill`, a neutral sm Badge, 8px over its first item."
           - term: divider
             definition: "A 1px `border-neutral-subtle-default` line under each item, in line with the text, none under the last."
       - kind: guidelines
@@ -115,6 +121,9 @@ entries:
             statement: Use a list for records read one by one. Use a Table when people compare them column by column, sort them or pick several.
           - level: should
             statement: Group a long list by day, newest first, or by kind, like virtual and physical cards.
+          - id: pill
+            level: should
+            statement: Put dates in pill headers where a list of money is grouped by day, like transactions, so they read the same as in Slash's tables. Give every group in a list a pill, or none.
           - level: should
             statement: Use dividers for sm rows and dense lists; leave them out of md lists with pictures, where the pictures already mark each row.
           - level: should
@@ -133,6 +142,10 @@ entries:
             statement: "Set `size`, `variant` and `dividers` on `<List.Root>`, not on each item. Write `<List.Root variant=\"flush\">` for a list that fills a panel or a card."
           - level: should
             statement: "Write a day's header as `<List.Group title=\"December 14, 2026\" meta=\"$1,284.50\">`."
+          - level: should
+            refines:
+              - to: list#pill
+            statement: "Write a pill header as `<List.Group title=\"Dec 21, 2026\" pill>`."
     uses:
       - to: list-item
       - to: empty-state

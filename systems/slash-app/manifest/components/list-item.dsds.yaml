@@ -87,6 +87,16 @@ entries:
         description: "ListItem.Trailing: right-aligned and never cut, a Value over a Description, or a Badge."
       - kind: boolean
         traitType: variant
+        id: descriptionPicture
+        name: Description picture
+        description: "`icon` or `entityIcon` on a ListItem.Description, under the title or under the value: a picture before the text, like a card's art before its name or a bank before ACH. The text is cut before it is."
+      - kind: boolean
+        traitType: variant
+        id: flags
+        name: Flags
+        description: "Title's `flags`: ListItem.Flags, small icons right after the title, like a missing memo, in the warning color by default. The title is cut before they are."
+      - kind: boolean
+        traitType: variant
         id: actions
         name: Actions
         description: "ListItem.Actions: controls at the end, like an IconButton or a Switch, raised over the row's click target, so they take their own clicks."
@@ -130,6 +140,8 @@ entries:
               - { label: Leading, example: leading }
               - { label: Description, example: transaction }
               - { label: Trailing, example: transaction }
+              - { label: Description picture, example: description-pictures }
+              - { label: Flags, example: flags }
               - { label: Actions, example: actions }
               - { label: Caret, example: clickable }
           - label: Color
@@ -172,11 +184,13 @@ entries:
           - term: title
             definition: "ListItem.Title: body regular, or title medium at lg, `text-neutral-prominent-default`, one line."
           - term: description
-            definition: "ListItem.Description: caption regular, `text-neutral-normal-default`; body regular at lg. One line."
+            definition: "ListItem.Description: caption regular, `text-neutral-normal-default`; body regular at lg. One line. Its `icon`, 12px, 16px at lg, or `entityIcon`, sm, md at lg, sits 4px before the text, in the text's color."
           - term: trailing
             definition: "ListItem.Trailing: a right-aligned column, never cut."
           - term: value
             definition: "ListItem.Value: in the title's style, with even-width digits, on one line."
+          - term: flag
+            definition: "ListItem.Flag: a 16px icon, 20px at lg, 6px after the title and 2px from the next, in `text-warning-normal-default` by default; danger, info or neutral by `color`. A button raised over the row's click target, named by its label."
           - term: actions
             definition: "ListItem.Actions: controls 4px apart, raised over the row's click target."
           - term: caret
@@ -198,7 +212,10 @@ entries:
             level: should
             statement: Make the whole row clickable when it opens what it shows, like a transaction's panel. Add a caret only when it opens something deeper in the same place, like a sub-screen.
           - level: must-not
-            statement: Put a button or a link in the title or description of a clickable row. Put controls in Actions, at the end.
+            statement: Put a button or a link in the title or description of a clickable row. Put controls in Actions, at the end; the one exception is a Flag, in the title's `flags`.
+          - id: flags
+            level: should
+            statement: "Flag what people should notice about a row, like a missing receipt, with a Flag after its title: warning for something they owe it, danger for what's overdue or blocks it. Show one or two at most, and let each open a Hover card that says what it is."
           - level: should
             statement: Use inset where the list sits in a page or a panel's padding, and flush where it fills a panel or a card edge to edge.
           - level: should-not
@@ -217,6 +234,12 @@ entries:
             statement: "Make a row clickable with `onClick` or `href` on `<ListItem.Root>`, never by wrapping it in a button or a link. Set `isSelected` on the row whose panel is open."
           - level: should
             statement: "Write `<ListItem.Leading avatar={{ name: tx.merchant, src: tx.logo }} />` for a person or a company, `<ListItem.Leading entityIcon={{ type: \"card\", variant: \"virtual\" }} />` for a card or an account, and `<ListItem.Leading icon={Bank} />` for a plain icon. Never give them a size: the row sizes them, xs, md or lg. Put anything else, like a Crypto icon or a Checkbox, inside as children."
+          - level: should
+            statement: "Put a picture before a second line with `<ListItem.Description entityIcon={{ type: \"card\", variant: \"black\" }}>Office supplies · 3620</ListItem.Description>` for a card or an account, or `icon={Bank}` for anything else. Never give it a size: the line sizes it."
+          - level: should
+            refines:
+              - to: list-item#flags
+            statement: "Write flags as `<ListItem.Title flags={<HoverCard.Root><HoverCard.Trigger><ListItem.Flag label=\"Missing memo\" /></HoverCard.Trigger><HoverCard.Popup>…</HoverCard.Popup></HoverCard.Root>}>Doordash</ListItem.Title>`. Pass several in an array, each with a key."
           - level: should
             statement: "Write `<ListItem.Trailing><ListItem.Value>$14,250.00</ListItem.Value><ListItem.Description>Operations · 4821</ListItem.Description></ListItem.Trailing>` for an amount, and `<ListItem.Value color=\"danger\">` only for a negative balance."
     uses:

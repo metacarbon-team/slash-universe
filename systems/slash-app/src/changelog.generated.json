@@ -31,7 +31,21 @@
         "names": [
           "List item"
         ],
+        "text": "A Description takes an icon or an Entity icon before its text; flags sit 6px after the title."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "List item"
+        ],
         "text": "Leading takes avatar and entityIcon, sized to the row."
+      },
+      {
+        "bump": "patch",
+        "names": [
+          "Transaction list"
+        ],
+        "text": "The flag sits right after the title, as a List item Flag in the warning color."
       },
       {
         "bump": "minor",
@@ -57,9 +71,30 @@
       {
         "bump": "patch",
         "names": [
+          "Transaction list"
+        ],
+        "text": "Days in pill headers; a card's art or the rail's icon before the method."
+      },
+      {
+        "bump": "patch",
+        "names": [
           "Slash app"
         ],
         "text": "Keyboard focus shows Slash's gold ring again; outline-none had turned it off in every component that uses focusRing, Scroll area and Chart."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "List item"
+        ],
+        "text": "Flag, a small icon after the title, in the warning color by default, that can open a Hover card; Title takes them in flags."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "List"
+        ],
+        "text": "A Group's title can be a pill, a neutral Badge, like the dates in Slash's transactions."
       },
       {
         "bump": "minor",

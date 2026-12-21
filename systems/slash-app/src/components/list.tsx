@@ -16,6 +16,7 @@
 
 import { useContext, useId, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { tv } from "../lib/tv";
+import { Badge } from "./badge";
 import { ListContext, type ListItemSize, type ListItemVariant } from "./list-item";
 
 export const listStyles = tv({
@@ -23,13 +24,15 @@ export const listStyles = tv({
     root: "flex min-w-0 flex-col",
     group: "flex min-w-0 flex-col pt-4 first:pt-0",
     groupTitle: "pb-1 typography-caption-medium text-neutral-subtle-default",
+    // A pill title: a neutral sm Badge, as Slash's transactions show a day.
+    groupPill: "flex items-center justify-between gap-4 pb-2 typography-caption-medium text-neutral-subtle-default",
     groupList: "flex min-w-0 flex-col",
   },
   variants: {
     // The header's text lines up with its items' text.
     variant: {
       inset: {},
-      flush: { groupTitle: "px-6" },
+      flush: { groupTitle: "px-6", groupPill: "px-6" },
     },
   },
   defaultVariants: { variant: "inset" },
@@ -58,17 +61,25 @@ export type ListGroupProps = Omit<ComponentPropsWithoutRef<"li">, "title"> & {
   title: ReactNode;
   /** Something at the header's end, like a day's total. */
   meta?: ReactNode;
+  /** The title in a neutral pill, like the dates in Slash's transactions. Use it for every group in a list, or none. */
+  pill?: boolean;
 };
 
 /** Items under a header, like a day's transactions. 16px above it, none above the first. */
-function Group({ title, meta, className, children, ...props }: ListGroupProps) {
+function Group({ title, meta, pill = false, className, children, ...props }: ListGroupProps) {
   const variant = useContext(ListContext)?.variant ?? "inset";
   const s = listStyles({ variant });
   const id = useId();
   return (
     <li data-slot="list-group" className={s.group({ className })} {...props}>
-      <div id={id} className={s.groupTitle({ className: meta ? "flex items-baseline justify-between gap-4" : undefined })}>
-        <span>{title}</span>
+      <div id={id} className={pill ? s.groupPill() : s.groupTitle({ className: meta ? "flex items-baseline justify-between gap-4" : undefined })}>
+        {pill ? (
+          <Badge color="neutral" size="sm">
+            {title}
+          </Badge>
+        ) : (
+          <span>{title}</span>
+        )}
         {meta ? <span className="shrink-0 tabular-nums">{meta}</span> : null}
       </div>
       <ul aria-labelledby={id} className={s.groupList()}>
