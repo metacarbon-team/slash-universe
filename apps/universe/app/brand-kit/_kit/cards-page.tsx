@@ -66,7 +66,7 @@ export function CardsPage() {
       <KitSection title="Finishes" description="Each finish’s base gradient, from its lit center out. A soft wash, darker edges and a highlight go over it on the card.">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
           {CARD_FINISHES.map((f) => (
-            <figure key={f.id} className="flex flex-col overflow-hidden rounded-lg bg-primary material-small">
+            <figure key={f.id} className="flex flex-col overflow-hidden rounded-lg bg-primary material-flat">
               <div className="h-24" style={{ background: finishCss(f), boxShadow: "inset 0 0 0 1px rgb(0 0 0 / 0.08)" }} />
               <figcaption className="flex flex-col gap-2 p-4">
                 <div className="flex flex-col gap-0.5">
@@ -93,7 +93,7 @@ export function CardsPage() {
             ["Height", `${h} mm`],
             ["Corner radius", `${CARD_SIZE.radiusMm} mm`],
           ].map(([name, value]) => (
-            <div key={name} className="flex items-center justify-between rounded-lg bg-primary py-2 pr-2 pl-4 material-small">
+            <div key={name} className="flex items-center justify-between rounded-lg bg-primary py-2 pr-2 pl-4 material-flat">
               <span className="text-label-13 text-secondary">{name}</span>
               <CopyValue value={value} label={name.toLowerCase()} />
             </div>

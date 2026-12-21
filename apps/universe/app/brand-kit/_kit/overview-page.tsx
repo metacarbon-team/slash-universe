@@ -57,9 +57,9 @@ export function OverviewPage() {
       <KitSection title="What it stands for" description="Each secondary color carries one of Slash’s values.">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {VALUES.map((v) => (
-            <div key={v.id} className="flex flex-col gap-3 rounded-lg bg-primary p-4 material-small">
+            <div key={v.id} className="flex flex-col gap-3 rounded-lg bg-primary p-4 material-flat">
               <div className="flex items-center gap-3">
-                <span className="size-6 shrink-0 rounded-full material-small" style={{ background: v.hex }} />
+                <span className="size-6 shrink-0 rounded-full material-flat" style={{ background: v.hex }} />
                 <span className="text-label-14-medium">{v.role}</span>
                 <span className="ml-auto text-label-12 text-tertiary">{v.name}</span>
               </div>

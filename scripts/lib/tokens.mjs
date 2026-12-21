@@ -28,17 +28,19 @@ export function themeNames(systemDir) {
   return existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".tokens.json")).map((f) => f.replace(".tokens.json", "")).sort() : [];
 }
 
-/** A theme's overrides, resolved against the base tokens. Throws on a token the base doesn't have. */
+/** A theme's overrides, resolved against the base tokens and the theme's own. Throws on a token the base doesn't have. */
 export function loadTheme(systemDir, name, tokens) {
   const file = join(systemDir, "manifest", "tokens", "themes", `${name}.tokens.json`);
   const theme = new Map();
   readInto(theme, systemDir, file, { palette: false });
+  // References resolve to the theme's own value where it overrides one, like a dark ring.
+  const scope = new Map([...tokens, ...theme]);
   for (const token of theme.values()) {
     const base = tokens.get(token.id);
     if (!base) throw new Error(`Theme ${name} overrides ${token.id}, which isn't a base token`);
     token.type ??= base.type;
     if (token.type !== base.type) throw new Error(`Theme ${name}: ${token.id} is ${token.type}, base is ${base.type}`);
-    finish(token, tokens);
+    finish(token, scope);
   }
   return theme;
 }
@@ -229,7 +231,11 @@ export function tailwindFor(token) {
   }
   if (a === "radius") return { vars: [[`--radius-${name([b, ...rest])}`]], utility: `rounded-${name([b, ...rest])}` };
   // Materials are a CSS variable plus a material-* utility (see materialUtilities), not Tailwind shadows.
-  if (a === "material") return { vars: [[`--material-${name([b, ...rest])}`]], utility: `material-${name([b, ...rest])}` };
+  // Layers listed before the ring, like a bevel, get their own variable, drawn over the ring.
+  if (a === "material") {
+    const n = name([b, ...rest]);
+    return { vars: [[`--material-${n}`], ...(ringIndex(token) > 0 ? [[`--material-${n}-top`]] : [])], utility: `material-${n}` };
+  }
   // Ring widths: the default feeds every material; the others become material-<name>, like material-thin.
   if (a === "ring" && b === "width" && rest[0] === "default") return { vars: [["--material-ring-width-default"]], utility: "material-* (automatic)" };
   if (a === "ring" && b === "width") return { vars: [[`--material-ring-width-${name(rest)}`]], utility: `material-${name(rest)}` };
@@ -345,9 +351,9 @@ function typographyCss(tokens) {
  * so a theme only has to swap which palette step they point at. Other OKLCH
  * colors get their hex here and their oklch() in the @supports block.
  */
-function themeValue(token, tokens) {
+function themeValue(token, tokens, cssVar) {
   if (token.type === "color" && token.aliasOf && tokens.get(token.aliasOf)?.palette) return `var(${paletteVar(token.aliasOf)})`;
-  if (token.type === "shadow" && !isRef(token.raw)) return shadowThemeValue(token, tokens);
+  if (token.type === "shadow" && !isRef(token.raw)) return shadowThemeValue(token, tokens, token.path[0] === "material" && cssVar === `--material-${token.path.slice(1).join("-")}-top`);
   return cssValue(token);
 }
 
@@ -357,8 +363,15 @@ function themeValue(token, tokens) {
 // property is defined (:root), so a per-element --material-ring would never reach
 // it. So the material-* utility writes the ring itself, and the theme variable
 // (--material-small) holds only the shadow layers under it, which themes swap.
+// Layers listed before the ring in the token, like a bevel, go in --material-small-top,
+// which the utility draws over the ring, so a dark bevel can darken a light ring.
 
 const RING_VAR = "--material-ring-default";
+/** Where a material's ring layer sits in its token: 0 unless layers are drawn over it. */
+function ringIndex(token) {
+  const raw = Array.isArray(token.raw) ? token.raw : [token.raw];
+  return Math.max(0, raw.findIndex((l) => l?.color === "{color.ring.default}"));
+}
 const RING_WIDTH_VAR = "--material-ring-width-default";
 const varOf = (token) => (token && !token.palette ? tailwindFor(token).vars[0]?.[0] ?? null : null);
 const refVar = (value, tokens) => (isRef(value) ? varOf(tokens.get(value.slice(1, -1))) : null);
@@ -376,9 +389,11 @@ function shadowLayers(token, tokens) {
   });
 }
 
-/** The theme variable: every layer except the ring. */
-function shadowThemeValue(token, tokens) {
-  const layers = shadowLayers(token, tokens).filter((l) => !l.ring);
+/** The theme variable: the layers under the ring, or with top, the layers over it. */
+function shadowThemeValue(token, tokens, top = false) {
+  const all = shadowLayers(token, tokens);
+  const at = Math.max(0, all.findIndex((l) => l.ring));
+  const layers = (top ? all.slice(0, at) : all.slice(at)).filter((l) => !l.ring);
   return layers.length ? layers.map((l) => `${l.geometry} ${l.color}`).join(", ") : "0 0 #0000";
 }
 
@@ -388,7 +403,8 @@ function materialUtility(token, tokens) {
   const rings = shadowLayers(token, tokens)
     .filter((l) => l.ring)
     .map((l) => `${l.geometry} var(--material-ring, var(${RING_VAR}))`);
-  return `@utility material-${n} {\n  box-shadow: ${[...rings, `var(--material-${n})`].join(", ")};\n}`;
+  const top = ringIndex(token) > 0 ? [`var(--material-${n}-top)`] : [];
+  return `@utility material-${n} {\n  box-shadow: ${[...top, ...rings, `var(--material-${n})`].join(", ")};\n}`;
 }
 const needsModern = (token, tokens) =>
   token.type === "color" && !(token.aliasOf && tokens.get(token.aliasOf)?.palette) && token.value.colorSpace === "oklch";
@@ -452,7 +468,7 @@ export function themeCss(tokens, systemName, themes = {}) {
   const type = typeCss(tokens);
   const typography = typographyCss(tokens);
   const themeLines = [
-    ...themed.filter((t) => t.path[0] !== "type" && t.path[0] !== "typography").flatMap((t) => tailwindFor(t).vars.map(([cssVar, value]) => `  ${cssVar}: ${value ?? themeValue(t, tokens)};`)),
+    ...themed.filter((t) => t.path[0] !== "type" && t.path[0] !== "typography").flatMap((t) => tailwindFor(t).vars.map(([cssVar, value]) => `  ${cssVar}: ${value ?? themeValue(t, tokens, cssVar)};`)),
     ...type.theme,
     ...typography.theme,
   ];
@@ -465,7 +481,7 @@ export function themeCss(tokens, systemName, themes = {}) {
   ];
 
   const themeBlocks = Object.entries(themes).map(([name, theme]) => {
-    const lines = [...theme.values()].flatMap((o) => tailwindFor(tokens.get(o.id)).vars.map(([v]) => `  ${v}: ${themeValue(o, tokens)};`));
+    const lines = [...theme.values()].flatMap((o) => tailwindFor(tokens.get(o.id)).vars.map(([v]) => `  ${v}: ${themeValue(o, tokens, v)};`));
     const modern = [...theme.values()].filter((o) => needsModern(o, tokens)).flatMap((o) => tailwindFor(tokens.get(o.id)).vars.map(([v]) => `    ${v}: ${colorModern(o.value)};`));
     const scheme =
       (name === "dark" || name === "light" ? `  color-scheme: ${name};\n` : "") +

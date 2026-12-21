@@ -98,7 +98,7 @@ export function CodeBlock({ code, language = "text", title, copy = true, frame =
   ) : null;
 
   return (
-    <div className={cn("flex min-w-0 flex-col", frame && "rounded-md bg-secondary material-small", className)}>
+    <div className={cn("flex min-w-0 flex-col", frame && "rounded-md bg-secondary material-flat", className)}>
       {title ? (
         <div className="flex items-center justify-between gap-2 border-b border-divider-secondary py-1 pr-1 pl-3">
           <span className="text-label-12 text-secondary">{title}</span>

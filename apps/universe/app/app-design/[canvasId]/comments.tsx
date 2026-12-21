@@ -396,7 +396,7 @@ export function CommentsPanel({ onPick, onFilter, latest }: { onPick: (thread: T
       ) : null}
       {inPanel ? (
         <ScrollArea fade scrollbar={false} contentClassName="flex flex-col gap-2 p-2">
-          <ThreadCard thread={inPanel} className="w-full bg-secondary material-small" />
+          <ThreadCard thread={inPanel} className="w-full bg-secondary material-flat" />
         </ScrollArea>
       ) : null}
       {c.threads.length ? (

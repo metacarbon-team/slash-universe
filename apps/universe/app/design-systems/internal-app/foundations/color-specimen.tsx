@@ -53,7 +53,7 @@ function Sample({ token }: { token: Named }) {
     const solid = token.id.endsWith("on-solid");
     return (
       <span
-        className={`flex h-8 w-full items-center justify-center rounded-xs text-label-14-semibold ${inverse ? "bg-inverse-primary" : solid ? "bg-danger-bold" : "bg-primary material-small"}`}
+        className={`flex h-8 w-full items-center justify-center rounded-xs text-label-14-semibold ${inverse ? "bg-inverse-primary" : solid ? "bg-danger-bold" : "bg-primary material-flat"}`}
         style={{ color: v }}
       >
         Aa
@@ -65,7 +65,7 @@ function Sample({ token }: { token: Named }) {
   }
   if (token.id.startsWith("color.divider.")) {
     return (
-      <span className="flex h-8 w-full items-center rounded-xs bg-primary px-2 material-small">
+      <span className="flex h-8 w-full items-center rounded-xs bg-primary px-2 material-flat">
         <span className="h-0 w-full border-t-2" style={{ borderColor: v }} />
       </span>
     );
@@ -79,12 +79,12 @@ function Sample({ token }: { token: Named }) {
   }
   if (token.id === "color.focus") {
     return (
-      <span className="flex h-8 w-full items-center justify-center rounded-xs bg-primary material-small">
+      <span className="flex h-8 w-full items-center justify-center rounded-xs bg-primary material-flat">
         <span className="h-4 w-10 rounded-xs" style={{ outline: `2px solid ${v}`, outlineOffset: 2 }} />
       </span>
     );
   }
-  return <span className="h-8 w-full rounded-xs material-small" style={{ background: v }} />;
+  return <span className="h-8 w-full rounded-xs material-flat" style={{ background: v }} />;
 }
 
 /** A group of semantic tokens: a sample, the utility, the palette step it points at in this theme, and its use. */
@@ -194,7 +194,7 @@ function PaletteRows({ palette, suffix, className }: { palette: Named[]; suffix:
         <div key={hue} className="grid grid-cols-[64px_repeat(12,1fr)] items-center gap-2">
           <span className="text-label-13">{hue}</span>
           {scale(hue + suffix).map((t) => (
-            <span key={t.id} title={`${t.id}\n${t.oklch}\n${t.css}`} className="h-12 rounded-xs material-small" style={{ background: `var(${t.cssVar})` }} />
+            <span key={t.id} title={`${t.id}\n${t.oklch}\n${t.css}`} className="h-12 rounded-xs material-flat" style={{ background: `var(${t.cssVar})` }} />
           ))}
         </div>
       ))}

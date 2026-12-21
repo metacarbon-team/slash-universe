@@ -141,7 +141,7 @@ export function TwinPage() {
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {BACKGROUNDS.map((bg) => (
             <figure key={bg.id} className="flex flex-col gap-2">
-              <div className="flex aspect-4/3 items-center justify-center rounded-lg material-small" style={{ background: bg.background }}>
+              <div className="flex aspect-4/3 items-center justify-center rounded-lg material-flat" style={{ background: bg.background }}>
                 <GoldMark size={112} />
               </div>
               <figcaption className="flex flex-col gap-1">
@@ -159,7 +159,7 @@ export function TwinPage() {
         title="Key"
         description="On slash.com/twin, Twin is a key on the keyboard: the same mark with its corners rounded by a tenth of its height. Use it where Twin sits like an app icon."
       >
-        <div className="flex h-64 items-center justify-center gap-12 rounded-lg material-small" style={{ background: LOGO_COLORS.offBlack }}>
+        <div className="flex h-64 items-center justify-center gap-12 rounded-lg material-flat" style={{ background: LOGO_COLORS.offBlack }}>
           {KEY_SIZES.map((size) => (
             <figure key={size} className="flex flex-col items-center gap-3">
               <GoldMark size={size} rounded />
@@ -179,7 +179,7 @@ export function TwinPage() {
           {COLORWAYS.map((way) => (
             <figure key={way.id} className="flex flex-col gap-2">
               <div
-                className="flex aspect-4/3 items-center justify-center rounded-lg material-small"
+                className="flex aspect-4/3 items-center justify-center rounded-lg material-flat"
                 style={{ background: way.background, color: way.color }}
               >
                 <TwinMark className="size-20" role="img" aria-label={`Twin’s mark, ${way.name.toLowerCase()}`} />
@@ -194,7 +194,7 @@ export function TwinPage() {
       </KitSection>
 
       <KitSection title="Construction" description="The mark’s proportions, from its vectors. The eyes sit centered, a little closer to each other than to the sides.">
-        <div className="grid grid-cols-1 overflow-hidden rounded-lg bg-primary material-small md:grid-cols-2">
+        <div className="grid grid-cols-1 overflow-hidden rounded-lg bg-primary material-flat md:grid-cols-2">
           <div className="flex aspect-square items-center justify-center md:aspect-auto md:py-10" style={{ background: LOGO_COLORS.offBlack }}>
             <Construction />
           </div>
