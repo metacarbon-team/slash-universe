@@ -149,7 +149,7 @@ function Trigger({ children }: { children: ReactElement }) {
 export type DialogPopupProps = {
   /** Its width: 512px; 352px for a confirmation; 800px for a wide form or a preview. Never wider than the window. */
   size?: NonNullable<VariantProps<typeof dialogStyles>["size"]>;
-  /** Auto, the default, fits the content. sm 480px, md 640px or lg 800px keeps it still while its content changes, like tabs over a form. */
+  /** Auto, the default, fits the content; with Dialog.Left or Dialog.Right the default is lg. sm 480px, md 640px or lg 800px keeps it still while its content changes, like tabs over a form. */
   height?: NonNullable<VariantProps<typeof dialogStyles>["height"]>;
   /** The rules under the header and over the footer. Leave them off for a short dialog whose parts read apart without them. */
   dividers?: boolean;
@@ -172,17 +172,20 @@ function Popup({ size, height, color, dividers = true, children, initialFocus, c
   const tabs = only.length === 1 && isValidElement<DialogTabsProps>(only[0]) && only[0].type === DialogTabs ? only[0] : undefined;
   const parts = tabs ? Children.toArray(tabs.props.children) : only;
   const wrap = (node: ReactNode) => (tabs ? <DialogTabs {...tabs.props}>{node}</DialogTabs> : node);
+  // One side column per dialog: with both, the left one wins.
   const left = parts.find((part) => isValidElement(part) && part.type === Left);
-  const right = parts.find((part) => isValidElement(part) && part.type === Right);
+  const right = left ? undefined : parts.find((part) => isValidElement(part) && part.type === Right);
   const preview = left ?? right;
+  // A two-column dialog is lg tall unless it says otherwise; auto would leave one column with a gap.
+  const heightOrDefault = height ?? (preview ? "lg" : undefined);
   const header = preview ? parts.find((part) => isValidElement(part) && part.type === Header) : undefined;
-  const rest = preview ? parts.filter((part) => part !== left && part !== right && part !== header) : parts;
+  const rest = preview ? parts.filter((part) => !(isValidElement(part) && (part.type === Left || part.type === Right)) && part !== header) : parts;
   return (
     <Base.Portal>
       {/* data-overlay: a page showing this in a frame can cover the window while it's open. */}
       <Base.Backdrop data-overlay="" className={s.backdrop()} />
       <Base.Viewport className={s.viewport()}>
-        <Base.Popup ref={popup} initialFocus={initialFocus ?? popup} data-dividers={dividers} className={dialogStyles({ size, height, color, previewed: Boolean(preview) }).popup({ className })}>
+        <Base.Popup ref={popup} initialFocus={initialFocus ?? popup} data-dividers={dividers} className={dialogStyles({ size, height: heightOrDefault, color, previewed: Boolean(preview) }).popup({ className })}>
           {preview ? (
             <FramedContext.Provider value={true}>
               {wrap(

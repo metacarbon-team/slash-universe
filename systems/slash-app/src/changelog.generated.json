@@ -33,6 +33,13 @@
           "Dialog"
         ],
         "text": "A two-column dialog takes a fixed height, never auto."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Dialog"
+        ],
+        "text": "A dialog with Dialog.Left or Dialog.Right is lg tall unless height says otherwise, and takes one side column."
       }
     ]
   },

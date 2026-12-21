@@ -1339,7 +1339,7 @@ const DIALOG: Canvas[] = [
   {
     id: "left",
     title: "Left column",
-    description: "Dialog.Left: a list that picks what the card shows, on the frame like the right column, mirrored. Vertical tabs pick the card; the body and footer are for the one picked. A fixed height, so the columns end together.",
+    description: "Dialog.Left: a list that picks what the card shows, on the frame like the right column, mirrored. Vertical tabs list the cards; the body and footer show the one picked, Debit here. A fixed height, so the columns end together.",
     minHeight: 880,
     items: [{ caption: "lg · left · height lg", tree: cashbackDialog() }],
   },

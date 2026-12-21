@@ -70,13 +70,13 @@ entries:
         description: How tall it is.
         values:
           - id: auto
-            description: The default. It fits its content.
+            description: The default for one column. It fits its content.
           - id: sm
             description: 480px. Fixed heights keep the dialog still while its content changes, like tabs over a form; the body scrolls and the footer stays put. Never taller than the window.
           - id: md
             description: 640px.
           - id: lg
-            description: 800px, like New virtual card. The default for a two-column dialog.
+            description: 800px, like New virtual card. The default for a two-column dialog, set when a Dialog.Left or Dialog.Right is there and height isn't.
       - kind: boolean
         traitType: variant
         id: avatar
@@ -227,7 +227,7 @@ entries:
           - level: should
             refines:
               - to: dialog#two-columns-fixed-height
-            statement: "With a `<Dialog.Left>` or `<Dialog.Right>`, set `height=\"lg\"` on `<Dialog.Popup>`; use md or sm only when both columns are short."
+            statement: "With a `<Dialog.Left>` or `<Dialog.Right>`, leave `height` off: it's lg then. Set md or sm only when both columns are short. Use one of the two; with both, Dialog.Right is left out."
           - level: should
             refines:
               - to: dialog#side-columns
