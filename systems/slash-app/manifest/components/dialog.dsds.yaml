@@ -89,6 +89,11 @@ entries:
         description: Dialog.Preview makes two columns. The header moves into the frame over both, the card holds the form and footer, and a 380px preview of what it makes sits beside it; 800, 960 or 1024px wide in all.
       - kind: boolean
         traitType: variant
+        id: tabs
+        name: Tabs
+        description: "Top-level tabs in the header, with Dialog.Header's `tabs` and Dialog.Tabs around the parts. A row of underline tabs under the title, on the header's rule, with or without dividers; they stay put while the body scrolls, scroll sideways in a ScrollArea when they don't fit, with faded edges and no scrollbar (a wheel or trackpad scrolls them, and a tab picked or focused scrolls into view), and share the footer. Use a fixed height so switching tabs doesn't move the dialog."
+      - kind: boolean
+        traitType: variant
         id: body
         name: Body
         description: Dialog.Body, between the header and the footer. A confirmation can leave it out and say it all in the description.
@@ -121,6 +126,8 @@ entries:
               - { label: Dividers, example: form }
               - { label: Preview, example: preview }
               - { label: Avatar, example: new-virtual-card }
+              - { label: Tabs, example: tabs }
+              - { label: Tabs that don't fit, example: tabs-overflow }
           - label: Height
             items:
               - { label: auto, example: form }
@@ -159,6 +166,8 @@ entries:
             definition: "Dialog.Header's avatar: a 24px Avatar on the title's line, 8px before it."
           - term: preview
             definition: "Dialog.Preview: a 380px column on the frame beside the card, 16px from it, for a preview of what the form makes. With it, the header sits in the frame over both columns, without a rule."
+          - term: tabs
+            definition: "Dialog.Header's tabs: a Tabs.List in a second row of the header, 48px underline tabs whose first label lines up with the title. The current tab's 2px line sits on the header's rule, so there's one line, not two. A ScrollArea scrolls the row sideways when it doesn't fit. Dialog.Tabs holds the value; the Tabs.Panels go in Dialog.Body."
           - term: close button
             definition: "A medium ghost Icon button with an X, on the title's line at the end, pulled in so the header keeps its height. Not on an alert dialog."
       - kind: guidelines
@@ -178,6 +187,14 @@ entries:
             tags: [accessibility]
           - level: should
             statement: Name the main action by what it does, like Delete card, not OK, and put it last in the footer.
+          - id: header-tabs
+            level: should
+            statement: Put a dialog's top-level tabs, views that change the whole body, in its header, under the title. One footer serves every tab, so Save changes saves them all.
+          - id: body-switching
+            level: should
+            statement: To switch within the body or a section of it, use a SegmentedControl, or filled tabs without a divider. Underline tabs with a divider belong only in the header.
+          - level: should
+            statement: Keep the body's padding. Don't take it away to fit tabs, a table or anything else to the card's edges.
       - kind: guidelines
         for: agent
         title: React
@@ -191,11 +208,17 @@ entries:
               - to: dialog#alert-for-undo
             statement: "Write `<Dialog.Root alert>` and `<Dialog.Popup size=\"sm\" color=\"danger\">` for a confirmation that destroys something; its Footer is `<Dialog.Close><Button variant=\"ghost-neutral\">Cancel</Button></Dialog.Close>` then the `solid-danger` button."
           - level: should
+            refines:
+              - to: dialog#header-tabs
+            statement: "Wrap the popup's parts in `<Dialog.Tabs value onValueChange>`, pass `<Tabs.List>` to `<Dialog.Header tabs>`, and put a `<Tabs.Panel value>` for each tab in `<Dialog.Body>`. Give the popup a `height` so it doesn't jump between tabs."
+          - level: should
             statement: "Run the main action from its own onClick, and close when it's done: a promise from onClick spins the button until it settles."
     uses:
       - to: drawer
       - to: avatar
       - to: icon-button
+      - to: tabs
+      - to: scroll-area
       - to: button
       - to: color.bg.blanket
       - to: color.bg.neutral.subtle.default

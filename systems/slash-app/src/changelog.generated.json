@@ -1,7 +1,20 @@
 {
   "system": "@slash-universe/slash-app",
   "version": "2.4.0",
-  "unreleased": null,
+  "unreleased": {
+    "next": "2.5.0",
+    "bump": "minor",
+    "changes": [
+      {
+        "bump": "minor",
+        "names": [
+          "Dialog",
+          "Tabs"
+        ],
+        "text": "Top-level tabs go in Dialog.Header's tabs, on the header's rule, and scroll sideways in a ScrollArea when they don't fit; inside the body, a segmented control or filled tabs."
+      }
+    ]
+  },
   "releases": [
     {
       "version": "2.4.0",

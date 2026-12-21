@@ -62,7 +62,7 @@ export { Aggregations, aggregationsStyles, type AggregationsItemProps } from "./
 export { TableToolbar, tableToolbarStyles } from "./components/table-toolbar";
 export { Popover, popoverStyles, type PopoverPopupProps, type PopoverRootProps, type PopoverTriggerProps } from "./components/popover";
 export { Drawer, drawerStyles, type DrawerRootProps } from "./components/drawer";
-export { Dialog, dialogStyles, type DialogPopupProps, type DialogRootProps } from "./components/dialog";
+export { Dialog, dialogStyles, type DialogHeaderProps, type DialogPopupProps, type DialogRootProps, type DialogTabsProps } from "./components/dialog";
 export { createToastManager, Toast, toastStyles, useToast, type ToastManager, type ToastOptions, type ToastManagerApi, type ToastProviderProps, type ToastColor } from "./components/toast";
 export { HoverCard, hoverCardStyles, type HoverCardPopupProps, type HoverCardRootProps, type HoverCardTriggerProps } from "./components/hover-card";
 export { Tooltip, tooltipStyles, type TooltipPopupProps, type TooltipProviderProps, type TooltipRootProps, type TooltipTriggerProps } from "./components/tooltip";
