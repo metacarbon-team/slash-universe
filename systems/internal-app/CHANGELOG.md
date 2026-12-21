@@ -2,6 +2,34 @@
 
 One version line for the whole system. Tags look like `internal-app@0.1.0`. Each change adds a changeset, and `pnpm ds:version` writes them here as a release with its date. Every line starts with the entries it changes.
 
+## 2.0.0 (2026-12-21)
+
+### Major Changes
+
+- 211fcc6: Layers, Link chip: Layers drops meta's count for one toggle that collapses or expands every row, given foldable. A link chip's dots sit on its own fill while its name fades out, and go when a click lands elsewhere. The rows in +N's list get the same menu.
+- 55c677a: Canvas sidebar, Canvas header: One full-height panel a side, cut into sections, replaces Canvas side panel's stacked cards. The header's name wraps instead of truncating.
+
+### Minor Changes
+
+- 6eea48d: Avatar group, Canvas sidebar: Avatar group shows who's here; the right sidebar takes it in a top row with actions, above review.
+- 6bdba0a: Canvas sidebar: The left side takes an account section at its foot, for the AccountBox.
+- 304feee: Playground: Every canvas can expand; with no header, its expand button sits on the canvas's top right.
+- 55c677a: Link chip: A plus adds a link, and each chip's dots menu edits, copies or removes it.
+- 8784d90: Materials: New flat material, today's small without change; small, medium and large add a dark bevel along the bottom edge. The Materials page shows the base materials on one shared radius; pick a radius by the surface, not the material.
+- 16568ff: Scroll area, Canvas sidebar, Layers: A scroll area can leave out its scrollbar, and its own Tab stop. The sidebar's alerts and Layers' tree scroll with no scrollbar and faded edges; only the tree also drops the Tab stop, and Layers' label row stays put.
+- 00ce9a6: Table of contents, Playground: Table of contents takes appearance="lines", short lines at a wide page's edge that open a named card on hover; PlaygroundHeadings takes a className for its headings.
+- d357364: Canvas sidebar: Resizable, from a handle on the edge that faces the board, 280 to 560px, kept per side.
+
+### Patch Changes
+
+- 675c6b4: Canvas sidebar, Link chip: The first section keeps no hairline beside a resize handle, a blocked localStorage starts the width at 320 and still resizes for the visit, and hidden dots let a tap through to the link.
+- 57c4961: Dialog: The body no longer cuts off the focus ring of a field at its top.
+- 701af83: Canvas frame, Comments, Canvas toolbar, Page list, Layers: Tagged canvas, and listed in a Canvas section of their own.
+- 15aceef: App shell, Sidebar, Table, Code block, Alert, Dialog: Use material-flat instead of material-small, so they keep today's look.
+- 84038d9: Sidebar: The account box's status is for any MCP client, not only Claude: MCP status, Connect MCP.
+- 3050ad2: Sidebar: The account box's avatar is square, to match the box.
+- 7c95e6d: Materials: The token list shows each material's dark value with the dark theme's ring.
+
 ## 1.3.0 (2026-12-17)
 
 ### Minor Changes
