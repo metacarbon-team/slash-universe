@@ -7,11 +7,12 @@
 //   addThread        a pin and its first comment, on a frame or the board, of the draft or the latest version
 //   addReply         a reply in a thread
 //   resolveThread    resolves a thread, or reopens it
+//   readThread       marks a thread read for the viewer, as they open it
 
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
-import { COMMENT_LIMITS, CommentProblem, getThread, replyToThread, setThreadResolved, startThread } from "@/lib/comments";
+import { COMMENT_LIMITS, CommentProblem, getThread, markThreadRead, replyToThread, setThreadResolved, startThread } from "@/lib/comments";
 import { hasRole } from "@/lib/roles";
 
 export type CommentResult = { ok: true; id: string } | { ok: false; problem: string };
@@ -61,6 +62,25 @@ export async function resolveThread(input: z.input<typeof resolve>): Promise<Com
     }
     return (await setThreadResolved(thread.root, parsed.data.resolved, { userId: viewer.userId, via: "app" })).id;
   });
+}
+
+const read = z.object({ threadId: z.uuid() });
+
+/**
+ * Marks a thread read for the viewer, as they open it. Every role reads every thread. No refresh:
+ * the page already shows it read.
+ */
+export async function readThread(input: z.input<typeof read>): Promise<void> {
+  const viewer = await requireUser();
+  const parsed = read.safeParse(input);
+  if (!parsed.success) return;
+  try {
+    const thread = await getThread(parsed.data.threadId);
+    if (thread) await markThreadRead(viewer.userId, thread.root.id);
+  } catch (error) {
+    // A read that doesn't save only leaves the pin dark until the next one.
+    console.error("Marking a thread read failed", error);
+  }
 }
 
 /** Runs a write: a refusal comes back as its message, anything else as a plain one. */

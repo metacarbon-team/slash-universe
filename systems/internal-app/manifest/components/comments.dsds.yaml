@@ -27,10 +27,12 @@ entries:
         traitType: state
         id: state
         name: Pin state
-        description: How a pin looks while its thread waits, while it's open, and once it's resolved.
+        description: How a pin looks while its thread waits, while it has a comment the viewer hasn't read, while it's open, and once it's resolved.
         values:
           - id: default
-            description: White with a ring, while the thread waits.
+            description: White with a ring, while the thread waits and the viewer has read it.
+          - id: unread
+            description: Dark and flat, while the thread has a comment by someone else the viewer hasn't read. Opening it marks it read.
           - id: open
             description: Dark, while its thread is open or a new comment is being written.
           - id: resolved
@@ -57,7 +59,7 @@ entries:
         title: Anatomy
         items:
           - term: CommentPin
-            definition: "The author's initials in a 24px speech bubble, round but for its bottom-left corner, which sits on the spot. White with a ring while it waits; dark (`bg-inverse-primary`) when its thread is open or a new comment is being written; quiet when resolved."
+            definition: "The author's initials in a 24px speech bubble, round but for its bottom-left corner, which sits on the spot. White with a ring while it waits; dark (`bg-inverse-primary`) while it has a comment the viewer hasn't read, and dark and raised when its thread is open or a new comment is being written; quiet when resolved."
           - term: CommentPopup
             definition: "A `w-popover` card, `rounded-md`, `material-popover`, beside its pin with their top edges level. A 36px top row says where it is (`text-label-12-medium`, tertiary) with its icon buttons; then the comments; then a reply field, or a new comment's composer and Post."
           - term: Comment
@@ -80,7 +82,7 @@ entries:
           - level: should
             statement: Let Enter post and Shift and Enter start a new line; Esc closes the popup.
           - level: should-not
-            statement: Color pins by person. Pins stay gray; dark marks the open one.
+            statement: Color pins by person. Pins stay gray; dark marks unread threads and the open one.
       - kind: guidelines
         for: agent
         title: React

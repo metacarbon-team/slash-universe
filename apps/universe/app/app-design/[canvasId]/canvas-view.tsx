@@ -62,6 +62,7 @@ import { reportRender } from "./actions";
 import type { CanvasStatus } from "@/lib/canvas-status";
 import { CanvasLinks } from "./canvas-links";
 import { CopyLink, ReviewPanel, type AssigneeOption } from "./canvas-status";
+import { readThread } from "./comment-actions";
 import { heartbeat } from "./presence-actions";
 import { boardElements, boardModel, layerNodes, shownPage, type BoardModel, type BoardNode, type Flows, type PageModel, type PrototypeModel, type RowModel, type TopicModel } from "./board-layout";
 import { BoardComments, CanvasTools, CommentsContext, CommentsPanel, type CommentFilter, type CommentsState, type OpenComment, type Tool } from "./comments";
@@ -121,6 +122,10 @@ export type ThreadView = CommentView & {
   replies: CommentView[];
   /** The thread's author, or a Builder and up, resolves and reopens. */
   canResolve: boolean;
+  /** It has a comment by someone else newer than the viewer last read it. */
+  unread: boolean;
+  /** When someone other than the viewer last commented in it: a newer one makes a read thread unread again. */
+  lastFromOthers: string | null;
 };
 
 /** Someone with the canvas open. */
@@ -339,8 +344,37 @@ function useCanvasComments(data: CanvasData, shown: ShownVersion, model: BoardMo
   const [filter, setFilter] = useState<CommentFilter>("open");
   const focus = useFocus(movedRef);
   const flow = useFlow();
-  const { threads, me, canStart, canReply } = data.comments;
+  const { me, canStart, canReply } = data.comments;
   const frames = useMemo(() => boardFrames(model), [model]);
+
+  // Threads read here since the page's data came: by id, the comment from others that was newest
+  // then. The page shows them read at once, without waiting for its next refresh; a newer comment
+  // from someone else makes them unread again.
+  // The open thread counts as read while it's open, and is marked read as it opens and as it
+  // closes, for a reply that came while it was open.
+  const [seen, setSeen] = useState<ReadonlyMap<string, string | null>>(new Map());
+  const openId = open?.kind === "thread" ? open.id : null;
+  const threads = useMemo(
+    () => data.comments.threads.map((t) => (t.unread && (t.id === openId || (seen.has(t.id) && seen.get(t.id) === t.lastFromOthers)) ? { ...t, unread: false } : t)),
+    [data.comments.threads, seen, openId],
+  );
+  const markRead = useCallback(
+    (id: string | null) => {
+      const thread = id ? data.comments.threads.find((t) => t.id === id) : undefined;
+      if (!thread?.unread || (seen.has(thread.id) && seen.get(thread.id) === thread.lastFromOthers)) return;
+      setSeen((s) => new Map(s).set(thread.id, thread.lastFromOthers));
+      void readThread({ threadId: thread.id });
+    },
+    [data.comments.threads, seen],
+  );
+  const changeOpen = useCallback(
+    (next: OpenComment) => {
+      markRead(openId);
+      if (next?.kind === "thread") markRead(next.id);
+      setOpen(next);
+    },
+    [markRead, openId],
+  );
   const byFrame = useMemo(() => {
     const map = new Map<FrameKey | null, ThreadView[]>();
     for (const t of threads) map.set(t.frameKey, [...(map.get(t.frameKey) ?? []), t]);
@@ -355,7 +389,7 @@ function useCanvasComments(data: CanvasData, shown: ShownVersion, model: BoardMo
     (thread: ThreadView) => {
       if (thread.resolved) setFilter("resolved");
       if (thread.frameKey === null) {
-        setOpen({ kind: "thread", id: thread.id, where: "board" });
+        changeOpen({ kind: "thread", id: thread.id, where: "board" });
         movedRef.current = true;
         // The pin a little left of the middle, so its popup fits beside it; closer in, never further out.
         const zoom = Math.max(flow.current.getZoom(), 1);
@@ -363,15 +397,15 @@ function useCanvasComments(data: CanvasData, shown: ShownVersion, model: BoardMo
         return;
       }
       const frame = frames.get(thread.frameKey);
-      if (!frame) return setOpen({ kind: "thread", id: thread.id, where: "panel" });
-      setOpen({ kind: "thread", id: thread.id, where: "board" });
+      if (!frame) return changeOpen({ kind: "thread", id: thread.id, where: "panel" });
+      changeOpen({ kind: "thread", id: thread.id, where: "board" });
       if (frame.page === page) return focus([frame.nodeId], 2.5);
       // On another page: go there, then zoom once its board has laid out its frames.
       setPage(frame.page);
       movedRef.current = true;
       requestAnimationFrame(() => requestAnimationFrame(() => focus([frame.nodeId], 2.5)));
     },
-    [frames, focus, flow, movedRef, page, setPage],
+    [frames, focus, flow, movedRef, page, setPage, changeOpen],
   );
 
   // ?thread= opens a thread once its frame is on the board, or once it's clear it won't be.
@@ -406,13 +440,13 @@ function useCanvasComments(data: CanvasData, shown: ShownVersion, model: BoardMo
       flowsKnown: model.flowsKnown,
       tool,
       open,
-      setOpen,
+      setOpen: changeOpen,
       filter,
       me,
       canStart,
       canReply,
     }),
-    [data.id, shown.status, shown.number, threads, byFrame, frames, model.flowsKnown, tool, open, filter, me, canStart, canReply],
+    [data.id, shown.status, shown.number, threads, byFrame, frames, model.flowsKnown, tool, open, changeOpen, filter, me, canStart, canReply],
   );
   return { state, pick, setTool: changeTool, setFilter };
 }

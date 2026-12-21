@@ -57,6 +57,13 @@
       "when": 1797854673740,
       "tag": "0007_lush_william_stryker",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797871988537,
+      "tag": "0008_whole_lifeguard",
+      "breakpoints": true
     }
   ]
 }

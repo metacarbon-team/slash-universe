@@ -26,7 +26,7 @@ import { activityRow } from "./drafts";
 import { parseFrameKey, type FrameKey } from "./frame-keys";
 import { hasLayout, topicsOf } from "./structure";
 
-const { activity, canvases, canvasVersions, comments } = schema;
+const { activity, canvases, canvasVersions, commentReads, comments } = schema;
 
 export const COMMENT_LIMITS = { body: 5000 };
 
@@ -72,6 +72,30 @@ export async function getThread(threadId: string): Promise<{ root: Comment; repl
   if (!root || root.parentId) return null;
   const replies = await db.select().from(comments).where(eq(comments.parentId, root.id)).orderBy(asc(comments.createdAt), asc(comments.id));
   return { root, replies };
+}
+
+/** When a person last read each of a canvas's threads, by thread id. A thread they never opened isn't there. */
+export async function readTimes(userId: string, canvasId: string): Promise<Map<string, Date>> {
+  const rows = await getDb()
+    .select({ threadId: commentReads.threadId, readAt: commentReads.readAt })
+    .from(commentReads)
+    .innerJoin(comments, eq(comments.id, commentReads.threadId))
+    .where(and(eq(commentReads.userId, userId), eq(comments.canvasId, canvasId)));
+  return new Map(rows.map((r) => [r.threadId, r.readAt]));
+}
+
+/** A thread is unread while it has a comment by someone else newer than the person last read it. */
+export function isUnread(thread: Pick<ThreadRecord, "root" | "replies">, userId: string, readAt: Date | undefined): boolean {
+  return [thread.root, ...thread.replies].some((c) => c.authorId !== userId && (!readAt || c.createdAt > readAt));
+}
+
+/** Marks a thread read for a person, now. */
+export async function markThreadRead(userId: string, threadId: string): Promise<void> {
+  const now = new Date();
+  await getDb()
+    .insert(commentReads)
+    .values({ userId, threadId, readAt: now })
+    .onConflictDoUpdate({ target: [commentReads.userId, commentReads.threadId], set: { readAt: now } });
 }
 
 /**
