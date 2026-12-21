@@ -111,7 +111,7 @@ entries:
           - term: action
             definition: "Card.Action: what acts on the whole card, at the header's right."
           - term: body
-            definition: "Card.Body: the content, padded like the header, 16px under it (8px small); 20px under a divider (12px small)."
+            definition: "Card.Body: the content, padded like the header, 16px under it (8px small); 20px under a divider (12px small). A flush List in it runs edge to edge: the body's side padding gives way, and the rows take it as theirs."
           - term: footer
             definition: "Card.Footer: buttons 8px apart at the right, under the body with 20px below (12px small). With dividers, under a hairline with 12px above and below."
           - term: dividers

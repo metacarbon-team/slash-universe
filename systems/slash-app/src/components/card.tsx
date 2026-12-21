@@ -26,7 +26,9 @@ export const cardStyles = tv({
     title: "col-start-1 typography-title-medium text-neutral-prominent-default",
     description: "col-start-1 typography-body-regular text-neutral-normal-default",
     action: "col-start-2 row-span-2 row-start-1 flex items-center gap-2 self-start",
-    body: "min-w-0 flex-1",
+    // A flush List fills the body edge to edge: the body's side padding gives way, and its rows take
+    // the card's padding as theirs, so their text lines up with the header's.
+    body: "min-w-0 flex-1 has-[>[data-slot=list][data-variant=flush]]:px-0",
     footer: "flex items-center justify-end gap-2",
   },
   variants: {
@@ -39,8 +41,8 @@ export const cardStyles = tv({
     // md: 24px at the sides, 20px above and below. sm: 16px and 12px, for a card in a side panel.
     // With no dividers, the body sits close under the header and the footer close under the body.
     padding: {
-      md: { header: "px-6 pt-5 last:pb-5", body: "px-6 py-5 [[data-slot=card-header]+&]:pt-4", footer: "px-6 pb-5" },
-      sm: { header: "px-4 pt-3 last:pb-3", body: "px-4 py-3 [[data-slot=card-header]+&]:pt-2", footer: "px-4 pb-3" },
+      md: { header: "px-6 pt-5 last:pb-5", body: "px-6 py-5 [--list-flush-px:1.5rem] [[data-slot=card-header]+&]:pt-4", footer: "px-6 pb-5" },
+      sm: { header: "px-4 pt-3 last:pb-3", body: "px-4 py-3 [--list-flush-px:1rem] [[data-slot=card-header]+&]:pt-2", footer: "px-4 pb-3" },
     },
     // A hairline under the header and over the footer, each part with its full padding.
     dividers: {

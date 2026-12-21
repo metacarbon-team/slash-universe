@@ -39,7 +39,7 @@ export const listStyles = tv({
     // The header's text lines up with its items' text.
     variant: {
       inset: {},
-      flush: { groupTitle: "px-6", groupPill: "px-6" },
+      flush: { groupTitle: "px-[var(--list-flush-px,1.5rem)]", groupPill: "px-[var(--list-flush-px,1.5rem)]" },
     },
   },
   defaultVariants: { variant: "inset" },
@@ -48,7 +48,7 @@ export const listStyles = tv({
 export type ListRootProps = ComponentPropsWithoutRef<"ul"> & {
   /** Every item's size: sm, md or lg. md by default. */
   size?: ListItemSize;
-  /** Inset, the default: the text lines up with what's around the list, each row's fill reaching 8px past it. Flush: fills edge to edge, the text 24px in, for a list that fills a panel or a card. */
+  /** Inset, the default: the text lines up with what's around the list, each row's fill reaching 8px past it. Flush: fills edge to edge, the text 24px in, for a list that fills a panel or a card. In a Card.Body the card's side padding gives way to it, and the text lines up with the card's header. */
   variant?: ListItemVariant;
   /** A subtle line between items, in line with their text; none after the last of a group. */
   dividers?: boolean;
@@ -100,7 +100,7 @@ function Root({ size = "md", variant = "inset", dividers = false, className, ...
   useStackedPills(ref);
   return (
     <ListContext.Provider value={{ size, variant, dividers }}>
-      <ul ref={ref} data-slot="list" className={listStyles({ variant }).root({ className })} {...props} />
+      <ul ref={ref} data-slot="list" data-variant={variant} className={listStyles({ variant }).root({ className })} {...props} />
     </ListContext.Provider>
   );
 }

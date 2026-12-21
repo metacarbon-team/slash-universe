@@ -49,7 +49,7 @@ entries:
           - id: inset
             description: The default. The text lines up with what's around the list; each row's fill reaches 8px past it, rounded.
           - id: flush
-            description: Fills edge to edge, square, the text and headers 24px in. For a list that fills a panel or a card.
+            description: Fills edge to edge, square, the text and headers 24px in. For a list that fills a panel or a card. In a Card.Body the body's side padding gives way, and the text takes the card's padding, 24px or 16px small, in line with its header.
       - kind: boolean
         traitType: variant
         id: dividers

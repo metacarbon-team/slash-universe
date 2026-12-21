@@ -147,6 +147,14 @@
         "text": "New. Options as cards, each with a picture, a title over a description and something at its end; pick one, type radio, or any, type checkbox; in a column, or a row that wraps onto the next line."
       },
       {
+        "bump": "patch",
+        "names": [
+          "Card",
+          "List"
+        ],
+        "text": "A flush List in a Card.Body runs edge to edge, its text in line with the card's header, not padded twice."
+      },
+      {
         "bump": "minor",
         "names": [
           "Table"
