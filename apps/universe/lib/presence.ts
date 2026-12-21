@@ -64,24 +64,26 @@ export async function markGone(canvasId: string, userId: string, tab: string) {
  */
 export async function listPresent(canvasId: string, viewerId: string): Promise<Presence[]> {
   const t = schema.canvasPresence;
+  // One row a person, however many tabs: away only when every tab is, on the page of their most
+  // recent tab that isn't away. The cap counts people, not tabs.
   let rows: { userId: string; page: string | null; idle: boolean }[] = [];
   try {
+    const seen = sql`max(${t.lastSeenAt})`;
     rows = await getDb()
-      .select({ userId: t.userId, page: t.page, idle: t.idle })
+      .select({
+        userId: t.userId,
+        page: sql<string | null>`(array_agg(${t.page} order by ${t.idle}, ${t.lastSeenAt} desc))[1]`,
+        idle: sql<boolean>`bool_and(${t.idle})`,
+      })
       .from(t)
       .where(and(eq(t.canvasId, canvasId), gt(t.lastSeenAt, sql`now() - make_interval(secs => ${PRESENT_FOR / 1000})`)))
-      .orderBy(desc(t.lastSeenAt), t.userId)
+      .groupBy(t.userId)
+      .orderBy(desc(seen), t.userId)
       .limit(100);
   } catch (error) {
     console.error("Couldn't read who's on the canvas", error);
   }
-  // One entry a person: their most recent tab's page, and away only when every tab is.
-  const byUser = new Map<string, { page: string | null; idle: boolean }>();
-  for (const r of rows) {
-    const seen = byUser.get(r.userId);
-    if (!seen) byUser.set(r.userId, { page: r.page, idle: r.idle });
-    else if (seen.idle && !r.idle) byUser.set(r.userId, { page: r.page, idle: false });
-  }
+  const byUser = new Map(rows.map((r) => [r.userId, { page: r.page, idle: r.idle }]));
   if (!byUser.has(viewerId)) byUser.set(viewerId, { page: null, idle: false });
   let people: Map<string, Person>;
   try {
