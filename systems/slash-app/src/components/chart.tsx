@@ -25,7 +25,7 @@ export const chartStyles = tv({
   slots: {
     root: "flex w-full flex-col gap-3",
     // The plot and its axes; the readout floats over it.
-    frame: "relative w-full outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus rounded-xs",
+    frame: "relative w-full outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus rounded-xs",
     svg: "block overflow-visible",
     // A value on the left: a 20px chip, caption, 4px corners.
     yLabel: [

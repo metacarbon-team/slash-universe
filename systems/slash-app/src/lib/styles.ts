@@ -1,8 +1,9 @@
 // Class lists shared by several components, so related parts look and move the same everywhere.
 // Literal strings, so Tailwind sees them.
 
-/** Keyboard focus: Slash's 2px gold ring, 1px out. */
-export const focusRing = "outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus";
+/** Keyboard focus: Slash's 2px gold ring, 1px out. outline-none sets Tailwind's outline style to none,
+ *  and outline-2 reads it, so the ring sets it back to solid. */
+export const focusRing = "outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus";
 
 /** A floating surface: select popups and tooltips. */
 export const floating = "rounded-md border border-neutral-normal-default bg-surface-neutral text-neutral-prominent-default shadow-lg outline-none";
