@@ -215,7 +215,7 @@ entries:
             statement: Put a button or a link in the title or description of a clickable row. Put controls in Actions, at the end; the one exception is a Flag, in the title's `flags`.
           - id: flags
             level: should
-            statement: "Flag what people should notice about a row, like a missing receipt, with a Flag after its title: warning for something they owe it, danger for what's overdue or blocks it. Show one or two at most, and let each open a Hover card that says what it is."
+            statement: "Flag what people should notice about a row, like a missing receipt, with a Flag after its title: warning for something they owe it, danger for what's overdue or blocks it. Show one or two at most. Let each open a Popover on click when people act on it, like adding a memo, or a Hover card when it only says what it is."
           - level: should
             statement: Use inset where the list sits in a page or a panel's padding, and flush where it fills a panel or a card edge to edge.
           - level: should-not
@@ -242,7 +242,7 @@ entries:
           - level: should
             refines:
               - to: list-item#flags
-            statement: "Write flags as `<ListItem.Title flags={<HoverCard.Root><HoverCard.Trigger><ListItem.Flag label=\"Missing memo\" /></HoverCard.Trigger><HoverCard.Popup>…</HoverCard.Popup></HoverCard.Root>}>Doordash</ListItem.Title>`. Pass several in an array, each with a key."
+            statement: "Write flags as `<ListItem.Title flags={<Popover.Root><Popover.Trigger><ListItem.Flag label=\"Missing memo\" /></Popover.Trigger><Popover.Popup>…</Popover.Popup></Popover.Root>}>Doordash</ListItem.Title>`, or `HoverCard` parts for a flag that only explains. Pass several in an array, each with a key."
           - level: should
             statement: "Write `<ListItem.Trailing><ListItem.Value>$14,250.00</ListItem.Value><ListItem.Description>Operations · 4821</ListItem.Description></ListItem.Trailing>` for an amount, and `<ListItem.Value color=\"danger\">` only for a negative balance."
           - level: should

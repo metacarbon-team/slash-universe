@@ -5248,12 +5248,19 @@ const TX_BADGE: Record<TxDirection, Record<string, PropValue>> = {
   in: { icon: icon("ArrowUp"), color: "success", label: "Money in" },
   refund: { icon: icon("ArrowCounterClockwise"), color: "info", label: "Refund" },
 };
+// A click opens it, not a hover, so it works on a phone too: people type into it.
 const txFlag = (missing: string, open = false) => {
-  const card = hoverCard(h("ListItem.Flag", { label: missing }), [
-    h("span", { className: "typography-body-medium text-neutral-prominent-default" }, missing),
-    h("Textarea", { "aria-label": "Memo", placeholder: "What was it for?" }),
-    h("div", { className: "flex justify-end" }, h("Button", { variant: "solid-neutral", size: "sm" }, "Save memo")),
-  ]);
+  const card = h(
+    "Popover.Root",
+    null,
+    h("Popover.Trigger", null, h("ListItem.Flag", { label: missing })),
+    h(
+      "Popover.Popup",
+      { side: "bottom", align: "start" },
+      h("Popover.Title", null, missing),
+      h("div", { className: "flex w-64 flex-col gap-3" }, h("Textarea", { "aria-label": "Memo", placeholder: "What was it for?" }), h("div", { className: "flex justify-end" }, h("Popover.Close", null, h("Button", { variant: "solid-neutral", size: "sm" }, "Save memo")))),
+    ),
+  );
   return open ? opened(card) : card;
 };
 const txRow = (t: Tx, openFlag = false) => {
@@ -5394,7 +5401,7 @@ const TRANSACTION_LIST: Canvas[] = [
   {
     id: "flag",
     title: "A flag, fixed in place",
-    description: "The flag opens a hover card with what's missing, so people add it without leaving the list.",
+    description: "A click on the flag opens a popover with what's missing, so people add it without leaving the list, on a phone too.",
     minHeight: 280,
     items: [{ width: 420, tree: listCard(h("List.Root", { variant: "flush" }, txRow(TX_DAYS[1].rows[0], true)), true) }],
   },

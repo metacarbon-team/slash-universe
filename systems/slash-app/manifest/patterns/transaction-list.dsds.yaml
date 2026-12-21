@@ -45,7 +45,7 @@ entries:
           - term: kind
             definition: "The description under the title: what kind of payment, in sentence case, like \"Card transaction\", \"ACH payment\", \"Wire transfer\" or \"Inbound ACH debit\"."
           - term: flag
-            definition: "A ListItem.Flag right after the title, in Title's `flags`: a warning icon in the warning color, labeled with what's missing, like \"Missing memo\". It opens a Hover card where people add it."
+            definition: "A ListItem.Flag right after the title, in Title's `flags`: a warning icon in the warning color, labeled with what's missing, like \"Missing memo\". A click opens a Popover where people add it, on a phone as well as with a mouse."
           - term: amount
             definition: "ListItem.Value: signed, with cents, \"-$228.52\" for money out and \"$2,177.22\" for money in."
           - term: method
@@ -61,7 +61,7 @@ entries:
           - title: Spot what needs them
             description: A flag marks a transaction that's missing something people owe it, like a memo or a receipt.
           - title: Fix it in place
-            description: The flag opens a hover card with what's missing, so people add a memo or a receipt without leaving the list.
+            description: A click on the flag opens a popover with what's missing, so people add a memo or a receipt without leaving the list, on any device.
           - title: Open one
             description: The whole row opens the transaction's details in a Drawer, and the list stays where it was under it.
           - title: See all
@@ -101,7 +101,7 @@ entries:
             statement: "Color a declined, failed or returned transaction danger, the whole row: its title, amount and both second lines. Keep its sign; it moved no money, so leave it out of any total."
           - id: one-flag
             level: should
-            statement: Show at most one flag on a row, for the first thing missing. Label it with what's missing, and let people add it from the hover card it opens.
+            statement: "Show at most one flag on a row, for the first thing missing. Label it with what's missing, and let people add it from the popover a click on it opens. Not a hover card: people type into it, and a hover card doesn't open on a phone."
           - id: kind-and-method
             level: should
             statement: Under the title, say what kind of payment it was; under the amount, how it was paid. Never repeat one in the other.
@@ -142,12 +142,13 @@ entries:
           - level: should
             refines:
               - to: transaction-list#one-flag
-            statement: "Write a flag in the title: `<ListItem.Title flags={<HoverCard.Root><HoverCard.Trigger><ListItem.Flag label=\"Missing memo\" /></HoverCard.Trigger><HoverCard.Popup>…</HoverCard.Popup></HoverCard.Root>}>Doordash</ListItem.Title>`. Leave its color the default, warning."
+            statement: "Write a flag in the title: `<ListItem.Title flags={<Popover.Root><Popover.Trigger><ListItem.Flag label=\"Missing memo\" /></Popover.Trigger><Popover.Popup side=\"bottom\" align=\"start\"><Popover.Title>Missing memo</Popover.Title><Textarea …/><Popover.Close><Button …>Save memo</Button></Popover.Close></Popover.Popup></Popover.Root>}>Doordash</ListItem.Title>`. Leave its color the default, warning."
           - level: should
             refines:
               - to: transaction-list#open
             statement: "Keep the open transaction's id in state; the row's `onClick` sets it, and a `<Drawer.Root open={Boolean(openId)} onOpenChange={(open) => { if (!open) setOpenId(null); }}>` shows its details, so Escape, the backdrop and the close button clear it."
     uses:
+      - to: popover
       - to: bleed
       - to: inset
       - to: list
