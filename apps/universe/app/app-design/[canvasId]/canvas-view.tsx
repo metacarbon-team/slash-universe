@@ -861,7 +861,9 @@ function Presence({ data, model, page }: { data: CanvasData; model: BoardModel |
       label="In this canvas"
       people={data.present.map((p) => {
         const title = titles.get(p.page ?? fallback ?? "");
-        return { id: p.id, name: p.name, src: p.imageUrl ?? undefined, away: p.idle, you: p.you, detail: title ? `Viewing ${title}` : "Viewing" };
+        // Grey initials, never the account's picture: Google's made-up letter pictures (a colored S)
+        // can't be told apart from real photos, and Paper draws the group in grey.
+        return { id: p.id, name: p.name, away: p.idle, you: p.you, detail: title ? `Viewing ${title}` : "Viewing" };
       })}
     />
   );
