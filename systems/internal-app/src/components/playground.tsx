@@ -41,9 +41,10 @@
 //     {(p) => <Button variant={p.variant} disabled={p.disabled}>{p.children}</Button>}
 //   </Playground>
 //
-// A playground with properties can expand, for big components like a table:
-// it lays itself over the content pane it scrolls in, in place, so its values
-// and whatever the component keeps (a sort, a picked row) stay as they were.
+// Any canvas can expand, to see an example at the pane's size: it lays itself over the content
+// pane it scrolls in, in place, so its values and whatever the component keeps (a sort, a picked
+// row) stay as they were. The expand button sits in the header, or on the canvas's top right when
+// there's no header.
 
 import { ArrowCounterClockwise, Check, Copy, CornersIn, CornersOut } from "@phosphor-icons/react";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
@@ -418,7 +419,18 @@ export function Playground<const C extends Record<string, PlaygroundControl> = R
           ? jsx(props.name, controls, values)
           : undefined
         : props.code;
-  const trailing = Boolean(actions) || hasControls;
+  // Every canvas can expand. With a header row the button sits in it; without one, on the canvas's top right.
+  // Properties always get the header row, for reset and expand, so nothing floats over the properties panel.
+  const hasHeader = Boolean(title && !section) || Boolean(actions) || hasControls;
+  const expandButton = (
+    <IconButton
+      icon={expanded ? <CornersIn /> : <CornersOut />}
+      label={expanded ? "Collapse" : "Expand"}
+      aria-expanded={Boolean(expanded)}
+      size="sm"
+      onClick={toggle}
+    />
+  );
 
   const card = (
     // The content row is at most 512px tall; the header and footer add to it, so long code is never
@@ -438,30 +450,24 @@ export function Playground<const C extends Record<string, PlaygroundControl> = R
         className,
       )}
     >
-      {(title && !section) || actions ? (
+      {hasHeader ? (
         // Actions and the buttons stay on the title's line. Beside them the title gets 4px above and
         // below, so its 20px line centres on their 28px and a description doesn't pull them down.
         <div className="flex shrink-0 items-start gap-2 border-b border-divider-secondary py-2 pr-2 pl-4">
-          <div className={cn("flex min-w-0 flex-1 flex-col", trailing && "py-1")}>
+          <div className="flex min-w-0 flex-1 flex-col py-1">
             {headerTitle ? <span className="truncate text-label-14-medium text-primary">{headerTitle}</span> : null}
             {headerTitle && description ? <p className="text-body-13 text-secondary">{description}</p> : null}
           </div>
           {actions}
           {hasControls ? (
-            <>
-              <IconButton icon={<ArrowCounterClockwise />} label="Reset properties" size="sm" disabled={!changed} onClick={() => setValues(initial())} />
-              <IconButton
-                icon={expanded ? <CornersIn /> : <CornersOut />}
-                label={expanded ? "Collapse" : "Expand"}
-                aria-expanded={Boolean(expanded)}
-                size="sm"
-                onClick={toggle}
-              />
-            </>
+            <IconButton icon={<ArrowCounterClockwise />} label="Reset properties" size="sm" disabled={!changed} onClick={() => setValues(initial())} />
           ) : null}
+          {expandButton}
         </div>
       ) : null}
-      <div className={cn("flex flex-1", hasControls ? "min-h-60" : "min-h-40", !expanded && "max-h-128")}>
+      <div className={cn("relative flex flex-1", hasControls ? "min-h-60" : "min-h-40", !expanded && "max-h-128")}>
+        {/* No header: the expand button floats on the canvas's top right, over what scrolls under it. */}
+        {hasHeader ? null : <div className="absolute top-2 right-2 z-10">{expandButton}</div>}
         {/* Relative, so something absolute in a component on it, like a screen reader's label, stays
             inside the canvas and scrolls with it, rather than stretching the page. */}
         <div

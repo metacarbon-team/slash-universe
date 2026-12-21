@@ -82,7 +82,7 @@ entries:
         traitType: state
         id: expanded
         name: Expanded
-        description: A playground with properties can expand over the content pane it scrolls in, for big components like a table, so the sidebar and the page header stay where they are. It stays in place, so the values and the component's own state, like a sort or a picked row, carry over, and the page under it doesn't move. What it covers goes inert. Esc or the same button collapses it; an open select closes first.
+        description: Any canvas can expand over the content pane it scrolls in, to see an example at full size, so the sidebar and the page header stay where they are. It stays in place, so the values and the component's own state, like a sort or a picked row, carry over, and the page under it doesn't move. What it covers goes inert. Esc or the same button collapses it; an open select closes first.
       - kind: boolean
         traitType: state
         id: overflow
@@ -95,11 +95,11 @@ entries:
         title: Anatomy
         items:
           - term: header
-            definition: Optional. The title in `text-label-14-medium`, the base label at medium weight, and under it an optional description in `text-body-13` `text-secondary`, which wraps if it has to. Then any actions, and, when there are properties, reset and expand icon buttons, on the title's line, not centred on the description. On a divider. 8px top and bottom, 16px at the start, 8px at the end; 36px tall with a title alone, 44px with reset, and 20px more per line of description.
+            definition: There when there's a title, actions or properties. The title in `text-label-14-medium`, the base label at medium weight, and under it an optional description in `text-body-13` `text-secondary`, which wraps if it has to. Then any actions, reset when there are properties, and expand, as icon buttons on the title's line, not centred on the description. On a divider. 8px top and bottom, 16px at the start, 8px at the end; 44px tall, and 20px more per line of description.
           - term: content row
             definition: The canvas, and the properties panel beside it when there is one. At most 512px tall; the header and footer sit outside that. Expanded, it takes the height they leave.
           - term: canvas
-            definition: "Always there. `bg-primary` with a 16px dot grid in `divider-secondary`, at least 160px tall, or 240px beside properties. What's on it sits in the middle in a row, 24px apart, and wraps; something wider than the canvas starts at its edge instead and scrolls, so none of it is out of reach. It's live: hover, press and focus work. When resizable, it sits in a stage with a grip on its right edge (`text-tertiary`, primary on hover and focus): dragging narrows it from both sides, down to 120px, with the width shown above the grip; dragging back out, a double-click, End or Enter fills it again, and arrows step 8px (64px with Shift)."
+            definition: "Always there. `bg-primary` with a 16px dot grid in `divider-secondary`, at least 160px tall, or 240px beside properties. What's on it sits in the middle in a row, 24px apart, and wraps; something wider than the canvas starts at its edge instead and scrolls, so none of it is out of reach. It's live: hover, press and focus work. With no header, the expand button, a small ghost icon button, sits on its top right, 8px in. When resizable, it sits in a stage with a grip on its right edge (`text-tertiary`, primary on hover and focus): dragging narrows it from both sides, down to 120px, with the width shown above the grip; dragging back out, a double-click, End or Enter fills it again, and arrows step 8px (64px with Shift)."
           - term: item caption
             definition: "Optional, per thing on the canvas. `text-mono-label-12`, tertiary, 8px under it. Items stretch to the row's height so their captions line up."
           - term: properties
