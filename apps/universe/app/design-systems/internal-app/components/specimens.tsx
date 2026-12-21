@@ -4666,9 +4666,10 @@ function FrameSpecimen() {
         ].join("\n")}
       >
         <Playground.Item caption="the whole component, a connector, then a part">
-          <div className="relative flex items-start gap-12">
-            <svg aria-hidden className="pointer-events-none absolute inset-0 size-full overflow-visible">
-              <CanvasConnector from={{ x: TREE_PANEL, y: 36 }} to={{ x: TREE_PANEL + 48, y: 36 }} />
+          {/* The panels stretch to one height, so the connector runs level from middle to middle. */}
+          <div className="relative flex gap-12">
+            <svg aria-hidden width={48} height={12} className="pointer-events-none absolute top-1/2 -translate-y-1/2 overflow-visible" style={{ left: TREE_PANEL }}>
+              <CanvasConnector from={{ x: 0, y: 6 }} to={{ x: 48, y: 6 }} />
             </svg>
             <CanvasGroup className="flex w-72 shrink-0 flex-col gap-5">
               <CanvasTopic path={[]} title="Chat" note="The whole chat panel: header, conversation and composer." />
