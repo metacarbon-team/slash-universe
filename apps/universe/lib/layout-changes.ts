@@ -3,14 +3,14 @@
 // nothing themselves, so they run anywhere, tests included. A refusal is a DraftProblem, whose
 // message tells Claude or the person what to change.
 
-import type { Structure, StructureDirection, StructurePage, StructureSection } from "@/db/schema";
+import type { Structure, StructureDirection, StructurePage, StructureSection, StructureVariant } from "@/db/schema";
 import { componentFrame, DEFAULT_PAGE, pagesOf, withPages } from "./structure";
 
 /** A refusal whose message is for Claude or the person: what to change. */
 export class DraftProblem extends Error {}
 
-export type PageInput = { key: string; title: string; kind: StructurePage["kind"]; note?: string };
-export type TopicInput = { key: string; title: string; note?: string };
+export type PageInput = { key: string; title: string; kind: StructurePage["kind"]; note?: string; from?: string };
+export type TopicInput = { key: string; title: string; note?: string; parent?: string; variant?: StructureVariant; block?: string; base?: string };
 export type SectionInput = StructureSection;
 export type DirectionInput = StructureDirection;
 
@@ -29,17 +29,26 @@ function uniqueKeys(items: { key: string }[], what: string, scope = "keys are un
 }
 
 /**
- * Sets the canvas's pages, in order. A page that keeps its key keeps its topics; a new one starts
- * empty. A page with topics can't be left out: move or remove its topics first. A layout from
+ * Sets the canvas's pages, in order. A page that keeps its key keeps its topics, and one renamed
+ * with from takes over the topics of the page it was; a new one starts empty. A page with topics can't be left out: move or remove its topics first. A layout from
  * before pages had one page of screens, keyed screens: its topics go to the page with that key, or
  * else the first page of screens, or the first page.
  */
 export function withPagesSet(structure: Structure, pages: PageInput[]): Structure {
-  const keys = uniqueKeys(pages, "pages");
+  uniqueKeys(pages, "pages");
   if (!pages.length) throw new DraftProblem("A canvas has at least one page.");
   const legacy = !structure.pages?.length && structure.topics?.length ? structure.topics : null;
   const existing = new Map((structure.pages ?? []).map((p) => [p.key, p]));
-  const dropped = [...existing.values()].filter((p) => !keys.has(p.key) && p.topics.length);
+  // A page renamed with from takes that page's topics; its old key is free for another page.
+  const sourceOf = (p: PageInput) => p.from ?? p.key;
+  const sources = new Set<string>();
+  for (const p of pages) {
+    if (p.from && !existing.has(p.from)) throw new DraftProblem(`${p.key} is renamed from ${p.from}, but no page has that key. Pages: ${listKeys([...existing.values()])}.`);
+    const source = sourceOf(p);
+    if (sources.has(source) && existing.has(source)) throw new DraftProblem(`Two pages take the topics of ${source}; one page can go to one key.`);
+    sources.add(source);
+  }
+  const dropped = [...existing.values()].filter((p) => !sources.has(p.key) && p.topics.length);
   if (dropped.length) {
     throw new DraftProblem(
       `${dropped.map((p) => `${p.key} still has topics (${listKeys(p.topics)})`).join("; ")}. Move them to another page with topics_set, or remove them, then set the pages.`,
@@ -49,20 +58,29 @@ export function withPagesSet(structure: Structure, pages: PageInput[]): Structur
   return withPages(
     structure,
     pages.map((p) => {
-      const topics = p.key === home && legacy ? legacy : (existing.get(p.key)?.topics ?? []);
+      const topics = p.key === home && legacy ? legacy : (existing.get(sourceOf(p))?.topics ?? []);
       return {
         key: p.key,
         title: p.title,
         kind: p.kind,
         ...(p.note ? { note: p.note } : {}),
         // A page that turns into screens drops its frame sizes: screens run in a window.
-        topics: p.kind === "screens" ? withoutSizes(topics) : topics,
+        topics: p.kind === "screens" ? asScreens(topics) : topics,
       };
     }),
   );
 }
 
-const withoutSizes = (topics: StructurePage["topics"]) => topics.map((t) => ({ ...t, sections: t.sections.map(({ frame: _frame, ...s }) => s) }));
+/** Topics as a screens page keeps them: no frame sizes, and no parents or variants, since screens aren't a tree. */
+const asScreens = (topics: StructurePage["topics"]) =>
+  topics.map((t) => {
+    const topic = { ...t, sections: t.sections.map((s) => { const section = { ...s }; delete section.frame; return section; }) };
+    delete topic.parent;
+    delete topic.variant;
+    delete topic.block;
+    delete topic.base;
+    return topic;
+  });
 
 /**
  * Sets one page's topics, in order. A topic that keeps its key keeps its sections, and one that's on
@@ -81,6 +99,7 @@ export function withTopicsSet(structure: Structure, topics: TopicInput[], pageKe
         : `The canvas has ${pages.length} pages (${listKeys(pages)}): name the page these topics go on.`,
     );
   }
+  checkTree(topics, page.kind);
   const everywhere = new Map(pages.flatMap((p) => p.topics.map((t) => [t.key, t] as const)));
   for (const p of pages) {
     // Topics named here leave the page they were on; this page's own list is replaced below.
@@ -88,11 +107,67 @@ export function withTopicsSet(structure: Structure, topics: TopicInput[], pageKe
   }
   const next = topics.map((t) => {
     const was = everywhere.get(t.key);
-    return { key: t.key, title: t.title, ...(t.note ? { note: t.note } : {}), ...(was?.directions?.length ? { directions: was.directions } : {}), sections: was?.sections ?? [] };
+    return { key: t.key, title: t.title, ...(t.note ? { note: t.note } : {}), ...(t.parent ? { parent: t.parent } : {}),
+      ...(t.variant ? { variant: { ...(t.variant.of ? { of: t.variant.of } : {}), title: t.variant.title, ...(t.variant.note ? { note: t.variant.note } : {}) } } : {}),
+      ...(t.block ? { block: t.block } : {}), ...(t.base ? { base: t.base } : {}),
+      ...(was?.directions?.length ? { directions: was.directions } : {}), sections: was?.sections ?? [] };
   });
-  // A topic that moved from a components page leaves its frame sizes behind: screens run in a window.
-  page.topics = page.kind === "screens" ? withoutSizes(next) : next;
+  // A topic that moved from a components page leaves its frame sizes and parent behind: screens run in a window, in a column.
+  page.topics = page.kind === "screens" ? asScreens(next) : next;
   return withPages(structure, pages);
+}
+
+/**
+ * A components page can be a tree: a topic names the component it's a part of as `parent`, another
+ * topic on the same page. Screens pages are a column of topics, with no parents.
+ */
+function checkTree(topics: TopicInput[], kind: StructurePage["kind"]) {
+  const byKey = new Map(topics.map((t) => [t.key, t]));
+  for (const t of topics) {
+    if ((t.block || t.base) && kind !== "components") throw new DraftProblem(`${t.key} names a ${t.block ? "block" : "base"}, but only topics on a components page are components.`);
+    if (t.base && !t.block) throw new DraftProblem(`${t.key} names ${t.base} as its base but no block: base says which system component the block changes.`);
+  }
+  for (const t of topics) {
+    if (!t.parent) continue;
+    if (kind !== "components") throw new DraftProblem(`${t.key} names a parent, but only topics on a components page can be parts of another.`);
+    if (t.parent === t.key) throw new DraftProblem(`${t.key} names itself as its parent.`);
+    if (!byKey.has(t.parent)) throw new DraftProblem(`${t.key}'s parent ${t.parent} isn't one of these topics. Topics: ${listKeys(topics)}.`);
+  }
+  for (const t of topics) {
+    const seen = new Set<string>([t.key]);
+    for (let p = t.parent; p; p = byKey.get(p)?.parent) {
+      if (seen.has(p)) throw new DraftProblem(`${t.key}'s parents go round in a loop through ${p}; a part can't contain the component it's in.`);
+      seen.add(p);
+    }
+  }
+  checkVariants(topics, kind);
+}
+
+/**
+ * Variants of a whole component: root topics, each with its own tree. The first leaves `of` out and
+ * the rest name it, so B and C always say which A they rival.
+ */
+function checkVariants(topics: TopicInput[], kind: StructurePage["kind"]) {
+  const byKey = new Map(topics.map((t) => [t.key, t]));
+  for (const t of topics) {
+    if (!t.variant) continue;
+    if (kind !== "components") throw new DraftProblem(`${t.key} is a variant, but only whole components on a components page have variants.`);
+    if (t.parent) throw new DraftProblem(`${t.key} is a variant and a part of ${t.parent}: variants are of a whole component. Give the part's variant its own tree from the root, or show the difference as states.`);
+    const of = t.variant.of;
+    if (!of) continue;
+    const first = byKey.get(of);
+    if (of === t.key) throw new DraftProblem(`${t.key} names itself as the variant it's of; leave of out on the first variant.`);
+    if (!first) throw new DraftProblem(`${t.key} is a variant of ${of}, which isn't one of these topics. Topics: ${listKeys(topics)}.`);
+    if (!first.variant || first.variant.of) throw new DraftProblem(`${t.key} is a variant of ${of}, but ${of} isn't a first variant: give ${of} a variant with no of, and name it from the others.`);
+  }
+  const counts = new Map<string, number>();
+  for (const t of topics) {
+    const first = t.variant ? (t.variant.of ?? t.key) : null;
+    if (first) counts.set(first, (counts.get(first) ?? 0) + 1);
+  }
+  for (const [first, count] of counts) {
+    if (count > DIRECTION_LIMIT) throw new DraftProblem(`${first} has ${count} variants; ${DIRECTION_LIMIT} at most.`);
+  }
 }
 
 /**

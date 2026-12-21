@@ -14,6 +14,7 @@
 import "server-only";
 import { parse } from "acorn";
 import type { FileImports } from "@/db/schema";
+import { analyzeComponents } from "./components";
 import { exportsOf, ICONS_PACKAGE, iconNames } from "./runtimes";
 
 export type Compiled = { module: string; imports: FileImports; classes: string[] };
@@ -26,7 +27,7 @@ export class CompileError extends Error {
 }
 
 /** The draft folders, and what each holds. */
-export const DRAFT_DIRS = { screens: "screens", blocks: "one-off blocks", flows: "flows", mocks: "mocks: seed data, scenarios and handlers" } as const;
+export const DRAFT_DIRS = { screens: "screens", blocks: "custom components, each with a topic on a components page", flows: "flows", mocks: "mocks: seed data, scenarios and handlers" } as const;
 
 const SEGMENT = "[A-Za-z0-9][A-Za-z0-9_-]*";
 const DRAFT_PATH = new RegExp(`^(screens|blocks|flows|mocks)/(${SEGMENT}/){0,3}${SEGMENT}\\.(tsx|ts)$`);
@@ -177,9 +178,11 @@ export async function compileDraftFile(path: string, source: string, system: str
     throw new CompileError([`${path}: import() takes the module's name as a plain string, like import("./Panel"); this file computes one. Import it at the top of the file instead.`]);
   }
 
+  // What it builds with, for the components rule. A file it can't read still saves; the rule then reads it at the check.
+  const components = await analyzeComponents(path, source, system).catch(() => undefined);
   return {
     module: `// ${path}\n${output}`,
-    imports: { draft: [...drafts].sort(), icons: [...used].sort() },
+    imports: { draft: [...drafts].sort(), icons: [...used].sort(), ...(components ? { components } : {}) },
     classes: candidates(source),
   };
 }

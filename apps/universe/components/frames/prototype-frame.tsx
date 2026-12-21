@@ -131,9 +131,10 @@ export type PrototypeFrameProps = {
   /**
    * One component on its own, for a components page: the window's size in px, in place of a width.
    * The component sits in its middle, with room around it, and the box takes the window's shape.
-   * With width "fill", it's centered in the whole box instead.
+   * With width "fill", it's centered in the whole box instead. With fill, the component is a whole
+   * page and fills the window, with no room around it.
    */
-  stage?: { width: number; height: number };
+  stage?: { width: number; height: number; fill?: boolean };
   /**
    * With width "fill": the window's width in px instead of the box's, as tall as the box. Narrower,
    * it stands in the box's middle on a quiet ground; wider, it's scaled down to fit. Full screen's
@@ -196,7 +197,8 @@ export function PrototypeFrame({ source, boot, interactive, title, onMessage, re
 
   // The document, built once per draft revision, step and reset; not when links refresh, nor when
   // the theme changes: it starts in the theme of the moment, and later changes go by message.
-  const staged = stage !== undefined;
+  // A whole page on a stage fills its window like a screen: only a component on its own is centered.
+  const staged = stage !== undefined && !stage.fill;
   const key = `${source.revision}|${JSON.stringify(boot)}|${resetKey}|${staged}`;
   const [built, setBuilt] = useState(() => ({ key, doc: prototypeDocument(source, boot, newNonce(), theme, staged) }));
   if (built.key !== key) {

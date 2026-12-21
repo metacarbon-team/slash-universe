@@ -4,7 +4,7 @@ A canvas's draft is a small tree of files. You write them over MCP; each is conv
 
 ```
 screens/action-center/List.tsx     one screen per file: a default export and its route   (screens_write)
-blocks/RequestRow.tsx              a one-off piece, only when nothing in the system fits  (screens_write)
+blocks/RequestRow.tsx              a custom component, shown on a components page         (screens_write)
 flows/approve-request.ts           a flow: steps, each a route at a scenario               (screens_write)
 mocks/requests.ts                  seed data, scenarios and request handlers               (mocks_set)
 ```
@@ -12,6 +12,21 @@ mocks/requests.ts                  seed data, scenarios and request handlers    
 Write a new file whole. To change one that's already in the draft, use `screens_edit` for any of these folders: a list of `old_text` and `new_text` pairs, each `old_text` exactly as it is in the file and there once. It's converted and checked like a write, and nothing is saved unless every edit applies. Send a whole file again only when most of it changes. `screens_read` gives a file's current text and hash; pass the hash as `base_hash` so an edit fails if the file changed since.
 
 Then `pages_set`, `topics_set` and `sections_set` lay the canvas out: pages, a row per topic on each, each with a Prototype section and a Flow section per flow, a frame per step.
+
+## Build only with components
+
+Everything a screen shows is one of two things:
+
+- **A system component, as it is.** Its props and variants set how it looks; `className` places it (margins, gaps, width, grid). Read it with `ds_get_entry` first.
+- **A custom component of the prototype's own.** One component a file in `blocks/`, with a topic on the canvas's components page that names it as `block`. Build it there first, its playground and states, then import that same file in the screens. A change to it then shows on every screen, and the canvas shows how much is new.
+
+When a custom component restyles or rebuilds a system one, like a Button with other colors or a Card put together from its parts differently, name that one as its `base`. Reviewers see what it's based on, and can choose to add a prop or variant to the original instead.
+
+So a screen doesn't define components of its own, doesn't give a system component look classes (`bg-`, `border`, `rounded-`, `shadow-`, `text-` colors and sizes, `typography-`, padding) or a `style`, and doesn't draw surfaces on plain elements (a `div` with a border, rounded corners or a shadow is a component built by hand). Page headings with `typography-*` and plain layout elements are fine.
+
+There's one copy of each component, and the screens use it: every block is imported by a screen, directly or through another block, and no component is defined in two files. A block nothing imports is a leftover or a second copy; remove it.
+
+`canvases_get` lists what breaks this as `components.problems`, and so does the result of every write; `versions_publish` refuses the draft until they're fixed.
 
 ## Imports
 
@@ -50,7 +65,7 @@ export default function List() {
 ```
 
 - The default export is the screen; it gets `params` (from `:id`) as a prop, or call `useParams()`.
-- Shared layout, like the app's sidebar, goes in a block that each screen wraps itself in.
+- Shared layout, like the app's sidebar, is the system's App shell in each screen, or a custom component on the components page that each screen wraps itself in.
 - The frame is a 1440 by 900 window by default; reviewers can switch it to 1280 or 1920 wide. Fill it: the app's shell, not a centered card.
 - Follow the Slash app system's rules (ds_get_entry with id slash-app): only its tokens, `typography-*` for text, variants as props, `className` for layout.
 - The frame loads images only from `data:` and `blob:` URLs. For a photo or a logo, use an Avatar's initials or an Entity icon, or a small inline SVG as a `data:image/svg+xml,…` URL; never a person's real photo.
@@ -111,7 +126,7 @@ export default flow("Approve a request", [
 A canvas has pages, and reviewers see one at a time. There are two kinds:
 
 - **Screens**: full pages of the app. Each frame is a browser window, 1440 wide unless a reviewer changes it. Name the page for where it runs, like Web, Mobile web or Email.
-- **Components**: proposed components, each shown on its own. One topic per component. Its Prototype section is the component's playground, and each Flow section is a row of its states. Each frame is the size its section sets, with the component centered in it.
+- **Components**: proposed components, each shown on its own. One topic per component. Its Prototype section is the component's playground, and each Flow section is a row of its states. Each frame is the size its section sets, with the component centered in it. A component that is a whole page, like an app shell, sets `fill: true` on its frames, so it fills the window edge to edge.
 
 ```
 pages_set     [{ key: "web", title: "Web", kind: "screens" },
@@ -123,6 +138,12 @@ sections_set  topic "approvals":
 ```
 
 A Flow section gets a frame per step of its flow. Keys are stable: never rename one that people may have commented on. Topic keys are unique across the canvas. Name a topic in another page's `topics_set` to move it there, with its sections and comments. A canvas with no pages reads as one screens page, keyed `screens`.
+
+Give each whole component its own components page, titled by its name, like Chat experience or AI chat shell. Its parts, like the chat's composer, stay in its tree on that page, not on pages of their own. To change pages, call `pages_set` again with the whole list:
+
+- **Rename** a page's key: give the new key with `from` set to the old one. It keeps its topics.
+- **Split** a page: add the new pages, then move topics onto them with `topics_set`.
+- **Remove** a page: move or remove its topics first, then leave it out.
 
 ### Directions
 
@@ -146,16 +167,16 @@ sections_set  topic "chat-shell":
 
 ## Proposing a component
 
-When the work needs a component the system doesn't have, like a new composer, put it on a components page. Don't show its states as full pages. Build it the way you build a page: a working prototype first, then its states.
+When the work needs a component the system doesn't have, like a new composer, put it on a components page before the screens use it. Don't show its states as full pages. Build it the way you build a page: a working prototype first, then its states.
 
-1. Write the component as a block, like `blocks/twin/Composer.tsx`, and use that block in the screens too.
+1. Write the component as a block, like `blocks/twin/Composer.tsx`, one component a file. The screens import this file; never a copy of it.
 2. Write a screen per state, each rendering only the component at its real width, like `screens/composer/Empty.tsx` at `/composer/empty`. Put no app shell or page around it: the frame centers it on the page background.
 3. Write a screen for the playground, like `/composer`. It renders the component working: typing, menus and sending against the mock API.
 4. Write a flow for the playground (`flows/composer-playground.ts`, one step at `/composer`) and a flow for the states (`flows/composer-states.ts`, a step per state).
 5. Lay it out on the components page:
 
 ```
-topics_set    page "components": [{ key: "composer", title: "Composer", note: "Rings in place of borders; notches for reply and menus." }]
+topics_set    page "components": [{ key: "composer", title: "Composer", note: "Rings in place of borders; notches for reply and menus.", block: "blocks/twin/Composer.tsx" }]
 sections_set  topic "composer":
               [{ key: "playground", kind: "prototype", title: "Playground", flow: "flows/composer-playground.ts", frame: { width: 480, height: 280 } },
                { key: "states", kind: "flow", title: "States", flow: "flows/composer-states.ts", frame: { width: 480, height: 200 } }]
@@ -165,3 +186,17 @@ sections_set  topic "composer":
 - Group states into rows when there are many, like Typing, Replying and Errors, each a Flow section with its own title.
 - Each state is one frame. Title it by the state, like Focus, Mention open or Disabled, not by the step that got there.
 - For a few ways of building the component, make them directions of its topic (see Directions above), each with its own playground and states.
+- One based on a system component names it: `{ key: "send", title: "Send button", block: "blocks/twin/SendButton.tsx", base: "Button" }`.
+
+### Structuring a component
+
+A component made of parts is a tree: a topic for the whole, then a topic for each part with `parent` naming the whole, each with its own block, playground and states. The tree is the code, not an outline of it:
+
+- **Show real parts only.** A part is a topic when it's a component its parent renders, like the chat's Message or Composer. Don't add topics for groupings that aren't components, like Conversation or Answers: if there's no component to import, there's no topic.
+- **Put a part under what renders it.** A chain of thought and a decision card that the chat renders between messages are parts of the chat, not of Message, even when they read like part of an answer.
+- **Use the system's component before making one.** When the system has the part, like Avatar, Button or Badge, use it as it is: it isn't a block and gets no topic. Make a block only for what the system lacks, or for something of the work's own that has to change on its own, like Twin's avatar, and name the system component it stands in for as `base`.
+- **Match what it's based on.** A block based on a system component keeps that component's sizes, radii and tokens, and changes only what it's for. Twin's avatar takes the Avatar's sizes and corners, so the two line up side by side.
+- **Name parts by what they are, in the words other systems use.** Check Geist, Primer, shadcn and ai-elements first: Checkpoint, not Join line. Name the role, not this one use of it, so the part can be reused.
+- **Order the tree as it reads.** The whole first, then its parts in the order they appear in it, top to bottom.
+
+When the whole component comes in looks or layouts you're choosing between, like a raised and a muted chat, make each a variant: a root topic with `variant` and its own complete tree, lettered A, B like the directions on a screens page. Repeat the parts the variants share in each tree, so each stands alone. Never show them side by side as a row of states called Tones: a variant can be built from different parts, and a row of states can't show that. Each tree shows only its own look: where a part changes with the variant, like a card whose tiles follow the composer, give that part flows that render it in this variant's look, and never one row that shows both. A variant whose tree plays only the first variant's flows shows nothing of its own, and is a problem.

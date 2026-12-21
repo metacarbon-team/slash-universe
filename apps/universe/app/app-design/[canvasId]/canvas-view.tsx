@@ -69,9 +69,11 @@ import { BoardComments, CanvasTools, CommentsContext, CommentsPanel, type Commen
 import {
   BoardContext,
   BootQueue,
+  BranchEdgeView,
   ConnectorEdgeView,
   DEFAULT_VIEW,
   DirectionNodeView,
+  GroupNodeView,
   PrototypeNodeView,
   PrototypePlayer,
   SectionNodeView,
@@ -194,6 +196,8 @@ const ZOOM = { min: 0.1, max: 16 } as const;
 const NOTCH = 0.2;
 
 const nodeTypes: NodeTypes = {
+  // Not "group": React Flow gives that type a border and fill of its own.
+  part: GroupNodeView,
   topic: TopicNodeView,
   direction: DirectionNodeView,
   prototype: PrototypeNodeView,
@@ -201,7 +205,7 @@ const nodeTypes: NodeTypes = {
   step: StepNodeView,
   waiting: WaitingNodeView,
 };
-const edgeTypes: EdgeTypes = { connector: ConnectorEdgeView };
+const edgeTypes: EdgeTypes = { connector: ConnectorEdgeView, branch: BranchEdgeView };
 
 /** `account` is the account box, made on the server: it goes at the foot of the left sidebar. */
 export function CanvasView({ data, account }: { data: CanvasData; account: ReactNode }) {
@@ -284,6 +288,7 @@ function Canvas({ data, shown, account }: { data: CanvasData; shown: ShownVersio
           page={page}
           source={notice ? null : source}
           versionLabel={versionLabel}
+          system={shown.system}
           onMessage={reporter.onMessage}
           movedRef={movedRef}
           tool={comments.state.tool}
@@ -593,7 +598,8 @@ function useBoardKeys({ fitAll, fitSelection, escape, onTool, movedRef }: BoardK
 /**
  * Pins keep their size on screen as the board zooms: --pin-scale undoes the zoom, down to 0.6, below
  * which they shrink with the frames. Popups always keep theirs (--popup-scale), to stay readable.
- * Titles, labels and captions keep theirs too (--label-scale), as frame names do in Figma.
+ * Titles, labels and captions zoom with the board, like the frames they name: kept at their size on
+ * screen, they grew over the rows below them when zoomed out. --label-scale stays 1.
  * Its own component, so a zoom doesn't render the board.
  */
 function PinScale({ box }: { box: RefObject<HTMLDivElement | null> }) {
@@ -601,7 +607,6 @@ function PinScale({ box }: { box: RefObject<HTMLDivElement | null> }) {
   useEffect(() => {
     box.current?.style.setProperty("--pin-scale", String(1 / Math.max(zoom, 0.6)));
     box.current?.style.setProperty("--popup-scale", String(1 / zoom));
-    box.current?.style.setProperty("--label-scale", String(1 / zoom));
   }, [box, zoom]);
   return null;
 }
@@ -662,6 +667,8 @@ type BoardProps = {
   page: PageModel | null;
   source: BoardState["source"];
   versionLabel: string;
+  /** The design system the version renders on, like slash-app: a custom component's base links to its page there. */
+  system: string;
   onMessage: (frame: FrameKey, m: FrameMessage) => void;
   /** Someone moved the board, or asked to look at something on it. */
   movedRef: RefObject<boolean>;
@@ -671,7 +678,7 @@ type BoardProps = {
   onOpen: (open: OpenComment) => void;
 };
 
-function Board({ canvasId, model, page, source, versionLabel, onMessage, movedRef, tool, onTool, open, onOpen }: BoardProps) {
+function Board({ canvasId, model, page, source, versionLabel, system, onMessage, movedRef, tool, onTool, open, onOpen }: BoardProps) {
   const flow = useFlow();
   const box = useRef<HTMLDivElement>(null);
   const { nodes, edges } = useMemo(() => boardElements(model, page), [model, page]);
@@ -822,8 +829,8 @@ function Board({ canvasId, model, page, source, versionLabel, onMessage, movedRe
   const panMode = panning || tool === "hand";
 
   const state = useMemo<BoardState>(
-    () => ({ source, versionLabel, awake, panning: panMode, resets, starts, current, wake, sleep, restart, play, present, views, setView, zoomTo, onMessage, onStep, stepTitle, queue }),
-    [source, versionLabel, awake, panMode, resets, starts, current, wake, sleep, restart, play, present, views, setView, zoomTo, onMessage, onStep, stepTitle, queue],
+    () => ({ source, versionLabel, system, awake, panning: panMode, resets, starts, current, wake, sleep, restart, play, present, views, setView, zoomTo, onMessage, onStep, stepTitle, queue }),
+    [source, versionLabel, system, awake, panMode, resets, starts, current, wake, sleep, restart, play, present, views, setView, zoomTo, onMessage, onStep, stepTitle, queue],
   );
 
   return (
@@ -1093,32 +1100,43 @@ function BoardLayers({ model, page, movedRef }: { model: BoardModel; page: PageM
       </Layer>
     )),
   ];
+  // On a components page's tree, a part's layer sits inside its component's, after its own rows.
+  const partsOf = (key: string) => topics.filter((t) => t.parent === key);
+  const roots = topics.filter((t) => !t.parent);
+  const topicLayer = (topic: TopicModel): ReactNode => (
+    <Layer
+      key={topic.nodeId}
+      id={topic.nodeId}
+      icon={topic.variant ? <CanvasDirectionMark size="sm">{topic.variant.mark}</CanvasDirectionMark> : components ? <Cube /> : <Rows />}
+      title={topic.variant ? `${topic.title} · ${topic.variant.title}` : topic.title}
+      onAction={zoom({ topic: topic.key })}
+    >
+      {topic.directions.length
+        ? topic.rows.map((row) =>
+            row.direction ? (
+              <Layer
+                key={row.direction.nodeId}
+                id={row.direction.nodeId}
+                icon={<CanvasDirectionMark size="sm">{row.direction.mark}</CanvasDirectionMark>}
+                title={row.direction.title}
+                count={(row.prototype ? 1 : 0) + row.sections.reduce((n, s) => n + s.steps.length, 0) || undefined}
+                onAction={zoom({ topic: topic.key, direction: row.direction.key })}
+              >
+                {rowLayers(topic, row)}
+              </Layer>
+            ) : null,
+          )
+        : rowLayers(topic, topic.rows[0])}
+      {partsOf(topic.key).map(topicLayer)}
+    </Layer>
+  );
   return (
     <Layers
         foldable={parents}
         expandedKeys={parents.filter((key) => !folded.has(key))}
         onExpandedChange={(open) => setFolded(new Set(parents.filter((key) => !open.has(key))))}
       >
-        {topics.map((topic) => (
-          <Layer key={topic.nodeId} id={topic.nodeId} icon={components ? <Cube /> : <Rows />} title={topic.title} onAction={zoom({ topic: topic.key })}>
-            {topic.directions.length
-              ? topic.rows.map((row) =>
-                  row.direction ? (
-                    <Layer
-                      key={row.direction.nodeId}
-                      id={row.direction.nodeId}
-                      icon={<CanvasDirectionMark size="sm">{row.direction.mark}</CanvasDirectionMark>}
-                      title={row.direction.title}
-                      count={(row.prototype ? 1 : 0) + row.sections.reduce((n, s) => n + s.steps.length, 0) || undefined}
-                      onAction={zoom({ topic: topic.key, direction: row.direction.key })}
-                    >
-                      {rowLayers(topic, row)}
-                    </Layer>
-                  ) : null,
-                )
-              : rowLayers(topic, topic.rows[0])}
-          </Layer>
-        ))}
+        {roots.map(topicLayer)}
     </Layers>
   );
 }

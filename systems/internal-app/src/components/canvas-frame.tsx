@@ -17,10 +17,15 @@
 //                          the prototype has got to, with small buttons at the end, in a chip like
 //                          the label's.
 //   CanvasTopic            a topic's heading, above its frames: its title, and its note under it.
+//                          On a components page's tree, a path: the parts it sits in, then its name.
+//   CanvasGroup            one part of a component on that tree, a quiet panel with all of it inside.
 //   CanvasDirection        at the start of a direction's row: its letter, its title, and a note on
 //                          what's different. Directions are ways of solving the same thing, side
 //                          by side; flows are different journeys.
+//                          With `rail`, a line down to the next letter, joining a component's variants.
 //   CanvasDirectionMark    the letter alone, on a quiet square: 20px, or 16px as a list row's icon.
+//   CanvasConnector        a line from one thing on the board to the next: a dot, a rounded step and
+//                          a head. From a Prototype to its flows, and from a part to its own parts.
 //   CanvasFrameFullScreen  the page over everything, filling the window at its real size, as in a
 //                          browser of its own; its buttons and Exit float in a small pill at the
 //                          bottom.
@@ -39,7 +44,7 @@
 
 import { Dialog as Base } from "@base-ui/react/dialog";
 import { ArrowLineDown, ArrowLineUp, Play } from "@phosphor-icons/react";
-import { useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { cn, tv } from "../lib/tv";
 import { Button } from "./button";
 import { IconButton } from "./icon-button";
@@ -60,7 +65,12 @@ export const canvasFrameStyles = tv({
     labelActions: "flex h-6 shrink-0 items-center rounded-sm bg-primary material-small",
     // A direction: one way of solving the same thing, a row of its own. Its letter, then what it is
     // and what's different about it.
-    direction: "flex min-w-0 items-start gap-2",
+    direction: "relative flex min-w-0 items-start gap-2",
+    // A rail from under a letter down to the next letter, joining one component's variants.
+    rail: "pointer-events-none absolute top-6 left-[9.5px] w-0 border-l border-divider-primary",
+    // A line between two things on the board: a dot where it leaves, a head where it arrives.
+    connector: "fill-none stroke-current",
+    connectorDot: "fill-(--background-color-primary)",
     directionText: "flex min-w-0 flex-col gap-0.5 pt-px",
     directionTitle: "truncate text-label-13-medium text-primary",
     directionNote: "text-label-12 text-tertiary",
@@ -68,6 +78,18 @@ export const canvasFrameStyles = tv({
     topic: "flex max-w-160 min-w-0 flex-col gap-1",
     topicTitle: "truncate text-heading-16-semibold text-primary",
     topicNote: "line-clamp-2 text-label-14 text-tertiary",
+    // On a components page's tree: the heading is a path, the parts it sits in then its own name.
+    topicPath: "flex min-w-0 items-center gap-2 text-label-14-medium",
+    topicCrumb: "shrink-0 text-tertiary",
+    topicSlash: "shrink-0 text-label-14 text-disabled",
+    topicPathTitle: "truncate text-primary",
+    topicTree: "gap-2",
+    // A custom component's base: the system component it changes, in a quiet chip after the title.
+    topicRow: "flex min-w-0 items-center gap-2",
+    topicBase: "flex h-5 shrink-0 items-center gap-1 rounded-sm bg-muted px-1.5 text-label-12-medium text-primary",
+    topicBaseLabel: "text-label-12 text-secondary",
+    // A part of a component, with everything about it inside: a quiet panel on the board.
+    group: "rounded-lg bg-tertiary p-6 shadow-[0_0_0_1px_var(--background-color-muted)]",
     mark: "flex shrink-0 items-center justify-center rounded-sm bg-muted text-primary select-none",
     screen: "relative aspect-8/5 w-full rounded-sm bg-primary transition",
     // The page, clipped to the screen's corners; the overlay sits over it, unclipped, so a comment's
@@ -105,6 +127,11 @@ export const canvasFrameStyles = tv({
     // The step the prototype is on, or the prototype playing: its title stands out.
     strong: {
       true: { title: "text-label-12-medium text-primary" },
+    },
+    // A connector: strong for the line people follow, muted for the others.
+    tone: {
+      strong: { connector: "text-primary" },
+      muted: { connector: "text-disabled" },
     },
     // A direction's letter: 20px beside its title on the board, 16px as an icon in a list.
     markSize: {
@@ -200,15 +227,28 @@ export type CanvasDirectionProps = Omit<ComponentProps<"div">, "title" | "childr
   title: ReactNode;
   /** What's different about it, in a sentence or two. Wraps. */
   note?: ReactNode;
+  /**
+   * A rail down to the next letter: how far below this letter's top the next one's top is, in px.
+   * It joins the variants of one component, A to B to C. Leave it out on the last.
+   */
+  rail?: number;
 };
+
+/** The space between a rail's ends and the letters it joins. */
+const RAIL_INSET = 4;
+/** A letter's height beside a direction's title: md, 20px. */
+const MARK = 20;
 
 /**
  * One direction of a topic, at the start of its row: another way of solving the same thing, beside
- * the others. Its letter, its title, and a note on what's different.
+ * the others. Its letter, its title, and a note on what's different. With `rail`, a line down to the
+ * next letter.
  */
-export function CanvasDirection({ mark, title, note, className, ...props }: CanvasDirectionProps) {
+export function CanvasDirection({ mark, title, note, rail, className, ...props }: CanvasDirectionProps) {
+  const length = rail === undefined ? 0 : rail - MARK - RAIL_INSET * 2;
   return (
     <div className={s.direction({ className })} {...props}>
+      {length > 0 ? <span aria-hidden className={s.rail()} style={{ height: length }} /> : null}
       <CanvasDirectionMark aria-hidden>{mark}</CanvasDirectionMark>
       <div className={s.directionText()}>
         <span className={s.directionTitle()}>{title}</span>
@@ -225,15 +265,118 @@ export type CanvasTopicProps = Omit<ComponentProps<"div">, "title" | "children">
   title: ReactNode;
   /** What it's about, in a sentence or two. Two lines at most. */
   note?: ReactNode;
+  /**
+   * On a components page's tree: the parts this one sits in, outermost first, like Chat then
+   * Conversation. With it the heading is a path, "Chat / Conversation / Chat bubble". Pass an
+   * empty list for the whole component at the tree's root.
+   */
+  path?: ReactNode[];
+  /**
+   * On a components page: the system component this custom one restyles or rebuilds, like Button.
+   * A quiet chip after the title, "Based on Button". Pass the name, or a link to its page.
+   */
+  base?: ReactNode;
 };
 
-/** A topic's heading on the board, above its frames: its title, and its note under it. */
-export function CanvasTopic({ title, note, className, ...props }: CanvasTopicProps) {
+/**
+ * A topic's heading on the board, above its frames: its title, and its note under it. With `path`,
+ * a part of a component: where it sits, then its name, and its note under it. With `base`, the
+ * system component it's based on, in a chip after the title.
+ */
+export function CanvasTopic({ title, note, path, base, className, ...props }: CanvasTopicProps) {
+  const chip = base ? (
+    <span className={s.topicBase()}>
+      <span className={s.topicBaseLabel()}>Based on</span>
+      {base}
+    </span>
+  ) : null;
   return (
-    <div className={s.topic({ className })} {...props}>
-      <h2 className={s.topicTitle()}>{title}</h2>
+    <div className={s.topic({ className: cn(path && s.topicTree(), className) })} {...props}>
+      {path ? (
+        <div className={s.topicRow()}>
+          <h2 className={s.topicPath()}>
+            {path.map((crumb, i) => (
+              <Fragment key={i}>
+                <span className={s.topicCrumb()}>{crumb}</span>
+                <span className={s.topicSlash()} aria-hidden>
+                  /
+                </span>
+              </Fragment>
+            ))}
+            <span className={s.topicPathTitle()}>{title}</span>
+          </h2>
+          {chip}
+        </div>
+      ) : chip ? (
+        <div className={s.topicRow()}>
+          <h2 className={s.topicTitle()}>{title}</h2>
+          {chip}
+        </div>
+      ) : (
+        <h2 className={s.topicTitle()}>{title}</h2>
+      )}
       {note ? <p className={s.topicNote()}>{note}</p> : null}
     </div>
+  );
+}
+
+export type CanvasGroupProps = ComponentProps<"div">;
+
+/**
+ * One part of a component on a components page's tree, with everything about it inside: its
+ * heading, playground and states. A quiet panel the board sizes; the tree's lines join the panels.
+ */
+export function CanvasGroup({ className, ...props }: CanvasGroupProps) {
+  return <div className={s.group({ className })} {...props} />;
+}
+
+// ---- Connector ------------------------------------------------------------------------
+
+export type CanvasConnectorPoint = { x: number; y: number };
+
+export type CanvasConnectorProps = Omit<ComponentProps<"g">, "from" | "to"> & {
+  /** Where it leaves, on the right edge of the thing it starts from. */
+  from: CanvasConnectorPoint;
+  /** Where it arrives, on the left edge of the thing it points to. */
+  to: CanvasConnectorPoint;
+  /** strong for the line people follow, like the flow a Prototype plays; muted for the others. */
+  tone?: "strong" | "muted";
+};
+
+/** How round a connector's corners are. */
+const CORNER = 8;
+
+/**
+ * A line from one thing on the board to another, left to right: right from `from`, a rounded step
+ * up or down halfway, then right to `to`. A dot where it leaves, a head where it arrives. Draw it in
+ * an `<svg>`, like a React Flow edge.
+ */
+export function CanvasConnector({ from, to, tone = "strong", className, ...props }: CanvasConnectorProps) {
+  const styles = canvasFrameStyles({ tone });
+  // The line starts past the dot and stops at the head's tip.
+  const x1 = from.x + 5;
+  const x2 = to.x - 2;
+  const mid = (x1 + x2) / 2;
+  const dy = to.y - from.y;
+  const r = Math.min(CORNER, Math.abs(dy) / 2, Math.abs(mid - x1));
+  const sign = Math.sign(dy);
+  const d =
+    r === 0
+      ? `M ${x1} ${from.y} L ${x2} ${to.y}`
+      : [
+          `M ${x1} ${from.y}`,
+          `L ${mid - r} ${from.y}`,
+          `Q ${mid} ${from.y} ${mid} ${from.y + sign * r}`,
+          `L ${mid} ${to.y - sign * r}`,
+          `Q ${mid} ${to.y} ${mid + r} ${to.y}`,
+          `L ${x2} ${to.y}`,
+        ].join(" ");
+  return (
+    <g className={styles.connector({ className })} {...props}>
+      <path d={d} strokeWidth={1.25} />
+      <path d={`M ${x2 - 4} ${to.y - 3} L ${x2} ${to.y} L ${x2 - 4} ${to.y + 3}`} strokeWidth={1.25} strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx={from.x + 2.5} cy={from.y} r={2.5} strokeWidth={1.25} className={styles.connectorDot()} />
+    </g>
   );
 }
 

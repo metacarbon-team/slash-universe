@@ -1,7 +1,33 @@
 {
   "system": "@slash-universe/internal-app",
   "version": "2.1.0",
-  "unreleased": null,
+  "unreleased": {
+    "next": "2.2.0",
+    "bump": "minor",
+    "changes": [
+      {
+        "bump": "minor",
+        "names": [
+          "Canvas frame"
+        ],
+        "text": "CanvasTopic takes a base, the system component a custom one is based on, in a chip after its title."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Canvas frame"
+        ],
+        "text": "CanvasTopic takes a path and CanvasGroup draws a part's panel, for a components page as a tree of a component's parts."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Canvas frame"
+        ],
+        "text": "CanvasConnector draws the board's lines, and CanvasDirection takes a rail to join a component's variants."
+      }
+    ]
+  },
   "releases": [
     {
       "version": "2.1.0",

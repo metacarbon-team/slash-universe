@@ -15,6 +15,7 @@ import { DraftProblem, withPagesSet, withSectionsSet, withTopicsSet, type Direct
 import type { Actor } from "./canvases";
 import { canvasPaths, putImmutable, readText, sha256 } from "./prototypes/blob";
 import { compileDraftFile, CompileError, prototypeCss, stem } from "./prototypes/compile";
+import { analyzeComponents, componentProblems } from "./prototypes/components";
 import { latestPins, systemRuntime } from "./prototypes/runtimes";
 
 const { activity, canvases, canvasVersions, draftFiles } = schema;
@@ -136,7 +137,9 @@ export async function writeDraftFile(canvasId: string, path: string, source: str
   }
   const contentHash = sha256(source);
   const moduleHash = sha256(compiled.module);
-  if (previous && previous.contentHash === contentHash && previous.moduleHash === moduleHash) {
+  // A file saved before its components were read is saved again, so the rule has them.
+  const stale = !previous?.imports.components && compiled.imports.components;
+  if (previous && previous.contentHash === contentHash && previous.moduleHash === moduleHash && !stale) {
     return { path, size, imports: previous.imports, unchanged: true, hash: shortHash(contentHash) };
   }
 
@@ -271,6 +274,27 @@ export async function setTopics(canvasId: string, topics: TopicInput[], actor: A
 /** Sets one topic's sections, in order: lib/layout-changes.ts has the rules. */
 export async function setSections(canvasId: string, topicKey: string, sections: SectionInput[], actor: Actor, directions?: DirectionInput[]) {
   return setStructure(canvasId, (structure) => withSectionsSet(structure, topicKey, sections, directions), "draft.sections.set", actor);
+}
+
+// ---- The components rule -------------------------------------------------------------------
+
+/**
+ * Where a draft builds outside the components rule (lib/prototypes/components.ts): a component
+ * defined in a screen, a system component restyled there, a block with no topic, a restyle with no
+ * base, a block no screen imports, a component defined twice, a variant with nothing of its own.
+ * Each file's findings were kept as it was written; one written before then is read now.
+ */
+export async function draftComponentProblems(canvasId: string, draft: CanvasVersion, files: DraftFile[]): Promise<string[]> {
+  const facts = await Promise.all(
+    files.map(async (f) => {
+      const imports = f.imports.draft;
+      if (f.imports.components || !/^(screens|blocks)\/.*\.tsx$/.test(f.path)) return { path: f.path, components: f.imports.components, imports };
+      const source = await readText(canvasPaths.source(canvasId, f.contentHash, "tsx"));
+      const components = source === null ? undefined : await analyzeComponents(f.path, source, draft.system).catch(() => undefined);
+      return { path: f.path, components, imports };
+    }),
+  );
+  return componentProblems(facts, draft.structure ?? {}, draft.system);
 }
 
 // ---- What frames report --------------------------------------------------------------------

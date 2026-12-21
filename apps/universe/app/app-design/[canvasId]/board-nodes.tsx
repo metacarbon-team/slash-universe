@@ -6,7 +6,7 @@
 // to) from the board's context, so the 3-second refresh never rebuilds them.
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
-import { getSmoothStepPath, Handle, Position, type EdgeProps, type NodeProps } from "@xyflow/react";
+import { Handle, Position, type EdgeProps, type NodeProps } from "@xyflow/react";
 import {
   ArrowCounterClockwise,
   ArrowsHorizontal,
@@ -29,8 +29,10 @@ import {
 import {
   Button,
   cn,
+  CanvasConnector,
   CanvasDirection,
   CanvasDirectionMark,
+  CanvasGroup,
   CanvasTopic,
   CanvasFrame,
   CanvasFrameCaption,
@@ -53,7 +55,7 @@ import {
 import type { FrameKey } from "@/lib/frame-keys";
 import { DEFAULT_WIDTH, PrototypeFrame, WIDTHS, type FrameMessage, type FrameSource, type FrameWidth } from "@/components/frames/prototype-frame";
 import { rowOf } from "@/lib/board-model";
-import { HANDLE_TOP, SIZES, type ConnectorEdge, type DirectionNode, type TopicModel, type PrototypeModel, type PrototypeNode, type SectionNode, type StepNode, type TopicNode, type WaitingNode } from "./board-layout";
+import { HANDLE_TOP, SIZES, type BranchEdge, type ConnectorEdge, type DirectionNode, type GroupNode, type TopicModel, type PrototypeModel, type PrototypeNode, type SectionNode, type StepNode, type TopicNode, type WaitingNode } from "./board-layout";
 import { FrameComments } from "./comments";
 
 // ---- The board's state -------------------------------------------------------------------
@@ -69,6 +71,8 @@ export type BoardState = {
   source: FrameSource | null;
   /** "v1", or "draft v2". */
   versionLabel: string;
+  /** The design system it renders on, like slash-app. */
+  system: string;
   /** The awake frame's node id: the playing Prototype, or one step's frame. */
   awake: string | null;
   /** The hand tool, or Space held: a drag pans the board, over an awake frame too. */
@@ -550,9 +554,38 @@ export function PrototypePlayer({ topic, prototype: first, from, onClose }: { to
 // ---- Nodes ---------------------------------------------------------------------------------
 
 export function TopicNodeView({ data }: NodeProps<TopicNode>) {
+  const board = useBoard();
+  // A custom component's base links to that component's page in the system, to compare with the original.
+  const base = data.base ? (
+    <a
+      href={`/design-systems/${board.system}/components/${data.base.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+      target="_blank"
+      rel="noreferrer"
+      className="nodrag nopan underline-offset-2 hover:underline"
+    >
+      {data.base}
+    </a>
+  ) : undefined;
+  // On a components page's tree the heading sits inside its part's panel, 24px from its edge: zoomed
+  // in, it stays there; zoomed out, it rises as the frame labels under it grow, and the panel with it.
+  // Elsewhere it rises as the labels grow, and falls as they shrink.
   return (
-    <div className="board-above-labels flex h-full items-end">
-      <CanvasTopic title={data.title} note={data.note} />
+    <div className={cn("flex h-full", data.path ? "board-part-heading items-start" : "board-above-labels items-end")}>
+      <CanvasTopic title={data.title} note={data.note} path={data.path} base={base} />
+    </div>
+  );
+}
+
+/**
+ * A part's panel on a components page's tree, under its heading and frames. Zoomed out, it grows up
+ * with its heading and down with the captions, which keep their size on screen, so they stay inside.
+ */
+export function GroupNodeView({ data }: NodeProps<GroupNode>) {
+  return (
+    <div className="relative size-full">
+      <Handle type="target" position={Position.Left} id="in" isConnectable={false} style={{ ...hidden, top: data.handle }} />
+      <CanvasGroup className="board-part-panel absolute inset-0" />
+      <Handle type="source" position={Position.Right} id="out" isConnectable={false} style={{ ...hidden, top: data.handle }} />
     </div>
   );
 }
@@ -563,17 +596,9 @@ export function TopicNodeView({ data }: NodeProps<TopicNode>) {
  */
 export function DirectionNodeView({ data }: NodeProps<DirectionNode>) {
   const { direction, rail } = data;
-  const { mark, railInset } = SIZES;
   return (
     <div className="board-above-labels relative h-full">
-      {rail !== null ? (
-        <div
-          aria-hidden
-          className="absolute w-0 border-l border-divider-primary"
-          style={{ left: mark / 2 - 0.5, top: mark + railInset, height: rail - mark - railInset * 2 }}
-        />
-      ) : null}
-      <CanvasDirection mark={direction.mark} title={direction.title} note={direction.note} />
+      <CanvasDirection mark={direction.mark} title={direction.title} note={direction.note} rail={rail ?? undefined} />
     </div>
   );
 }
@@ -778,18 +803,15 @@ export function WaitingNodeView({ data }: NodeProps<WaitingNode>) {
 
 // ---- Connectors ------------------------------------------------------------------------------
 
-/** From the Prototype to a flow section: darker for the flow the Prototype plays. */
-export function ConnectorEdgeView({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, data }: EdgeProps<ConnectorEdge>) {
+/** On a components page's tree: from a part's panel to the panel of a part inside it. */
+export function BranchEdgeView({ sourceX, sourceY, targetX, targetY }: EdgeProps<BranchEdge>) {
+  return <CanvasConnector from={{ x: sourceX, y: sourceY }} to={{ x: targetX, y: targetY }} />;
+}
+
+/** From the Prototype to a flow section: strong for the flow the Prototype plays. */
+export function ConnectorEdgeView({ sourceX, sourceY, targetX, targetY, data }: EdgeProps<ConnectorEdge>) {
   const board = useBoard();
   const start = data ? board.starts[data.prototype] : undefined;
   const strong = data ? (start?.flow ?? data.home) === data.flow : false;
-  const tx = targetX - 2;
-  const [path] = getSmoothStepPath({ sourceX: sourceX + 5, sourceY, sourcePosition, targetX: tx, targetY, targetPosition, borderRadius: 8 });
-  return (
-    <g className={cn("fill-none stroke-current", strong ? "text-primary" : "text-disabled")}>
-      <path d={path} strokeWidth={1.25} />
-      <path d={`M ${tx - 4} ${targetY - 3} L ${tx} ${targetY} L ${tx - 4} ${targetY + 3}`} strokeWidth={1.25} strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx={sourceX + 2.5} cy={sourceY} r={2.5} strokeWidth={1.25} style={{ fill: "var(--background-color-primary)" }} />
-    </g>
-  );
+  return <CanvasConnector from={{ x: sourceX, y: sourceY }} to={{ x: targetX, y: targetY }} tone={strong ? "strong" : "muted"} />;
 }

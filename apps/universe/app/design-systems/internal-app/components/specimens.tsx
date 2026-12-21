@@ -177,8 +177,11 @@ import {
   PropertyList,
   Property,
   type Key,
+  CanvasConnector,
   CanvasDirection,
   CanvasDirectionMark,
+  CanvasGroup,
+  CanvasTopic,
   CanvasFrame,
   CanvasFrameCaption,
   CanvasFrameFullScreen,
@@ -4705,6 +4708,51 @@ function FrameSpecimen() {
         </div>
       </Playground>
       <Playground
+        id="example-component-tree"
+        title="Component tree"
+        description="A components page as a tree of a component's parts: the whole component first, then the parts it's made of to its right. Each part is a panel with its heading, playground and states inside; its heading is its path, and the whole component's is its name alone. A part that restyles a system component says which, after its title."
+        code={[
+          `<CanvasGroup>`,
+          `  <CanvasTopic path={[]} title="Chat" note="The whole chat panel." />`,
+          `  <CanvasFrame className="w-60">…</CanvasFrame>`,
+          `</CanvasGroup>`,
+          ``,
+          `<CanvasGroup>`,
+          `  <CanvasTopic path={["Chat"]} title="Composer" note="Where you write to Twin." base={<Link href="…/textarea">Textarea</Link>} />`,
+          `  <CanvasFrame className="w-60">…</CanvasFrame>`,
+          `</CanvasGroup>`,
+          ``,
+          `<CanvasConnector from={chat.right} to={composer.left} />`,
+        ].join("\n")}
+      >
+        <Playground.Item caption="the whole component, a connector, then a part">
+          {/* The panels stretch to one height, so the connector runs level from middle to middle. */}
+          <div className="relative flex gap-12">
+            <svg aria-hidden width={48} height={12} className="pointer-events-none absolute top-1/2 -translate-y-1/2 overflow-visible" style={{ left: TREE_PANEL }}>
+              <CanvasConnector from={{ x: 0, y: 6 }} to={{ x: 48, y: 6 }} />
+            </svg>
+            <CanvasGroup className="flex w-72 shrink-0 flex-col gap-5">
+              <CanvasTopic path={[]} title="Chat" note="The whole chat panel: header, conversation and composer." />
+              <CanvasFrame className="w-60">
+                <CanvasFrameLabel icon={<Cube />} title="Playground" />
+                <CanvasFrameScreen size={COMPOSER_SIZE}>
+                  <FrameComposer state="typing" />
+                </CanvasFrameScreen>
+              </CanvasFrame>
+            </CanvasGroup>
+            <CanvasGroup className="flex w-80 shrink-0 flex-col gap-5">
+              <CanvasTopic path={["Chat"]} title="Composer" note="Where you write to Twin." base="Textarea" />
+              <CanvasFrame className="w-60">
+                <CanvasFrameLabel icon={<Cube />} title="Playground" />
+                <CanvasFrameScreen size={COMPOSER_SIZE}>
+                  <FrameComposer state="empty" />
+                </CanvasFrameScreen>
+              </CanvasFrame>
+            </CanvasGroup>
+          </div>
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-directions"
         title="Directions"
         description="Two ways of solving the same thing, a row each: its letter, its title and what's different about it, then its own Prototype and flow. Directions are alternatives to one another; separate flows are different journeys."
@@ -4740,6 +4788,25 @@ function FrameSpecimen() {
           </Playground.Item>
         </div>
       </Playground>
+      <Playground
+        id="example-variants"
+        title="Variants"
+        description="A whole component in rival versions, only one of which survives the pick: a lane each, lettered A, B, C one under another, with its own complete tree to its right. A rail joins one component's letters; the last letter has none."
+        code={[
+          `<CanvasDirection mark="A" title="Default" note="The full panel." rail={120} />`,
+          `<CanvasDirection mark="B" title="Muted" note="Grey composer and outlines." rail={120} />`,
+          `<CanvasDirection mark="C" title="Straight to a person" note="No Twin, Rosa only." />`,
+        ].join("\n")}
+      >
+        <Playground.Item caption="three variants, joined by a rail">
+          <div className="flex w-56 flex-col">
+            {VARIANTS.map((v, i) => (
+              <CanvasDirection key={v.mark} mark={v.mark} title={v.title} note={v.note} rail={i < VARIANTS.length - 1 ? VARIANT_GAP : undefined} style={{ height: VARIANT_GAP }} />
+            ))}
+          </div>
+        </Playground.Item>
+      </Playground>
+      <ConnectorPlayground />
       <Playground
         id="example-full-screen"
         title="Full screen"
@@ -4810,6 +4877,47 @@ function FrameSpecimen() {
         </Playground.Item>
       </Playground>
     </div>
+  );
+}
+
+/** A tree panel's width in the Component tree example, w-72: a 240px frame and 24px padding each side. */
+const TREE_PANEL = 288;
+
+const VARIANTS = [
+  { mark: "A", title: "Default", note: "The full panel: header, conversation and composer." },
+  { mark: "B", title: "Muted", note: "Grey composer and outlines." },
+  { mark: "C", title: "Straight to a person", note: "No Twin: Rosa answers." },
+];
+/** From one variant's letter to the next, in the Variants example. */
+const VARIANT_GAP = 96;
+
+const CONNECTOR_CASES = [
+  { caption: "strong, a step down", tone: "strong", to: 72 },
+  { caption: "strong, level", tone: "strong", to: 24 },
+  { caption: "muted, a step up", tone: "muted", to: 8 },
+] as const;
+
+/** Connectors between two small panels, as on the board: from the right edge of one to the left edge of the next. */
+function ConnectorPlayground() {
+  return (
+    <Playground
+      id="example-connectors"
+      title="Connectors"
+      description="A line from one thing on the board to the next: a dot where it leaves, a rounded step halfway when the ends aren't level, a head where it arrives. Strong for the line people follow, muted for the others. Draw it in an svg, or as a React Flow edge."
+      code={[`<svg>`, `  <CanvasConnector from={{ x: 64, y: 24 }} to={{ x: 160, y: 72 }} />`, `  <CanvasConnector from={…} to={…} tone="muted" />`, `</svg>`].join("\n")}
+    >
+      {CONNECTOR_CASES.map((c) => (
+        <Playground.Item key={c.caption} caption={c.caption}>
+          <div className="relative h-24 w-56">
+            <CanvasGroup className="absolute top-2 left-0 h-11 w-16 p-0" />
+            <CanvasGroup className="absolute left-40 h-11 w-16 p-0" style={{ top: c.to - 22 + 8 }} />
+            <svg aria-hidden className="pointer-events-none absolute inset-0 size-full overflow-visible">
+              <CanvasConnector from={{ x: 64, y: 32 }} to={{ x: 160, y: c.to + 8 }} tone={c.tone} />
+            </svg>
+          </div>
+        </Playground.Item>
+      ))}
+    </Playground>
   );
 }
 
