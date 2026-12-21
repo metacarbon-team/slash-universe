@@ -9,14 +9,16 @@
 //           pages    PageList
 //           layers   Layers; takes the rest of the height and scrolls
 //           account  AccountBox: who's signed in, at the foot, as in the app's Sidebar
-//   right   review   where the work stands: a CanvasSidebarTitle, then a PropertyList
+//   right   presence who's here: an AvatarGroup, in the top row       } one 40px row, presence on the
+//           actions  small buttons, like Copy link, at the row's end    } left, actions on the right
+//           review   where the work stands: a PropertyList
 //           comments the threads; takes the rest of the height, its list scrolls
 //
 //   CanvasSidebarTitle  a section's quiet title row, like Page list's and Layers', with a count
 //                       and small buttons after it
 //
 //   <CanvasSidebar side="left" header={<CanvasHeader … />} pages={<PageList …>…</PageList>} layers={<Layers …>…</Layers>} account={<AccountBox … />} />
-//   <CanvasSidebar side="right" review={<>…</>} comments={<>…</>} />
+//   <CanvasSidebar side="right" presence={<AvatarGroup people={…} />} actions={<Button …>Copy link</Button>} review={<PropertyList>…</PropertyList>} comments={<>…</>} />
 //   <CanvasSidebar side="left" loading />
 //
 // Resizable: a handle along the edge that faces the board drags the width between 280 and 560px.
@@ -36,6 +38,7 @@ export const canvasSidebarStyles = tv({
     titleText: "min-w-0 flex-1 truncate",
     titleMeta: "shrink-0 tabular-nums",
     titleActions: "-my-1 flex shrink-0 items-center gap-1",
+    barActions: "ml-auto flex shrink-0 items-center gap-1",
     // What scrolls in a section that scrolls; the kind sets its padding.
     scroll: "",
     // 8px wide, along the panel's inner edge, inside it. A 2px line on that edge shows on hover and
@@ -54,6 +57,8 @@ export const canvasSidebarStyles = tv({
     kind: {
       // 12px all round, like a header or the review's properties.
       block: { section: "gap-1 p-3" },
+      // One 40px row: who's here on the left, small buttons on the right.
+      bar: { section: "h-10 flex-row items-center gap-2 px-3" },
       // A list whose rows bring their own 8px, so they line up with a block's 12px.
       list: { section: "px-1 py-2.5" },
       // A warning: tinted, capped, and scrolls when it runs long, with no scrollbar; its edges fade.
@@ -70,7 +75,7 @@ export const canvasSidebarStyles = tv({
   defaultVariants: { side: "left", kind: "block" },
 });
 
-type Kind = "block" | "list" | "alert" | "fill" | "fill-list" | "foot";
+type Kind = "bar" | "block" | "list" | "alert" | "fill" | "fill-list" | "foot";
 
 function Section({ kind, label, children }: { kind: Kind; label?: string; children: ReactNode }) {
   const s = canvasSidebarStyles({ kind });
@@ -197,9 +202,13 @@ export type CanvasSidebarProps =
       account?: ReactNode;
     })
   | (Common & {
-      /** What people say about it. */
+      /** Where the work stands, who's here, and what people say about it. */
       side: "right";
-      /** Where the work stands: a CanvasSidebarTitle and a PropertyList. */
+      /** Who has the canvas open: an AvatarGroup, at the start of the top row. */
+      presence?: ReactNode;
+      /** Small buttons at the end of the top row, like Copy link. */
+      actions?: ReactNode;
+      /** Where the work stands: a PropertyList, under the top row. */
       review?: ReactNode;
       /** The threads: a CanvasSidebarTitle, a filter and the list, which scrolls on its own. */
       comments?: ReactNode;
@@ -212,7 +221,7 @@ export function CanvasSidebar(props: CanvasSidebarProps) {
   const [width, setWidth] = useSidebarWidth(side, Boolean(props.resizable));
   const sized = (style: CSSProperties | undefined): CSSProperties | undefined => (props.resizable ? { ...style, width } : style);
   if (props.side === "right") {
-    const { side: _side, review, comments, loading, resizable, className, style, ...rest } = props;
+    const { side: _side, presence, actions, review, comments, loading, resizable, className, style, ...rest } = props;
     return (
       <aside aria-label={rest["aria-label"] ?? "Review and comments"} aria-busy={loading || undefined} className={s.base({ className })} style={sized(style)} {...rest}>
         {resizable ? <ResizeHandle side="right" width={width} onWidth={setWidth} label="Resize review and comments" /> : null}
@@ -220,6 +229,12 @@ export function CanvasSidebar(props: CanvasSidebarProps) {
           <RightSkeleton />
         ) : (
           <>
+            {presence || actions ? (
+              <Section kind="bar" label="Here now">
+                {presence}
+                {actions ? <div className={s.barActions()}>{actions}</div> : null}
+              </Section>
+            ) : null}
             {review ? <Section kind="block" label="Review">{review}</Section> : null}
             {comments ? <Section kind="fill" label="Comments">{comments}</Section> : null}
           </>
@@ -306,9 +321,12 @@ function LeftSkeleton() {
 function RightSkeleton() {
   return (
     <>
+      <Section kind="bar">
+        <Skeleton className="size-6" />
+        <Skeleton className="ml-auto h-6 w-20" />
+      </Section>
       <Section kind="block">
-        <Skeleton className="h-2.5 w-12" />
-        <Skeleton className="mt-3 h-3.5 w-48" />
+        <Skeleton className="h-3.5 w-48" />
         <Skeleton className="mt-3 h-3.5 w-40" />
       </Section>
       <Section kind="fill">

@@ -1,0 +1,84 @@
+// Who has a canvas open right now, for the avatars at the top of its right sidebar. An open canvas
+// page says it's there every few seconds (`markPresent`, from the heartbeat action) and says when it
+// leaves (`markGone`); the page's own refresh reads everyone back (`listPresent`).
+//
+// Seconds behind, not instant: someone shows up within a heartbeat of opening the canvas and goes
+// within a refresh of closing it, or within PRESENT_FOR if their tab just vanished.
+
+import "server-only";
+import { and, desc, eq, gt, lt, sql } from "drizzle-orm";
+import { getDb, schema } from "@/db";
+import { getPeople, type Person } from "./people";
+
+/** How often an open page says it's there. */
+export const HEARTBEAT = 15_000;
+/** Someone not heard from in this long has left: a heartbeat missed, and some slack for a slow one. */
+const PRESENT_FOR = 45_000;
+/** Rows this old are swept, now and then, by whoever is writing. */
+const SWEEP_AFTER = 24 * 60 * 60_000;
+let sweptAt = 0;
+
+export type Presence = Person & {
+  /** The page of the canvas they're on, by key; null before their board has picked one. */
+  page: string | null;
+  /** Their tab is in the background. */
+  idle: boolean;
+};
+
+/** Say this person has the canvas open, on this page. Never throws: presence mustn't break the page. */
+export async function markPresent(canvasId: string, userId: string, page: string | null, idle: boolean) {
+  const t = schema.canvasPresence;
+  try {
+    await getDb()
+      .insert(t)
+      .values({ canvasId, userId, page, idle })
+      .onConflictDoUpdate({ target: [t.canvasId, t.userId], set: { page, idle, lastSeenAt: sql`now()` } });
+    const now = Date.now();
+    if (now - sweptAt > 60 * 60_000) {
+      sweptAt = now;
+      await getDb()
+        .delete(t)
+        .where(lt(t.lastSeenAt, sql`now() - make_interval(secs => ${SWEEP_AFTER / 1000})`));
+    }
+  } catch (error) {
+    console.error("Couldn't record who's on the canvas", error);
+  }
+}
+
+/** Say this person closed the canvas, so they go at the next refresh rather than after PRESENT_FOR. */
+export async function markGone(canvasId: string, userId: string) {
+  const t = schema.canvasPresence;
+  try {
+    await getDb()
+      .delete(t)
+      .where(and(eq(t.canvasId, canvasId), eq(t.userId, userId)));
+  } catch (error) {
+    console.error("Couldn't record that someone left the canvas", error);
+  }
+}
+
+/**
+ * Everyone with the canvas open, the people who came most recently first. The viewer is always in it,
+ * even before their first heartbeat lands, so they never see the stack without themselves. Never
+ * throws: without presence the page still works.
+ */
+export async function listPresent(canvasId: string, viewerId: string): Promise<Presence[]> {
+  const t = schema.canvasPresence;
+  let rows: { userId: string; page: string | null; idle: boolean }[] = [];
+  try {
+    rows = await getDb()
+      .select({ userId: t.userId, page: t.page, idle: t.idle })
+      .from(t)
+      .where(and(eq(t.canvasId, canvasId), gt(t.lastSeenAt, sql`now() - make_interval(secs => ${PRESENT_FOR / 1000})`)))
+      .orderBy(desc(t.lastSeenAt), t.userId)
+      .limit(100);
+  } catch (error) {
+    console.error("Couldn't read who's on the canvas", error);
+  }
+  if (!rows.some((r) => r.userId === viewerId)) rows.push({ userId: viewerId, page: null, idle: false });
+  const people = await getPeople(rows.map((r) => r.userId));
+  return rows.flatMap((r) => {
+    const person = people.get(r.userId);
+    return person ? [{ ...person, page: r.page, idle: r.idle }] : [];
+  });
+}

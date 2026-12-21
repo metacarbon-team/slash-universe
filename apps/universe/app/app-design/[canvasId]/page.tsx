@@ -16,6 +16,7 @@ import { listThreads, shownThreads } from "@/lib/comments";
 import { getDraft, getVersion, listDraftFiles, missingImports, revisionOf } from "@/lib/drafts";
 import { listAssignable } from "@/lib/members";
 import { getPeople, type Person } from "@/lib/people";
+import { listPresent } from "@/lib/presence";
 import { latestPins, missingRuntime } from "@/lib/prototypes/runtimes";
 import { hasRole } from "@/lib/roles";
 import { applySavedTheme } from "../../design-systems/internal-app/_review/theme";
@@ -43,13 +44,14 @@ export default async function CanvasPage({ params, searchParams }: PageProps<"/a
 
   const version = pick ? await getVersion(canvasId, pick.number) : await getDraft(canvasId);
   const canEdit = hasRole(viewer.role, "builder") && !canvas.archivedAt;
-  const [shown, { threads, me }, assignable, assigneePeople, viewerPeople] = await Promise.all([
+  const [shown, { threads, me }, assignable, assigneePeople, viewerPeople, present] = await Promise.all([
     version ? (version.status === "draft" ? draftShown(version) : publishedShown(version)) : null,
     threadViews(canvas, version, viewer),
     canEdit ? listAssignable() : [],
     canvas.assigneeId ? getPeople([canvas.assigneeId]) : new Map<string, Person>(),
     // The cached lookup, not getPerson: the page refreshes every few seconds.
     getPeople([viewer.userId]),
+    listPresent(canvasId, viewer.userId),
   ]);
   const person = viewerPeople.get(viewer.userId);
   const assignee = canvas.assigneeId ? assigneePeople.get(canvas.assigneeId) : null;
@@ -77,6 +79,8 @@ export default async function CanvasPage({ params, searchParams }: PageProps<"/a
       canStart: !canvas.archivedAt && Boolean(version && (version.status === "draft" || version.id === published.at(-1)?.id)),
       canReply: !canvas.archivedAt,
     },
+    // Who has the canvas open, the most recent first; the viewer is always one of them.
+    present: present.map((p) => ({ id: p.id, name: p.name, imageUrl: p.imageUrl, page: p.page, idle: p.idle, you: p.id === viewer.userId })),
     shown,
     versions: canvas.versions.map((row) => ({
       number: row.number,

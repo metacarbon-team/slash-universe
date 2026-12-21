@@ -1,13 +1,13 @@
 "use client";
 
-// The Review panel, at the top of the right column above Comments: where the canvas's work stands,
-// who it's assigned to, and a button that copies a link to it. A Builder and up changes status and
+// The Review panel, in the right column under who's here and above Comments: where the canvas's
+// work stands and who it's assigned to. CopyLink sits at the end of the column's top row. A Builder and up changes status and
 // assignee in place; everyone else reads them. Claude sets them with canvases_set_status and
 // canvases_assign.
 
 import { useEffect, useState, useTransition } from "react";
 import { Check, LinkSimple } from "@phosphor-icons/react";
-import { Avatar, Button, CanvasSidebarTitle, Property, PropertyList, Select, type SelectItem } from "@slash-universe/internal-app";
+import { Avatar, Button, Property, PropertyList, Select, type SelectItem } from "@slash-universe/internal-app";
 import { CANVAS_STATUS, CANVAS_STATUS_VALUES, type CanvasStatus } from "@/lib/canvas-status";
 import { saveAssignee, saveStatus } from "./status-actions";
 
@@ -61,8 +61,7 @@ export function ReviewPanel({
 
   return (
     <>
-      <CanvasSidebarTitle title="Review" actions={<CopyLink />} className="pb-1" />
-      <PropertyList className="pt-1">
+      <PropertyList>
         <Property label="Status">
           {canEdit ? (
             <Select<CanvasStatus>
@@ -109,7 +108,7 @@ export function ReviewPanel({
 }
 
 /** Copies the page's address, with the page of the canvas it's on, and says how it went for a moment. */
-function CopyLink() {
+export function CopyLink() {
   const [result, setResult] = useState<"copied" | "failed" | null>(null);
   useEffect(() => {
     if (!result) return;

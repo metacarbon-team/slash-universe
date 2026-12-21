@@ -31,6 +31,7 @@ import {
 } from "@xyflow/react";
 import { Browser, CaretDown, Cube, FlowArrow, MonitorPlay, Rows, SquaresFour, Warning } from "@phosphor-icons/react";
 import {
+  AvatarGroup,
   Button,
   CanvasDirectionMark,
   CanvasHeader,
@@ -60,7 +61,8 @@ import { useFrameSource } from "@/components/frames/use-frame-source";
 import { reportRender } from "./actions";
 import type { CanvasStatus } from "@/lib/canvas-status";
 import { CanvasLinks } from "./canvas-links";
-import { ReviewPanel, type AssigneeOption } from "./canvas-status";
+import { CopyLink, ReviewPanel, type AssigneeOption } from "./canvas-status";
+import { heartbeat } from "./presence-actions";
 import { boardElements, boardModel, layerNodes, shownPage, type BoardModel, type BoardNode, type Flows, type PageModel, type PrototypeModel, type RowModel, type TopicModel } from "./board-layout";
 import { BoardComments, CanvasTools, CommentsContext, CommentsPanel, type CommentFilter, type CommentsState, type OpenComment, type Tool } from "./comments";
 import {
@@ -121,6 +123,16 @@ export type ThreadView = CommentView & {
   canResolve: boolean;
 };
 
+/** Someone with the canvas open. */
+export type PresenceView = PersonView & {
+  /** The page of the canvas they're on, by key; null before their board has picked one. */
+  page: string | null;
+  /** Their tab is in the background. */
+  idle: boolean;
+  /** The viewer. */
+  you: boolean;
+};
+
 export type CanvasData = {
   id: string;
   /** The page the board opens on, from ?page=. */
@@ -155,6 +167,8 @@ export type CanvasData = {
     canStart: boolean;
     canReply: boolean;
   };
+  /** Who has the canvas open, the most recent first. The viewer is always one of them. */
+  present: PresenceView[];
   shown: ShownVersion | null;
   versions: VersionSummary[];
 };
@@ -162,6 +176,8 @@ export type CanvasData = {
 type Problem = RenderReport["errors"][number];
 
 const REFRESH = 3000;
+/** How often an open canvas says it's there; lib/presence.ts counts someone gone after 45 seconds. */
+const HEARTBEAT = 15_000;
 /** The summary panel covers the board's left edge and the comments its right; fitting the view keeps clear of both, and of the toolbar. */
 const VIEW_PADDING = { top: "40px", right: "360px", bottom: "72px", left: "360px" } as const;
 /**
@@ -206,7 +222,7 @@ export function CanvasView({ data, account }: { data: CanvasData; account: React
             <>
               <Empty />
               <CanvasSidebar side="left" resizable header={<Summary data={data} shown={null} />} account={account} />
-              <CanvasSidebar side="right" resizable aria-label="Review" review={<Review data={data} />} />
+              <CanvasSidebar side="right" resizable aria-label="Review" presence={<Presence data={data} model={null} page={null} />} actions={<CopyLink />} review={<Review data={data} />} />
             </>
           )}
         </div>
@@ -304,6 +320,8 @@ function Canvas({ data, shown, account }: { data: CanvasData; shown: ShownVersio
       <CanvasSidebar
         side="right"
         resizable
+        presence={<Presence data={data} model={model} page={page?.key ?? null} />}
+        actions={<CopyLink />}
         review={<Review data={data} />}
         comments={<CommentsPanel onPick={comments.pick} onFilter={comments.setFilter} latest={data.comments.latest} />}
       />
@@ -829,6 +847,59 @@ function Board({ canvasId, model, page, source, versionLabel, onMessage, movedRe
 
 // ---- The panels ---------------------------------------------------------------------------------
 
+
+// ---- Who's here ------------------------------------------------------------------------------
+
+/** Who has the canvas open, and the viewer's own heartbeat, which puts them in everyone else's list. */
+function Presence({ data, model, page }: { data: CanvasData; model: BoardModel | null; page: string | null }) {
+  useHeartbeat(data.id, page);
+  const titles = useMemo(() => new Map(model?.pages.map((p) => [p.key, p.title]) ?? []), [model]);
+  // The first page is the one the board opens on when the address names none.
+  const fallback = model?.pages[0]?.key ?? null;
+  return (
+    <AvatarGroup
+      label="In this canvas"
+      people={data.present.map((p) => {
+        const title = titles.get(p.page ?? fallback ?? "");
+        return { id: p.id, name: p.name, src: p.imageUrl ?? undefined, away: p.idle, you: p.you, detail: title ? `Viewing ${title}` : "Viewing" };
+      })}
+    />
+  );
+}
+
+/**
+ * Says the viewer is here every HEARTBEAT, at once when the page they're on or their tab's visibility
+ * changes, and that they've left when the page goes away. Others see it at their next refresh.
+ */
+function useHeartbeat(canvasId: string, page: string | null) {
+  const pageRef = useRef(page);
+  useEffect(() => {
+    const beat = () => {
+      heartbeat(canvasId, pageRef.current, document.visibilityState !== "visible").catch(() => {
+        // A missed heartbeat only makes the viewer look gone for a moment; the next one puts them back.
+      });
+    };
+    const leave = () => navigator.sendBeacon(`/app-design/${canvasId}/presence`);
+    beat();
+    const timer = setInterval(beat, HEARTBEAT);
+    document.addEventListener("visibilitychange", beat);
+    window.addEventListener("pageshow", beat);
+    window.addEventListener("pagehide", leave);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", beat);
+      window.removeEventListener("pageshow", beat);
+      window.removeEventListener("pagehide", leave);
+      // Off to another page of the app, like back to the canvas list.
+      leave();
+    };
+  }, [canvasId]);
+  useEffect(() => {
+    if (pageRef.current === page) return;
+    pageRef.current = page;
+    heartbeat(canvasId, page, document.visibilityState !== "visible").catch(() => {});
+  }, [canvasId, page]);
+}
 
 function Review({ data }: { data: CanvasData }) {
   return <ReviewPanel canvasId={data.id} status={data.status} assignee={data.assignee} people={data.assignable} canEdit={data.canEditLinks ?? false} />;

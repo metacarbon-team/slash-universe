@@ -10,6 +10,7 @@
 import { sql } from "drizzle-orm";
 import {
   bigint,
+  boolean,
   check,
   index,
   integer,
@@ -235,6 +236,30 @@ export const comments = pgTable(
       sql`(${t.x} is null and ${t.y} is null) or (${t.frameKey} is null and ${t.x} is not null and ${t.y} is not null) or (${t.x} between 0 and 1 and ${t.y} between 0 and 1)`,
     ),
   ],
+);
+
+// ---- Presence ----------------------------------------------------------------------------
+
+/**
+ * Who has a canvas open right now: one row per person and canvas, touched every few seconds while
+ * their page is open. Someone whose row is older than a minute has left; old rows are swept now and
+ * then. Not history and not undoable, so no activity row.
+ */
+export const canvasPresence = pgTable(
+  "canvas_presence",
+  {
+    canvasId: uuid("canvas_id")
+      .notNull()
+      .references(() => canvases.id, { onDelete: "cascade" }),
+    /** Clerk user id. */
+    userId: text("user_id").notNull(),
+    /** The page of the canvas they're on, by key; null before their board has picked one. */
+    page: text("page"),
+    /** Their tab is in the background. */
+    idle: boolean("idle").notNull().default(false),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.canvasId, t.userId] }), index("canvas_presence_seen_idx").on(t.lastSeenAt)],
 );
 
 // ---- Activity ----------------------------------------------------------------------------

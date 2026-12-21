@@ -43,6 +43,13 @@
       "when": 1797612845037,
       "tag": "0005_mysterious_shotgun",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797853399701,
+      "tag": "0006_far_stick",
+      "breakpoints": true
     }
   ]
 }
