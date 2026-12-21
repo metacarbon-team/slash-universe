@@ -1,0 +1,88 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: avatar-group
+    name: Avatar group
+    description: Who's here, as a row of overlapping square avatars, like the people with a canvas open. The first few show, then +N, which lists everyone. Each avatar names its person in a tooltip.
+    metadata:
+      status: { status: experimental }
+      since: 1.4.0
+      group: display
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: From the Presence states in the Canvas file in Paper, for who's in a canvas.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/avatar-group.tsx
+    imports:
+      - platform: react
+        code: import { AvatarGroup } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: overflow
+        name: Overflow
+        description: Past max, 4 by default, the rest become a +N square that opens everyone in a list.
+      - kind: boolean
+        traitType: state
+        id: away
+        name: Away
+        description: Someone whose tab is in the background. Lighter initials, a faded photo; still in the row.
+      - kind: boolean
+        traitType: state
+        id: you
+        name: You
+        description: The person looking. Always shown, last, and tagged You in the list.
+    sections:
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: AvatarGroup
+            definition: "A row of square Avatars at 24px (`size-6`, `rounded-sm`, initials in `text-label-10-medium`, centered). Each sits on top of the one before, 2px over it (a 22px step), with a 2px ring in `bg-primary` so they part."
+          - term: more
+            definition: "+N on `bg-muted`, the same size, radius and ring, after the avatars. It opens a Popover titled with the group's label and the count: a row per person, with a 20px avatar, the name, a You badge on the viewer's row, and their detail, or Away, at the end."
+          - term: away
+            definition: "`text-disabled` initials, a photo at 40%. The ring stays solid, so the avatar under it doesn't show through."
+          - term: tooltip
+            definition: "On hover and focus: the name, with (you) on the viewer's, then the detail, like Viewing Web, or Away, in `text-inverse-secondary` on a second line."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - level: should
+            statement: Show who has something open, like a canvas, at the top of its panel. People are square here, as the canvas's assignee is.
+          - level: should
+            statement: Put the people who came most recently first and the viewer last. The viewer always shows, even past max.
+          - level: should
+            statement: Say where each person is in their detail, like the page they're on. Show someone whose tab is in the background as away rather than leaving them out.
+          - level: must-not
+            statement: Color avatars to tell people apart. The tooltip and the list name them.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            statement: "Pass `people` as data, `{ id, name, src?, detail?, away?, you? }[]`, in the order to show them, and a `label` that names the list, like In this canvas. Mark the viewer `you`; the group puts them last."
+          - level: should
+            statement: Keep it visual. Work out who's here in the page, like from a heartbeat, and pass the list in.
+    uses:
+      - to: avatar
+      - to: badge
+      - to: popover
+      - to: tooltip
+      - to: color.bg.primary
+      - to: color.bg.muted
+      - to: color.bg.selected
+      - to: color.content.primary
+      - to: color.content.secondary
+      - to: color.content.tertiary
+      - to: color.content.inverse.secondary
+      - to: color.content.disabled
+      - to: radius.sm

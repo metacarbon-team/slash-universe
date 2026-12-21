@@ -8,6 +8,7 @@ export { Accordion, AccordionItem, type AccordionItemProps, type AccordionProps 
 export { Alert, alertStyles, type AlertProps } from "./components/alert";
 export { AppShell, type AppShellProps } from "./components/app-shell";
 export { Avatar, avatarStyles, initials, type AvatarProps } from "./components/avatar";
+export { AvatarGroup, avatarGroupStyles, type AvatarGroupPerson, type AvatarGroupProps } from "./components/avatar-group";
 export { Badge, badgeStyles, type BadgeProps } from "./components/badge";
 export { LinkChip, LinkChips, linkApp, linkChipStyles, type ChipLink, type LinkChipProps, type LinkChipsProps } from "./components/link-chip";
 export { Breadcrumb, Breadcrumbs, type BreadcrumbProps, type BreadcrumbsProps, type BreadcrumbSwitcher } from "./components/breadcrumbs";
@@ -44,7 +45,8 @@ export {
   type CanvasFrameProps,
   type CanvasFrameScreenProps,
 } from "./components/canvas-frame";
-export { CanvasSidePanel, CanvasSidePanels, canvasSidePanelStyles, type CanvasSidePanelProps, type CanvasSidePanelsProps } from "./components/canvas-side-panel";
+export { CanvasHeader, CanvasHeaderBack, canvasHeaderStyles, type CanvasHeaderBackProps, type CanvasHeaderProps } from "./components/canvas-header";
+export { CanvasSidebar, CanvasSidebarTitle, canvasSidebarStyles, type CanvasSidebarProps, type CanvasSidebarTitleProps } from "./components/canvas-sidebar";
 export {
   CanvasToolbar,
   CanvasToolbarSeparator,
@@ -112,7 +114,7 @@ export {
 export { EmptyState, type EmptyStateProps } from "./components/empty-state";
 export { Field, Fieldset, type FieldProps, type FieldsetProps } from "./components/field";
 export { Filter, filterStyles, type FilterItem, type FilterProps } from "./components/filter";
-export { TableOfContents, tableOfContentsStyles, type TableOfContentsItem, type TableOfContentsProps } from "./components/table-of-contents";
+export { TableOfContents, tableOfContentsStyles, tableOfContentsLinesStyles, type TableOfContentsItem, type TableOfContentsProps } from "./components/table-of-contents";
 export { Timestamp, formatTimestamp, formatExactTimestamp, useNow, type TimestampProps, type TimestampPrecision } from "./components/timestamp";
 export { Form, type FormProps, type FormValues } from "./components/form";
 export { HoverCard, HoverCardPopup, HoverCardTrigger, type HoverCardPopupProps } from "./components/hover-card";

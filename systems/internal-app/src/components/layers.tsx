@@ -4,11 +4,12 @@
 // for; a row that holds rows folds. The whole tree is one Tab stop: the arrow keys move through it,
 // Right and Left open and fold, Enter zooms. Built on React Aria's Tree.
 //
-//   Layers  a quiet label row, like "Layers" and "2 topics", then the tree
+//   Layers  a quiet label row, "Layers", then the tree. Given every row that holds rows, the label
+//           row ends in one toggle that folds them all, or opens them all once all are folded.
 //   Layer   one row: a caret when it holds rows, an icon or a step number, the title, a
 //           count. Nest Layers in it for the rows it holds.
 //
-//   <Layers meta="2 topics" defaultExpandedKeys={["receipts", "submit"]}>
+//   <Layers foldable={["receipts", "submit"]} defaultExpandedKeys={["receipts", "submit"]}>
 //     <Layer id="receipts" icon={<Rows />} title="Receipts" onAction={…}>
 //       <Layer id="prototype" icon={<MonitorPlay />} title="Prototype" onAction={…} />
 //       <Layer id="submit" icon={<FlowArrow />} title="Submit a receipt" count={4} onAction={…}>
@@ -17,17 +18,22 @@
 //     </Layer>
 //   </Layers>
 
-import { CaretRight } from "@phosphor-icons/react";
-import { useId, type ReactNode } from "react";
-import { Button, Tree, TreeItem, TreeItemContent, type TreeItemProps, type TreeProps } from "react-aria-components";
+import { CaretDoubleDown, CaretDoubleUp, CaretRight } from "@phosphor-icons/react";
+import { useId, useState, type ReactNode } from "react";
+import { Button, Tree, TreeItem, TreeItemContent, type Key, type TreeItemProps, type TreeProps } from "react-aria-components";
+import { IconButton } from "./icon-button";
+import { ScrollArea } from "./scroll-area";
 import { ariaFocusRing } from "../lib/styles";
 import { tv } from "../lib/tv";
 
 export const layersStyles = tv({
   slots: {
-    base: "flex min-w-0 flex-col gap-0.5",
-    header: "flex items-center justify-between gap-2 px-2 pb-1 text-label-12-medium text-tertiary",
-    meta: "shrink-0 tabular-nums",
+    // In a column that limits its height, the label row stays put and only the tree scrolls, with no
+    // scrollbar and faded edges. Anywhere else it grows with its rows.
+    base: "flex min-h-0 min-w-0 flex-1 flex-col gap-0.5",
+    header: "flex shrink-0 items-center justify-between gap-2 px-2 pb-1 text-label-12-medium text-tertiary",
+    // The toggle doesn't make the row taller, and lines up with the rows' counts.
+    toggle: "-my-1 -mr-1",
     tree: "flex flex-col gap-0.5 outline-none",
     // Each level sits 16px further in, from 4px. Top-level rows are the groups: medium, primary.
     row: [
@@ -49,8 +55,11 @@ const s = layersStyles();
 export type LayersProps = Omit<TreeProps<object>, "className" | "children" | "aria-label" | "aria-labelledby"> & {
   /** The quiet label over the tree, which names it. */
   label?: string;
-  /** Quiet text at the end of the label row, like "2 topics". */
-  meta?: ReactNode;
+  /**
+   * Every row that holds rows. Given, the label row ends in one toggle: Collapse all while any of
+   * them is open, Expand all once all are folded.
+   */
+  foldable?: readonly Key[] | ReadonlySet<Key>;
   /** Layer rows. */
   children: ReactNode;
   className?: string;
@@ -59,17 +68,48 @@ export type LayersProps = Omit<TreeProps<object>, "className" | "children" | "ar
 /** Rows run their own onAction. Without one here, React Aria folds a row that holds rows on press too. */
 const noAction = () => {};
 
-export function Layers({ label = "Layers", meta, className, children, onAction = noAction, ...props }: LayersProps) {
+export function Layers({
+  label = "Layers",
+  foldable,
+  expandedKeys,
+  defaultExpandedKeys,
+  onExpandedChange,
+  className,
+  children,
+  onAction = noAction,
+  ...props
+}: LayersProps) {
   const id = useId();
+  // Open rows are kept here unless the page keeps them, so the toggle knows what's open either way.
+  const [ownKeys, setOwnKeys] = useState<Iterable<Key>>(() => defaultExpandedKeys ?? []);
+  const open = new Set(expandedKeys ?? ownKeys);
+  const setOpen = (keys: Set<Key>) => {
+    if (expandedKeys === undefined) setOwnKeys(keys);
+    onExpandedChange?.(keys);
+  };
+  const parents = foldable ? [...foldable] : [];
+  const anyOpen = parents.some((key) => open.has(key));
   return (
     <div className={s.base({ className })}>
-      <p className={s.header()}>
+      <div className={s.header()}>
         <span id={id}>{label}</span>
-        {meta !== undefined ? <span className={s.meta()}>{meta}</span> : null}
-      </p>
-      <Tree aria-labelledby={id} className={s.tree()} onAction={onAction} {...props}>
-        {children}
-      </Tree>
+        {parents.length ? (
+          <IconButton
+            size="xs"
+            variant="ghost"
+            className={s.toggle()}
+            icon={anyOpen ? <CaretDoubleUp /> : <CaretDoubleDown />}
+            label={anyOpen ? "Collapse all" : "Expand all"}
+            onClick={() => setOpen(anyOpen ? new Set() : new Set(parents))}
+          />
+        ) : null}
+      </div>
+      {/* The tree is the one Tab stop; it scrolls a focused row into view itself. */}
+      <ScrollArea fade scrollbar={false} focusable={false}>
+        <Tree aria-labelledby={id} className={s.tree()} onAction={onAction} expandedKeys={open} onExpandedChange={setOpen} {...props}>
+          {children}
+        </Tree>
+      </ScrollArea>
     </div>
   );
 }

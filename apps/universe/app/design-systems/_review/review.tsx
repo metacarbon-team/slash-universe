@@ -23,6 +23,7 @@ import {
   type SpecTreeNode,
 } from "@slash-universe/internal-app";
 import { ThemeSwitcher } from "../internal-app/_review/theme-switcher";
+import { SystemCrumb } from "./system-switcher";
 
 type Pointer = { to?: string; href?: string; rel?: string; role?: string };
 
@@ -95,11 +96,17 @@ const STATUS_DOT: Record<string, "success" | "warning" | "danger" | "info"> = {
   deprecated: "danger",
 };
 
+/** The tag that files a component under Canvas: the parts of a canvas's board and its chrome. */
+export const CANVAS_TAG = "canvas";
+
 /**
  * One system's review: its entries, where each lives, the sidebar's nav, and the page frame.
  * `foundations` is the reading order of its foundations; components and patterns go alphabetically.
+ * `canvas` is the reading order of the components tagged `canvas`; a tagged one it leaves out goes
+ * after them, alphabetically. They keep their pages under components, but the sidebar lists them
+ * in a Canvas section of their own instead of under Components.
  */
-export function makeReview({ manifest, base, foundations }: { manifest: ManifestLike; base: string; foundations: string[] }) {
+export function makeReview({ manifest, base, foundations, canvas = [] }: { manifest: ManifestLike; base: string; foundations: string[]; canvas?: string[] }) {
   const entries: Entry[] = manifest.files.flatMap((f) => (f.doc.entries as unknown as Entry[]).map((e) => ({ ...e, file: f.path })));
   const byId = new Map(entries.map((e) => [e.id, e]));
   const system = entries.find((e) => e.kind === "system")!;
@@ -111,10 +118,17 @@ export function makeReview({ manifest, base, foundations }: { manifest: Manifest
     patterns: entries.filter((e) => e.kind === "entry" && e.metadata?.tags?.includes("pattern")).sort(byName),
   };
 
+  const isCanvas = (e: Entry) => e.kind === "component" && !!e.metadata?.tags?.includes(CANVAS_TAG);
+  const rank = (e: Entry) => (canvas.includes(e.id) ? canvas.indexOf(e.id) : canvas.length);
+  /** The components tagged `canvas`, in reading order. Empty for a system without a canvas. */
+  const CANVAS: Entry[] = GROUPS.components.filter(isCanvas).sort((a, b) => rank(a) - rank(b) || byName(a, b));
+
   const hrefFor = (group: Group, id: string) => `${base}/${group}/${id}`;
   const CHANGELOG_HREF = `${base}/changelog`;
   /** Every component as a card. Foundations and patterns have no page of their own yet. */
   const COMPONENTS_HREF = `${base}/components`;
+  /** The canvas components, on the components page. */
+  const CANVAS_HREF = `${COMPONENTS_HREF}#${CANVAS_TAG}`;
 
   /**
    * Where a pointer like `input#visible-label` goes: the entry's page, at its guidelines when it
@@ -139,13 +153,17 @@ export function makeReview({ manifest, base, foundations }: { manifest: Manifest
     },
     ...(Object.keys(GROUPS) as Group[])
       .filter((g) => GROUPS[g].length)
-      .map((g) => ({
-        label: GROUP_NAME[g],
-        items: [
-          ...(g === "components" ? [{ name: "All components", href: COMPONENTS_HREF }] : []),
-          ...GROUPS[g].map((e) => ({ name: e.name, href: hrefFor(g, e.id) })),
-        ],
-      })),
+      .flatMap((g) => [
+        {
+          label: GROUP_NAME[g],
+          items: [
+            ...(g === "components" ? [{ name: "All components", href: COMPONENTS_HREF }] : []),
+            ...GROUPS[g].filter((e) => !isCanvas(e)).map((e) => ({ name: e.name, href: hrefFor(g, e.id) })),
+          ],
+        },
+        // Canvas sits right after Components, and only in a system that has canvas components.
+        ...(g === "components" && CANVAS.length ? [{ label: "Canvas", items: CANVAS.map((e) => ({ name: e.name, href: hrefFor("components", e.id) })) }] : []),
+      ]),
   ];
 
   /** The system version, linking to its changelog. */
@@ -173,6 +191,7 @@ export function makeReview({ manifest, base, foundations }: { manifest: Manifest
   function ReviewPage({
     title,
     group,
+    entry,
     meta,
     wide = false,
     aside,
@@ -180,6 +199,8 @@ export function makeReview({ manifest, base, foundations }: { manifest: Manifest
   }: {
     title: string;
     group?: Group;
+    /** The entry the page is about. A canvas component's trail goes through Canvas. */
+    entry?: Entry;
     meta?: React.ReactNode;
     wide?: boolean;
     /** A column to the right of the content that stays in view, like the page's table of contents. Hidden on narrow windows. */
@@ -187,14 +208,20 @@ export function makeReview({ manifest, base, foundations }: { manifest: Manifest
     children: React.ReactNode;
   }) {
     const crumbs = [
-      <Breadcrumb key="system" render={<Link href={base} />}>
+      <SystemCrumb key="system" href={base}>
         {system.name}
-      </Breadcrumb>,
+      </SystemCrumb>,
       ...(group === "components"
         ? [
-            <Breadcrumb key="group" render={<Link href={COMPONENTS_HREF} />}>
-              {GROUP_NAME[group]}
-            </Breadcrumb>,
+            entry && isCanvas(entry) ? (
+              <Breadcrumb key="group" render={<Link href={CANVAS_HREF} />}>
+                Canvas
+              </Breadcrumb>
+            ) : (
+              <Breadcrumb key="group" render={<Link href={COMPONENTS_HREF} />}>
+                {GROUP_NAME[group]}
+              </Breadcrumb>
+            ),
           ]
         : group
           ? [<Breadcrumb key="group">{GROUP_NAME[group]}</Breadcrumb>]
@@ -211,8 +238,8 @@ export function makeReview({ manifest, base, foundations }: { manifest: Manifest
         />
         <div className="min-h-0 flex-1 overflow-y-auto">
           {aside ? (
-            <div className="mx-auto flex w-full max-w-300 gap-12 px-8 pt-8 pb-24">
-              <div id="review-content" className="flex min-w-0 flex-1 flex-col gap-10">
+            <div className="mx-auto flex w-full max-w-360 gap-12 px-8 pt-8 pb-24">
+              <div id="review-content" className="flex min-w-0 flex-1 flex-col gap-16">
                 {children}
               </div>
               <aside className="sticky top-8 hidden w-44 shrink-0 self-start xl:block">{aside}</aside>
@@ -225,18 +252,21 @@ export function makeReview({ manifest, base, foundations }: { manifest: Manifest
     );
   }
 
-  return { entries, byId, system, BASE: base, GROUPS, NAV, hrefFor, linkFor, CHANGELOG_HREF, COMPONENTS_HREF, VersionMeta, StatusMeta, ReviewPage };
+  return { entries, byId, system, BASE: base, GROUPS, CANVAS, NAV, hrefFor, linkFor, CHANGELOG_HREF, COMPONENTS_HREF, CANVAS_HREF, VersionMeta, StatusMeta, ReviewPage };
 }
 
 export type Review = ReturnType<typeof makeReview>;
 
 // ---- Entry parts ----------------------------------------------------------------------
 
-/** A titled part of an entry page, with an optional line under the title. */
+/** A section heading's block on a page with a table of contents: 20px over what it heads. */
+export const SECTION_HEADING = "pb-2";
+
+/** A titled part of an entry page, with an optional line under the title, 20px over its content. */
 export function Part({ id, title, description, children }: { id: string; title: string; description?: string; children: React.ReactNode }) {
   return (
     <section id={id} className="flex scroll-mt-6 flex-col gap-3">
-      <div className="flex flex-col gap-1">
+      <div className={cn("flex flex-col gap-1", SECTION_HEADING)}>
         <h2 className="text-heading-18-semibold">{title}</h2>
         {description ? (
           <p className="max-w-170 text-body-14 text-secondary">

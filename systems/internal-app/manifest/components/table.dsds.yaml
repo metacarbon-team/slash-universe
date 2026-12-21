@@ -232,7 +232,7 @@ entries:
         title: Anatomy
         items:
           - term: frame
-            definition: Optional. `rounded-md`, `bg-primary` and `material-small`, around the whole table. Scrolls sideways when the table is wider than it.
+            definition: Optional. `rounded-md`, `bg-primary` and `material-flat`, around the whole table. Scrolls sideways when the table is wider than it.
           - term: header
             definition: Column names in `text-label-12` `text-tertiary` on `bg-primary`, each on one line, over a `divider-primary` rule; sticks to the top when the panel scrolls. Muted, they're `text-label-12-medium` on `bg-secondary`. Visually hidden, only screen readers get them. 8px top and bottom.
           - term: row
@@ -318,7 +318,7 @@ entries:
       - to: color.bg.muted
       - to: color.border.secondary
       - to: radius.md
-      - to: material.small
+      - to: material.flat
     refs:
       - href: https://react-spectrum.adobe.com/react-aria/Table.html
         rel: relates-to

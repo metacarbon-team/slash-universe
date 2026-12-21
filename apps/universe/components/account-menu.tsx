@@ -1,43 +1,23 @@
-"use client";
-
 // The account box at the foot of every space's sidebar: who is signed in, their
-// role, Members for an Admin, and sign out. The layout looks the person up on
-// the server and passes them in; sign-in itself is Clerk's hosted page.
+// role, whether their AI client is using MCP, Connect MCP, Members for an Admin,
+// and sign out. The layout looks the person up on the server and passes them
+// in; this adds their MCP status. Sign-in itself is Clerk's hosted page.
 
-import { useClerk } from "@clerk/nextjs";
-import { SignOut, Users } from "@phosphor-icons/react";
-import { AccountBox, MenuItem, MenuSeparator } from "@slash-universe/internal-app";
-import { useRouter } from "next/navigation";
+import "server-only";
+import { requireUser } from "@/lib/auth";
+import { getMcpStatus, type McpStatus } from "@/lib/mcp-status";
 import type { Person } from "@/lib/people";
-import { ROLE_NAMES, type Role } from "@/lib/roles";
+import type { Role } from "@/lib/roles";
+import { AccountBoxMenu } from "./account-box-menu";
 
-export function AccountMenu({ person, role }: { person: Pick<Person, "name" | "email" | "imageUrl">; role: Role }) {
-  const { signOut } = useClerk();
-  const router = useRouter();
-  return (
-    <AccountBox
-      name={person.name}
-      detail={person.email ?? undefined}
-      src={person.imageUrl ?? undefined}
-      summary={
-        <dl className="grid grid-cols-[64px_1fr] gap-y-1 text-label-13">
-          <dt className="text-tertiary">Role</dt>
-          <dd>{ROLE_NAMES[role]}</dd>
-        </dl>
-      }
-    >
-      {/* Only an Admin can open settings; the page checks the role again on the server. */}
-      {role === "admin" ? (
-        <>
-          <MenuItem icon={<Users />} meta="Settings" onClick={() => router.push("/settings/members")}>
-            Members
-          </MenuItem>
-          <MenuSeparator />
-        </>
-      ) : null}
-      <MenuItem icon={<SignOut />} onClick={() => signOut({ redirectUrl: "/" })}>
-        Sign out
-      </MenuItem>
-    </AccountBox>
-  );
+export async function AccountMenu({ person, role }: { person: Pick<Person, "name" | "email" | "imageUrl">; role: Role }) {
+  const viewer = await requireUser();
+  let mcp: McpStatus | null = null;
+  try {
+    mcp = await getMcpStatus(viewer.userId);
+  } catch (error) {
+    // The sidebar is on every page: a status that can't be read is left off, not an error.
+    console.error("Couldn't read the MCP status", error);
+  }
+  return <AccountBoxMenu person={person} role={role} mcp={mcp} />;
 }

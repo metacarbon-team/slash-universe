@@ -12,7 +12,7 @@
 import "@xyflow/react/dist/base.css";
 import "./board.css";
 
-import { useCallback, useContext, useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent, type RefObject } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -31,13 +31,12 @@ import {
 } from "@xyflow/react";
 import { Browser, CaretDown, Cube, FlowArrow, MonitorPlay, Rows, SquaresFour, Warning } from "@phosphor-icons/react";
 import {
-  Alert,
-  Breadcrumb,
-  Breadcrumbs,
+  AvatarGroup,
   Button,
   CanvasDirectionMark,
-  CanvasSidePanel,
-  CanvasSidePanels,
+  CanvasHeader,
+  CanvasHeaderBack,
+  CanvasSidebar,
   EmptyState,
   Layer,
   Layers,
@@ -62,7 +61,8 @@ import { useFrameSource } from "@/components/frames/use-frame-source";
 import { reportRender } from "./actions";
 import type { CanvasStatus } from "@/lib/canvas-status";
 import { CanvasLinks } from "./canvas-links";
-import { ReviewPanel, type AssigneeOption } from "./canvas-status";
+import { CopyLink, ReviewPanel, type AssigneeOption } from "./canvas-status";
+import { heartbeat } from "./presence-actions";
 import { boardElements, boardModel, layerNodes, shownPage, type BoardModel, type BoardNode, type Flows, type PageModel, type PrototypeModel, type RowModel, type TopicModel } from "./board-layout";
 import { BoardComments, CanvasTools, CommentsContext, CommentsPanel, type CommentFilter, type CommentsState, type OpenComment, type Tool } from "./comments";
 import {
@@ -123,6 +123,16 @@ export type ThreadView = CommentView & {
   canResolve: boolean;
 };
 
+/** Someone with the canvas open. */
+export type PresenceView = PersonView & {
+  /** The page of the canvas they're on, by key; null before their board has picked one. */
+  page: string | null;
+  /** Their tab is in the background. */
+  idle: boolean;
+  /** The viewer. */
+  you: boolean;
+};
+
 export type CanvasData = {
   id: string;
   /** The page the board opens on, from ?page=. */
@@ -157,6 +167,8 @@ export type CanvasData = {
     canStart: boolean;
     canReply: boolean;
   };
+  /** Who has the canvas open, the most recent first. The viewer is always one of them. */
+  present: PresenceView[];
   shown: ShownVersion | null;
   versions: VersionSummary[];
 };
@@ -164,6 +176,8 @@ export type CanvasData = {
 type Problem = RenderReport["errors"][number];
 
 const REFRESH = 3000;
+/** How often an open canvas says it's there; lib/presence.ts counts someone gone after 45 seconds. */
+const HEARTBEAT = 15_000;
 /** The summary panel covers the board's left edge and the comments its right; fitting the view keeps clear of both, and of the toolbar. */
 const VIEW_PADDING = { top: "40px", right: "360px", bottom: "72px", left: "360px" } as const;
 /**
@@ -184,7 +198,8 @@ const nodeTypes: NodeTypes = {
 };
 const edgeTypes: EdgeTypes = { connector: ConnectorEdgeView };
 
-export function CanvasView({ data }: { data: CanvasData }) {
+/** `account` is the account box, made on the server: it goes at the foot of the left sidebar. */
+export function CanvasView({ data, account }: { data: CanvasData; account: ReactNode }) {
   const router = useRouter();
 
   // Claude writes while people watch: pick up its changes and new versions.
@@ -202,16 +217,12 @@ export function CanvasView({ data }: { data: CanvasData }) {
         <div className="relative h-dvh overflow-hidden bg-secondary text-primary">
           {shown ? (
             // A version's frames, awake frame and players start fresh when the picker changes it.
-            <Canvas key={`${shown.status}:${shown.number}`} data={data} shown={shown} />
+            <Canvas key={`${shown.status}:${shown.number}`} data={data} shown={shown} account={account} />
           ) : (
             <>
               <Empty />
-              <CanvasSidePanels side="left">
-                <Summary data={data} shown={null} />
-              </CanvasSidePanels>
-              <CanvasSidePanels side="right" aria-label="Review">
-                <Review data={data} />
-              </CanvasSidePanels>
+              <CanvasSidebar side="left" resizable header={<Summary data={data} shown={null} />} account={account} />
+              <CanvasSidebar side="right" resizable aria-label="Review" presence={<Presence data={data} model={null} page={null} />} actions={<CopyLink />} review={<Review data={data} />} />
             </>
           )}
         </div>
@@ -232,7 +243,7 @@ function Empty() {
   );
 }
 
-function Canvas({ data, shown }: { data: CanvasData; shown: ShownVersion }) {
+function Canvas({ data, shown, account }: { data: CanvasData; shown: ShownVersion; account: ReactNode }) {
   const isDraft = shown.status === "draft";
   const { source, problem: loadProblem } = useFrameSource(data.id, isDraft ? null : shown.number, shown.files.length ? shown.revision : null);
   // Reviewers and archived canvases send no reports; the server refuses them too. The page still
@@ -278,29 +289,42 @@ function Canvas({ data, shown }: { data: CanvasData; shown: ShownVersion }) {
       ) : (
         <Empty />
       )}
-      <CanvasSidePanels side="left">
-        <Summary data={data} shown={shown} />
-        {notice ? (
-          <CanvasSidePanel title={shown.problem ? "Prototypes can't render here yet" : "Couldn't load the prototype"}>
-            <p className="text-body-13 text-secondary">{notice}</p>
-          </CanvasSidePanel>
-        ) : null}
-        <Problems problems={problems} missing={shown.missingImports} />
-        {shown.files.length && page ? <BoardPages
-            model={model}
-            page={page}
-            onPage={(key) => {
-              // A page picked by hand opens fitted, as the canvas does.
-              movedRef.current = false;
-              setPageKey(key);
-            }}
-          /> : null}
-        {shown.files.length && page ? <BoardLayers key={page.key} model={model} page={page} movedRef={movedRef} /> : null}
-      </CanvasSidePanels>
-      <CanvasSidePanels side="right" aria-label="Review and comments">
-        <Review data={data} />
-        <CommentsPanel onPick={comments.pick} onFilter={comments.setFilter} latest={data.comments.latest} />
-      </CanvasSidePanels>
+      <CanvasSidebar
+        side="left"
+        resizable
+        header={<Summary data={data} shown={shown} />}
+        account={account}
+        alerts={
+          notice || problems.length || Object.keys(shown.missingImports).length ? (
+            <>
+              {notice ? <Notice title={shown.problem ? "Prototypes can't render here yet" : "Couldn't load the prototype"}>{notice}</Notice> : null}
+              <Problems problems={problems} missing={shown.missingImports} />
+            </>
+          ) : null
+        }
+        pages={
+          shown.files.length && page ? (
+            <BoardPages
+              model={model}
+              page={page}
+              onPage={(key) => {
+                // A page picked by hand opens fitted, as the canvas does.
+                movedRef.current = false;
+                setPageKey(key);
+              }}
+            />
+          ) : null
+        }
+        layers={shown.files.length && page && page.topics.length ? <BoardLayers key={page.key} model={model} page={page} movedRef={movedRef} /> : null}
+      />
+      <CanvasSidebar
+        side="right"
+        resizable
+        presence={<Presence data={data} model={model} page={page?.key ?? null} />}
+        actions={<CopyLink />}
+        review={<Review data={data} />}
+        comments={<CommentsPanel onPick={comments.pick} onFilter={comments.setFilter} latest={data.comments.latest} />}
+      />
       {shown.files.length ? <CanvasTools tool={comments.state.tool} onTool={comments.setTool} canComment={data.comments.canStart} /> : null}
     </CommentsContext.Provider>
   );
@@ -418,13 +442,11 @@ const PAGE_ICONS = { screens: <Browser />, components: <Cube /> } as const;
 /** The canvas's pages: the board shows the picked one. */
 function BoardPages({ model, page, onPage }: { model: BoardModel; page: PageModel; onPage: (key: string) => void }) {
   return (
-    <CanvasSidePanel aria-label="Pages">
-      <PageList selectedKey={page.key} onSelectionChange={(key) => onPage(String(key))} meta={model.pages.length}>
-        {model.pages.map((p) => (
-          <PageListItem key={p.key} id={p.key} icon={PAGE_ICONS[p.kind]} title={p.title} count={p.frames} />
-        ))}
-      </PageList>
-    </CanvasSidePanel>
+    <PageList selectedKey={page.key} onSelectionChange={(key) => onPage(String(key))} meta={model.pages.length}>
+      {model.pages.map((p) => (
+        <PageListItem key={p.key} id={p.key} icon={PAGE_ICONS[p.kind]} title={p.title} count={p.frames} />
+      ))}
+    </PageList>
   );
 }
 
@@ -826,33 +848,94 @@ function Board({ canvasId, model, page, source, versionLabel, onMessage, movedRe
 // ---- The panels ---------------------------------------------------------------------------------
 
 
+// ---- Who's here ------------------------------------------------------------------------------
+
+/** Who has the canvas open, and the viewer's own heartbeat, which puts them in everyone else's list. */
+function Presence({ data, model, page }: { data: CanvasData; model: BoardModel | null; page: string | null }) {
+  useHeartbeat(data.id, page);
+  const titles = useMemo(() => new Map(model?.pages.map((p) => [p.key, p.title]) ?? []), [model]);
+  // The first page is the one the board opens on when the address names none.
+  const fallback = model?.pages[0]?.key ?? null;
+  return (
+    <AvatarGroup
+      label="In this canvas"
+      people={data.present.map((p) => {
+        const title = titles.get(p.page ?? fallback ?? "");
+        // The account's picture when it has one, grey initials otherwise.
+        return { id: p.id, name: p.name, src: p.imageUrl ?? undefined, away: p.idle, you: p.you, detail: title ? `Viewing ${title}` : "Viewing" };
+      })}
+    />
+  );
+}
+
+/** This tab, for presence: a person's other tabs on the same canvas stay when this one closes. */
+let tabId: string | null = null;
+const thisTab = () => (tabId ??= crypto.randomUUID());
+/** Heartbeats running, by canvas. The board remounts on a version change; that isn't leaving. */
+const beating = new Map<string, number>();
+
+/**
+ * Says the viewer is here every HEARTBEAT, at once when the page they're on or their tab's visibility
+ * changes, and that they've left when the tab closes or they leave the canvas. Others see it at their
+ * next refresh.
+ */
+function useHeartbeat(canvasId: string, page: string | null) {
+  const pageRef = useRef(page);
+  useEffect(() => {
+    const beat = () => {
+      heartbeat(canvasId, thisTab(), pageRef.current, document.visibilityState !== "visible").catch(() => {
+        // A missed heartbeat only makes the viewer look gone for a moment; the next one puts them back.
+      });
+    };
+    const leave = () => navigator.sendBeacon(`/app-design/${canvasId}/presence?tab=${thisTab()}`);
+    beating.set(canvasId, (beating.get(canvasId) ?? 0) + 1);
+    beat();
+    const timer = setInterval(beat, HEARTBEAT);
+    document.addEventListener("visibilitychange", beat);
+    window.addEventListener("pageshow", beat);
+    window.addEventListener("pagehide", leave);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", beat);
+      window.removeEventListener("pageshow", beat);
+      window.removeEventListener("pagehide", leave);
+      beating.set(canvasId, (beating.get(canvasId) ?? 1) - 1);
+      // A remount, like a version change, starts the next heartbeat in the same commit. Only when
+      // none did is the viewer off to another page of the app, like back to the canvas list.
+      queueMicrotask(() => {
+        if (!beating.get(canvasId)) leave();
+      });
+    };
+  }, [canvasId]);
+  useEffect(() => {
+    if (pageRef.current === page) return;
+    pageRef.current = page;
+    heartbeat(canvasId, thisTab(), page, document.visibilityState !== "visible").catch(() => {});
+  }, [canvasId, page]);
+}
+
 function Review({ data }: { data: CanvasData }) {
   return <ReviewPanel canvasId={data.id} status={data.status} assignee={data.assignee} people={data.assignable} canEdit={data.canEditLinks ?? false} />;
 }
 
+/** What the canvas is: the way back, the version, its name, what it's for, its links. */
 function Summary({ data, shown }: { data: CanvasData; shown: ShownVersion | null }) {
   return (
-    <CanvasSidePanel aria-label="Canvas" className="gap-3">
-      <Breadcrumbs>
-        <Breadcrumb render={<Link href="/app-design" />}>App design</Breadcrumb>
-        <Breadcrumb render={<h1 />}>{data.title}</Breadcrumb>
-      </Breadcrumbs>
-      {data.description ? <p className="line-clamp-3 text-body-13 text-secondary">{data.description}</p> : null}
-      <CanvasLinks canvasId={data.id} links={data.links ?? []} canEdit={data.canEditLinks ?? false} />
-      {data.archivedAt ? (
-        <p className="text-body-13 text-secondary">
-          Archived <Timestamp date={data.archivedAt} />: it&apos;s out of the canvas list, and its draft takes no more changes.
-        </p>
-      ) : null}
-      {shown ? (
-        <div className="flex items-center gap-2 border-t border-divider-secondary pt-3">
-          <VersionPicker canvasId={data.id} versions={data.versions} shown={shown} />
-          <span className="min-w-0 flex-1 truncate text-mono-label-12 text-secondary" title="The design system version it renders on">
-            {shown.system}@{shown.systemVersion ?? "…"}
-          </span>
-        </div>
-      ) : null}
-    </CanvasSidePanel>
+    <CanvasHeader
+      back={<CanvasHeaderBack render={<Link href="/app-design" />}>App design</CanvasHeaderBack>}
+      version={shown ? <VersionPicker canvasId={data.id} versions={data.versions} shown={shown} /> : null}
+      title={data.title}
+      description={data.description || null}
+      links={data.links?.length || data.canEditLinks ? <CanvasLinks canvasId={data.id} links={data.links ?? []} canEdit={data.canEditLinks ?? false} /> : null}
+      notice={
+        data.archivedAt ? (
+          <>
+            Archived <Timestamp date={data.archivedAt} />: it&apos;s out of the canvas list, and its draft takes no more changes.
+          </>
+        ) : null
+      }
+      meta={shown ? <span title="The design system version it renders on">{shown.system}@{shown.systemVersion ?? "…"}</span> : null}
+    />
   );
 }
 
@@ -863,7 +946,7 @@ function VersionPicker({ canvasId, versions, shown }: { canvasId: string; versio
   const value = shown.status === "draft" ? "draft" : String(shown.number);
   return (
     <Menu>
-      <MenuTrigger render={<Button size="sm" iconEnd={<CaretDown />}>{shown.status === "draft" ? `Draft v${shown.number}` : `v${shown.number}`}</Button>} />
+      <MenuTrigger render={<Button size="xs" variant="ghost" iconEnd={<CaretDown />}>{shown.status === "draft" ? `Draft v${shown.number}` : `v${shown.number}`}</Button>} />
       <MenuPopup className="w-popover">
         <MenuRadioGroup value={value} onValueChange={(next: string) => router.push(`/app-design/${canvasId}?v=${next}`)}>
           {draft ? (
@@ -884,33 +967,40 @@ function VersionPicker({ canvasId, versions, shown }: { canvasId: string; versio
   );
 }
 
+/** Something about the board that's wrong, in the alerts section: what, then why. */
+function Notice({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <p className="text-label-13-medium text-primary">{title}</p>
+      <p className="text-body-13 text-secondary">{children}</p>
+    </div>
+  );
+}
+
 function Problems({ problems, missing }: { problems: Problem[]; missing: Record<string, string[]> }) {
   const files = Object.entries(missing);
   if (!problems.length && !files.length) return null;
-  // An Alert in the column, raised to match the panels. It scrolls when the list runs long.
+  // The alerts section is tinted and scrolls when the list runs long.
   return (
-    <Alert
-      role="region"
-      aria-label="Problems"
-      tone="warning"
-      icon={<Warning />}
-      title="Problems Claude can see in canvases_get"
-      className="pointer-events-auto max-h-64 overflow-y-auto material-medium"
-    >
-      <ul className="mt-1.5 flex flex-col gap-1.5">
-        {files.map(([file, imports]) => (
-          <li key={file} className="text-mono-label-12 break-words text-primary">
-            {file}: imports {imports.join(", ")}, which {imports.length === 1 ? "isn't" : "aren't"} in the draft
-          </li>
-        ))}
-        {problems.slice(0, 12).map((p) => (
-          <li key={problemKey(p)} className="text-mono-label-12 break-words whitespace-pre-wrap text-primary">
-            {p.file ? `${p.file}: ` : ""}
-            {p.message}
-          </li>
-        ))}
-      </ul>
-    </Alert>
+    <div className="flex gap-2">
+      <Warning className="mt-0.5 size-icon-md shrink-0 text-warning" />
+      <div className="flex min-w-0 flex-col gap-1.5">
+        <p className="text-label-13-medium text-primary">Problems Claude can see in canvases_get</p>
+        <ul className="flex flex-col gap-1.5">
+          {files.map(([file, imports]) => (
+            <li key={file} className="text-mono-label-12 break-words text-primary">
+              {file}: imports {imports.join(", ")}, which {imports.length === 1 ? "isn't" : "aren't"} in the draft
+            </li>
+          ))}
+          {problems.slice(0, 12).map((p) => (
+            <li key={problemKey(p)} className="text-mono-label-12 break-words whitespace-pre-wrap text-primary">
+              {p.file ? `${p.file}: ` : ""}
+              {p.message}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
   );
 }
 
@@ -936,7 +1026,6 @@ function BoardLayers({ model, page, movedRef }: { model: BoardModel; page: PageM
   if (!topics.length) return null;
   // On a components page a topic is a component: its playground, then rows of its states.
   const components = page.kind === "components";
-  const [one, many] = components ? ["component", "components"] : ["topic", "topics"];
   // A row's Prototype, then its flows, each with its steps.
   const rowLayers = (topic: TopicModel, row: RowModel) => [
     ...(row.prototype
@@ -966,9 +1055,8 @@ function BoardLayers({ model, page, movedRef }: { model: BoardModel; page: PageM
     )),
   ];
   return (
-    <CanvasSidePanel aria-label="Layers" scroll>
-      <Layers
-        meta={`${topics.length} ${topics.length === 1 ? one : many}`}
+    <Layers
+        foldable={parents}
         expandedKeys={parents.filter((key) => !folded.has(key))}
         onExpandedChange={(open) => setFolded(new Set(parents.filter((key) => !open.has(key))))}
       >
@@ -992,8 +1080,7 @@ function BoardLayers({ model, page, movedRef }: { model: BoardModel; page: PageM
               : rowLayers(topic, topic.rows[0])}
           </Layer>
         ))}
-      </Layers>
-    </CanvasSidePanel>
+    </Layers>
   );
 }
 

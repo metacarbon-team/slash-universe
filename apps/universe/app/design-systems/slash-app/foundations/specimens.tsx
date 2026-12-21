@@ -161,7 +161,7 @@ function Swatches({ group, label }: { group: string; label: string }) {
       {/* Neutral starts at 000; every other hue at 100, under neutral's 100. */}
       {group.startsWith("neutral") ? null : <span />}
       {paletteOf(group).map((t) => (
-        <span key={t.id} title={`${t.id}\n${t.oklch ?? ""}\n${t.css}`} className="h-10 rounded-xs material-small" style={{ background: t.oklch ?? t.css }} />
+        <span key={t.id} title={`${t.id}\n${t.oklch ?? ""}\n${t.css}`} className="h-10 rounded-xs material-flat" style={{ background: t.oklch ?? t.css }} />
       ))}
     </div>
   );
@@ -212,7 +212,7 @@ function Palette() {
                         <span className="w-24 shrink-0 text-label-13">{g.replace("alpha-", "")}</span>
                         {paletteOf(group).map((t) => (
                           <span key={t.id} className="flex flex-col items-center gap-0.5">
-                            <span className="size-8 rounded-xs material-small" style={{ background: surface(mode) }}>
+                            <span className="size-8 rounded-xs material-flat" style={{ background: surface(mode) }}>
                               <span className="block size-full rounded-xs" style={{ background: t.oklch ?? t.css }} title={`${t.id}\n${t.oklch ?? t.css}`} />
                             </span>
                             <span className="text-mono-label-12 text-tertiary">{t.id.split(".")[1].replace("-", ".")}</span>

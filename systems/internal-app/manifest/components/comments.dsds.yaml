@@ -10,7 +10,7 @@ entries:
       status: { status: experimental }
       since: 0.1.0
       group: overlay
-      tags: [component]
+      tags: [component, canvas]
       origin:
         method: generated
         author: generated

@@ -58,6 +58,8 @@ import {
   Alert,
   AppShell,
   Avatar,
+  AvatarGroup,
+  type AvatarGroupPerson,
   Badge,
   Breadcrumb,
   Breadcrumbs,
@@ -185,8 +187,10 @@ import {
   CanvasFrameScreen,
   Layer,
   Layers,
-  CanvasSidePanel,
-  CanvasSidePanels,
+  CanvasHeader,
+  CanvasHeaderBack,
+  CanvasSidebar,
+  CanvasSidebarTitle,
   CanvasToolbar,
   CanvasToolbarSeparator,
   CanvasToolbarTool,
@@ -340,7 +344,7 @@ function ButtonSpecimen() {
       >
         {STATUS_TONES.map((tone) => (
           <Playground.Item key={tone} caption={tone}>
-            <div className={`flex items-center gap-1.5 rounded-md p-2 material-small ${TONE_SURFACE[tone]}`}>
+            <div className={`flex items-center gap-1.5 rounded-md p-2 material-flat ${TONE_SURFACE[tone]}`}>
               <Button size="sm" tone={tone}>
                 Retry
               </Button>
@@ -408,7 +412,7 @@ function ShowResolvedToggle() {
 function CommentsPaneToggle() {
   const [on, setOn] = useState(true);
   return (
-    <div className="flex h-24 w-72 max-w-full overflow-hidden rounded-md bg-primary material-small">
+    <div className="flex h-24 w-72 max-w-full overflow-hidden rounded-md bg-primary material-flat">
       <div className="flex flex-1 flex-col gap-2 p-2">
         <span className="flex items-center justify-between">
           <span className="text-label-13-medium text-primary">Card form</span>
@@ -549,7 +553,7 @@ function IconButtonSpecimen() {
       >
         {STATUS_TONES.map((tone) => (
           <Playground.Item key={tone} caption={tone}>
-            <div className={`flex items-center gap-2 rounded-md p-2 material-small ${TONE_SURFACE[tone]}`}>
+            <div className={`flex items-center gap-2 rounded-md p-2 material-flat ${TONE_SURFACE[tone]}`}>
               <IconButton icon={<X />} label="Dismiss" size="sm" tone={tone} />
               <IconButton icon={<ArrowClockwise />} label="Retry" size="sm" variant="secondary" tone={tone} />
             </div>
@@ -805,6 +809,60 @@ function AvatarSpecimen() {
               <span className="text-label-12 text-tertiary">Expenses</span>
             </span>
           </span>
+        </Playground.Item>
+      </Playground>
+    </div>
+  );
+}
+
+const GROUP_PEOPLE = [
+  { id: "p1", name: "Priya Nair", detail: "Viewing Web" },
+  { id: "p2", name: "Tom Becker", detail: "Viewing Mobile" },
+  { id: "p3", name: "Lena Ortiz", detail: "Viewing Web" },
+  { id: "p4", name: "Jon Park", detail: "Viewing Components" },
+  { id: "p5", name: "Ava Chen", detail: "Viewing Web" },
+  { id: "p6", name: "Marco Ruiz", detail: "Viewing Web", away: true },
+  { id: "p7", name: "Noa Levi", detail: "Viewing Mobile" },
+];
+const GROUP_YOU = { id: "me", name: "Sam S", detail: "Viewing Web", you: true };
+
+function AvatarGroupSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <Playground
+        id="example-people"
+        title="People"
+        description="Square 24px avatars, each 2px over the one before with a ring in the panel's fill. The most recent first, the viewer last. Hover one for their name and where they are."
+        code={`<AvatarGroup label="In this canvas" people={[{ id, name, detail: "Viewing Web" }, …, { id, name, you: true }]} />`}
+      >
+        <Playground.Item caption="2 people">
+          <AvatarGroup label="In this canvas" people={[GROUP_PEOPLE[0], GROUP_YOU]} />
+        </Playground.Item>
+        <Playground.Item caption="3 people">
+          <AvatarGroup label="In this canvas" people={[...GROUP_PEOPLE.slice(0, 2), GROUP_YOU]} />
+        </Playground.Item>
+        <Playground.Item caption="only you">
+          <AvatarGroup label="In this canvas" people={[GROUP_YOU]} />
+        </Playground.Item>
+      </Playground>
+      <Playground
+        id="example-overflow"
+        title="Overflow"
+        description="Past max, 4 by default, the rest become +N, which lists everyone with the page they're on. The viewer always shows, last."
+        code={`<AvatarGroup label="In this canvas" people={eightPeople} />`}
+      >
+        <Playground.Item caption="8 people">
+          <AvatarGroup label="In this canvas" people={[...GROUP_PEOPLE, GROUP_YOU]} />
+        </Playground.Item>
+      </Playground>
+      <Playground
+        id="example-away"
+        title="Away"
+        description="Someone whose tab is in the background stays in the row, lighter. The ring stays solid."
+        code={`<AvatarGroup people={[{ id, name, away: true }, …]} />`}
+      >
+        <Playground.Item caption="away">
+          <AvatarGroup label="In this canvas" people={[GROUP_PEOPLE[0], { ...GROUP_PEOPLE[1], away: true }, GROUP_YOU]} />
         </Playground.Item>
       </Playground>
     </div>
@@ -2191,7 +2249,7 @@ const CANVAS_TABS = [
 /** Tabs that fill their width, each with a panel. On a surface, as on a page, so they read off the dot grid. */
 function CanvasTabs({ counts = false, disabled = false }: { counts?: boolean; disabled?: boolean }) {
   return (
-    <Tabs defaultValue="overview" className="flex w-full flex-col gap-4 rounded-md bg-primary px-4 pt-1 pb-4 material-small">
+    <Tabs defaultValue="overview" className="flex w-full flex-col gap-4 rounded-md bg-primary px-4 pt-1 pb-4 material-flat">
       <TabList>
         {CANVAS_TABS.map((t) => (
           <Tab key={t.value} value={t.value} count={counts ? t.count : undefined} disabled={disabled && t.value === "checks"}>
@@ -2570,7 +2628,7 @@ function RowActions({ status, onStatusChange }: { status: string; onStatusChange
 function CanvasRows() {
   const [status, setStatus] = useState<Record<string, string>>({ "865": "review", "879": "draft", "871": "approved" });
   return (
-    <div className="flex w-96 max-w-full flex-col divide-y divide-divider-secondary rounded-md bg-primary material-small">
+    <div className="flex w-96 max-w-full flex-col divide-y divide-divider-secondary rounded-md bg-primary material-flat">
       {CANVASES.map((c) => {
         const set = (v: string) => setStatus((s) => ({ ...s, [c.id]: v }));
         return (
@@ -2616,7 +2674,7 @@ function ContextMenuSpecimen() {
           `}`,
           ``,
           `<ContextMenu>`,
-          `  <ContextMenuTrigger className="flex w-60 flex-col gap-3 rounded-md bg-primary p-3 material-small">`,
+          `  <ContextMenuTrigger className="flex w-60 flex-col gap-3 rounded-md bg-primary p-3 material-flat">`,
           `    …`,
           `    <Menu>`,
           `      <MenuTrigger render={<IconButton icon={<DotsThree />} label="More" size="sm" />} />`,
@@ -2629,7 +2687,7 @@ function ContextMenuSpecimen() {
       >
         <Playground.Item caption="right click the card">
           <ContextMenu>
-            <ContextMenuTrigger className="flex w-60 flex-col gap-3 rounded-md bg-primary p-3 material-small select-none">
+            <ContextMenuTrigger className="flex w-60 flex-col gap-3 rounded-md bg-primary p-3 material-flat select-none">
               <div className="flex h-28 items-center justify-center rounded-sm bg-secondary text-tertiary">
                 <Browser className="size-icon-md" />
               </div>
@@ -3104,7 +3162,7 @@ function SeparatorSpecimen() {
         ].join("\n")}
       >
         <Playground.Item caption="primary · secondary" className="w-72 max-w-full">
-          <div className="flex w-full flex-col gap-3 rounded-md bg-primary p-3 material-small">
+          <div className="flex w-full flex-col gap-3 rounded-md bg-primary p-3 material-flat">
             <div className="flex flex-col">
               <span className="text-label-14-medium text-primary">Submission policy</span>
               <span className="text-label-12 text-tertiary">Expenses · v4</span>
@@ -3205,9 +3263,9 @@ const RENDER_LOG = [
   "12:04:14  publish draft             blocked  fix the render error first",
 ];
 
-function CanvasList({ fade }: { fade?: boolean }) {
+function CanvasList({ fade, scrollbar, focusable }: { fade?: boolean; scrollbar?: boolean; focusable?: boolean }) {
   return (
-    <ScrollArea fade={fade} className="h-56 w-full rounded-md bg-primary material-small" contentClassName="flex flex-col p-1">
+    <ScrollArea fade={fade} scrollbar={scrollbar} focusable={focusable} className="h-56 w-full rounded-md bg-primary material-flat" contentClassName="flex flex-col p-1">
       {CANVAS_NAMES.map((name) => (
         <button key={name} type="button" className="flex items-center gap-2 rounded-sm px-2 py-1.5 text-left text-label-14 text-primary transition hover:bg-muted">
           <Browser className="size-icon-md shrink-0 text-secondary" />
@@ -3226,7 +3284,7 @@ function ScrollAreaSpecimen() {
         title="A list"
         description="Vertical, the default. A space's canvases in a panel of fixed height. The scrollbar shows while the pointer is over it. Fade softens the edge where there's more, so a cut-off row reads as more to come."
         code={[
-          `<ScrollArea fade className="h-56 rounded-md bg-primary material-small" contentClassName="flex flex-col p-1">`,
+          `<ScrollArea fade className="h-56 rounded-md bg-primary material-flat" contentClassName="flex flex-col p-1">`,
           `  {canvases.map((c) => <button key={c.id} …>{c.name}</button>)}`,
           `</ScrollArea>`,
         ].join("\n")}
@@ -3236,6 +3294,16 @@ function ScrollAreaSpecimen() {
         </Playground.Item>
         <Playground.Item caption="no fade" className={FILL}>
           <CanvasList />
+        </Playground.Item>
+      </Playground>
+      <Playground
+        id="example-quiet"
+        title="No scrollbar"
+        description="For a quiet panel, like a canvas sidebar's layers: it scrolls the same, with no bar at all, and the faded edges say there's more. Here focusable is off too: Tab goes straight to the first row, and the box scrolls to the focused one."
+        code={[`<ScrollArea fade scrollbar={false} focusable={false} className="h-56" contentClassName="flex flex-col p-1">`, `  …`, `</ScrollArea>`].join("\n")}
+      >
+        <Playground.Item caption="fade · no scrollbar · not focusable" className={FILL}>
+          <CanvasList fade scrollbar={false} focusable={false} />
         </Playground.Item>
       </Playground>
       <Playground
@@ -4222,7 +4290,7 @@ const COMPOSER_STATES = [
 function FrameComposer({ state }: { state: (typeof COMPOSER_STATES)[number]["id"] }) {
   return (
     <div className="flex size-full items-end bg-secondary p-[5%]" aria-hidden>
-      <div className="flex w-full flex-col gap-2 rounded-md bg-primary p-3 material-small">
+      <div className="flex w-full flex-col gap-2 rounded-md bg-primary p-3 material-flat">
         {state === "empty" ? (
           <span className="h-1.5 w-2/5 rounded-xs bg-muted" />
         ) : (
@@ -4867,7 +4935,7 @@ function LayersSpecimen() {
         title="Canvas"
         description="A canvas's layers: its topics, each topic's prototype and flows, and each flow's steps. A click or Enter zooms the board to the row. Tab into it once, then use the arrow keys."
         code={[
-          `<Layers meta="2 topics" expandedKeys={open} onExpandedChange={setOpen}>`,
+          `<Layers foldable={parents} expandedKeys={open} onExpandedChange={setOpen}>`,
           `  <Layer id="receipts" icon={<Rows />} title="Receipts" onAction={() => zoom("receipts")}>`,
           `    <Layer id="prototype" icon={<MonitorPlay />} title="Prototype" onAction={…} />`,
           `    <Layer id="submit" icon={<FlowArrow />} title="Submit a receipt" count={4} onAction={…}>`,
@@ -4880,7 +4948,7 @@ function LayersSpecimen() {
       >
         <Playground.Item caption={zoomed ? `zoomed to ${zoomed}` : "click a row, or Tab in"}>
           <LayersPanel>
-            <Layers meta="2 topics" defaultExpandedKeys={LAYERS_OPEN}>
+            <Layers foldable={LAYERS_OPEN} defaultExpandedKeys={LAYERS_OPEN}>
               <ReceiptLayers onAction={setZoomed} short />
             </Layers>
           </LayersPanel>
@@ -4891,7 +4959,7 @@ function LayersSpecimen() {
         title="Levels"
         description="Topics at the top, in medium. Each level sits 16px further in, and a row without a caret keeps its space, so icons line up. A flow whose steps haven't shown up yet has no caret and no count."
         code={[
-          `<Layers meta="1 topic" defaultExpandedKeys={["approvals", "approve"]}>`,
+          `<Layers foldable={["approvals", "approve"]} defaultExpandedKeys={["approvals", "approve"]}>`,
           `  <Layer id="approvals" icon={<Rows />} title="Approvals">`,
           `    <Layer id="prototype" icon={<MonitorPlay />} title="Prototype" />`,
           `    <Layer id="approve" icon={<FlowArrow />} title="Approve a receipt" count={2}>`,
@@ -4904,7 +4972,7 @@ function LayersSpecimen() {
         ].join("\n")}
       >
         <LayersPanel>
-          <Layers meta="1 topic" defaultExpandedKeys={["approvals", "approve"]}>
+          <Layers foldable={["approvals", "approve"]} defaultExpandedKeys={["approvals", "approve"]}>
             <Layer id="approvals" icon={<Rows />} title="Approvals">
               <Layer id="prototype" icon={<MonitorPlay />} title="Prototype" />
               <Layer id="approve" icon={<FlowArrow />} title="Approve a receipt" count={2}>
@@ -4920,10 +4988,10 @@ function LayersSpecimen() {
         id="example-folded"
         title="Folded"
         description="Rows that hold rows fold with their caret, or with Left; Right opens them again. Here Review and one flow start folded."
-        code={[`<Layers meta="2 topics" defaultExpandedKeys={["receipts", "submit"]}>`, `  …`, `</Layers>`].join("\n")}
+        code={[`<Layers foldable={parents} defaultExpandedKeys={["receipts", "submit"]}>`, `  …`, `</Layers>`].join("\n")}
       >
         <LayersPanel>
-          <Layers meta="2 topics" defaultExpandedKeys={["receipts", "submit"]}>
+          <Layers foldable={LAYERS_OPEN} defaultExpandedKeys={["receipts", "submit"]}>
             <ReceiptLayers />
           </Layers>
         </LayersPanel>
@@ -4935,7 +5003,7 @@ function LayersSpecimen() {
         code={[`<Layer id="submit" icon={<FlowArrow />} title="Submit a receipt from the phone, with a photo and a note" count={4} />`].join("\n")}
       >
         <LayersPanel className="w-56">
-          <Layers meta="1 topic" defaultExpandedKeys={["receipts"]}>
+          <Layers foldable={["receipts"]} defaultExpandedKeys={["receipts"]}>
             <Layer id="receipts" icon={<Rows />} title="Receipts and the expenses they belong to">
               <Layer id="submit" icon={<FlowArrow />} title="Submit a receipt from the phone, with a photo and a note" count={4} />
               <Layer id="rejected" icon={<FlowArrow />} title="A receipt finance sends back" count={12} />
@@ -4951,7 +5019,7 @@ const LAYERS_CONTROLS = {
   folded: control.boolean(),
   icons: control.boolean({ default: true }),
   counts: control.boolean({ default: true }),
-  meta: control.boolean({ default: true }),
+  toggle: control.boolean({ default: true, label: "Collapse and expand all" }),
   title: control.text("Submit a receipt", { label: "Flow title" }),
 };
 
@@ -4964,7 +5032,7 @@ function LayersPlayground() {
         const open = p.folded ? `["receipts"]` : `["receipts", "submit", "rejected", "review", "queue"]`;
         const icon = (name: string) => (p.icons ? ` icon={<${name} />}` : "");
         return [
-          `<Layers${p.meta ? ` meta="2 topics"` : ""} defaultExpandedKeys={${open}}>`,
+          `<Layers${p.toggle ? ` foldable={["receipts", "submit", "rejected", "review", "queue"]}` : ""} defaultExpandedKeys={${open}}>`,
           `  <Layer id="receipts"${icon("Rows")} title="Receipts">`,
           `    <Layer id="prototype"${icon("MonitorPlay")} title="Prototype" />`,
           `    <Layer id="submit"${icon("FlowArrow")} title="${p.title}"${p.counts ? " count={4}" : ""}>`,
@@ -4979,7 +5047,7 @@ function LayersPlayground() {
       {(p) => (
         <LayersPanel>
           {/* Keyed, so turning Folded on and off starts the tree over from it. */}
-          <Layers key={String(p.folded)} meta={p.meta ? "2 topics" : undefined} defaultExpandedKeys={p.folded ? ["receipts"] : LAYERS_OPEN}>
+          <Layers key={String(p.folded)} foldable={p.toggle ? LAYERS_OPEN : undefined} defaultExpandedKeys={p.folded ? ["receipts"] : LAYERS_OPEN}>
             <ReceiptLayers flowTitle={p.title} counts={p.counts} icons={p.icons} />
           </Layers>
         </LayersPanel>
@@ -5236,205 +5304,322 @@ function PropertyListPlayground() {
   );
 }
 
-// ---- Canvas side panel ---------------------------------------------------------------------
+// ---- Canvas sidebar and Canvas header ------------------------------------------------------------
 
-/** A stand-in for a canvas's board: CanvasSidePanels dock to its edges. */
+/** A stand-in for a canvas's board: a CanvasSidebar docks to its edges, the full height. */
 function PanelBoard({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cn("relative h-104 w-full min-w-176 rounded-md border border-divider-secondary bg-secondary", className)}>{children}</div>;
+  return <div className={cn("relative h-152 w-full min-w-176 rounded-md border border-divider-secondary bg-secondary", className)}>{children}</div>;
 }
 
 const PANEL_THREADS = [
-  { id: "t1", name: "Maya Chen", time: "4h", body: "Overall the flow is clear.", meta: "Canvas" },
-  { id: "t2", name: "Jonah Park", time: "3h", body: "The total reads small here.", meta: "Review" },
-  { id: "t3", name: "Maya Chen", time: "2h", body: "Should Submit stay disabled until a photo is added?", meta: "Prototype · 1 reply" },
+  { id: "t1", name: "Maya Chen", time: "4h", body: "Overall the flow is clear.", meta: "Canvas", resolved: false },
+  { id: "t2", name: "Jonah Park", time: "3h", body: "The total reads small here.", meta: "Review", resolved: false },
+  { id: "t3", name: "Maya Chen", time: "2h", body: "Should Submit stay disabled until a photo is added?", meta: "Prototype · 1 reply", resolved: false },
+  { id: "t4", name: "Jonah Park", time: "1d", body: "Spacing under the header looks off.", meta: "Review", resolved: true },
+  { id: "t5", name: "Maya Chen", time: "1d", body: "Use the short date here.", meta: "Canvas", resolved: true },
 ];
 
-function PanelThreads() {
+const PANEL_LINKS = [{ url: "https://linear.app/slash/issue/PE-715" }, { url: "https://www.notion.so/slash/partner-handoff", label: "Partner handoff spec" }];
+const LONG_TITLE = "Require KYC and proof of address refresh when an existing user's are over 6 months old at a new application";
+
+function PanelVersion({ label = "Draft v2" }: { label?: string }) {
   return (
-    <div role="list" className="flex min-h-0 flex-col overflow-y-auto px-1.5 pb-1.5">
-      {PANEL_THREADS.map((t) => (
-        <div key={t.id} role="listitem">
-          <CommentRow name={t.name} time={t.time} body={t.body} meta={t.meta} />
-        </div>
+    <Menu>
+      <MenuTrigger
+        render={
+          <Button size="xs" variant="ghost" iconEnd={<CaretDown />}>
+            {label}
+          </Button>
+        }
+      />
+      <MenuPopup align="end">
+        <MenuItem>Draft v2</MenuItem>
+        <MenuItem>v1</MenuItem>
+      </MenuPopup>
+    </Menu>
+  );
+}
+
+function PanelLinkMenu() {
+  return (
+    <>
+      <MenuItem icon={<PencilSimple />}>Edit link</MenuItem>
+      <MenuItem icon={<Copy />}>Copy link</MenuItem>
+      <MenuSeparator />
+      <MenuItem icon={<Trash />} destructive>
+        Remove
+      </MenuItem>
+    </>
+  );
+}
+
+/** What the canvas is. `editable` adds the plus and the chips' menus. */
+function PanelHeader({ title = "Stripe Atlas co-branded auth via fe-state and partner handoff UI", editable = true }: { title?: string; editable?: boolean }) {
+  return (
+    <CanvasHeader
+      back={<CanvasHeaderBack href="#">App design</CanvasHeaderBack>}
+      version={<PanelVersion />}
+      title={title}
+      description="Partners land on a co-branded sign-in, then hand off to onboarding with their details prefilled."
+      links={<LinkChips links={PANEL_LINKS} onAdd={editable ? () => {} : undefined} menu={editable ? () => <PanelLinkMenu /> : undefined} />}
+      meta="slash-app@0.1.0"
+    />
+  );
+}
+
+function PanelPages() {
+  const [page, setPage] = useState<Key>("web");
+  return (
+    <PageList selectedKey={page} onSelectionChange={setPage} meta={PAGES.length}>
+      {PAGES.map((p) => (
+        <PageListItem key={p.id} id={p.id} icon={p.icon} title={p.title} count={p.count} />
       ))}
+    </PageList>
+  );
+}
+
+function PanelLayers({ short }: { short?: boolean }) {
+  return (
+    <Layers foldable={LAYERS_OPEN} defaultExpandedKeys={LAYERS_OPEN}>
+      <ReceiptLayers short={short} />
+    </Layers>
+  );
+}
+
+function PanelPresence({ people = [GROUP_PEOPLE[0], GROUP_PEOPLE[1], GROUP_YOU] }: { people?: AvatarGroupPerson[] }) {
+  return <AvatarGroup label="In this canvas" people={people} />;
+}
+
+function PanelCopyLink() {
+  return (
+    <Button size="xs" icon={<LinkSimple />}>
+      Copy link
+    </Button>
+  );
+}
+
+function PanelReview() {
+  return (
+    <>
+      <PropertyList>
+        <Property label="Status">In review</Property>
+        <Property label="Assigned to">
+          <span className="flex min-w-0 items-center gap-2">
+            <Avatar size="sm" shape="square" name="Maya Chen" />
+            <span className="truncate">Maya Chen</span>
+          </span>
+        </Property>
+      </PropertyList>
+    </>
+  );
+}
+
+function PanelComments({ empty }: { empty?: boolean }) {
+  const [filter, setFilter] = useState("open");
+  return (
+    <>
+      <CanvasSidebarTitle title="Comments" className="px-3 pt-3 pb-1" />
+      {empty ? (
+        <div className="flex flex-1 flex-col items-center justify-center gap-1 px-6 pb-12 text-center">
+          <p className="text-label-14-medium text-primary">No comments yet</p>
+          <p className="text-body-13 text-tertiary">Pick the comment tool in the toolbar, then click a frame to leave one.</p>
+        </div>
+      ) : (
+        <>
+          <div className="flex shrink-0 items-center px-3 pt-1 pb-1">
+            <SegmentedControl
+              size="sm"
+              fill
+              label="Show"
+              value={filter}
+              onValueChange={setFilter}
+              options={[
+                { value: "open", label: "Open", count: PANEL_THREADS.filter((t) => !t.resolved).length },
+                { value: "resolved", label: "Resolved", count: PANEL_THREADS.filter((t) => t.resolved).length },
+              ]}
+            />
+          </div>
+          <div role="list" className="flex min-h-0 flex-col overflow-y-auto px-1.5 pb-1.5">
+            {PANEL_THREADS.filter((t) => t.resolved === (filter === "resolved")).map((t) => (
+              <div key={t.id} role="listitem">
+                <CommentRow name={t.name} time={t.time} body={t.body} meta={t.meta} />
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+    </>
+  );
+}
+
+function PanelProblems() {
+  return (
+    <div className="flex gap-2">
+      <Warning className="mt-0.5 size-icon-md shrink-0 text-warning" />
+      <div className="flex min-w-0 flex-col gap-1.5">
+        <p className="text-label-13-medium text-primary">Problems Claude can see in canvases_get</p>
+        <p className="text-mono-label-12 break-words text-primary">flows/reject.tsx: Cannot read properties of undefined (reading &apos;amount&apos;)</p>
+      </div>
     </div>
   );
 }
 
-/** What the canvas is: its name, what it's for, the version it shows. */
-function PanelSummary() {
-  return (
-    <CanvasSidePanel className="gap-3">
-      <Breadcrumbs>
-        <Breadcrumb href="#">App design</Breadcrumb>
-        <Breadcrumb>Receipts flow</Breadcrumb>
-      </Breadcrumbs>
-      <p className="text-body-13 text-secondary">Submitting a receipt from the phone, and the review that follows.</p>
-      <div className="flex items-center gap-2 border-t border-divider-secondary pt-3">
-        <Button size="sm" iconEnd={<CaretDown />}>
-          Draft v2
-        </Button>
-        <span className="min-w-0 flex-1 truncate text-mono-label-12 text-secondary">slash-app@0.1.0</span>
-      </div>
-    </CanvasSidePanel>
-  );
-}
-
-function CanvasSidePanelSpecimen() {
+function CanvasSidebarSpecimen() {
   return (
     <div className="flex flex-col gap-6">
       <Playground
         id="example-board"
         title="Board"
-        description="What the canvas is and what's on it in the left column, comments in the right. The panel that grows, the layers, scrolls. Between panels, the pointer reaches the board."
+        description="One panel down each side, the full height of the board, cut into sections. Left: what the canvas is and what's on it, and who's signed in at the foot. Right: where the work stands and what people say."
         code={[
-          `<CanvasSidePanels side="left">`,
-          `  <CanvasSidePanel className="gap-3">{breadcrumbs, description, version}</CanvasSidePanel>`,
-          `  <CanvasSidePanel scroll>`,
-          `    <Layers meta="2 topics">…</Layers>`,
-          `  </CanvasSidePanel>`,
-          `</CanvasSidePanels>`,
-          `<CanvasSidePanels side="right" aria-label="Comments">`,
-          `  <CanvasSidePanel title="Comments" meta={3} padding="none" className="min-h-0">`,
-          `    {list}`,
-          `  </CanvasSidePanel>`,
-          `</CanvasSidePanels>`,
+          `<CanvasSidebar`,
+          `  side="left"`,
+          `  resizable`,
+          `  header={<CanvasHeader … />}`,
+          `  pages={<PageList …>…</PageList>}`,
+          `  layers={<Layers foldable={parents}>…</Layers>}`,
+          `  account={<AccountBox name="Maya Chen" status={{ label: "MCP", on: true }}>…</AccountBox>}`,
+          `/>`,
+          `<CanvasSidebar side="right" resizable presence={<AvatarGroup … />} actions={<Button …>Copy link</Button>} review={…} comments={…} />`,
         ].join("\n")}
       >
         <PanelBoard>
-          <CanvasSidePanels side="left">
-            <PanelSummary />
-            <CanvasSidePanel scroll>
-              <Layers meta="2 topics" defaultExpandedKeys={LAYERS_OPEN}>
-                <ReceiptLayers short />
-              </Layers>
-            </CanvasSidePanel>
-          </CanvasSidePanels>
-          <CanvasSidePanels side="right" aria-label="Comments">
-            <CanvasSidePanel title="Comments" meta={3} padding="none" className="min-h-0">
-              <PanelThreads />
-            </CanvasSidePanel>
-          </CanvasSidePanels>
+          <CanvasSidebar side="left" resizable header={<PanelHeader />} pages={<PanelPages />} layers={<PanelLayers />} account={<ShellAccountBox />} />
+          <CanvasSidebar side="right" resizable presence={<PanelPresence people={[...GROUP_PEOPLE, GROUP_YOU]} />} actions={<PanelCopyLink />} review={<PanelReview />} comments={<PanelComments />} />
         </PanelBoard>
       </Playground>
       <Playground
-        id="example-titles"
-        title="Titles"
-        description="A title names the panel, with a quiet count and small buttons after it. A long title truncates; the count and buttons stay. With no padding, rows reach the edges and the title row keeps its 12px."
-        code={[
-          `<CanvasSidePanel title="Comments" meta={3} actions={<IconButton size="sm" variant="ghost" icon={<Funnel />} label="Filter" />}>…</CanvasSidePanel>`,
-          `<CanvasSidePanel title="Comments" meta={3} padding="none">{list}</CanvasSidePanel>`,
-        ].join("\n")}
+        id="example-left"
+        title="Left"
+        description="Sections in a fixed order: header, alerts, pages, layers. One left out leaves no gap. On an empty canvas there are no pages yet, and the layers' place says what will show up."
+        code={[`<CanvasSidebar side="left" header={…} pages={…} layers={…} />`, `<CanvasSidebar side="left" header={…} layers={<EmptyState … />} />`].join("\n")}
       >
-        <Playground.Item caption="md">
-          <CanvasSidePanel title="Comments" meta={3} actions={<IconButton size="sm" variant="ghost" icon={<Funnel />} label="Filter" />} className="w-72">
-            <p className="text-body-13 text-secondary">Three open threads on this version.</p>
-          </CanvasSidePanel>
-        </Playground.Item>
-        <Playground.Item caption="none">
-          <CanvasSidePanel title="Comments" meta={3} padding="none" className="w-72">
-            <PanelThreads />
-          </CanvasSidePanel>
-        </Playground.Item>
-        <Playground.Item caption="long title">
-          <CanvasSidePanel title="Comments on the receipts flow and its review queue" meta={12} actions={<IconButton size="sm" variant="ghost" icon={<DotsThree />} label="More" />} className="w-72">
-            <p className="text-body-13 text-secondary">Twelve open threads.</p>
-          </CanvasSidePanel>
-        </Playground.Item>
-      </Playground>
-      <Playground
-        id="example-scroll"
-        title="Scroll"
-        description="When the column runs out of room, the panel that scrolls gives way and the ones above it stay whole."
-        code={[`<CanvasSidePanels side="left">`, `  <CanvasSidePanel>…</CanvasSidePanel>`, `  <CanvasSidePanel scroll>`, `    <Layers>…</Layers>`, `  </CanvasSidePanel>`, `</CanvasSidePanels>`].join("\n")}
-      >
-        <PanelBoard className="h-80">
-          <CanvasSidePanels side="left">
-            <PanelSummary />
-            <CanvasSidePanel scroll>
-              <Layers meta="2 topics" defaultExpandedKeys={LAYERS_OPEN}>
-                <ReceiptLayers />
-              </Layers>
-            </CanvasSidePanel>
-          </CanvasSidePanels>
+        <PanelBoard className="min-w-0">
+          <CanvasSidebar side="left" header={<PanelHeader title="Let admins set card spend limits per team" />} layers={<p className="px-2 py-3 text-body-13 text-tertiary">Nothing on the board yet. Claude&apos;s screens show up here as it writes them.</p>} />
         </PanelBoard>
       </Playground>
       <Playground
-        id="example-problems"
-        title="Problems"
-        description="A warning about the board is an Alert in the left column, under what the canvas is, raised to match the panels. A panel that can't show what it's for says why."
-        code={[
-          `<CanvasSidePanels side="left">`,
-          `  <CanvasSidePanel>…</CanvasSidePanel>`,
-          `  <CanvasSidePanel title="Couldn't load the prototype">`,
-          `    <p className="text-body-13 text-secondary">The draft's files didn't come back. Try again in a minute.</p>`,
-          `  </CanvasSidePanel>`,
-          `  <Alert tone="warning" icon={<Warning />} title="Problems Claude can see in canvases_get" className="pointer-events-auto max-h-64 overflow-y-auto material-medium">`,
-          `    <ul>…</ul>`,
-          `  </Alert>`,
-          `</CanvasSidePanels>`,
-        ].join("\n")}
+        id="example-right"
+        title="Right"
+        description="A top row with who's here and Copy link, then review, then comments. Alone, the viewer sees only their own avatar. With no comments yet, the filter goes and the section says how to leave one."
+        code={[`<CanvasSidebar side="right" presence={<AvatarGroup people={[me]} />} actions={…} review={<PropertyList>…</PropertyList>} comments={…} />`].join("\n")}
       >
+        <PanelBoard className="min-w-0">
+          <CanvasSidebar side="right" presence={<PanelPresence people={[GROUP_YOU]} />} actions={<PanelCopyLink />} review={<PanelReview />} comments={<PanelComments empty />} />
+        </PanelBoard>
+      </Playground>
+      <Playground
+        id="example-alerts"
+        title="Alerts"
+        description="What's wrong with the board goes in the alerts section, under the header: tinted, capped in height, and scrolling when it runs long."
+        code={[`<CanvasSidebar side="left" header={…} alerts={<>{what's wrong, then the details}</>} pages={…} layers={…} />`].join("\n")}
+      >
+        <PanelBoard className="min-w-0">
+          <CanvasSidebar side="left" header={<PanelHeader />} alerts={<PanelProblems />} pages={<PanelPages />} layers={<PanelLayers />} />
+        </PanelBoard>
+      </Playground>
+      <Playground
+        id="example-short"
+        title="Short"
+        description="When the board is short, the header and pages keep their height; layers, and on the right comments, give way and scroll."
+        code={[`<CanvasSidebar side="left" header={…} pages={…} layers={…} />`].join("\n")}
+      >
+        <PanelBoard className="h-104">
+          <CanvasSidebar side="left" header={<PanelHeader />} pages={<PanelPages />} layers={<PanelLayers />} />
+          <CanvasSidebar side="right" presence={<PanelPresence />} actions={<PanelCopyLink />} review={<PanelReview />} comments={<PanelComments />} />
+        </PanelBoard>
+      </Playground>
+      <Playground id="example-loading" title="Loading" description="Skeletons in the shape of the side's sections, while what it shows is on its way." code={`<CanvasSidebar side="left" loading />\n<CanvasSidebar side="right" loading />`}>
         <PanelBoard>
-          <CanvasSidePanels side="left">
-            <PanelSummary />
-            <CanvasSidePanel title="Couldn't load the prototype">
-              <p className="text-body-13 text-secondary">The draft&apos;s files didn&apos;t come back. Try again in a minute.</p>
-            </CanvasSidePanel>
-            <Alert tone="warning" icon={<Warning />} title="Problems Claude can see in canvases_get" className="pointer-events-auto max-h-64 overflow-y-auto material-medium">
-              <ul className="mt-1.5 flex flex-col gap-1.5">
-                <li className="text-mono-label-12 break-words text-primary">flows/reject.tsx: Cannot read properties of undefined (reading &apos;amount&apos;)</li>
-              </ul>
-            </Alert>
-          </CanvasSidePanels>
+          <CanvasSidebar side="left" loading />
+          <CanvasSidebar side="right" loading />
         </PanelBoard>
       </Playground>
     </div>
   );
 }
 
-const CANVAS_PANEL_CONTROLS = {
+const CANVAS_SIDEBAR_CONTROLS = {
   side: control.enum(["left", "right"]),
-  padding: control.enum(["md", "none"]),
-  title: control.boolean({ default: true }),
-  meta: control.boolean({ default: true }),
-  actions: control.boolean(),
-  scroll: control.boolean(),
+  alerts: control.boolean({ label: "Alerts, left side only" }),
+  loading: control.boolean(),
 };
 
-function CanvasSidePanelPlayground() {
+function CanvasSidebarPlayground() {
   return (
     <Playground
-      title="Canvas side panel"
-      controls={CANVAS_PANEL_CONTROLS}
-      code={(p) => {
-        const props = [
-          p.title ? ` title="Comments"` : ` aria-label="Comments"`,
-          p.title && p.meta ? " meta={3}" : "",
-          p.title && p.actions ? " actions={…}" : "",
-          p.padding === "none" ? ` padding="none"` : "",
-          p.scroll ? " scroll" : "",
-        ].join("");
-        return [`<CanvasSidePanels side="${p.side}">`, `  <CanvasSidePanel${props}>{list}</CanvasSidePanel>`, `</CanvasSidePanels>`].join("\n");
-      }}
+      title="Canvas sidebar"
+      controls={CANVAS_SIDEBAR_CONTROLS}
+      code={(p) =>
+        p.side === "right"
+          ? `<CanvasSidebar side="right"${p.loading ? " loading" : " presence={…} actions={…} review={…} comments={…}"} />`
+          : `<CanvasSidebar side="left"${p.loading ? " loading" : ` header={…}${p.alerts ? " alerts={…}" : ""} pages={…} layers={…}`} />`
+      }
     >
       {(p) => (
-        <PanelBoard className="h-88 min-w-120">
-          <CanvasSidePanels side={p.side}>
-            <CanvasSidePanel
-              title={p.title ? "Comments" : undefined}
-              aria-label={p.title ? undefined : "Comments"}
-              meta={p.meta ? 3 : undefined}
-              actions={p.actions ? <IconButton size="sm" variant="ghost" icon={<Funnel />} label="Filter" /> : undefined}
-              padding={p.padding}
-              scroll={p.scroll}
-            >
-              <PanelThreads />
-            </CanvasSidePanel>
-          </CanvasSidePanels>
+        <PanelBoard className="h-128 min-w-120">
+          {p.side === "right" ? (
+            <CanvasSidebar side="right" loading={p.loading} presence={<PanelPresence />} actions={<PanelCopyLink />} review={<PanelReview />} comments={<PanelComments />} />
+          ) : (
+            <CanvasSidebar side="left" loading={p.loading} header={<PanelHeader />} alerts={p.alerts ? <PanelProblems /> : null} pages={<PanelPages />} layers={<PanelLayers />} />
+          )}
         </PanelBoard>
       )}
     </Playground>
+  );
+}
+
+function CanvasHeaderSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <Playground
+        id="example-header"
+        title="Header"
+        description="The way back and the version share the first row. The name gets the full width; then what it's for, its links, and the system version it renders on."
+        code={[
+          `<CanvasHeader`,
+          `  back={<CanvasHeaderBack render={<Link href="/app-design" />}>App design</CanvasHeaderBack>}`,
+          `  version={<VersionPicker />}`,
+          `  title="Stripe Atlas co-branded auth via fe-state and partner handoff UI"`,
+          `  description="Partners land on a co-branded sign-in, then hand off to onboarding."`,
+          `  links={<LinkChips links={links} onAdd={add} menu={(link) => …} />}`,
+          `  meta="slash-app@0.1.0"`,
+          `/>`,
+        ].join("\n")}
+      >
+        <Playground.Item caption="editable">
+          <div className="w-80 rounded-md bg-primary p-3 material-medium">
+            <PanelHeader />
+          </div>
+        </Playground.Item>
+      </Playground>
+      <Playground id="example-long" title="Long name" description="A ticket's name can run past a hundred characters. It wraps; it never truncates." code={`<CanvasHeader title="${LONG_TITLE}" … />`}>
+        <Playground.Item caption="110 characters">
+          <div className="w-80 rounded-md bg-primary p-3 material-medium">
+            <PanelHeader title={LONG_TITLE} />
+          </div>
+        </Playground.Item>
+      </Playground>
+      <Playground
+        id="example-archived"
+        title="Archived"
+        description="An archived canvas, or someone who can't change it: a notice, and links without the plus or their menus. Parts left out close up."
+        code={`<CanvasHeader back={…} version={…} title="…" links={<LinkChips links={links} />} notice="Archived 2 days ago: …" meta="slash-app@0.1.0" />`}
+      >
+        <Playground.Item caption="archived">
+          <div className="w-80 rounded-md bg-primary p-3 material-medium">
+            <CanvasHeader
+              back={<CanvasHeaderBack href="#">App design</CanvasHeaderBack>}
+              version={<PanelVersion label="v3" />}
+              title="Stripe Atlas co-branded auth via fe-state and partner handoff UI"
+              links={<LinkChips links={PANEL_LINKS} />}
+              notice="Archived 2 days ago: it's out of the canvas list, and its draft takes no more changes."
+              meta="slash-app@0.1.0"
+            />
+          </div>
+        </Playground.Item>
+      </Playground>
+    </div>
   );
 }
 
@@ -5983,7 +6168,7 @@ function TableSpecimen() {
           `</Table>`,
         ].join("\n")}
       >
-        <span className="flex w-full flex-col gap-2 rounded-md bg-primary p-4 material-small">
+        <span className="flex w-full flex-col gap-2 rounded-md bg-primary p-4 material-flat">
           <span className="text-label-14-medium">Backgrounds</span>
           <Table aria-label="Backgrounds" bare highlightRows>
             <TableHeader>
@@ -5998,7 +6183,7 @@ function TableSpecimen() {
                 <TableRow key={t.utility} id={t.utility}>
                   <TableCell>
                     <span className="flex items-center gap-3">
-                      <span className={`h-8 w-16 shrink-0 rounded-xs material-small ${t.utility}`} />
+                      <span className={`h-8 w-16 shrink-0 rounded-xs material-flat ${t.utility}`} />
                       <span className="text-mono-label-13">{t.utility}</span>
                     </span>
                   </TableCell>
@@ -6101,10 +6286,10 @@ function CodeBlockSpecimen({ yaml }: { yaml: string }) {
         resizable
         title="Without a frame"
         description="Inside something that already has a surface, like a playground's footer or a panel, the code block drops its own."
-        code={[`<div className="rounded-md bg-primary material-small">`, `  …`, `  <CodeBlock frame={false} language="tsx" code={code} />`, `</div>`].join("\n")}
+        code={[`<div className="rounded-md bg-primary material-flat">`, `  …`, `  <CodeBlock frame={false} language="tsx" code={code} />`, `</div>`].join("\n")}
       >
         <Playground.Item caption="frame={false}" className="w-full">
-          <div className="flex w-full flex-col rounded-md bg-primary material-small">
+          <div className="flex w-full flex-col rounded-md bg-primary material-flat">
             <p className="border-b border-divider-secondary px-4 py-2 text-label-14-medium">Invite</p>
             <div className="p-1">
               <CodeBlock frame={false} language="tsx" code={`<Button variant="cta" icon={<Plus />}>Invite member</Button>`} />
@@ -6117,7 +6302,7 @@ function CodeBlockSpecimen({ yaml }: { yaml: string }) {
 }
 
 /** Empty states sit on a surface, as they would in a panel or a table. */
-const EMPTY_SURFACE = "w-120 max-w-full rounded-md bg-primary material-small";
+const EMPTY_SURFACE = "w-120 max-w-full rounded-md bg-primary material-flat";
 
 function EmptyStateSpecimen() {
   return (
@@ -6260,7 +6445,7 @@ function SpinnerSpecimen() {
   );
 }
 
-const SKELETON_SURFACE = "w-80 max-w-full rounded-md bg-primary p-1 material-small";
+const SKELETON_SURFACE = "w-80 max-w-full rounded-md bg-primary p-1 material-flat";
 const SKELETON_NAMES = ["w-28", "w-36", "w-24"];
 
 function MemberRows({ loading }: { loading: boolean }) {
@@ -7129,7 +7314,7 @@ function ShellAccountBox() {
     <AccountBox
       name="Maya Chen"
       detail="maya@slash.com · via Google"
-      status={{ label: "Claude", on: true }}
+      status={{ label: "MCP", on: true }}
       summary={
         <dl className="grid grid-cols-[64px_1fr] gap-y-1 text-label-13">
           <dt className="text-tertiary">Role</dt>
@@ -7139,8 +7324,8 @@ function ShellAccountBox() {
         </dl>
       }
     >
-      <MenuItem icon={<Sparkle />} meta="2 sessions">
-        Connect Claude
+      <MenuItem icon={<Sparkle />} meta="Claude Code · now">
+        Connect MCP
       </MenuItem>
       <MenuItem icon={<GearSix />} meta="Settings">
         Members
@@ -7231,10 +7416,10 @@ const SIDEBAR_AREAS = [
   { name: "Bill pay", count: 1 },
 ];
 
-type SidebarOptions = { icons: boolean; counts: boolean; sectionLabel: boolean; search: boolean; headerButton: boolean; claudeStatus: boolean };
+type SidebarOptions = { icons: boolean; counts: boolean; sectionLabel: boolean; search: boolean; headerButton: boolean; mcpStatus: boolean };
 
 /** A space's whole sidebar, with switches for its options, like the playground's. */
-function SpaceSidebar({ icons, counts, sectionLabel, search, headerButton, claudeStatus, className }: SidebarOptions & { className?: string }) {
+function SpaceSidebar({ icons, counts, sectionLabel, search, headerButton, mcpStatus, className }: SidebarOptions & { className?: string }) {
   const [page, setPage] = useState("All canvases");
   const [query, setQuery] = useState("");
   const q = search ? query.trim().toLowerCase() : "";
@@ -7288,9 +7473,9 @@ function SpaceSidebar({ icons, counts, sectionLabel, search, headerButton, claud
         ) : undefined
       }
       footer={
-        <AccountBox name="Maya Chen" detail="maya@slash.com · via Google" status={claudeStatus ? { label: "Claude", on: true } : undefined}>
-          <MenuItem icon={<Sparkle />} meta="2 sessions">
-            Connect Claude
+        <AccountBox name="Maya Chen" detail="maya@slash.com · via Google" status={mcpStatus ? { label: "MCP", on: true } : undefined}>
+          <MenuItem icon={<Sparkle />} meta="Claude Code · now">
+            Connect MCP
           </MenuItem>
           <MenuItem icon={<GearSix />} meta="Settings">
             Members
@@ -7318,7 +7503,7 @@ function SidebarSpecimen() {
           `<Sidebar`,
           `  header={<SpaceSwitcher spaces={spaces} value={space} onValueChange={go} />}`,
           `  search={<Input size="sm" role="searchbox" icon={<MagnifyingGlass />} placeholder="Search" value={query} onChange={…} end={…clear} />}`,
-          `  footer={<AccountBox name="Maya Chen" status={{ label: "Claude", on: true }}>…</AccountBox>}`,
+          `  footer={<AccountBox name="Maya Chen" status={{ label: "MCP", on: true }}>…</AccountBox>}`,
           `>`,
           `  <NavSection>`,
           `    <NavItem render={<Link href="/canvases" />} icon={<ListBullets />} count={18} active>All canvases</NavItem>`,
@@ -7329,7 +7514,7 @@ function SidebarSpecimen() {
         ].join("\n")}
       >
         <Playground.Item caption="long nav">
-          <SpaceSidebar icons counts sectionLabel search headerButton={false} claudeStatus className="h-104" />
+          <SpaceSidebar icons counts sectionLabel search headerButton={false} mcpStatus className="h-104" />
         </Playground.Item>
       </Playground>
       <Playground
@@ -7348,7 +7533,7 @@ function SidebarSpecimen() {
         ].join("\n")}
       >
         <Playground.Item caption="disabled space" className="w-sidebar">
-          <div className="flex w-full rounded-sm bg-primary p-2.5 material-small">
+          <div className="flex w-full rounded-sm bg-primary p-2.5 material-flat">
             <SpaceSwitcher spaces={SWITCHER_SPACES} defaultValue="app" />
           </div>
         </Playground.Item>
@@ -7368,7 +7553,7 @@ function SidebarSpecimen() {
         ].join("\n")}
       >
         <Playground.Item caption="active · count · label" className="w-sidebar">
-          <nav aria-label="Example" className="flex w-full flex-col gap-3 rounded-sm bg-primary p-2.5 material-small">
+          <nav aria-label="Example" className="flex w-full flex-col gap-3 rounded-sm bg-primary p-2.5 material-flat">
             <NavSection>
               <NavItem href="#sidebar" icon={<ListBullets />} count={18} active>
                 All canvases
@@ -7394,21 +7579,21 @@ function SidebarSpecimen() {
       <Playground
         id="example-account-box"
         title="Account box"
-        description="The person, and whether Claude is connected. Open it: their role and areas, Connect Claude, Members and Sign out. It opens upward, from the bottom of the sidebar."
+        description="The person, and whether an AI client is using MCP. Open it: their role and areas, Connect MCP, Members and Sign out. It opens upward, from the bottom of the sidebar."
         code={[
           `<AccountBox`,
           `  name="Maya Chen"`,
           `  detail="maya@slash.com · via Google"`,
-          `  status={{ label: "Claude", on: true }}`,
+          `  status={{ label: "MCP", on: true }}`,
           `  summary={…}`,
           `>`,
-          `  <MenuItem icon={<Sparkle />} meta="2 sessions">Connect Claude</MenuItem>`,
+          `  <MenuItem icon={<Sparkle />} meta="Claude Code · now">Connect MCP</MenuItem>`,
           `  …`,
           `</AccountBox>`,
         ].join("\n")}
       >
-        <Playground.Item caption="Claude connected" className="w-sidebar">
-          <div className="w-full rounded-sm bg-primary p-2.5 material-small">
+        <Playground.Item caption="MCP active" className="w-sidebar">
+          <div className="w-full rounded-sm bg-primary p-2.5 material-flat">
             <ShellAccountBox />
           </div>
         </Playground.Item>
@@ -7423,7 +7608,7 @@ const SIDEBAR_CONTROLS = {
   sectionLabel: control.boolean({ default: true, label: "Section label" }),
   search: control.boolean({ default: true, label: "Search" }),
   headerButton: control.boolean({ default: false, label: "Header button" }),
-  claudeStatus: control.boolean({ default: true, label: "Claude status" }),
+  mcpStatus: control.boolean({ default: true, label: "MCP status" }),
 };
 
 function SidebarPlayground() {
@@ -7439,7 +7624,7 @@ function SidebarPlayground() {
             ? `  header={<><SpaceSwitcher spaces={spaces} /><IconButton icon={<MagnifyingGlass />} label="Search" /></>}`
             : `  header={<SpaceSwitcher spaces={spaces} />}`,
           ...(p.search ? [`  search={<Input size="sm" role="searchbox" icon={<MagnifyingGlass />} placeholder="Search" … />}`] : []),
-          `  footer={<AccountBox name="Maya Chen"${p.claudeStatus ? ` status={{ label: "Claude", on: true }}` : ""}>…</AccountBox>}`,
+          `  footer={<AccountBox name="Maya Chen"${p.mcpStatus ? ` status={{ label: "MCP", on: true }}` : ""}>…</AccountBox>}`,
           `>`,
           `  <NavSection>`,
           `    <NavItem href="/canvases"${p.icons ? ` icon={<ListBullets />}` : ""}${p.counts ? ` count={18}` : ""} active>All canvases</NavItem>`,
@@ -7508,7 +7693,7 @@ function ShellSpecimen() {
 }
 
 /** A page header sits at the top of the main panel; on a canvas, on a panel of its own. */
-const HEADER_SURFACE = "w-full rounded-md bg-primary material-small";
+const HEADER_SURFACE = "w-full rounded-md bg-primary material-flat";
 
 const SEARCH_PEOPLE_CODE = [
   `  <Input`,
@@ -8424,7 +8609,7 @@ function TableOfContentsSpecimen() {
         description="The page's sections, in a column to its right. Scroll the page; the section being read is marked on the rail."
         code={[`<TableOfContents items={[`, `  { id: "playground", label: "Playground" },`, `  { id: "spec-tree", label: "Spec tree" },`, `  …`, `]} />`].join("\n")}
       >
-        <div className="flex h-72 w-full max-w-160 gap-8 overflow-y-auto rounded-md bg-primary p-6 material-small">
+        <div className="flex h-72 w-full max-w-160 gap-8 overflow-y-auto rounded-md bg-primary p-6 material-flat">
           <div className="flex min-w-0 flex-1 flex-col gap-8">
             {TOC_ITEMS.map((item) => (
               <section key={item.id} id={item.id} className="flex scroll-mt-6 flex-col gap-2">
@@ -8435,6 +8620,30 @@ function TableOfContentsSpecimen() {
             ))}
           </div>
           <TableOfContents items={TOC_ITEMS} className="sticky top-0 w-40 shrink-0 self-start" />
+        </div>
+      </Playground>
+      <Playground
+        id="example-lines"
+        title="As lines"
+        description="At the edge of a wide page, so its canvases keep the full width: a line per section, the one being read longer. Hover the lines to see every section by name."
+        code={`<TableOfContents appearance="lines" scope="#content" className="absolute top-1/2 right-3 -translate-y-1/2" />`}
+      >
+        <div className="relative h-72 w-full max-w-200 rounded-md bg-primary material-flat">
+          <div className="h-full overflow-y-auto py-6 pr-14 pl-6">
+            <div className="flex flex-col gap-8">
+              {TOC_ITEMS.map((item) => (
+                <section key={item.id} id={`${item.id}-lines`} className="flex scroll-mt-6 flex-col gap-2">
+                  <h3 className="text-heading-16-semibold">{item.label}</h3>
+                  <div className="h-24 rounded-sm bg-secondary" />
+                </section>
+              ))}
+            </div>
+          </div>
+          <TableOfContents
+            appearance="lines"
+            items={TOC_ITEMS.map((item) => ({ ...item, id: `${item.id}-lines` }))}
+            className="absolute top-1/2 right-3 -translate-y-1/2"
+          />
         </div>
       </Playground>
     </div>
@@ -8586,7 +8795,7 @@ function LinkChipSpecimen() {
         code={[`<LinkChips links={canvas.links} />`].join("\n")}
       >
         <Playground.Item caption="LinkChips · +N">
-          <div className="flex w-80 flex-col gap-2 rounded-md bg-primary p-3 material-small">
+          <div className="flex w-80 flex-col gap-2 rounded-md bg-primary p-3 material-flat">
             <span className="text-label-14-medium text-primary">Submission policy</span>
             <p className="text-body-13 text-secondary">Collect what the card policy needs and remind people until it&apos;s in.</p>
             <LinkChips links={CANVAS_LINKS} />
@@ -9771,8 +9980,8 @@ export function EntryPlayground({ id }: { id: string }) {
       return <PageListPlayground />;
     case "property-list":
       return <PropertyListPlayground />;
-    case "canvas-side-panel":
-      return <CanvasSidePanelPlayground />;
+    case "canvas-sidebar":
+      return <CanvasSidebarPlayground />;
     case "button":
       return <ButtonPlayground />;
     case "icon-button":
@@ -9871,6 +10080,8 @@ export function Specimen({ id, yaml = "" }: { id: string; yaml?: string }) {
       return <IconButtonSpecimen />;
     case "avatar":
       return <AvatarSpecimen />;
+    case "avatar-group":
+      return <AvatarGroupSpecimen />;
     case "badge":
       return <BadgeSpecimen />;
     case "breadcrumbs":
@@ -9943,8 +10154,10 @@ export function Specimen({ id, yaml = "" }: { id: string; yaml?: string }) {
       return <PageListSpecimen />;
     case "property-list":
       return <PropertyListSpecimen />;
-    case "canvas-side-panel":
-      return <CanvasSidePanelSpecimen />;
+    case "canvas-sidebar":
+      return <CanvasSidebarSpecimen />;
+    case "canvas-header":
+      return <CanvasHeaderSpecimen />;
     case "table":
       return <TableSpecimen />;
     case "pagination":

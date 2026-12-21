@@ -2,7 +2,7 @@
 
 import type { Metadata } from "next";
 import { ComponentGrid } from "../../_review/component-grid";
-import { GROUPS, hrefFor, ReviewPage, VersionMeta } from "../_review/entry";
+import { CANVAS_ENTRIES, GROUPS, hrefFor, ReviewPage, VersionMeta } from "../_review/entry";
 import { ComponentPreview } from "./previews";
 import { requireUser } from "@/lib/auth";
 
@@ -12,7 +12,7 @@ export default async function Components() {
   await requireUser();
   return (
     <ReviewPage title="Components" meta={<VersionMeta />} wide>
-      <ComponentGrid entries={GROUPS.components} hrefFor={(id) => hrefFor("components", id)} preview={(id, initial) => <ComponentPreview id={id} fallback={initial} />} />
+      <ComponentGrid entries={GROUPS.components} canvas={CANVAS_ENTRIES} hrefFor={(id) => hrefFor("components", id)} preview={(id, initial) => <ComponentPreview id={id} fallback={initial} />} />
     </ReviewPage>
   );
 }

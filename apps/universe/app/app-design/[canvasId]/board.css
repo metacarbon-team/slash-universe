@@ -71,6 +71,11 @@
   transform-origin: top left;
   translate: 0 calc(var(--label-gap, 8px) * (var(--label-scale, 1) - 1));
 }
+/* A frame's ring is drawn outside it, in the gap to its label. It stays a 1px hairline on screen at
+   any zoom, so the gap left between the label and the ring doesn't change as the board zooms. */
+.canvas-board .board-frame-ring {
+  --material-ring-width: calc(1px * var(--label-scale, 1));
+}
 /* A topic's title and note, and a direction's lane, zoom with the board, like its frames. Only the
    frame labels keep their size on screen, so these move up by what a label grows: its chip and gap,
    32px. A lane stays level with its row's first label. */

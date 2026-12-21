@@ -77,6 +77,9 @@ refs:
   - href: ./components/avatar.dsds.yaml
     rel: file
     role: component
+  - href: ./components/avatar-group.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/badge.dsds.yaml
     rel: file
     role: component
@@ -95,7 +98,10 @@ refs:
   - href: ./components/canvas-frame.dsds.yaml
     rel: file
     role: component
-  - href: ./components/canvas-side-panel.dsds.yaml
+  - href: ./components/canvas-header.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/canvas-sidebar.dsds.yaml
     rel: file
     role: component
   - href: ./components/canvas-toolbar.dsds.yaml

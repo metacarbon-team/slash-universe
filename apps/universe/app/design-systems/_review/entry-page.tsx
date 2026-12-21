@@ -19,6 +19,7 @@ import {
   KindLine,
   Part,
   Principles,
+  SECTION_HEADING,
   specTreeFor,
   Steps,
   Text,
@@ -64,7 +65,7 @@ export function EntryPage({ review, History, entry, group, playground, examples,
 
   if (hasTopics(entry)) {
     return (
-      <ReviewPage title={entry.name} group={group} meta={<StatusMeta entry={entry} />} aside={<TableOfContents scope="#review-content" />}>
+      <ReviewPage title={entry.name} group={group} entry={entry} meta={<StatusMeta entry={entry} />} aside={<TableOfContents scope="#review-content" />}>
         {intro}
         <Principles entry={entry} />
         <Concepts entry={entry} />
@@ -80,14 +81,14 @@ export function EntryPage({ review, History, entry, group, playground, examples,
   }
 
   return (
-    <ReviewPage title={entry.name} group={group} meta={<StatusMeta entry={entry} />} aside={<TableOfContents scope="#review-content" />}>
+    <ReviewPage title={entry.name} group={group} entry={entry} meta={<StatusMeta entry={entry} />} aside={<TableOfContents scope="#review-content" />}>
       {intro}
       {/* Two levels of headings: the entry's name, then the page's sections. The playground's own
           title goes, since this section names it, and each example canvas's title and description
           become a section of the page, beside Playground and Spec tree (see PlaygroundHeadings).
           A system's examples come in a column of canvases; it gives way, so they're spaced like the
           page's other sections. */}
-      <PlaygroundHeadings>
+      <PlaygroundHeadings className={SECTION_HEADING}>
         {playground ? (
           <Part id="playground" title="Playground">
             {playground}

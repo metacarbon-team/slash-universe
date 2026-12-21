@@ -42,7 +42,7 @@ export type SidebarProps = {
 
 export function Sidebar({ header, search, children, footer, label = "Main", className }: SidebarProps) {
   return (
-    <aside className={cn("flex w-sidebar shrink-0 flex-col gap-3 rounded-sm bg-primary p-2.5 material-small", className)}>
+    <aside className={cn("flex w-sidebar shrink-0 flex-col gap-3 rounded-sm bg-primary p-2.5 material-flat", className)}>
       {header ? <div className="flex items-center gap-1">{header}</div> : null}
       {search ? <div className="shrink-0">{search}</div> : null}
       {/* The nav fades at an edge where there's more to scroll, under the search and over the footer. */}
@@ -161,11 +161,11 @@ export type AccountBoxProps = {
   detail?: ReactNode;
   /** A photo, if there is one. */
   src?: string;
-  /** A short status on the box: whether Claude is connected. */
+  /** A short status on the box: whether an AI client is using MCP. */
   status?: { label: string; on: boolean };
   /** Facts under the name in the menu, like role and areas. */
   summary?: ReactNode;
-  /** MenuItems: Connect Claude, Members, Sign out. */
+  /** MenuItems: Connect MCP, Members, Sign out. */
   children: ReactNode;
   className?: string;
 };
@@ -179,7 +179,7 @@ export function AccountBox({ name, detail, src, status, summary, children, class
           className,
         )}
       >
-        <Avatar name={name} src={src} size="sm" />
+        <Avatar name={name} src={src} size="sm" shape="square" />
         <span className="min-w-0 flex-1 truncate text-label-14-medium text-primary">{name}</span>
         {status ? (
           <span className="flex shrink-0 items-center gap-1.5 text-label-12-medium text-secondary">
@@ -192,7 +192,7 @@ export function AccountBox({ name, detail, src, status, summary, children, class
       </MenuTrigger>
       <MenuPopup side="top" className="w-popover">
         <div className="flex items-center gap-2.5 px-2 py-1.5">
-          <Avatar name={name} src={src} size="md" />
+          <Avatar name={name} src={src} size="md" shape="square" />
           <div className="flex min-w-0 flex-col">
             <span className="truncate text-label-14-medium text-primary">{name}</span>
             {detail ? <span className="truncate text-label-12 text-tertiary">{detail}</span> : null}

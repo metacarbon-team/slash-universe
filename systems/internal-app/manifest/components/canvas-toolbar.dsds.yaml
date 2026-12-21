@@ -11,7 +11,7 @@ entries:
       since: 0.1.0
       aliases: [Toolbar]
       group: action
-      tags: [component]
+      tags: [component, canvas]
       origin:
         method: generated
         author: generated
@@ -75,7 +75,7 @@ entries:
           - level: should
             statement: Give each tool a one-letter key as Paper and Figma do (V select, H hand, C comment), and keep Esc for going back to select.
           - level: should
-            statement: Keep one toolbar per canvas, centered at the bottom, over the board but clear of the side panels.
+            statement: Keep one toolbar per canvas, centered at the bottom, over the board but clear of the sidebars.
       - kind: guidelines
         for: agent
         title: React

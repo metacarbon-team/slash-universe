@@ -5,12 +5,12 @@ entries:
   - kind: component
     id: page-list
     name: Page list
-    description: A canvas's pages, in its left side panel, with one picked. The board shows the picked page. One Tab stop; the arrow keys move through it and pick as they go.
+    description: A canvas's pages, in its left Canvas sidebar, with one picked. The board shows the picked page. One Tab stop; the arrow keys move through it and pick as they go.
     metadata:
       status: { status: experimental }
       since: 1.2.0
       group: navigation
-      tags: [component]
+      tags: [component, canvas]
       origin:
         method: generated
         author: generated
@@ -114,7 +114,7 @@ entries:
           - level: should
             statement: Count the page's frames, so people see how much is on it before they pick it.
           - level: should
-            statement: Put Page list above Layers in the left side panel. Layers then shows what's on the picked page.
+            statement: Put Page list above Layers in the left Canvas sidebar. Layers then shows what's on the picked page.
           - level: should-not
             statement: Put buttons in a row. A row picks its page and does nothing else.
           - id: names

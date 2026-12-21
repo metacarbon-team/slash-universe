@@ -278,11 +278,18 @@ function Stage({ children }: { children: ReactNode }) {
 // "page", on a design system's entry page, a plain canvas's title and description become a section
 // heading above it, like the page's other sections, and the playground with properties drops its
 // title, since the page's Playground heading names it; its reset and expand buttons keep the row.
-const HeadingsContext = createContext<"card" | "page">("card");
+const HeadingsContext = createContext<{ where: "card" | "page"; className?: string }>({ where: "card" });
 
 /** Puts the titles of every Playground inside it in the page: a canvas's as a section heading, the playground's not at all. */
-export function PlaygroundHeadings({ children }: { children: ReactNode }) {
-  return <HeadingsContext.Provider value="page">{children}</HeadingsContext.Provider>;
+export function PlaygroundHeadings({
+  className,
+  children,
+}: {
+  /** Classes for each section heading's block, like `mx-auto w-full max-w-170` to keep the headings in a centred text column while the canvases take the full width. */
+  className?: string;
+  children: ReactNode;
+}) {
+  return <HeadingsContext.Provider value={{ where: "page", className }}>{children}</HeadingsContext.Provider>;
 }
 
 type Shell = {
@@ -343,7 +350,8 @@ export function Playground<const C extends Record<string, PlaygroundControl> = R
   const { title, description, actions, id, resizable = false, className, children } = props;
   const controls: Record<string, PlaygroundControl> = props.controls ?? {};
   const hasControls = Object.keys(controls).length > 0;
-  const inPage = useContext(HeadingsContext) === "page";
+  const headings = useContext(HeadingsContext);
+  const inPage = headings.where === "page";
   // In the page, a plain canvas's title goes above it as a section heading; the playground's goes away.
   const section = inPage && !hasControls && Boolean(title);
   const headerTitle = inPage ? null : title;
@@ -503,7 +511,7 @@ export function Playground<const C extends Record<string, PlaygroundControl> = R
   if (!section) return card;
   return (
     <section id={id} className="flex min-w-0 scroll-mt-6 flex-col gap-3">
-      <div className="flex flex-col gap-1">
+      <div className={cn("flex flex-col gap-1", headings.className)}>
         <h2 className="text-heading-18-semibold text-primary">{title}</h2>
         {description ? <p className="max-w-170 text-body-14 text-secondary">{description}</p> : null}
       </div>

@@ -87,7 +87,7 @@ export function DialogPopup({ title, description, icon, children, className }: D
           className={cn("flex max-h-full w-dialog max-w-full flex-col overflow-hidden rounded-lg bg-primary material-modal outline-none", popupMotion, className)}
         >
           {/* Above the tray, which tucks 12px under its bottom corners. */}
-          <div className="relative z-10 flex min-h-0 flex-col rounded-lg bg-primary material-small">
+          <div className="relative z-10 flex min-h-0 flex-col rounded-lg bg-primary material-flat">
             {/* Without the close button, the header keeps the same inset on both sides. */}
             <div className={cn("flex shrink-0 items-start gap-3 py-4 pl-4", alert ? "pr-4" : "pr-3")}>
               {icon ? <Avatar icon={icon} shape="square" size="md" /> : null}
@@ -106,9 +106,12 @@ export function DialogPopup({ title, description, icon, children, className }: D
   );
 }
 
-/** The task, between the header and the actions. Scrolls when the dialog is taller than the window; the actions and the tray stay in view. */
+/**
+ * The task, between the header and the actions. Scrolls when the dialog is taller than the window; the actions and the tray stay in view.
+ * It reaches 4px up into the header's padding, so the focus ring of a field at its top isn't cut off by the scroll.
+ */
 export function DialogBody({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("flex min-h-0 flex-col gap-4 overflow-y-auto px-4 pb-4", className)}>{children}</div>;
+  return <div className={cn("-mt-1 flex min-h-0 flex-col gap-4 overflow-y-auto px-4 pt-1 pb-4", className)}>{children}</div>;
 }
 
 /** Buttons at the end of the card, the main one last. For steps, put Back first with `className="mr-auto"`. */

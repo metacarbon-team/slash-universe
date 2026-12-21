@@ -10,6 +10,7 @@
 import { sql } from "drizzle-orm";
 import {
   bigint,
+  boolean,
   check,
   index,
   integer,
@@ -237,6 +238,32 @@ export const comments = pgTable(
   ],
 );
 
+// ---- Presence ----------------------------------------------------------------------------
+
+/**
+ * Who has a canvas open right now: one row per person, canvas and browser tab, touched every few
+ * seconds while the page is open. Someone whose rows are all older than 45 seconds has left; old
+ * rows are swept now and then. Not history and not undoable, so no activity row.
+ */
+export const canvasPresence = pgTable(
+  "canvas_presence",
+  {
+    canvasId: uuid("canvas_id")
+      .notNull()
+      .references(() => canvases.id, { onDelete: "cascade" }),
+    /** Clerk user id. */
+    userId: text("user_id").notNull(),
+    /** A random id for the browser tab, so closing one tab leaves the person's others. */
+    tab: text("tab").notNull().default(""),
+    /** The page of the canvas they're on, by key; null before their board has picked one. */
+    page: text("page"),
+    /** Their tab is in the background. */
+    idle: boolean("idle").notNull().default(false),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.canvasId, t.userId, t.tab] }), index("canvas_presence_seen_idx").on(t.lastSeenAt)],
+);
+
 // ---- Activity ----------------------------------------------------------------------------
 
 /**
@@ -263,6 +290,29 @@ export const activity = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("activity_canvas_idx").on(t.canvasId, t.createdAt)],
+);
+
+// ---- MCP clients -------------------------------------------------------------------------
+
+/**
+ * When each person's AI client last used the MCP server, one row per OAuth client (Claude Code,
+ * claude.ai, Codex, Cursor, …). The account box shows it as the MCP status. It is all the app can
+ * know: a client only calls when it starts a session or uses a tool, so a quiet one may still be
+ * connected, or may have been removed.
+ */
+export const mcpClients = pgTable(
+  "mcp_clients",
+  {
+    /** Clerk user id. */
+    userId: text("user_id").notNull(),
+    /** The OAuth client the token was issued to. */
+    clientId: text("client_id").notNull(),
+    /** What the client calls itself when it starts a session, like claude-code; null until it has. */
+    clientName: text("client_name"),
+    firstSeenAt: timestamp("first_seen_at", { withTimezone: true }).notNull().defaultNow(),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.clientId] })],
 );
 
 export type Canvas = typeof canvases.$inferSelect;

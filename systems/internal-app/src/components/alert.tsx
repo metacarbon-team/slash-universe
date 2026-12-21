@@ -18,7 +18,7 @@ import { IconButton } from "./icon-button";
 // The tones match DialogTray and Badge. A status tone recolors the ring too.
 export const alertStyles = tv({
   slots: {
-    base: "flex gap-2 rounded-md py-2.5 pr-2.5 pl-3 text-body-13 material-small",
+    base: "flex gap-2 rounded-md py-2.5 pr-2.5 pl-3 text-body-13 material-flat",
     icon: "flex h-5 w-4 shrink-0 items-center justify-center [&_svg]:size-icon-md",
     title: "text-body-13-medium",
     actions: "flex shrink-0 items-center gap-1.5 self-center",
