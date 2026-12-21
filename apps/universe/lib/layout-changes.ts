@@ -3,14 +3,14 @@
 // nothing themselves, so they run anywhere, tests included. A refusal is a DraftProblem, whose
 // message tells Claude or the person what to change.
 
-import type { Structure, StructureDirection, StructurePage, StructureSection } from "@/db/schema";
+import type { Structure, StructureDirection, StructurePage, StructureSection, StructureVariant } from "@/db/schema";
 import { componentFrame, DEFAULT_PAGE, pagesOf, withPages } from "./structure";
 
 /** A refusal whose message is for Claude or the person: what to change. */
 export class DraftProblem extends Error {}
 
 export type PageInput = { key: string; title: string; kind: StructurePage["kind"]; note?: string };
-export type TopicInput = { key: string; title: string; note?: string; parent?: string };
+export type TopicInput = { key: string; title: string; note?: string; parent?: string; variant?: StructureVariant };
 export type SectionInput = StructureSection;
 export type DirectionInput = StructureDirection;
 
@@ -62,11 +62,12 @@ export function withPagesSet(structure: Structure, pages: PageInput[]): Structur
   );
 }
 
-/** Topics as a screens page keeps them: no frame sizes, and no parents, since screens aren't a tree. */
+/** Topics as a screens page keeps them: no frame sizes, and no parents or variants, since screens aren't a tree. */
 const asScreens = (topics: StructurePage["topics"]) =>
   topics.map((t) => {
     const topic = { ...t, sections: t.sections.map((s) => { const section = { ...s }; delete section.frame; return section; }) };
     delete topic.parent;
+    delete topic.variant;
     return topic;
   });
 
@@ -95,7 +96,9 @@ export function withTopicsSet(structure: Structure, topics: TopicInput[], pageKe
   }
   const next = topics.map((t) => {
     const was = everywhere.get(t.key);
-    return { key: t.key, title: t.title, ...(t.note ? { note: t.note } : {}), ...(t.parent ? { parent: t.parent } : {}), ...(was?.directions?.length ? { directions: was.directions } : {}), sections: was?.sections ?? [] };
+    return { key: t.key, title: t.title, ...(t.note ? { note: t.note } : {}), ...(t.parent ? { parent: t.parent } : {}),
+      ...(t.variant ? { variant: { ...(t.variant.of ? { of: t.variant.of } : {}), title: t.variant.title, ...(t.variant.note ? { note: t.variant.note } : {}) } } : {}),
+      ...(was?.directions?.length ? { directions: was.directions } : {}), sections: was?.sections ?? [] };
   });
   // A topic that moved from a components page leaves its frame sizes and parent behind: screens run in a window, in a column.
   page.topics = page.kind === "screens" ? asScreens(next) : next;
@@ -120,6 +123,34 @@ function checkTree(topics: TopicInput[], kind: StructurePage["kind"]) {
       if (seen.has(p)) throw new DraftProblem(`${t.key}'s parents go round in a loop through ${p}; a part can't contain the component it's in.`);
       seen.add(p);
     }
+  }
+  checkVariants(topics, kind);
+}
+
+/**
+ * Variants of a whole component: root topics, each with its own tree. The first leaves `of` out and
+ * the rest name it, so B and C always say which A they rival.
+ */
+function checkVariants(topics: TopicInput[], kind: StructurePage["kind"]) {
+  const byKey = new Map(topics.map((t) => [t.key, t]));
+  for (const t of topics) {
+    if (!t.variant) continue;
+    if (kind !== "components") throw new DraftProblem(`${t.key} is a variant, but only whole components on a components page have variants.`);
+    if (t.parent) throw new DraftProblem(`${t.key} is a variant and a part of ${t.parent}: variants are of a whole component. Give the part's variant its own tree from the root, or show the difference as states.`);
+    const of = t.variant.of;
+    if (!of) continue;
+    const first = byKey.get(of);
+    if (of === t.key) throw new DraftProblem(`${t.key} names itself as the variant it's of; leave of out on the first variant.`);
+    if (!first) throw new DraftProblem(`${t.key} is a variant of ${of}, which isn't one of these topics. Topics: ${listKeys(topics)}.`);
+    if (!first.variant || first.variant.of) throw new DraftProblem(`${t.key} is a variant of ${of}, but ${of} isn't a first variant: give ${of} a variant with no of, and name it from the others.`);
+  }
+  const counts = new Map<string, number>();
+  for (const t of topics) {
+    const first = t.variant ? (t.variant.of ?? t.key) : null;
+    if (first) counts.set(first, (counts.get(first) ?? 0) + 1);
+  }
+  for (const [first, count] of counts) {
+    if (count > DIRECTION_LIMIT) throw new DraftProblem(`${first} has ${count} variants; ${DIRECTION_LIMIT} at most.`);
   }
 }
 

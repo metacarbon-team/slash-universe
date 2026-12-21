@@ -45,6 +45,8 @@ export type TopicModel = {
   parent: string | null;
   /** The titles of the topics it sits in, outermost first: empty at the root. */
   path: string[];
+  /** On a components page, a whole component that's one of several variants: its letter, title and note. */
+  variant: DirectionModel | null;
   rows: RowModel[];
   directions: DirectionModel[];
   prototypes: PrototypeModel[];
@@ -61,6 +63,7 @@ export const nodeIds = {
   step: (key: FrameKey) => `frame:${key}`,
   section: (topic: string, section: string) => `section:${topic}/${section}`,
   direction: (topic: string, direction: string) => `direction:${topic}/${direction}`,
+  variant: (topic: string) => `variant:${topic}`,
   waiting: (topic: string, section: string) => `waiting:${topic}/${section}`,
 };
 
@@ -137,6 +140,7 @@ function topicModel(topic: StructureTopic, page: { key: string; kind: PageKind }
     kind: page.kind,
     parent: null,
     path: [],
+    variant: null,
     rows,
     directions,
     prototypes: rows.flatMap((r) => (r.prototype ? [r.prototype] : [])),
@@ -149,6 +153,13 @@ function withTree(topics: TopicModel[], page: { kind: PageKind; topics: Structur
   if (page.kind !== "components") return topics;
   const byKey = new Map(topics.map((t) => [t.key, t]));
   const parentOf = new Map(page.topics.map((t) => [t.key, t.parent && t.parent !== t.key && byKey.has(t.parent) ? t.parent : null]));
+  // Variants: the first (no of) is A, then those naming it, in page order.
+  const variants = new Map<string, DirectionModel>();
+  const isRoot = (t: StructureTopic) => !!t.variant && !parentOf.get(t.key);
+  for (const first of page.topics.filter((t) => isRoot(t) && !(t.variant!.of && byKey.has(t.variant!.of)))) {
+    const members = [first, ...page.topics.filter((t) => isRoot(t) && t.key !== first.key && t.variant!.of === first.key)];
+    members.forEach((t, i) => variants.set(t.key, { nodeId: nodeIds.variant(t.key), key: t.key, title: t.variant!.title, note: t.variant!.note, mark: directionMark(i) }));
+  }
   return topics.map((topic) => {
     const path: string[] = [];
     const seen = new Set([topic.key]);
@@ -156,7 +167,8 @@ function withTree(topics: TopicModel[], page: { kind: PageKind; topics: Structur
       seen.add(p);
       path.unshift(byKey.get(p)!.title);
     }
-    return { ...topic, parent: parentOf.get(topic.key) ?? null, path };
+    const parent = parentOf.get(topic.key) ?? null;
+    return { ...topic, parent, path, variant: parent ? null : (variants.get(topic.key) ?? null) };
   });
 }
 

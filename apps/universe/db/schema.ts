@@ -62,11 +62,26 @@ export type StructureSection = {
  */
 export type StructureDirection = { key: string; title: string; note?: string };
 /**
+ * On a components page, a whole component can come in variants: rival versions of it, one of which
+ * survives the pick. Each variant is its own root topic with its own complete tree of parts, parts
+ * the variants share included. The first variant leaves `of` out; the others name it as `of`. They
+ * are lettered A, B, C in page order.
+ */
+export type StructureVariant = { of?: string; title: string; note?: string };
+/**
  * One part of the work: a row on a page of screens, or one component on a components page. There,
  * `parent` names the topic of the component it's a part of, so the page reads as a tree: the whole
- * component, then its parts.
+ * component, then its parts. A whole component (no parent) can be a `variant`.
  */
-export type StructureTopic = { key: string; title: string; note?: string; parent?: string; directions?: StructureDirection[]; sections: StructureSection[] };
+export type StructureTopic = {
+  key: string;
+  title: string;
+  note?: string;
+  parent?: string;
+  variant?: StructureVariant;
+  directions?: StructureDirection[];
+  sections: StructureSection[];
+};
 /**
  * A page of the canvas. Screens: full pages of the app, played in a browser-sized window.
  * Components: proposed components, each shown on its own, sized to fit.

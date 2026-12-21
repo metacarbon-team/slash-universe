@@ -978,7 +978,13 @@ function BoardLayers({ model, page, movedRef }: { model: BoardModel; page: PageM
   const partsOf = (key: string) => topics.filter((t) => t.parent === key);
   const roots = topics.filter((t) => !t.parent);
   const topicLayer = (topic: TopicModel): ReactNode => (
-    <Layer key={topic.nodeId} id={topic.nodeId} icon={components ? <Cube /> : <Rows />} title={topic.title} onAction={zoom({ topic: topic.key })}>
+    <Layer
+      key={topic.nodeId}
+      id={topic.nodeId}
+      icon={topic.variant ? <CanvasDirectionMark size="sm">{topic.variant.mark}</CanvasDirectionMark> : components ? <Cube /> : <Rows />}
+      title={topic.variant ? `${topic.title} · ${topic.variant.title}` : topic.title}
+      onAction={zoom({ topic: topic.key })}
+    >
       {topic.directions.length
         ? topic.rows.map((row) =>
             row.direction ? (

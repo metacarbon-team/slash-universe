@@ -54,7 +54,7 @@ import {
 import type { FrameKey } from "@/lib/frame-keys";
 import { DEFAULT_WIDTH, PrototypeFrame, WIDTHS, type FrameMessage, type FrameSource, type FrameWidth } from "@/components/frames/prototype-frame";
 import { rowOf } from "@/lib/board-model";
-import { HANDLE_TOP, SIZES, type BranchEdge, type ConnectorEdge, type DirectionNode, type TopicModel, type PrototypeModel, type PrototypeNode, type SectionNode, type StepNode, type TopicNode, type WaitingNode } from "./board-layout";
+import { HANDLE_TOP, SIZES, type BranchEdge, type ConnectorEdge, type DirectionNode, type GroupNode, type TopicModel, type PrototypeModel, type PrototypeNode, type SectionNode, type StepNode, type TopicNode, type WaitingNode } from "./board-layout";
 import { FrameComments } from "./comments";
 
 // ---- The board's state -------------------------------------------------------------------
@@ -565,12 +565,12 @@ export function TopicNodeView({ data }: NodeProps<TopicNode>) {
  * A part's panel on a components page's tree, under its heading and frames. Zoomed out, it grows up
  * with its heading and down with the captions, which keep their size on screen, so they stay inside.
  */
-export function GroupNodeView() {
+export function GroupNodeView({ data }: NodeProps<GroupNode>) {
   return (
     <div className="relative size-full">
-      <Handle type="target" position={Position.Left} id="in" isConnectable={false} style={{ ...hidden, top: HANDLE_TOP.group }} />
+      <Handle type="target" position={Position.Left} id="in" isConnectable={false} style={{ ...hidden, top: data.handle }} />
       <CanvasGroup className="board-part-panel absolute inset-0" />
-      <Handle type="source" position={Position.Right} id="out" isConnectable={false} style={{ ...hidden, top: HANDLE_TOP.group }} />
+      <Handle type="source" position={Position.Right} id="out" isConnectable={false} style={{ ...hidden, top: data.handle }} />
     </div>
   );
 }
@@ -798,10 +798,13 @@ export function WaitingNodeView({ data }: NodeProps<WaitingNode>) {
 
 /** On a components page's tree: from a part's panel to the panel of a part inside it. */
 export function BranchEdgeView({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition }: EdgeProps<BranchEdge>) {
-  const [path] = getSmoothStepPath({ sourceX: sourceX + 5, sourceY, sourcePosition, targetX, targetY, targetPosition, borderRadius: 8 });
+  // The same arrow as a Prototype's to its flows: a dot at the source, a head at the target.
+  const tx = targetX - 2;
+  const [path] = getSmoothStepPath({ sourceX: sourceX + 5, sourceY, sourcePosition, targetX: tx, targetY, targetPosition, borderRadius: 8 });
   return (
-    <g className="fill-none stroke-current text-disabled">
+    <g className="fill-none stroke-current text-primary">
       <path d={path} strokeWidth={1.25} />
+      <path d={`M ${tx - 4} ${targetY - 3} L ${tx} ${targetY} L ${tx - 4} ${targetY + 3}`} strokeWidth={1.25} strokeLinecap="round" strokeLinejoin="round" />
       <circle cx={sourceX + 2.5} cy={sourceY} r={2.5} strokeWidth={1.25} style={{ fill: "var(--background-color-primary)" }} />
     </g>
   );
