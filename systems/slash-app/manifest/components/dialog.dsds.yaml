@@ -187,6 +187,9 @@ entries:
             tags: [accessibility]
           - level: should
             statement: Name the main action by what it does, like Delete card, not OK, and put it last in the footer.
+          - id: two-columns-fixed-height
+            level: should
+            statement: Give a two-column dialog, one with a preview, a fixed height, never auto. With auto, the taller column sets the height and the other ends in an empty gap.
           - id: header-tabs
             level: should
             statement: Put a dialog's top-level tabs, views that change the whole body, in its header, under the title. One footer serves every tab, so Save changes saves them all.
@@ -207,6 +210,10 @@ entries:
             refines:
               - to: dialog#alert-for-undo
             statement: "Write `<Dialog.Root alert>` and `<Dialog.Popup size=\"sm\" color=\"danger\">` for a confirmation that destroys something; its Footer is `<Dialog.Close><Button variant=\"ghost-neutral\">Cancel</Button></Dialog.Close>` then the `solid-danger` button."
+          - level: should
+            refines:
+              - to: dialog#two-columns-fixed-height
+            statement: "With a `<Dialog.Preview>`, set `height` on `<Dialog.Popup>` to sm, md or lg, the one closest to the taller column."
           - level: should
             refines:
               - to: dialog#header-tabs

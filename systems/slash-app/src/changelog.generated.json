@@ -12,6 +12,13 @@
           "Tabs"
         ],
         "text": "Top-level tabs go in Dialog.Header's tabs, on the header's rule, and scroll sideways in a ScrollArea when they don't fit; inside the body, a segmented control or filled tabs."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Dialog"
+        ],
+        "text": "A two-column dialog takes a fixed height, never auto."
       }
     ]
   },

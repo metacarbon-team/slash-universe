@@ -32,14 +32,6 @@
         "text": "Tagged canvas, and listed in a Canvas section of their own."
       },
       {
-        "bump": "minor",
-        "names": [
-          "Avatar group",
-          "Canvas sidebar"
-        ],
-        "text": "Avatar group shows who's here; the right sidebar takes it in a top row with actions, above review."
-      },
-      {
         "bump": "patch",
         "names": [
           "App shell",
@@ -50,6 +42,14 @@
           "Dialog"
         ],
         "text": "Use material-flat instead of material-small, so they keep today's look."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Avatar group",
+          "Canvas sidebar"
+        ],
+        "text": "Avatar group shows who's here; the right sidebar takes it in a top row with actions, above review."
       },
       {
         "bump": "patch",
