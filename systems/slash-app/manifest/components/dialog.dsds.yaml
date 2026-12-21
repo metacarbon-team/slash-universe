@@ -203,7 +203,7 @@ entries:
             statement: Give a two-column dialog, one with a left or right column, a fixed height, never auto, lg by default. With auto, the taller column sets the height and the other ends in an empty gap. Go to md or sm only when both columns are short.
           - id: side-columns
             level: should
-            statement: Put a list that picks what the card shows, like cards or accounts, on the left, and a preview of what the dialog makes on the right. One side column per dialog.
+            statement: Put a list that picks what the card shows, like cards or accounts, on the left, as List items with each one's figure as its value, the picked one selected; and a preview of what the dialog makes on the right. One side column per dialog.
           - id: header-tabs
             level: should
             statement: Put a dialog's top-level tabs, views that change the whole body, in its header, under the title. One footer serves every tab, so Save changes saves them all.
@@ -231,7 +231,7 @@ entries:
           - level: should
             refines:
               - to: dialog#side-columns
-            statement: "Write `<Dialog.Left>` for a list and `<Dialog.Right>` for a preview, among the popup's parts; for the list, vertical `<Tabs.Root orientation=\"vertical\">` tabs whose value sets what the body shows."
+            statement: "Write `<Dialog.Left>` for a list and `<Dialog.Right>` for a preview, among the popup's parts; for the list, a `<List.Root size=\"sm\">` of `<ListItem.Root onClick={() => setPicked(id)} isSelected={picked === id}>`, each with `<ListItem.Leading icon={…} />`, its name in `<ListItem.Title>` and its figure in `<ListItem.Value>`; `picked` sets what the body shows."
           - level: should
             refines:
               - to: dialog#header-tabs
@@ -243,6 +243,8 @@ entries:
       - to: avatar
       - to: icon-button
       - to: tabs
+      - to: list
+      - to: list-item
       - to: scroll-area
       - to: button
       - to: color.bg.blanket

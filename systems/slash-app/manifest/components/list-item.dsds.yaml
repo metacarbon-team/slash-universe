@@ -64,7 +64,7 @@ entries:
         traitType: variant
         id: selected
         name: Selected
-        description: "`isSelected`: the row that's open or picked, in Table's selected row's fill, with `aria-current`."
+        description: "`isSelected`: the row that's open or picked, in the fill filled tabs give their current tab, a 10% neutral wash darker than hover's that shows on any surface, with `aria-current`."
       - kind: boolean
         traitType: variant
         id: disabled

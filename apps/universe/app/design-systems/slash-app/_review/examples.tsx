@@ -1175,17 +1175,31 @@ const cardPreview = () =>
     h("span", { className: "typography-caption-regular text-neutral-subtle-default" }, "Marketing ads · Maya Chen"),
   );
 
+// The cards to pick from, as List items on the frame: an icon, the card's name over its rates, and
+// its cashback as the value. The picked one, All cards here, in List item's selected fill.
+const cashbackList = () =>
+  h(
+    "List.Root",
+    null,
+    ...CASHBACK_CARDS.map((c) =>
+      h(
+        "ListItem.Root",
+        { onClick: noop(), ...(c.value === "all" ? { isSelected: true } : {}) },
+        h("ListItem.Leading", { icon: icon(c.icon) }),
+        h("ListItem.Content", null, h("ListItem.Title", null, c.label), h("ListItem.Description", null, c.rate)),
+        // On the title's line, not centered on the row.
+        h("ListItem.Trailing", { className: "self-start" }, h("ListItem.Value", null, c.amount)),
+      ),
+    ),
+  );
+
 // The playground's extras: a small avatar by the title, and a list on the left that picks a card.
 const dialogAvatar = () => h("Avatar", { size: "sm", variant: "borderless", name: "Virtual card", icon: icon("CreditCard") });
 const dialogLeft = () =>
   h(
     "Dialog.Left",
     null,
-    h(
-      "Tabs.Root",
-      { orientation: "vertical", defaultValue: "debit" },
-      h("Tabs.List", { className: "w-full" }, ...CASHBACK_CARDS.map((c) => h("Tabs.Tab", { value: c.value, icon: icon(c.icon) }, h("span", { className: "flex-1" }, c.label), h("span", { className: "tabular-nums" }, c.amount)))),
-    ),
+    cashbackList(),
   );
 
 const dialog = (p: { size?: string; height?: string; color?: string; dividers?: boolean; alert?: boolean; body?: boolean; avatar?: boolean; left?: boolean; preview?: boolean; title: string }) =>
@@ -1553,11 +1567,11 @@ const tabbedDialog = (p: { size?: string; height?: string; dividers?: boolean; o
 // ---- Dialog with an aside at the start: a list that picks what the card shows ----
 
 const CASHBACK_CARDS = [
-  { value: "all", label: "All cards", icon: "Stack", amount: "$10,703.99" },
-  { value: "secured", label: "Secured", icon: "ShieldCheck", amount: "$6,418.22" },
-  { value: "charge", label: "Charge", icon: "Lightning", amount: "$2,259.03" },
-  { value: "debit", label: "Debit", icon: "CreditCard", amount: "$1,284.56" },
-  { value: "stablecoin", label: "Stablecoin", icon: "CurrencyCircleDollar", amount: "$742.18" },
+  { value: "all", label: "All cards", icon: "Stack", amount: "$10,703.99", rate: "4 cards" },
+  { value: "secured", label: "Secured", icon: "ShieldCheck", amount: "$6,418.22", rate: "2.00% – 2.30%" },
+  { value: "charge", label: "Charge", icon: "Lightning", amount: "$2,259.03", rate: "1.00% – 2.00%" },
+  { value: "debit", label: "Debit", icon: "CreditCard", amount: "$1,284.56", rate: "IC minus 0.2% – IC minus 0.05%" },
+  { value: "stablecoin", label: "Stablecoin", icon: "CurrencyCircleDollar", amount: "$742.18", rate: "IC minus 0.2% – IC minus 0.05%" },
 ];
 
 const cashbackDialog = () =>
@@ -1572,11 +1586,7 @@ const cashbackDialog = () =>
       h(
         "Dialog.Left",
         null,
-        h(
-          "Tabs.Root",
-          { orientation: "vertical", defaultValue: "debit" },
-          h("Tabs.List", { className: "w-full" }, ...CASHBACK_CARDS.map((c) => h("Tabs.Tab", { value: c.value, icon: icon(c.icon) }, h("span", { className: "flex-1" }, c.label), h("span", { className: "tabular-nums" }, c.amount)))),
-        ),
+        cashbackList(),
       ),
       h(
         "Dialog.Body",
@@ -1585,12 +1595,12 @@ const cashbackDialog = () =>
           "div",
           { className: "flex flex-col gap-0.5" },
           h("span", { className: "typography-body-regular text-neutral-subtle-default" }, "Available to redeem"),
-          h("span", { className: "typography-title-semibold text-neutral-prominent-default" }, "$1,284.56"),
+          h("span", { className: "typography-title-semibold text-neutral-prominent-default" }, "$10,703.99"),
         ),
         h(
           "DescriptionList.Root",
           { align: "end", dividers: true },
-          summaryRow("Rate", "IC minus 0.05%"),
+          summaryRow("Cards", "4"),
           summaryRow("Spent this month", "$746,599.04"),
           summaryRow("Pending", "$157.65"),
           summaryRow("Resets", "Nov 1"),
@@ -1607,7 +1617,7 @@ const DIALOG: Canvas[] = [
   {
     id: "left",
     title: "Left column",
-    description: "Dialog.Left: a list that picks what the card shows, on the frame like the right column, mirrored. Vertical tabs list the cards; the body and footer show the one picked, Debit here. A fixed height, so the columns end together.",
+    description: "Dialog.Left: a list that picks what the card shows, on the frame like the right column, mirrored. List items list the cards, each with its cashback as the value; the body and footer show the one picked, All cards here. A fixed height, so the columns end together.",
     minHeight: 880,
     items: [{ caption: "lg · left · height lg", tree: cashbackDialog() }],
   },

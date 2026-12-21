@@ -132,8 +132,9 @@ export const listItemStyles = tv({
       flush: { root: "px-6 after:inset-x-0", hit: "focus-visible:-outline-offset-2" },
     },
     interactive: { true: {} },
-    // The open or picked row, in Table's selected row's fill.
-    selected: { true: { root: "bg-surface-subtle" } },
+    // The open or picked row, in the fill filled tabs give their current tab: a 10% wash, darker than
+    // hover's, that shows on any surface, a dialog's frame included.
+    selected: { true: { root: "bg-interactive-neutral-prominent-hover" } },
     dividers: { true: {}, false: { root: "after:hidden" } },
   },
   compoundVariants: [

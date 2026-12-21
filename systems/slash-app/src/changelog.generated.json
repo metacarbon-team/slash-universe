@@ -84,6 +84,13 @@
         "text": "A Description takes an icon or an Entity icon before its text; flags sit 6px after the title."
       },
       {
+        "bump": "patch",
+        "names": [
+          "List item"
+        ],
+        "text": "The selected row takes filled tabs' current fill, darker than hover and visible on any surface, like a dialog's frame."
+      },
+      {
         "bump": "minor",
         "names": [
           "List item"
@@ -195,6 +202,13 @@
           "Slash app"
         ],
         "text": "Keyboard focus shows Slash's gold ring again; outline-none had turned it off in every component that uses focusRing, Scroll area and Chart."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Dialog"
+        ],
+        "text": "Dialog.Left's list is List items, each card's figure as its value and the picked one selected, not vertical tabs."
       },
       {
         "bump": "minor",
