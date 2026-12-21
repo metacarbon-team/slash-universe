@@ -8,9 +8,23 @@
       {
         "bump": "minor",
         "names": [
+          "Scroll area"
+        ],
+        "text": "Use fade on and the scrollbar off by default."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "List item"
         ],
         "text": "New. One row of a list, like a transaction or a card: a picture, a title over a description, and a value, badges, actions or a caret at its end; sm, md and lg, inset or flush, static or one click target, selected and disabled."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "List"
+        ],
+        "text": "A Group's pill header sticks to the top while the list scrolls; in a Scroll area with fade, rows fade out under it."
       },
       {
         "bump": "patch",
@@ -25,6 +39,13 @@
           "Transaction list"
         ],
         "text": "New pattern. Days newest first, scheduled on top; a direction badge on every picture; muted until settled, danger when declined, success coming in; one flag for what's missing."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "List"
+        ],
+        "text": "Dividers that touch a hovered or selected row's fill fade out."
       },
       {
         "bump": "minor",

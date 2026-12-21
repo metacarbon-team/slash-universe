@@ -90,7 +90,8 @@ feedback    Alert.Root (color neutral · info · success · warning · danger; l
             Separator (orientation horizontal · vertical; variant subtle · strong; no margin: space it with
             the parent's gap)
             ScrollArea (orientation vertical · horizontal · both; fade; its size in className, content layout in
-            contentClassName; scrollbar={false} for none): a fixed box that scrolls, never overflow-auto on a div
+            contentClassName; scrollbar={false} for none; by default fade on and scrollbar off): a fixed box that
+            scrolls, never overflow-auto on a div
             Avatar (name required: initials and accessible name; src for a photo or logo, icon={Bank} for a
             thing; size xs 20 · sm 24 · md 32 · lg 40 · xl 48 · 2xl 56; color only for a state) /
             Avatar.Group (size, max: overlaps, then +N)

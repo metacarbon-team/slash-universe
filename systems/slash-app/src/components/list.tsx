@@ -15,7 +15,7 @@
 //   </List.Root>
 
 import { useContext, useId, type ComponentPropsWithoutRef, type ReactNode } from "react";
-import { tv } from "../lib/tv";
+import { cn, tv } from "../lib/tv";
 import { Badge } from "./badge";
 import { ListContext, type ListItemSize, type ListItemVariant } from "./list-item";
 
@@ -24,8 +24,9 @@ export const listStyles = tv({
     root: "flex min-w-0 flex-col",
     group: "flex min-w-0 flex-col pt-4 first:pt-0",
     groupTitle: "pb-1 typography-caption-medium text-neutral-subtle-default",
-    // A pill title: a neutral sm Badge, as Slash's transactions show a day.
-    groupPill: "flex items-center justify-between gap-4 pb-2 typography-caption-medium text-neutral-subtle-default",
+    // A pill title: a neutral sm Badge, as Slash's transactions show a day. It sticks to the top of
+    // whatever scrolls the list, on the panel's surface, until the next day's pill pushes it off.
+    groupPill: "sticky top-0 z-10 flex items-center justify-between gap-4 bg-surface-neutral py-2 typography-caption-medium text-neutral-subtle-default",
     groupList: "flex min-w-0 flex-col",
   },
   variants: {
@@ -61,7 +62,7 @@ export type ListGroupProps = Omit<ComponentPropsWithoutRef<"li">, "title"> & {
   title: ReactNode;
   /** Something at the header's end, like a day's total. */
   meta?: ReactNode;
-  /** The title in a neutral pill, like the dates in Slash's transactions. Use it for every group in a list, or none. */
+  /** The title in a neutral pill, like the dates in Slash's transactions, that sticks to the top while the list scrolls. Use it for every group in a list, or none. */
   pill?: boolean;
 };
 
@@ -71,8 +72,8 @@ function Group({ title, meta, pill = false, className, children, ...props }: Lis
   const s = listStyles({ variant });
   const id = useId();
   return (
-    <li data-slot="list-group" className={s.group({ className })} {...props}>
-      <div id={id} className={pill ? s.groupPill() : s.groupTitle({ className: meta ? "flex items-baseline justify-between gap-4" : undefined })}>
+    <li data-slot="list-group" className={s.group({ className: cn(pill && "pt-2", className) })} {...props}>
+      <div id={id} data-slot="list-group-header" data-sticky={pill ? "" : undefined} className={pill ? s.groupPill() : s.groupTitle({ className: meta ? "flex items-baseline justify-between gap-4" : undefined })}>
         {pill ? (
           <Badge color="neutral" size="sm">
             {title}

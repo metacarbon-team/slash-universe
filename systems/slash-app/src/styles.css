@@ -86,8 +86,9 @@
 @utility scroll-fade-y {
   --scroll-fade-y: linear-gradient(
     to bottom,
-    transparent,
-    #000 min(24px, var(--scroll-area-overflow-y-start, 0px)),
+    #000 var(--scroll-fade-top, 0px),
+    transparent var(--scroll-fade-top, 0px),
+    #000 calc(var(--scroll-fade-top, 0px) + min(24px, var(--scroll-area-overflow-y-start, 0px))),
     #000 calc(100% - min(24px, var(--scroll-area-overflow-y-end, 24px))),
     transparent
   );
@@ -106,8 +107,9 @@
 @utility scroll-fade-both {
   --scroll-fade-y: linear-gradient(
     to bottom,
-    transparent,
-    #000 min(24px, var(--scroll-area-overflow-y-start, 0px)),
+    #000 var(--scroll-fade-top, 0px),
+    transparent var(--scroll-fade-top, 0px),
+    #000 calc(var(--scroll-fade-top, 0px) + min(24px, var(--scroll-area-overflow-y-start, 0px))),
     #000 calc(100% - min(24px, var(--scroll-area-overflow-y-end, 24px))),
     transparent
   );
@@ -120,6 +122,13 @@
   );
   mask-image: var(--scroll-fade-y), var(--scroll-fade-x);
   mask-composite: intersect;
+}
+
+/* A List group's sticky pill stays sharp: the top fade starts under its 40px strip, so rows fade out
+   as they slide under it. Plain CSS: Tailwind drops a nested :has() inside an @utility. */
+.scroll-fade-y:has([data-slot="list-group-header"][data-sticky]),
+.scroll-fade-both:has([data-slot="list-group-header"][data-sticky]) {
+  --scroll-fade-top: 40px;
 }
 
 /* Progress with no value: a bar 40% of the track wide slides across, from just off the left edge to

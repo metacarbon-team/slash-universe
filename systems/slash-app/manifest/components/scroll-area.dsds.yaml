@@ -96,7 +96,7 @@ entries:
           - term: thumb
             definition: A round 6px bar in the neutral bold border color, bolder on hover.
           - term: faders
-            definition: A mask that fades each edge over up to 24px, only on the sides with more to scroll.
+            definition: A mask that fades each edge over up to 24px, only on the sides with more to scroll. Under a List group's sticky pill, the top fade starts below it, so the pill stays sharp.
       - kind: guidelines
         for: all
         title: How to use
@@ -104,8 +104,9 @@ entries:
           - id: fixed-box
             level: should
             statement: Use a scroll area when a part of the page has a fixed size and more content than fits, like a list in a popover or a row of filters. Let the page itself scroll everything else.
-          - level: should
-            statement: Turn on fade where the cut-off edge could read as the end, like a row of chips or a list without a border.
+          - id: default-look
+            level: should
+            statement: Turn fade on and the scrollbar off, by default. The faded edges say there's more; it still scrolls by wheel, touch and keys. Show the scrollbar only where people need to see how far they are or drag to a place, like a long log or a wide table.
           - id: menus
             level: should
             statement: Scroll a floating list, like a select's, a combobox's or a menu's, in a scroll area with fade on and the scrollbar off. Select, Combobox, Menu and Filter pill already do.
@@ -118,7 +119,11 @@ entries:
           - level: must
             refines:
               - to: scroll-area#fixed-box
-            statement: "Write `<ScrollArea className=\"h-60\">…</ScrollArea>`, its size in className, or `<ScrollArea orientation=\"horizontal\" fade contentClassName=\"flex gap-2\">` for a row; lay out the content with `contentClassName`."
+            statement: "Write `<ScrollArea fade scrollbar={false} className=\"h-60\">…</ScrollArea>`, its size in className, or `<ScrollArea orientation=\"horizontal\" fade scrollbar={false} contentClassName=\"flex gap-2\">` for a row; lay out the content with `contentClassName`."
+          - level: should
+            refines:
+              - to: scroll-area#default-look
+            statement: "Pass `fade scrollbar={false}` unless the scrollbar is needed; leave out `scrollbar={false}` only for a log, a long document or a wide table."
           - level: must-not
             statement: "Scroll a box with `overflow-auto` on a div. Use ScrollArea, so the scrollbars look the same everywhere."
     uses:

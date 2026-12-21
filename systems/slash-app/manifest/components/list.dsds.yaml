@@ -54,7 +54,7 @@ entries:
         traitType: variant
         id: dividers
         name: Dividers
-        description: A subtle line under every item but the last of a group, in line with the text.
+        description: A subtle line under every item but the last of a group, in line with the text. The lines that touch a hovered or selected row's fill, under it and above it, fade out.
       - kind: boolean
         traitType: variant
         id: group
@@ -64,7 +64,7 @@ entries:
         traitType: variant
         id: pill
         name: Pill header
-        description: "`pill` on a Group: its title in a neutral sm Badge, like the dates in Slash's transactions."
+        description: "`pill` on a Group: its title in a neutral sm Badge, like the dates in Slash's transactions. It sticks to the top of what scrolls the list until the next group's pill pushes it off."
       - kind: boolean
         traitType: variant
         id: meta
@@ -109,9 +109,9 @@ entries:
           - term: group
             definition: "List.Group: an `li` holding a header and a `ul` of its items, named by the header. 16px above it, none above the first."
           - term: header
-            definition: "The group's title, caption medium, `text-neutral-subtle-default`, 4px over its first item, its text in line with theirs; its meta at the end. With `pill`, a neutral sm Badge, 8px over its first item."
+            definition: "The group's title, caption medium, `text-neutral-subtle-default`, 4px over its first item, its text in line with theirs; its meta at the end. With `pill`, a neutral sm Badge in an 8px strip on the panel's surface, `bg-surface-neutral`, that sticks to the top while the list scrolls; in a Scroll area with fade, rows fade out under it."
           - term: divider
-            definition: "A 1px `border-neutral-subtle-default` line under each item, in line with the text, none under the last."
+            definition: "A 1px `border-neutral-subtle-default` line under each item, in line with the text, none under the last. It fades out over 100ms where it touches a hovered or selected row's fill: the row's own and the one above it."
       - kind: guidelines
         for: all
         title: How to use
@@ -123,7 +123,7 @@ entries:
             statement: Group a long list by day, newest first, or by kind, like virtual and physical cards.
           - id: pill
             level: should
-            statement: Put dates in pill headers where a list of money is grouped by day, like transactions, so they read the same as in Slash's tables. Give every group in a list a pill, or none.
+            statement: Put dates in pill headers where a list of money is grouped by day, like transactions, so they read the same as in Slash's tables, sticky while scrolling. Give every group in a list a pill, or none.
           - level: should
             statement: Use dividers for sm rows and dense lists; leave them out of md lists with pictures, where the pictures already mark each row.
           - level: should

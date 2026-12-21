@@ -45,6 +45,16 @@ const flushHover = [
   "has-[>a[data-slot=list-item-hit]:hover]:bg-surface-subtle has-[>a[data-slot=list-item-hit]:hover]:transition-none",
 ];
 
+// The dividers that touch a hovered or selected row's fill fade out: the row's own, under it, and the
+// one above it, on the row before. Written out in full, so Tailwind sees them.
+const dividerFade = [
+  "after:transition-opacity after:duration-100 after:ease-out",
+  "has-[>[data-slot=list-item-hit]:enabled:hover]:after:opacity-0 has-[>a[data-slot=list-item-hit]:hover]:after:opacity-0 data-selected:after:opacity-0",
+  "has-[+[data-slot=list-item]>[data-slot=list-item-hit]:enabled:hover]:after:opacity-0",
+  "has-[+[data-slot=list-item]>a[data-slot=list-item-hit]:hover]:after:opacity-0",
+  "has-[+[data-slot=list-item][data-selected]]:after:opacity-0",
+];
+
 export const listItemStyles = tv({
   slots: {
     root: [
@@ -53,6 +63,7 @@ export const listItemStyles = tv({
       "data-disabled:opacity-50",
       // A divider, when the list has them: in line with the text, none under the last.
       "after:pointer-events-none after:absolute after:bottom-0 after:border-b after:border-neutral-subtle-default last:after:hidden",
+      dividerFade,
     ],
     // The click target: a button or a link over the whole row, named by the row's text.
     hit: ["absolute inset-0 z-0 cursor-pointer rounded-[inherit] disabled:cursor-not-allowed", focusRing],

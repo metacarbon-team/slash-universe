@@ -3305,14 +3305,14 @@ const LIST: Canvas[] = [
   {
     id: "long",
     title: "A long list that scrolls",
-    description: "A week of transactions under pill headers, in a Scroll area of fixed height with fade, so the edges fade where there's more to scroll. Scroll it.",
+    description: "A week of transactions under pill headers, in a Scroll area of fixed height with fade and no scrollbar. Each day's pill sticks to the top until the next one pushes it off; rows fade out under it. Scroll it.",
     items: [
       {
         width: 400,
         tree: listCard(
           h(
             "ScrollArea",
-            { fade: true, style: { height: 360 } },
+            { fade: true, scrollbar: false, style: { height: 360 } },
             h(
               "List.Root",
               { variant: "flush" },
@@ -6001,7 +6001,8 @@ function CardPlayground({ version }: { version: string }) {
 const SCROLL_AREA_CONTROLS = {
   orientation: control.enum(["vertical", "horizontal", "both"], { default: "vertical" }),
   fade: control.boolean({ default: true, label: "Fade" }),
-  scrollbar: control.boolean({ default: true, label: "Scrollbar" }),
+  // Fade on and the scrollbar off is the default way to use it.
+  scrollbar: control.boolean({ default: false, label: "Scrollbar" }),
   border: control.boolean({ default: false, label: "In a frame" }),
 };
 
@@ -6368,8 +6369,11 @@ const LIST_ITEM_CONTROLS = {
   size: control.enum(["sm", "md", "lg"], { default: "md" }),
   variant: control.enum(["inset", "flush"], { default: "inset" }),
   leading: control.enum(["avatar", "entity icon", "icon", "none"], { default: "avatar", label: "Leading" }),
+  flags: control.enum(["none", "one", "two"], { default: "none", label: "Flags" }),
   description: control.boolean({ default: true, label: "Description" }),
+  descriptionPicture: control.enum(["none", "icon", "entity icon"], { default: "none", label: "Description picture" }),
   trailing: control.enum(["value", "badge", "none"], { default: "value", label: "Trailing" }),
+  valuePicture: control.enum(["none", "icon", "entity icon"], { default: "none", label: "Value description picture" }),
   clickable: control.boolean({ default: true, label: "Clickable" }),
   isSelected: control.boolean({ label: "Selected" }),
   disabled: control.boolean({ label: "Disabled" }),
@@ -6378,8 +6382,18 @@ const LIST_ITEM_CONTROLS = {
   control: control.enum(["none", "checkbox", "switch"], { default: "none", label: "Control" }),
 };
 
+// A picture before a description: a plain icon, or a card's art.
+const descriptionPicture = (kind: string, name: string): Record<string, PropValue> | null =>
+  kind === "icon" ? { icon: icon(name) } : kind === "entity icon" ? { entityIcon: { type: "card", variant: "black" } } : null;
+
+// One flag, in the warning default, or two, the second in danger.
+const playgroundFlags = (count: string): PropValue => {
+  const one = h("ListItem.Flag", { label: "Missing memo" });
+  return count === "one" ? one : [one, h("ListItem.Flag", { label: "Out of policy", icon: icon("Prohibit"), color: "danger" })];
+};
+
 function ListItemPlayground({ version }: { version: string }) {
-  type P = { size: string; variant: string; leading: string; description: boolean; trailing: string; clickable: boolean; isSelected: boolean; disabled: boolean; actions: boolean; caret: boolean; control: string };
+  type P = { size: string; variant: string; leading: string; flags: string; description: boolean; descriptionPicture: string; trailing: string; valuePicture: string; clickable: boolean; isSelected: boolean; disabled: boolean; actions: boolean; caret: boolean; control: string };
   const tree = (p: P) =>
     h(
       "ListItem.Root",
@@ -6399,9 +6413,14 @@ function ListItemPlayground({ version }: { version: string }) {
           : p.leading === "icon"
             ? h("ListItem.Leading", { icon: icon("Storefront") })
             : null,
-      h("ListItem.Content", null, h("ListItem.Title", null, "Figma"), p.description ? h("ListItem.Description", null, "Card spend") : null),
+      h(
+        "ListItem.Content",
+        null,
+        h("ListItem.Title", p.flags === "none" ? null : { flags: playgroundFlags(p.flags) }, "Figma"),
+        p.description ? h("ListItem.Description", descriptionPicture(p.descriptionPicture, "CreditCard"), "Card spend") : null,
+      ),
       p.trailing === "value"
-        ? h("ListItem.Trailing", null, h("ListItem.Value", null, "$14,250.00"), p.description ? h("ListItem.Description", null, "Operations · 4821") : null)
+        ? h("ListItem.Trailing", null, h("ListItem.Value", null, "$14,250.00"), p.description ? h("ListItem.Description", descriptionPicture(p.valuePicture, "Bank"), "Operations · 4821") : null)
         : p.trailing === "badge"
           ? h("ListItem.Trailing", null, h("Badge", { color: "success", size: "xs" }, "Settled"))
           : null,
