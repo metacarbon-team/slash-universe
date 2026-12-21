@@ -66,7 +66,9 @@ export const listItemStyles = tv({
       dividerFade,
     ],
     // The click target: a button or a link over the whole row, named by the row's text.
-    hit: ["absolute inset-0 z-0 cursor-pointer rounded-[inherit] disabled:cursor-not-allowed", focusRing],
+    // The focus ring sits inside the row, so a scrolling parent, like a dialog's side column or a
+    // Scroll area, never clips it.
+    hit: ["absolute inset-0 z-0 cursor-pointer rounded-[inherit] disabled:cursor-not-allowed", focusRing, "focus-visible:-outline-offset-2"],
     // A slot as wide as the size's avatar, the picture centered in it, so titles line up whatever is before them.
     leading: [
       "flex shrink-0 items-center justify-center text-neutral-normal-default",
@@ -129,7 +131,7 @@ export const listItemStyles = tv({
     // Flush: the fill runs edge to edge, square, the text 24px in, like a table's rows in a panel.
     variant: {
       inset: { root: "-mx-2 rounded-md px-2 after:inset-x-2" },
-      flush: { root: "px-6 after:inset-x-0", hit: "focus-visible:-outline-offset-2" },
+      flush: { root: "px-6 after:inset-x-0" },
     },
     interactive: { true: {} },
     // The open or picked row, in the fill filled tabs give their current tab: a 10% wash, darker than

@@ -176,7 +176,7 @@ entries:
           - term: avatar
             definition: "Dialog.Header's avatar: a 24px Avatar on the title's line, 8px before it."
           - term: left and right
-            definition: "Dialog.Left and Dialog.Right: a 380px column on the frame beside the card, 16px from it, scrolling on its own; left for a list that picks what the card shows, right for a preview of what the form makes. With one, the header sits in the frame over both columns, without a rule."
+            definition: "Dialog.Left and Dialog.Right: a 380px column on the frame beside the card, scrolling on its own: on the right, 16px from the card; on the left, 12px from it and 8px from the frame's edge, so a List item's fill sits 4px from both and its text lines up with the header's; left for a list that picks what the card shows, right for a preview of what the form makes. With one, the header sits in the frame over both columns, without a rule."
           - term: tabs
             definition: "Dialog.Header's tabs: a Tabs.List in a second row of the header, 48px underline tabs whose first label lines up with the title. The current tab's 2px line sits on the header's rule, so there's one line, not two. A ScrollArea scrolls the row sideways when it doesn't fit. Dialog.Tabs holds the value; the Tabs.Panels go in Dialog.Body."
           - term: close button

@@ -90,9 +90,11 @@ export const dialogStyles = tv({
     framedTabbedHeader: "px-0 pb-0 group-data-[dividers=false]/dialog:border-b-0 group-data-[dividers=false]/dialog:pb-0",
     framedHeaderRow: "px-4",
     framedTabsContent: "px-2",
-    // 16px from the card, 8px from the frame's edge, mirrored on the left.
+    // Right: 16px from the card, 8px from the frame's edge. Left: 8px from the frame's edge and 12px
+    // from the card, so an inset List item's fill, 8px past its text, sits 4px from both, the frame's
+    // own width, and its text lines up with the header's.
     side: "flex w-95 shrink-0 flex-col overflow-y-auto pb-3",
-    left: "ps-2 pe-4",
+    left: "ps-2 pe-3",
     right: "ps-4 pe-2",
   },
   variants: {

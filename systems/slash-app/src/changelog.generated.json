@@ -255,6 +255,14 @@
       {
         "bump": "patch",
         "names": [
+          "List item",
+          "Dialog"
+        ],
+        "text": "A List item's focus ring sits inside the row, so a scrolling column never clips it; Dialog.Left is 12px from the card, so a picked row's fill is 4px from the card and the frame alike."
+      },
+      {
+        "bump": "patch",
+        "names": [
           "List item"
         ],
         "text": "A checkbox in Leading takes only the box's width, 8px before the picture."
