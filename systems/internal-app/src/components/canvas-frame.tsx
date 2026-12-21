@@ -22,7 +22,10 @@
 //   CanvasDirection        at the start of a direction's row: its letter, its title, and a note on
 //                          what's different. Directions are ways of solving the same thing, side
 //                          by side; flows are different journeys.
+//                          With `rail`, a line down to the next letter, joining a component's variants.
 //   CanvasDirectionMark    the letter alone, on a quiet square: 20px, or 16px as a list row's icon.
+//   CanvasConnector        a line from one thing on the board to the next: a dot, a rounded step and
+//                          a head. From a Prototype to its flows, and from a part to its own parts.
 //   CanvasFrameFullScreen  the page over everything, filling the window at its real size, as in a
 //                          browser of its own; its buttons and Exit float in a small pill at the
 //                          bottom.
@@ -62,7 +65,12 @@ export const canvasFrameStyles = tv({
     labelActions: "flex h-6 shrink-0 items-center rounded-sm bg-primary material-small",
     // A direction: one way of solving the same thing, a row of its own. Its letter, then what it is
     // and what's different about it.
-    direction: "flex min-w-0 items-start gap-2",
+    direction: "relative flex min-w-0 items-start gap-2",
+    // A rail from under a letter down to the next letter, joining one component's variants.
+    rail: "pointer-events-none absolute top-6 left-[9.5px] w-0 border-l border-divider-primary",
+    // A line between two things on the board: a dot where it leaves, a head where it arrives.
+    connector: "fill-none stroke-current",
+    connectorDot: "fill-(--background-color-primary)",
     directionText: "flex min-w-0 flex-col gap-0.5 pt-px",
     directionTitle: "truncate text-label-13-medium text-primary",
     directionNote: "text-label-12 text-tertiary",
@@ -115,6 +123,11 @@ export const canvasFrameStyles = tv({
     // The step the prototype is on, or the prototype playing: its title stands out.
     strong: {
       true: { title: "text-label-12-medium text-primary" },
+    },
+    // A connector: strong for the line people follow, muted for the others.
+    tone: {
+      strong: { connector: "text-primary" },
+      muted: { connector: "text-disabled" },
     },
     // A direction's letter: 20px beside its title on the board, 16px as an icon in a list.
     markSize: {
@@ -210,15 +223,28 @@ export type CanvasDirectionProps = Omit<ComponentProps<"div">, "title" | "childr
   title: ReactNode;
   /** What's different about it, in a sentence or two. Wraps. */
   note?: ReactNode;
+  /**
+   * A rail down to the next letter: how far below this letter's top the next one's top is, in px.
+   * It joins the variants of one component, A to B to C. Leave it out on the last.
+   */
+  rail?: number;
 };
+
+/** The space between a rail's ends and the letters it joins. */
+const RAIL_INSET = 4;
+/** A letter's height beside a direction's title: md, 20px. */
+const MARK = 20;
 
 /**
  * One direction of a topic, at the start of its row: another way of solving the same thing, beside
- * the others. Its letter, its title, and a note on what's different.
+ * the others. Its letter, its title, and a note on what's different. With `rail`, a line down to the
+ * next letter.
  */
-export function CanvasDirection({ mark, title, note, className, ...props }: CanvasDirectionProps) {
+export function CanvasDirection({ mark, title, note, rail, className, ...props }: CanvasDirectionProps) {
+  const length = rail === undefined ? 0 : rail - MARK - RAIL_INSET * 2;
   return (
     <div className={s.direction({ className })} {...props}>
+      {length > 0 ? <span aria-hidden className={s.rail()} style={{ height: length }} /> : null}
       <CanvasDirectionMark aria-hidden>{mark}</CanvasDirectionMark>
       <div className={s.directionText()}>
         <span className={s.directionTitle()}>{title}</span>
@@ -278,6 +304,56 @@ export type CanvasGroupProps = ComponentProps<"div">;
  */
 export function CanvasGroup({ className, ...props }: CanvasGroupProps) {
   return <div className={s.group({ className })} {...props} />;
+}
+
+// ---- Connector ------------------------------------------------------------------------
+
+export type CanvasConnectorPoint = { x: number; y: number };
+
+export type CanvasConnectorProps = Omit<ComponentProps<"g">, "from" | "to"> & {
+  /** Where it leaves, on the right edge of the thing it starts from. */
+  from: CanvasConnectorPoint;
+  /** Where it arrives, on the left edge of the thing it points to. */
+  to: CanvasConnectorPoint;
+  /** strong for the line people follow, like the flow a Prototype plays; muted for the others. */
+  tone?: "strong" | "muted";
+};
+
+/** How round a connector's corners are. */
+const CORNER = 8;
+
+/**
+ * A line from one thing on the board to another, left to right: right from `from`, a rounded step
+ * up or down halfway, then right to `to`. A dot where it leaves, a head where it arrives. Draw it in
+ * an `<svg>`, like a React Flow edge.
+ */
+export function CanvasConnector({ from, to, tone = "strong", className, ...props }: CanvasConnectorProps) {
+  const styles = canvasFrameStyles({ tone });
+  // The line starts past the dot and stops at the head's tip.
+  const x1 = from.x + 5;
+  const x2 = to.x - 2;
+  const mid = (x1 + x2) / 2;
+  const dy = to.y - from.y;
+  const r = Math.min(CORNER, Math.abs(dy) / 2, Math.abs(mid - x1));
+  const sign = Math.sign(dy);
+  const d =
+    r === 0
+      ? `M ${x1} ${from.y} L ${x2} ${to.y}`
+      : [
+          `M ${x1} ${from.y}`,
+          `L ${mid - r} ${from.y}`,
+          `Q ${mid} ${from.y} ${mid} ${from.y + sign * r}`,
+          `L ${mid} ${to.y - sign * r}`,
+          `Q ${mid} ${to.y} ${mid + r} ${to.y}`,
+          `L ${x2} ${to.y}`,
+        ].join(" ");
+  return (
+    <g className={styles.connector({ className })} {...props}>
+      <path d={d} strokeWidth={1.25} />
+      <path d={`M ${x2 - 4} ${to.y - 3} L ${x2} ${to.y} L ${x2 - 4} ${to.y + 3}`} strokeWidth={1.25} strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx={from.x + 2.5} cy={from.y} r={2.5} strokeWidth={1.25} className={styles.connectorDot()} />
+    </g>
+  );
 }
 
 // ---- Screen ---------------------------------------------------------------------------

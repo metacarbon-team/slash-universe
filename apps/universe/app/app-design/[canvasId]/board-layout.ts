@@ -57,9 +57,6 @@ const PART_GAP = 80;
 const LANE = 220;
 const LANE_GAP = 40;
 const DIRECTION_GAP = 64;
-/** Where the rail between letters starts and ends: under one letter, to the top of the next. */
-const MARK = 20;
-const RAIL_INSET = 4;
 
 /** A frame's screen on the board: a screen's 256 by 160, or a component's window at half size. */
 export type Box = { width: number; height: number };
@@ -99,7 +96,7 @@ function panelHandle(topic: TopicModel) {
   return GROUP_PAD + header + HEADER_GAP + middle;
 }
 
-export const SIZES = { chip: CHIP, chipGap: CHIP_GAP, caption: CAPTION, captionGap: CAPTION_GAP, controls: CONTROLS, stepGap: STEP_GAP, mark: MARK, railInset: RAIL_INSET };
+export const SIZES = { chip: CHIP, chipGap: CHIP_GAP, caption: CAPTION, captionGap: CAPTION_GAP, controls: CONTROLS, stepGap: STEP_GAP };
 
 /** The page the board shows: the one asked for, or the first. */
 export function shownPage(model: BoardModel, key: string | null): PageModel | null {

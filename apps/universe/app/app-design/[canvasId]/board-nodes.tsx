@@ -6,7 +6,7 @@
 // to) from the board's context, so the 3-second refresh never rebuilds them.
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
-import { getSmoothStepPath, Handle, Position, type EdgeProps, type NodeProps } from "@xyflow/react";
+import { Handle, Position, type EdgeProps, type NodeProps } from "@xyflow/react";
 import {
   ArrowCounterClockwise,
   ArrowsHorizontal,
@@ -29,6 +29,7 @@ import {
 import {
   Button,
   cn,
+  CanvasConnector,
   CanvasDirection,
   CanvasDirectionMark,
   CanvasGroup,
@@ -581,17 +582,9 @@ export function GroupNodeView({ data }: NodeProps<GroupNode>) {
  */
 export function DirectionNodeView({ data }: NodeProps<DirectionNode>) {
   const { direction, rail } = data;
-  const { mark, railInset } = SIZES;
   return (
     <div className="board-above-labels relative h-full">
-      {rail !== null ? (
-        <div
-          aria-hidden
-          className="absolute w-0 border-l border-divider-primary"
-          style={{ left: mark / 2 - 0.5, top: mark + railInset, height: rail - mark - railInset * 2 }}
-        />
-      ) : null}
-      <CanvasDirection mark={direction.mark} title={direction.title} note={direction.note} />
+      <CanvasDirection mark={direction.mark} title={direction.title} note={direction.note} rail={rail ?? undefined} />
     </div>
   );
 }
@@ -797,31 +790,14 @@ export function WaitingNodeView({ data }: NodeProps<WaitingNode>) {
 // ---- Connectors ------------------------------------------------------------------------------
 
 /** On a components page's tree: from a part's panel to the panel of a part inside it. */
-export function BranchEdgeView({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition }: EdgeProps<BranchEdge>) {
-  // The same arrow as a Prototype's to its flows: a dot at the source, a head at the target.
-  const tx = targetX - 2;
-  const [path] = getSmoothStepPath({ sourceX: sourceX + 5, sourceY, sourcePosition, targetX: tx, targetY, targetPosition, borderRadius: 8 });
-  return (
-    <g className="fill-none stroke-current text-primary">
-      <path d={path} strokeWidth={1.25} />
-      <path d={`M ${tx - 4} ${targetY - 3} L ${tx} ${targetY} L ${tx - 4} ${targetY + 3}`} strokeWidth={1.25} strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx={sourceX + 2.5} cy={sourceY} r={2.5} strokeWidth={1.25} style={{ fill: "var(--background-color-primary)" }} />
-    </g>
-  );
+export function BranchEdgeView({ sourceX, sourceY, targetX, targetY }: EdgeProps<BranchEdge>) {
+  return <CanvasConnector from={{ x: sourceX, y: sourceY }} to={{ x: targetX, y: targetY }} />;
 }
 
-/** From the Prototype to a flow section: darker for the flow the Prototype plays. */
-export function ConnectorEdgeView({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, data }: EdgeProps<ConnectorEdge>) {
+/** From the Prototype to a flow section: strong for the flow the Prototype plays. */
+export function ConnectorEdgeView({ sourceX, sourceY, targetX, targetY, data }: EdgeProps<ConnectorEdge>) {
   const board = useBoard();
   const start = data ? board.starts[data.prototype] : undefined;
   const strong = data ? (start?.flow ?? data.home) === data.flow : false;
-  const tx = targetX - 2;
-  const [path] = getSmoothStepPath({ sourceX: sourceX + 5, sourceY, sourcePosition, targetX: tx, targetY, targetPosition, borderRadius: 8 });
-  return (
-    <g className={cn("fill-none stroke-current", strong ? "text-primary" : "text-disabled")}>
-      <path d={path} strokeWidth={1.25} />
-      <path d={`M ${tx - 4} ${targetY - 3} L ${tx} ${targetY} L ${tx - 4} ${targetY + 3}`} strokeWidth={1.25} strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx={sourceX + 2.5} cy={sourceY} r={2.5} strokeWidth={1.25} style={{ fill: "var(--background-color-primary)" }} />
-    </g>
-  );
+  return <CanvasConnector from={{ x: sourceX, y: sourceY }} to={{ x: targetX, y: targetY }} tone={strong ? "strong" : "muted"} />;
 }

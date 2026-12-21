@@ -85,6 +85,13 @@
       {
         "bump": "minor",
         "names": [
+          "Canvas frame"
+        ],
+        "text": "CanvasConnector draws the board's lines, and CanvasDirection takes a rail to join a component's variants."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Scroll area",
           "Canvas sidebar",
           "Layers"
