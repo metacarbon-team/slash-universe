@@ -175,7 +175,8 @@ const ZOOM = { min: 0.1, max: 16 } as const;
 const NOTCH = 0.2;
 
 const nodeTypes: NodeTypes = {
-  group: GroupNodeView,
+  // Not "group": React Flow gives that type a border and fill of its own.
+  part: GroupNodeView,
   topic: TopicNodeView,
   direction: DirectionNodeView,
   prototype: PrototypeNodeView,

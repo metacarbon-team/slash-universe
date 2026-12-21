@@ -70,7 +70,7 @@ export const boxFor = (frame: FrameSize | null): Box => (frame ? { width: Math.r
 /** `path`: on a components page's tree, the titles of the parts it sits in; empty at the root. */
 export type TopicNode = Node<{ title: string; note?: string; path?: string[] }, "topic">;
 /** A part's panel on a components page's tree, under its heading and frames. */
-export type GroupNode = Node<{ topic: string }, "group">;
+export type GroupNode = Node<{ topic: string }, "part">;
 /** `rail`: how far down the line to the next direction's letter runs, from this one's top; null for the last. */
 export type DirectionNode = Node<{ direction: DirectionModel; rail: number | null }, "direction">;
 export type PrototypeNode = Node<{ topic: string; prototype: PrototypeModel; box: Box }, "prototype">;
@@ -212,33 +212,63 @@ function placeTopic(model: BoardModel, topic: TopicModel, x: number, y: number, 
 }
 
 /**
- * A components page as a tree: the whole component, then the parts it's made of to its right, one
- * under another, and theirs to their right. Each part is a panel with its heading, playground and
- * states inside; a line runs from each panel to the panels of its parts. Returns how tall the
- * topic's branch is.
+ * A components page as a tree: the whole component, then the parts it's made of in a column to its
+ * right, and theirs in the next column. Each column is a stack of panels, one under another, each as
+ * high as its parent allows and no lower, so a big part doesn't push its siblings down. Each part is
+ * a panel with its heading, playground and states inside; a line runs from each panel to the panels
+ * of its parts.
  */
-function placeBranch(
-  model: BoardModel,
-  topic: TopicModel,
-  childrenOf: Map<string | null, TopicModel[]>,
-  placed: Set<string>,
-  x: number,
-  y: number,
-  groups: GroupNode[],
-  nodes: BoardNode[],
-  edges: BoardEdge[],
-): number {
-  placed.add(topic.key);
-  const inner = placeTopic(model, topic, x + GROUP_PAD, y + GROUP_PAD, nodes, edges as ConnectorEdge[], true);
-  const group: Box = { width: inner.width + GROUP_PAD * 2, height: inner.height + GROUP_PAD * 2 };
-  groups.push({ id: nodeIds.group(topic.key), type: "group", position: { x, y }, width: group.width, height: group.height, selectable: false, zIndex: -1, data: { topic: topic.key } });
-  const parts = (childrenOf.get(topic.key) ?? []).filter((t) => !placed.has(t.key));
-  let cy = y;
-  parts.forEach((part, i) => {
-    edges.push({ id: `branch:${topic.key}->${part.key}`, type: "branch", selectable: false, source: nodeIds.group(topic.key), sourceHandle: "out", target: nodeIds.group(part.key), targetHandle: "in" });
-    cy += placeBranch(model, part, childrenOf, placed, x + group.width + BRANCH_GAP, cy, groups, nodes, edges) + (i < parts.length - 1 ? PART_GAP : 0);
-  });
-  return Math.max(group.height, cy - y);
+function placeTree(model: BoardModel, topics: TopicModel[], groups: GroupNode[], nodes: BoardNode[], edges: BoardEdge[]) {
+  const byKey = new Map(topics.map((t) => [t.key, t]));
+  // A topic's depth: 0 at the root, and at the root too when its parents loop.
+  const depthOf = new Map<string, number>();
+  const depth = (t: TopicModel, seen = new Set<string>()): number => {
+    if (depthOf.has(t.key)) return depthOf.get(t.key)!;
+    const parent = t.parent ? byKey.get(t.parent) : undefined;
+    const d = parent && !seen.has(parent.key) ? depth(parent, new Set([...seen, t.key])) + 1 : 0;
+    depthOf.set(t.key, d);
+    return d;
+  };
+  // Depth first, so each part comes right after its component and its siblings in order.
+  const ordered: TopicModel[] = [];
+  const visit = (t: TopicModel) => {
+    if (ordered.includes(t)) return;
+    ordered.push(t);
+    topics.filter((c) => c.parent === t.key && depth(c) === depth(t) + 1).forEach(visit);
+  };
+  topics.filter((t) => depth(t) === 0).forEach(visit);
+
+  const columns = Math.max(0, ...ordered.map((t) => depth(t))) + 1;
+  const free = Array.from({ length: columns }, () => 0);
+  const at = new Map<string, { y: number; box: Box; column: number }>();
+  const placedColumn: { topic: TopicModel; y: number; inner: { nodes: BoardNode[]; edges: ConnectorEdge[]; box: Box } }[][] = Array.from({ length: columns }, () => []);
+  for (const topic of ordered) {
+    const column = depth(topic);
+    // Laid out at the origin first, to know its size; moved into place below.
+    const inner = { nodes: [] as BoardNode[], edges: [] as ConnectorEdge[], box: { width: 0, height: 0 } };
+    inner.box = placeTopic(model, topic, GROUP_PAD, GROUP_PAD, inner.nodes, inner.edges, true);
+    const box = { width: inner.box.width + GROUP_PAD * 2, height: inner.box.height + GROUP_PAD * 2 };
+    const parentY = topic.parent && at.has(topic.parent) ? at.get(topic.parent)!.y : 0;
+    // A new root starts below everything placed so far.
+    const y = column === 0 ? Math.max(...free) : Math.max(free[column], parentY);
+    at.set(topic.key, { y, box, column });
+    free[column] = y + box.height + (column === 0 ? TOPIC_GAP : PART_GAP);
+    placedColumn[column].push({ topic, y, inner });
+  }
+  let x = 0;
+  for (let c = 0; c < columns; c++) {
+    const width = Math.max(0, ...placedColumn[c].map((p) => at.get(p.topic.key)!.box.width));
+    for (const { topic, y, inner } of placedColumn[c]) {
+      const { box } = at.get(topic.key)!;
+      groups.push({ id: nodeIds.group(topic.key), type: "part", position: { x, y }, width: box.width, height: box.height, selectable: false, zIndex: -1, data: { topic: topic.key } });
+      for (const n of inner.nodes) nodes.push({ ...n, position: { x: n.position.x + x, y: n.position.y + y } } as BoardNode);
+      edges.push(...inner.edges);
+      if (topic.parent && at.has(topic.parent) && depth(topic) > 0) {
+        edges.push({ id: `branch:${topic.parent}->${topic.key}`, type: "branch", selectable: false, source: nodeIds.group(topic.parent), sourceHandle: "out", target: nodeIds.group(topic.key), targetHandle: "in" });
+      }
+    }
+    x += width + BRANCH_GAP;
+  }
 }
 
 export function boardElements(model: BoardModel, page: PageModel | null): { nodes: BoardNode[]; edges: BoardEdge[] } {
@@ -249,15 +279,7 @@ export function boardElements(model: BoardModel, page: PageModel | null): { node
   if (page?.kind === "components") {
     // Panels go first, so they're drawn under the frames inside them.
     const groups: GroupNode[] = [];
-    const childrenOf = new Map<string | null, TopicModel[]>();
-    for (const t of topics) childrenOf.set(t.parent, [...(childrenOf.get(t.parent) ?? []), t]);
-    const placed = new Set<string>();
-    let y = 0;
-    // The roots in order, then anything a broken parent left out, at the root too.
-    for (const topic of [...(childrenOf.get(null) ?? []), ...topics]) {
-      if (placed.has(topic.key)) continue;
-      y += placeBranch(model, topic, childrenOf, placed, 0, y, groups, nodes, edges) + TOPIC_GAP;
-    }
+    placeTree(model, topics, groups, nodes, edges);
     return { nodes: [...groups, ...nodes], edges };
   }
 

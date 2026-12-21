@@ -551,22 +551,25 @@ export function PrototypePlayer({ topic, prototype: first, from, onClose }: { to
 // ---- Nodes ---------------------------------------------------------------------------------
 
 export function TopicNodeView({ data }: NodeProps<TopicNode>) {
+  // On a components page's tree the heading sits inside its part's panel, 24px from its edge: zoomed
+  // in, it stays there; zoomed out, it rises as the frame labels under it grow, and the panel with it.
+  // Elsewhere it rises as the labels grow, and falls as they shrink.
   return (
-    <div className="board-above-labels flex h-full items-end">
+    <div className={cn("flex h-full", data.path ? "board-part-heading items-start" : "board-above-labels items-end")}>
       <CanvasTopic title={data.title} note={data.note} path={data.path} />
     </div>
   );
 }
 
 /**
- * A part's panel on a components page's tree, under its heading and frames. Its top moves up with
- * the heading, which rises as the frame labels under it grow on screen, so the heading stays inside.
+ * A part's panel on a components page's tree, under its heading and frames. Zoomed out, it grows up
+ * with its heading and down with the captions, which keep their size on screen, so they stay inside.
  */
 export function GroupNodeView() {
   return (
     <div className="relative size-full">
       <Handle type="target" position={Position.Left} id="in" isConnectable={false} style={{ ...hidden, top: HANDLE_TOP.group }} />
-      <CanvasGroup className="absolute inset-x-0 bottom-0 top-[calc(32px*(1-var(--label-scale,1)))]" />
+      <CanvasGroup className="board-part-panel absolute inset-0" />
       <Handle type="source" position={Position.Right} id="out" isConnectable={false} style={{ ...hidden, top: HANDLE_TOP.group }} />
     </div>
   );
