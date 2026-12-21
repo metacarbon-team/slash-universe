@@ -136,6 +136,12 @@ sections_set  topic "approvals":
 
 A Flow section gets a frame per step of its flow. Keys are stable: never rename one that people may have commented on. Topic keys are unique across the canvas. Name a topic in another page's `topics_set` to move it there, with its sections and comments. A canvas with no pages reads as one screens page, keyed `screens`.
 
+Give each custom component its own components page, keyed and titled by its name, like Chat, Composer or Twin shell, and show its parts as a tree on it. To change pages, call `pages_set` again with the whole list:
+
+- **Rename** a page's key: give the new key with `from` set to the old one. It keeps its topics.
+- **Split** a page: add the new pages, then move topics onto them with `topics_set`.
+- **Remove** a page: move or remove its topics first, then leave it out.
+
 ### Directions
 
 When you try more than one way of solving the same thing, like the chat panel on the right or on the left, make them directions of one topic, not separate flows. Each direction is a row of its own, lettered A, B, C in order, with its own Prototype and flows, so reviewers compare them side by side. Separate flows in one row are different journeys through one design, like approving and rejecting a request.

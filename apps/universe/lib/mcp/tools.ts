@@ -461,7 +461,7 @@ export function registerTools(server: McpServer, role: Role | null) {
     {
       title: "Set the canvas's pages",
       description:
-        "Sets the pages of a canvas's draft, in order. Reviewers see one page at a time and switch between them. A screens page holds full pages of the app, each frame a browser window (like Web, or Mobile web). A components page holds proposed components on their own: one topic per component, its Prototype section the working component (its playground) and its Flow sections rows of its states, each frame sized to the component. A page that keeps its key keeps its topics. A canvas without pages reads as one screens page keyed screens.",
+        "Sets the pages of a canvas's draft, in order. Reviewers see one page at a time and switch between them. A screens page holds full pages of the app, each frame a browser window (like Web, or Mobile web). A components page holds proposed components on their own: one topic per component, its Prototype section the working component (its playground) and its Flow sections rows of its states, each frame sized to the component. A page that keeps its key keeps its topics; to rename a key, give the new key with from set to the old one. A page left out is removed, once it has no topics: move them to other pages with topics_set first. To split a page, add the new pages, then move topics onto them with topics_set; to merge two, move one's topics onto the other, then leave the empty one out. A canvas without pages reads as one screens page keyed screens.",
       inputSchema: z.object({
         canvas_id: canvasId,
         pages: z
@@ -471,6 +471,9 @@ export function registerTools(server: McpServer, role: Role | null) {
               title: z.string().trim().min(1).max(40).describe("Sentence case, like Web, Email or Components."),
               kind: z.enum(["screens", "components"]).describe("screens: full pages of the app. components: proposed components, each on its own."),
               note: z.string().trim().max(500).optional().describe("A line of context reviewers see on the page."),
+              from: key
+                .optional()
+                .describe("To rename a page's key: the key it has now. It keeps its topics, sections and comments under the new key, and links with the old key open the first page."),
             }),
           )
           .min(1)

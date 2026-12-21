@@ -9,7 +9,7 @@ import { componentFrame, DEFAULT_PAGE, pagesOf, withPages } from "./structure";
 /** A refusal whose message is for Claude or the person: what to change. */
 export class DraftProblem extends Error {}
 
-export type PageInput = { key: string; title: string; kind: StructurePage["kind"]; note?: string };
+export type PageInput = { key: string; title: string; kind: StructurePage["kind"]; note?: string; from?: string };
 export type TopicInput = { key: string; title: string; note?: string; parent?: string; variant?: StructureVariant; block?: string; base?: string };
 export type SectionInput = StructureSection;
 export type DirectionInput = StructureDirection;
@@ -29,17 +29,26 @@ function uniqueKeys(items: { key: string }[], what: string, scope = "keys are un
 }
 
 /**
- * Sets the canvas's pages, in order. A page that keeps its key keeps its topics; a new one starts
- * empty. A page with topics can't be left out: move or remove its topics first. A layout from
+ * Sets the canvas's pages, in order. A page that keeps its key keeps its topics, and one renamed
+ * with from takes over the topics of the page it was; a new one starts empty. A page with topics can't be left out: move or remove its topics first. A layout from
  * before pages had one page of screens, keyed screens: its topics go to the page with that key, or
  * else the first page of screens, or the first page.
  */
 export function withPagesSet(structure: Structure, pages: PageInput[]): Structure {
-  const keys = uniqueKeys(pages, "pages");
+  uniqueKeys(pages, "pages");
   if (!pages.length) throw new DraftProblem("A canvas has at least one page.");
   const legacy = !structure.pages?.length && structure.topics?.length ? structure.topics : null;
   const existing = new Map((structure.pages ?? []).map((p) => [p.key, p]));
-  const dropped = [...existing.values()].filter((p) => !keys.has(p.key) && p.topics.length);
+  // A page renamed with from takes that page's topics; its old key is free for another page.
+  const sourceOf = (p: PageInput) => p.from ?? p.key;
+  const sources = new Set<string>();
+  for (const p of pages) {
+    if (p.from && !existing.has(p.from)) throw new DraftProblem(`${p.key} is renamed from ${p.from}, but no page has that key. Pages: ${listKeys([...existing.values()])}.`);
+    const source = sourceOf(p);
+    if (sources.has(source) && existing.has(source)) throw new DraftProblem(`Two pages take the topics of ${source}; one page can go to one key.`);
+    sources.add(source);
+  }
+  const dropped = [...existing.values()].filter((p) => !sources.has(p.key) && p.topics.length);
   if (dropped.length) {
     throw new DraftProblem(
       `${dropped.map((p) => `${p.key} still has topics (${listKeys(p.topics)})`).join("; ")}. Move them to another page with topics_set, or remove them, then set the pages.`,
@@ -49,7 +58,7 @@ export function withPagesSet(structure: Structure, pages: PageInput[]): Structur
   return withPages(
     structure,
     pages.map((p) => {
-      const topics = p.key === home && legacy ? legacy : (existing.get(p.key)?.topics ?? []);
+      const topics = p.key === home && legacy ? legacy : (existing.get(sourceOf(p))?.topics ?? []);
       return {
         key: p.key,
         title: p.title,
