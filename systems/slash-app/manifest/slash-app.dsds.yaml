@@ -245,6 +245,12 @@ refs:
   - href: ./components/description-list.dsds.yaml
     rel: file
     role: component
+  - href: ./components/list.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/list-item.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/entity-icon.dsds.yaml
     rel: file
     role: component

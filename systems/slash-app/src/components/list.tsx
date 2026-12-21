@@ -1,0 +1,81 @@
+"use client";
+
+// List: List items one under another, like recent transactions on Home, a card's redemptions or a
+// person's chats. It sets its items' size and edge, draws dividers between them if asked, and groups
+// them under headers, like a day. A real ul, each item an li. For records compared column by column,
+// sorted or selected in bulk, use a Table.
+//
+//   <List.Root dividers>
+//     <List.Group title="Today">
+//       {today.map((tx) => (
+//         <ListItem.Root key={tx.id} onClick={() => open(tx.id)}>…</ListItem.Root>
+//       ))}
+//     </List.Group>
+//     <List.Group title="Yesterday">…</List.Group>
+//   </List.Root>
+
+import { useContext, useId, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import { tv } from "../lib/tv";
+import { ListContext, type ListItemSize, type ListItemVariant } from "./list-item";
+
+export const listStyles = tv({
+  slots: {
+    root: "flex min-w-0 flex-col",
+    group: "flex min-w-0 flex-col pt-4 first:pt-0",
+    groupTitle: "pb-1 typography-caption-medium text-neutral-subtle-default",
+    groupList: "flex min-w-0 flex-col",
+  },
+  variants: {
+    // The header's text lines up with its items' text.
+    variant: {
+      inset: {},
+      flush: { groupTitle: "px-6" },
+    },
+  },
+  defaultVariants: { variant: "inset" },
+});
+
+export type ListRootProps = ComponentPropsWithoutRef<"ul"> & {
+  /** Every item's size: sm, md or lg. md by default. */
+  size?: ListItemSize;
+  /** Inset, the default: the text lines up with what's around the list, each row's fill reaching 8px past it. Flush: fills edge to edge, the text 24px in, for a list that fills a panel or a card. */
+  variant?: ListItemVariant;
+  /** A subtle line between items, in line with their text; none after the last of a group. */
+  dividers?: boolean;
+};
+
+/** The list. Holds List items, or Groups of them. */
+function Root({ size = "md", variant = "inset", dividers = false, className, ...props }: ListRootProps) {
+  return (
+    <ListContext.Provider value={{ size, variant, dividers }}>
+      <ul data-slot="list" className={listStyles({ variant }).root({ className })} {...props} />
+    </ListContext.Provider>
+  );
+}
+
+export type ListGroupProps = Omit<ComponentPropsWithoutRef<"li">, "title"> & {
+  /** What the items under it share, in sentence case: "Today", "December 14, 2026", "Virtual cards". */
+  title: ReactNode;
+  /** Something at the header's end, like a day's total. */
+  meta?: ReactNode;
+};
+
+/** Items under a header, like a day's transactions. 16px above it, none above the first. */
+function Group({ title, meta, className, children, ...props }: ListGroupProps) {
+  const variant = useContext(ListContext)?.variant ?? "inset";
+  const s = listStyles({ variant });
+  const id = useId();
+  return (
+    <li data-slot="list-group" className={s.group({ className })} {...props}>
+      <div id={id} className={s.groupTitle({ className: meta ? "flex items-baseline justify-between gap-4" : undefined })}>
+        <span>{title}</span>
+        {meta ? <span className="shrink-0 tabular-nums">{meta}</span> : null}
+      </div>
+      <ul aria-labelledby={id} className={s.groupList()}>
+        {children}
+      </ul>
+    </li>
+  );
+}
+
+export const List = { Root, Group };

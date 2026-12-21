@@ -1,0 +1,260 @@
+"use client";
+
+// List item: one row of a list, like a transaction, a card, a person or a chat. A picture before it,
+// a title over a description, and what's at its end: a value over its own description, badges,
+// actions or a caret. Static, or one click target with onClick or href: a button stretched over the
+// whole row, so actions at its end still work on their own. On its own or in a List.
+//
+//   <ListItem.Root onClick={() => open(tx.id)}>
+//     <ListItem.Leading><Avatar name="Figma" src={logo} /></ListItem.Leading>
+//     <ListItem.Content>
+//       <ListItem.Title>Figma</ListItem.Title>
+//       <ListItem.Description>Card spend</ListItem.Description>
+//     </ListItem.Content>
+//     <ListItem.Trailing>
+//       <ListItem.Value>$14,250.00</ListItem.Value>
+//       <ListItem.Description>Operations · 4821</ListItem.Description>
+//     </ListItem.Trailing>
+//   </ListItem.Root>
+//
+//   <ListItem.Root size="sm">
+//     <ListItem.Leading icon={Bank} />
+//     <ListItem.Content><ListItem.Title>Operating account</ListItem.Title></ListItem.Content>
+//     <ListItem.Actions><IconButton icon={DotsThree} label="More" /></ListItem.Actions>
+//   </ListItem.Root>
+
+import { CaretRight, type Icon as PhosphorIcon } from "@phosphor-icons/react";
+import { createContext, useContext, useId, type ComponentPropsWithoutRef, type MouseEventHandler } from "react";
+import { focusRing } from "../lib/styles";
+import { tv, type VariantProps } from "../lib/tv";
+
+// A control in the row sits over the stretched button, so it takes its own clicks.
+const raised = "[&_:is(a,button,input,label,[role=checkbox],[role=switch])]:relative [&_:is(a,button,input,label,[role=checkbox],[role=switch])]:z-10";
+
+// The row's fill shows on its stretched button's or link's hover and press, not on a raised control's.
+// Written out in full, so Tailwind sees them.
+const insetHover = [
+  "has-[>[data-slot=list-item-hit]:enabled:hover]:bg-interactive-neutral-normal-hover has-[>[data-slot=list-item-hit]:enabled:hover]:transition-none",
+  "has-[>a[data-slot=list-item-hit]:hover]:bg-interactive-neutral-normal-hover has-[>a[data-slot=list-item-hit]:hover]:transition-none",
+  "has-[>[data-slot=list-item-hit]:enabled:active]:bg-interactive-neutral-prominent-hover",
+];
+const flushHover = [
+  "has-[>[data-slot=list-item-hit]:enabled:hover]:bg-surface-subtle has-[>[data-slot=list-item-hit]:enabled:hover]:transition-none",
+  "has-[>a[data-slot=list-item-hit]:hover]:bg-surface-subtle has-[>a[data-slot=list-item-hit]:hover]:transition-none",
+];
+
+export const listItemStyles = tv({
+  slots: {
+    root: [
+      "relative flex w-auto min-w-0 items-center text-left",
+      "transition-colors duration-100 ease-out",
+      "data-disabled:opacity-50",
+      // A divider, when the list has them: in line with the text, none under the last.
+      "after:pointer-events-none after:absolute after:bottom-0 after:border-b after:border-neutral-subtle-default last:after:hidden",
+    ],
+    // The click target: a button or a link over the whole row, named by the row's text.
+    hit: ["absolute inset-0 z-0 cursor-pointer rounded-[inherit] disabled:cursor-not-allowed", focusRing],
+    // A slot as wide as the size's avatar, the picture centered in it, so titles line up whatever is before them.
+    leading: ["flex shrink-0 items-center justify-center text-neutral-normal-default", raised],
+    leadingIcon: "shrink-0",
+    content: "flex min-w-0 flex-1 flex-col",
+    title: "min-w-0 truncate",
+    description: "min-w-0 truncate typography-caption-regular text-neutral-subtle-default",
+    trailing: ["flex shrink-0 flex-col items-end text-right", raised],
+    value: "whitespace-nowrap tabular-nums",
+    actions: "relative z-10 flex shrink-0 items-center gap-1",
+    caret: "size-icons-md shrink-0 text-neutral-subtle-default",
+  },
+  variants: {
+    size: {
+      sm: {
+        root: "min-h-10 gap-2 py-1.5",
+        leading: "min-w-5",
+        leadingIcon: "size-icons-md",
+        title: "typography-body-regular",
+        value: "typography-body-regular",
+      },
+      md: {
+        root: "min-h-14 gap-3 py-2",
+        leading: "min-w-8",
+        leadingIcon: "size-icons-lg",
+        content: "gap-0.5",
+        title: "typography-body-regular",
+        trailing: "gap-0.5",
+        value: "typography-body-regular",
+      },
+      lg: {
+        root: "min-h-16 gap-3 py-3",
+        leading: "min-w-10",
+        leadingIcon: "size-icons-xl",
+        content: "gap-0.5",
+        title: "typography-title-medium",
+        description: "typography-body-regular text-neutral-normal-default",
+        trailing: "gap-0.5",
+        value: "typography-title-medium",
+      },
+    },
+    // Inset: the text lines up with what's around the row; its fill reaches 8px past it, rounded.
+    // Flush: the fill runs edge to edge, square, the text 24px in, like a table's rows in a panel.
+    variant: {
+      inset: { root: "-mx-2 rounded-md px-2 after:inset-x-2" },
+      flush: { root: "px-6 after:inset-x-0", hit: "focus-visible:-outline-offset-2" },
+    },
+    interactive: { true: {} },
+    // The open or picked row, in Table's selected row's fill.
+    selected: { true: { root: "bg-surface-subtle" } },
+    dividers: { true: {}, false: { root: "after:hidden" } },
+  },
+  compoundVariants: [
+    {
+      interactive: true,
+      variant: "inset",
+      selected: false,
+      class: { root: insetHover },
+    },
+    { interactive: true, variant: "flush", selected: false, class: { root: flushHover } },  ],
+  defaultVariants: { size: "md", variant: "inset", interactive: false, selected: false, dividers: false },
+});
+
+type ListItemVariants = VariantProps<typeof listItemStyles>;
+export type ListItemSize = NonNullable<ListItemVariants["size"]>;
+export type ListItemVariant = NonNullable<ListItemVariants["variant"]>;
+
+/** What a List gives its items: their size, their edge and dividers, and that they're list items. */
+export const ListContext = createContext<{ size?: ListItemSize; variant?: ListItemVariant; dividers?: boolean } | null>(null);
+
+const ItemContext = createContext<{ size: ListItemSize; contentId: string; trailingId: string }>({ size: "md", contentId: "", trailingId: "" });
+
+export type ListItemRootProps = Omit<ComponentPropsWithoutRef<"div">, "onClick"> & {
+  /** sm, 40px for one line; md, 56px for two, the default; lg, 64px for what people pick from, like accounts. A List's size by default. */
+  size?: ListItemSize;
+  /** Inset, the default, or flush. A List's by default. */
+  variant?: ListItemVariant;
+  /** Makes the whole row one button. */
+  onClick?: MouseEventHandler<HTMLButtonElement | HTMLAnchorElement>;
+  /** Makes the whole row one link. */
+  href?: string;
+  /** The row that's open or picked, in a neutral fill. */
+  isSelected?: boolean;
+  /** Can't be clicked; drawn at half strength. */
+  disabled?: boolean;
+  /** Overrides the row's accessible name, read from its title, description and value by default. */
+  "aria-label"?: string;
+};
+
+/** The row. A `li` in a List, a `div` on its own; with onClick or href, one click target over all of it. */
+function Root({ size: sizeProp, variant: variantProp, onClick, href, isSelected = false, disabled = false, className, children, "aria-label": ariaLabel, ...props }: ListItemRootProps) {
+  const list = useContext(ListContext);
+  const size = sizeProp ?? list?.size ?? "md";
+  const variant = variantProp ?? list?.variant ?? "inset";
+  const interactive = Boolean(onClick || href);
+  const s = listItemStyles({ size, variant, interactive, selected: isSelected, dividers: Boolean(list?.dividers) });
+  const contentId = useId();
+  const trailingId = useId();
+  const named = ariaLabel ? { "aria-label": ariaLabel } : { "aria-labelledby": `${contentId} ${trailingId}` };
+  const current = isSelected ? { "aria-current": true as const } : {};
+  const Tag = list ? "li" : "div";
+  return (
+    <ItemContext.Provider value={{ size, contentId, trailingId }}>
+      <Tag data-slot="list-item" data-disabled={disabled || undefined} data-selected={isSelected || undefined} className={s.root({ className })} {...props}>
+        {href && !disabled ? (
+          <a data-slot="list-item-hit" href={href} onClick={onClick} className={s.hit()} {...named} {...current} />
+        ) : interactive ? (
+          <button data-slot="list-item-hit" type="button" disabled={disabled} onClick={onClick} className={s.hit()} {...named} {...current} />
+        ) : null}
+        {children}
+      </Tag>
+    </ItemContext.Provider>
+  );
+}
+
+export type ListItemLeadingProps = ComponentPropsWithoutRef<"div"> & {
+  /** A Phosphor icon by its component, drawn without a tile: 16px, 20px or 24px by size. */
+  icon?: PhosphorIcon;
+};
+
+/** What's before the text: an Avatar, an Entity icon, a Crypto icon, a Checkbox, or an icon. */
+function Leading({ icon: Shown, className, children, ...props }: ListItemLeadingProps) {
+  const s = listItemStyles({ size: useContext(ItemContext).size });
+  return (
+    <div data-slot="list-item-leading" className={s.leading({ className })} {...props}>
+      {Shown ? <Shown aria-hidden className={s.leadingIcon()} /> : children}
+    </div>
+  );
+}
+
+/** The title and its description, taking the row's free width. */
+function Content({ className, ...props }: ComponentPropsWithoutRef<"div">) {
+  const { size, contentId } = useContext(ItemContext);
+  return <div id={contentId} data-slot="list-item-content" className={listItemStyles({ size }).content({ className })} {...props} />;
+}
+
+const tones = tv({
+  base: "",
+  variants: {
+    color: {
+      neutral: "text-neutral-prominent-default",
+      muted: "text-neutral-subtle-default",
+      success: "text-success-normal-default",
+      warning: "text-warning-normal-default",
+      danger: "text-danger-normal-default",
+    },
+  },
+  defaultVariants: { color: "neutral" },
+});
+
+export type ListItemTone = NonNullable<VariantProps<typeof tones>["color"]>;
+
+export type ListItemTitleProps = ComponentPropsWithoutRef<"span"> & {
+  /** Neutral, the default; muted for something inactive; a status color only for what it means. */
+  color?: ListItemTone;
+};
+
+/** What the row is: a merchant, a card's name, a person. One line, cut with an ellipsis. */
+function Title({ color, className, children, ...props }: ListItemTitleProps) {
+  const s = listItemStyles({ size: useContext(ItemContext).size });
+  return (
+    <span data-slot="list-item-title" className={s.title({ className: tones({ color, className }) })} title={typeof children === "string" ? children : undefined} {...props}>
+      {children}
+    </span>
+  );
+}
+
+/** A second line, under the title or under the value: a kind, a date, a card. One line, cut with an ellipsis. */
+function Description({ className, children, ...props }: ComponentPropsWithoutRef<"span">) {
+  const s = listItemStyles({ size: useContext(ItemContext).size });
+  return (
+    <span data-slot="list-item-description" className={s.description({ className })} title={typeof children === "string" ? children : undefined} {...props}>
+      {children}
+    </span>
+  );
+}
+
+/** What's at the end, right-aligned: a Value over a Description, or a Badge. Never cut. */
+function Trailing({ className, ...props }: ComponentPropsWithoutRef<"div">) {
+  const { size, trailingId } = useContext(ItemContext);
+  return <div id={trailingId} data-slot="list-item-trailing" className={listItemStyles({ size }).trailing({ className })} {...props} />;
+}
+
+export type ListItemValueProps = ComponentPropsWithoutRef<"span"> & {
+  /** Neutral, the default; success or danger for money in and out only where the sign alone isn't enough. */
+  color?: ListItemTone;
+};
+
+/** A number at the end, like an amount or a balance, in the title's style with even-width digits. */
+function Value({ color, className, ...props }: ListItemValueProps) {
+  const s = listItemStyles({ size: useContext(ItemContext).size });
+  return <span data-slot="list-item-value" className={s.value({ className: tones({ color, className }) })} {...props} />;
+}
+
+/** Controls at the very end, like an IconButton or a Switch. They take their own clicks in a clickable row. */
+function Actions({ className, ...props }: ComponentPropsWithoutRef<"div">) {
+  return <div data-slot="list-item-actions" className={listItemStyles().actions({ className })} {...props} />;
+}
+
+/** A caret at the end, for a row that opens something deeper, like a sub-screen. */
+function Caret({ className }: { className?: string }) {
+  return <CaretRight aria-hidden data-slot="list-item-caret" className={listItemStyles().caret({ className })} />;
+}
+
+export const ListItem = { Root, Leading, Content, Title, Description, Trailing, Value, Actions, Caret };

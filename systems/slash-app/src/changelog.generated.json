@@ -1,7 +1,33 @@
 {
   "system": "@slash-universe/slash-app",
   "version": "2.4.0",
-  "unreleased": null,
+  "unreleased": {
+    "next": "2.5.0",
+    "bump": "minor",
+    "changes": [
+      {
+        "bump": "minor",
+        "names": [
+          "List item"
+        ],
+        "text": "New. One row of a list, like a transaction or a card: a picture, a title over a description, and a value, badges, actions or a caret at its end; sm, md and lg, inset or flush, static or one click target, selected and disabled."
+      },
+      {
+        "bump": "patch",
+        "names": [
+          "Slash app"
+        ],
+        "text": "Keyboard focus shows Slash's gold ring again; outline-none had turned it off in every component that uses focusRing, Scroll area and Chart."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "List"
+        ],
+        "text": "New. List items one under another, with their size and edge, dividers in line with the text, and groups under a header, like a day, with something at its end."
+      }
+    ]
+  },
   "releases": [
     {
       "version": "2.4.0",

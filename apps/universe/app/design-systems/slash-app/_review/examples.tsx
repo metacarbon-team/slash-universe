@@ -2869,6 +2869,225 @@ const DESCRIPTION_LIST: Canvas[] = [
   },
 ];
 
+type ListTx = { merchant: string; kind: string; amount: string; method: string; color?: string };
+const LIST_TX: ListTx[] = [
+  { merchant: "Figma", kind: "Card spend", amount: "$14,250.00", method: "Operations · 4821" },
+  { merchant: "Amazon Web Services", kind: "Card spend", amount: "$3,912.44", method: "Engineering · 1102" },
+  { merchant: "Northwind Office Supply", kind: "Bill payment", amount: "$842.10", method: "ACH · Operating" },
+  { merchant: "Stripe", kind: "Deposit", amount: "+$48,000.00", method: "Operating · 0093" },
+];
+const LIST_TX_YESTERDAY: ListTx[] = [
+  { merchant: "United Airlines", kind: "Card spend", amount: "$1,284.50", method: "Travel · 7730" },
+  { merchant: "Starbucks", kind: "Card spend", amount: "$18.45", method: "Maya Chen · 2214" },
+];
+const listTx = (t: ListTx, rootProps: Record<string, PropValue> | null = { onClick: noop() }, extra: Tree[] = []) =>
+  h(
+    "ListItem.Root",
+    rootProps,
+    h("ListItem.Leading", null, h("Avatar", { name: t.merchant })),
+    h("ListItem.Content", null, h("ListItem.Title", null, t.merchant), h("ListItem.Description", null, t.kind)),
+    h("ListItem.Trailing", null, h("ListItem.Value", t.color ? { color: t.color } : null, t.amount), h("ListItem.Description", null, t.method)),
+    ...extra,
+  );
+const LIST_ACCOUNTS = [
+  { name: "Operating", detail: "Checking · 0093", balance: "$5,582,494.65", color: "neutral" },
+  { name: "Payroll", detail: "Checking · 4410", balance: "$248,120.00", color: "info" },
+  { name: "Treasury", detail: "Treasury · 7781", balance: "$1,036,904.18", color: "success" },
+];
+const listAccount = (a: (typeof LIST_ACCOUNTS)[number], rootProps: Record<string, PropValue> = {}) =>
+  h(
+    "ListItem.Root",
+    { onClick: noop(), ...rootProps },
+    h("ListItem.Leading", null, h("EntityIcon", { type: "account", color: a.color, size: "lg" })),
+    h("ListItem.Content", null, h("ListItem.Title", null, a.name), h("ListItem.Description", null, a.detail)),
+    h("ListItem.Trailing", null, h("ListItem.Value", null, a.balance)),
+  );
+const listSetting = (iconName: string, title: string, value?: string) =>
+  h(
+    "ListItem.Root",
+    { onClick: noop() },
+    h("ListItem.Leading", { icon: icon(iconName) }),
+    h("ListItem.Content", null, h("ListItem.Title", null, title)),
+    value ? h("ListItem.Trailing", null, h("ListItem.Description", null, value)) : null,
+    h("ListItem.Caret"),
+  );
+// A white card, its padding for an inset list's fills to reach into.
+const listCard = (child: Tree, flush = false) =>
+  h("div", { className: `rounded-lg border border-neutral-subtle-default bg-surface-neutral ${flush ? "py-2" : "p-4"}` }, child);
+
+const LIST_ITEM: Canvas[] = [
+  {
+    id: "transaction",
+    title: "A transaction",
+    description: "A picture, the merchant over what it was, and the amount over what paid it. The whole row opens the transaction.",
+    items: [{ width: 380, tree: listTx(LIST_TX[0]) }],
+  },
+  {
+    id: "sizes",
+    title: "Sizes",
+    description: "sm, 40px, for one line; md, 56px, a title over a description; lg, 64px, for what people pick from, like accounts.",
+    items: [
+      { caption: "sm", width: 380, tree: listSetting("Bell", "Notifications", "Email and push") },
+      { caption: "md", width: 380, tree: listTx(LIST_TX[1]) },
+      { caption: "lg", width: 380, tree: listAccount(LIST_ACCOUNTS[0], { size: "lg" }) },
+    ],
+  },
+  {
+    id: "edges",
+    title: "Inset and flush",
+    description: "Inset lines the text up with what's around it, its fill reaching 8px past; flush fills edge to edge, the text 24px in. Hover a row.",
+    items: [
+      { caption: "inset", width: 380, tree: listCard(h("List.Root", null, listTx(LIST_TX[0]), listTx(LIST_TX[1]))) },
+      { caption: "flush", width: 380, tree: listCard(h("List.Root", { variant: "flush" }, listTx(LIST_TX[0]), listTx(LIST_TX[1])), true) },
+    ],
+  },
+  {
+    id: "leading",
+    title: "Before the text",
+    description: "An Avatar, an Entity icon or a plain icon, centered in a slot as wide as the size's avatar, so the titles line up.",
+    items: [
+      {
+        width: 380,
+        tree: h(
+          "List.Root",
+          null,
+          h("ListItem.Root", null, h("ListItem.Leading", null, h("Avatar", { name: "Maya Chen" })), h("ListItem.Content", null, h("ListItem.Title", null, "Maya Chen"), h("ListItem.Description", null, "Admin"))),
+          h(
+            "ListItem.Root",
+            null,
+            h("ListItem.Leading", null, h("EntityIcon", { type: "card", variant: "virtual" })),
+            h("ListItem.Content", null, h("ListItem.Title", null, "Marketing tools"), h("ListItem.Description", null, "Virtual card · 4021")),
+          ),
+          h("ListItem.Root", null, h("ListItem.Leading", { icon: icon("Bank") }), h("ListItem.Content", null, h("ListItem.Title", null, "Wire to Northwind"), h("ListItem.Description", null, "Scheduled for Dec 22"))),
+        ),
+      },
+    ],
+  },
+  {
+    id: "clickable",
+    title: "Clickable",
+    description: "One button over the whole row: a fill on hover and press, and the focus ring. Selected for the one that's open; a caret for one that goes deeper.",
+    items: [
+      { caption: "button", width: 380, tree: listTx(LIST_TX[0]) },
+      { caption: "selected", width: 380, tree: listTx(LIST_TX[1], { onClick: noop(), isSelected: true }) },
+      { caption: "with a caret", width: 380, tree: listSetting("CreditCard", "Card settings", "3 cards") },
+      { caption: "disabled", width: 380, tree: listTx(LIST_TX[2], { onClick: noop(), disabled: true }) },
+      { caption: "static", width: 380, tree: listTx(LIST_TX[3], null) },
+    ],
+  },
+  {
+    id: "colors",
+    title: "Colors",
+    description: "Neutral by default. Muted for what's inactive; a status color on a title or a value only for what it means.",
+    items: [
+      {
+        width: 380,
+        tree: h(
+          "List.Root",
+          null,
+          listTx({ merchant: "Stripe", kind: "Deposit", amount: "+$48,000.00", method: "Operating · 0093", color: "success" }),
+          listTx({ merchant: "Cashback correction", kind: "Secured card", amount: "−$120.00", method: "Recalculated Sep", color: "danger" }),
+          h(
+            "ListItem.Root",
+            null,
+            h("ListItem.Leading", null, h("EntityIcon", { type: "card", state: "paused" })),
+            h("ListItem.Content", null, h("ListItem.Title", { color: "muted" }, "Travel card"), h("ListItem.Description", null, "Paused · 7730")),
+            h("ListItem.Trailing", null, h("Badge", { color: "warning", size: "xs" }, "Needs receipt")),
+          ),
+        ),
+      },
+    ],
+  },
+  {
+    id: "actions",
+    title: "Actions at the end",
+    description: "Controls raised over the row's button, so they take their own clicks. Tab reaches the row, then each control.",
+    items: [
+      {
+        width: 400,
+        tree: h(
+          "List.Root",
+          null,
+          listTx(LIST_TX[0], { onClick: noop() }, [h("ListItem.Actions", null, h("IconButton", { icon: icon("DotsThree"), label: "More actions for Figma" }))]),
+          h(
+            "ListItem.Root",
+            { onClick: noop() },
+            h("ListItem.Leading", null, h("EntityIcon", { type: "card", variant: "virtual" })),
+            h("ListItem.Content", null, h("ListItem.Title", null, "Marketing tools"), h("ListItem.Description", null, "$2,000 a month")),
+            h("ListItem.Actions", null, h("Switch.Root", null, h("Switch.Control", { "aria-label": "Card on", defaultChecked: true }))),
+          ),
+        ),
+      },
+    ],
+  },
+  {
+    id: "truncation",
+    title: "Long text",
+    description: "The title and description cut with an ellipsis, the full text on hover; the value at the end never does.",
+    items: [{ width: 280, tree: listTx({ merchant: "Northwind Office Supply and Furniture Co.", kind: "Bill payment · Invoice 2291 · December", amount: "$12,842.10", method: "ACH · Operating" }) }],
+  },
+];
+
+const LIST: Canvas[] = [
+  {
+    id: "grouped",
+    title: "By day",
+    description: "Recent transactions under a header for each day, with the day's total at its end.",
+    items: [
+      {
+        width: 400,
+        tree: h(
+          "List.Root",
+          null,
+          h("List.Group", { title: "Today", meta: "$18,162.54" }, ...LIST_TX.map((t) => listTx(t))),
+          h("List.Group", { title: "December 20, 2026", meta: "$1,302.95" }, ...LIST_TX_YESTERDAY.map((t) => listTx(t))),
+        ),
+      },
+    ],
+  },
+  {
+    id: "dividers",
+    title: "Dividers",
+    description: "A line under each item but the last, in line with the text. For sm rows and dense lists.",
+    items: [
+      {
+        width: 380,
+        tree: h(
+          "List.Root",
+          { size: "sm", dividers: true },
+          listSetting("Bell", "Notifications", "Email and push"),
+          listSetting("ShieldCheck", "Security", "2FA on"),
+          listSetting("Users", "Team", "12 people"),
+          listSetting("Plugs", "Integrations", "QuickBooks"),
+        ),
+      },
+    ],
+  },
+  {
+    id: "accounts",
+    title: "Accounts to pick from",
+    description: "lg rows, for what people pick from. The picked one in a neutral fill.",
+    items: [{ width: 400, tree: h("List.Root", { size: "lg" }, listAccount(LIST_ACCOUNTS[0], { isSelected: true }), listAccount(LIST_ACCOUNTS[1]), listAccount(LIST_ACCOUNTS[2])) }],
+  },
+  {
+    id: "in-a-card",
+    title: "Flush, in a card",
+    description: "A list that fills a card edge to edge: square fills, the text and headers 24px in.",
+    items: [
+      {
+        width: 420,
+        tree: listCard(h("List.Root", { variant: "flush" }, h("List.Group", { title: "Today" }, ...LIST_TX.slice(0, 3).map((t) => listTx(t)))), true),
+      },
+    ],
+  },
+  {
+    id: "empty",
+    title: "Nothing to list",
+    description: "An Empty state in the list's place, saying what would be here.",
+    items: [{ width: 400, tree: listCard(emptyState({ description: true })) }],
+  },
+];
+
 const text = (child: Tree) => h("div", { className: "typography-body-medium text-neutral-prominent-default" }, child);
 const FILE = "northwind-office-supply-invoice-2291-december.pdf";
 const TRUNCATE: Canvas[] = [
@@ -4179,6 +4398,8 @@ const EXAMPLES: Record<string, Canvas[]> = {
   "progress-bar": PROGRESS_BAR,
   "progress-circle": PROGRESS_CIRCLE,
   "description-list": DESCRIPTION_LIST,
+  "list-item": LIST_ITEM,
+  list: LIST,
   truncate: TRUNCATE,
   timestamp: TIMESTAMP,
   "entity-icon": ENTITY_ICON,
@@ -5736,6 +5957,56 @@ function DescriptionListPlayground({ version }: { version: string }) {
   );
 }
 
+const LIST_ITEM_CONTROLS = {
+  size: control.enum(["sm", "md", "lg"], { default: "md" }),
+  variant: control.enum(["inset", "flush"], { default: "inset" }),
+  leading: control.enum(["avatar", "entity icon", "icon", "none"], { default: "avatar", label: "Leading" }),
+  description: control.boolean({ default: true, label: "Description" }),
+  trailing: control.enum(["value", "badge", "none"], { default: "value", label: "Trailing" }),
+  clickable: control.boolean({ default: true, label: "Clickable" }),
+  isSelected: control.boolean({ label: "Selected" }),
+  disabled: control.boolean({ label: "Disabled" }),
+  actions: control.boolean({ label: "Actions" }),
+  caret: control.boolean({ label: "Caret" }),
+};
+
+function ListItemPlayground({ version }: { version: string }) {
+  type P = { size: string; variant: string; leading: string; description: boolean; trailing: string; clickable: boolean; isSelected: boolean; disabled: boolean; actions: boolean; caret: boolean };
+  const avatarSize: Record<string, string> = { sm: "xs", md: "md", lg: "lg" };
+  const entitySize: Record<string, string> = { sm: "sm", md: "md", lg: "lg" };
+  const tree = (p: P) =>
+    h(
+      "ListItem.Root",
+      {
+        ...(p.size === "md" ? {} : { size: p.size }),
+        ...(p.variant === "inset" ? {} : { variant: p.variant }),
+        ...(p.clickable ? { onClick: noop() } : {}),
+        ...(p.isSelected ? { isSelected: true } : {}),
+        ...(p.disabled ? { disabled: true } : {}),
+      },
+      p.leading === "avatar"
+        ? h("ListItem.Leading", null, h("Avatar", { name: "Figma", ...(p.size === "md" ? {} : { size: avatarSize[p.size] }) }))
+        : p.leading === "entity icon"
+          ? h("ListItem.Leading", null, h("EntityIcon", { type: "card", variant: "virtual", ...(p.size === "md" ? {} : { size: entitySize[p.size] }) }))
+          : p.leading === "icon"
+            ? h("ListItem.Leading", { icon: icon("Storefront") })
+            : null,
+      h("ListItem.Content", null, h("ListItem.Title", null, "Figma"), p.description ? h("ListItem.Description", null, "Card spend") : null),
+      p.trailing === "value"
+        ? h("ListItem.Trailing", null, h("ListItem.Value", null, "$14,250.00"), p.description ? h("ListItem.Description", null, "Operations · 4821") : null)
+        : p.trailing === "badge"
+          ? h("ListItem.Trailing", null, h("Badge", { color: "success", size: "xs" }, "Settled"))
+          : null,
+      p.actions ? h("ListItem.Actions", null, h("IconButton", { icon: icon("DotsThree"), label: "More actions for Figma" })) : null,
+      p.caret ? h("ListItem.Caret") : null,
+    );
+  return (
+    <Playground title="List item" controls={LIST_ITEM_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="List item playground" items={[{ tree: tree(p), width: 400 }]} />}
+    </Playground>
+  );
+}
+
 const TRUNCATE_CONTROLS = {
   text: control.text(FILE, { label: "Text" }),
   position: control.enum(["end", "middle", "start"], { default: "end" }),
@@ -5917,6 +6188,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   avatar: AvatarPlayground,
   "progress-bar": ProgressBarPlayground,
   "description-list": DescriptionListPlayground,
+  "list-item": ListItemPlayground,
   truncate: TruncatePlayground,
   timestamp: TimestampPlayground,
   "entity-icon": EntityIconPlayground,

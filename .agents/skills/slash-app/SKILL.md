@@ -95,6 +95,11 @@ feedback    Alert.Root (color neutral · info · success · warning · danger; l
             DescriptionList.Root (layout row · stacked; align start · end; dividers) / Item / Label /
             Value (icon, truncate) / Action (copy or onClick, label) / Section (title) / More (showLabel), last /
             Slot, a whole row of anything; in a panel align="end" dividers; a Badge goes in a Value
+            List.Root (size sm · md · lg; variant inset · flush; dividers) / Group (title, meta), a ul of
+            ListItems; ListItem.Root (onClick or href makes the whole row one button, never wrap it; isSelected;
+            disabled) / Leading (Avatar sized xs · md · lg to the row, EntityIcon, or icon={Bank}) / Content /
+            Title (color) / Description / Trailing / Value (color) / Actions (controls, raised over the row) /
+            Caret; for rows read one by one; a Table when they're compared by column
             Truncate (position end · middle · start; keepStart, keepEnd; fill): one line of plain text cut to fit;
             in a value, cell or title, for any cut a Value's own truncate doesn't make
             Timestamp (date; format default · accounting; relative; time): every date in the product, never
