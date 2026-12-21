@@ -221,6 +221,7 @@ entries:
             statement: "Write `<ListItem.Trailing><ListItem.Value>$14,250.00</ListItem.Value><ListItem.Description>Operations · 4821</ListItem.Description></ListItem.Trailing>` for an amount, and `<ListItem.Value color=\"danger\">` only for a negative balance."
     uses:
       - to: list
+      - to: transaction-list
       - to: avatar
       - to: entity-icon
       - to: badge

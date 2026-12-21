@@ -1,0 +1,159 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: entry
+    id: transaction-list
+    name: Transaction list
+    description: >-
+      Money that moved, or will, read one by one: an account's, a card's or a vendor's transactions in a panel or a
+      drawer. Rows grouped by day, newest first, scheduled ones on top. Each row has who the money went to or came
+      from, what kind of payment it was, the amount and how it was paid, and shows its direction and status the same
+      way everywhere. List, List item and Avatar together; no component of its own.
+    metadata:
+      status: { status: experimental }
+      since: 2.5.0
+      tags: [pattern]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows Slash's transactions in the demo (demo.slash.com, December 2026): the Transactions panel on Home, and
+          the Transactions page's first column. Both group by day with scheduled payments on top, fade what hasn't
+          settled, color declines red and money in green, badge every picture with its direction, flag a missing memo
+          or receipt before the amount, and open a transaction's details in a drawer. Drift: the demo writes a day as
+          "Dec 21st, 2026" and a kind in title case, "Card Transaction"; here it's "Dec 21, 2026" and "Card
+          transaction". It flags the same missing memo in yellow on some rows and red on others; here a flag is always
+          a warning. Its flag is a tinted tile; Slash app's Icon button has no warning tint yet, so here it's a ghost
+          Icon button with a warning icon. Merchant logos are initials in the examples, which use mock merchants.
+    sections:
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: panel
+            definition: A Card with the title "Transactions" and "See all" as its action, which opens the Transactions page with the same filter, like this card's. The list fills it, flush.
+          - term: day
+            definition: "A List.Group for each day, its title the date, \"Dec 21, 2026\". Scheduled payments come first, each date as \"Scheduled for Jan 4, 2027\". Its meta can hold the day's net, when people add days up."
+          - term: picture
+            definition: "An Avatar, md: the merchant's logo, or for a transfer, an icon for how it moved, a bank for ACH and a globe for a wire, with the counterparty's name. Always with a direction badge, bottom right."
+          - term: direction badge
+            definition: "On the picture: money out, a down arrow on danger; money in, an up arrow on success; a refund, a counter-clockwise arrow on info. Its label says it, like \"Money out\"."
+          - term: title
+            definition: Who the money went to or came from, as the statement shows them, like "Doordash". It truncates; the amount never does.
+          - term: kind
+            definition: "The description under the title: what kind of payment, in sentence case, like \"Card transaction\", \"ACH payment\", \"Wire transfer\" or \"Inbound ACH debit\"."
+          - term: flag
+            definition: "In ListItem.Actions, before the amount: a ghost Icon button with a warning icon, labeled with what's missing, like \"Missing memo\". It opens a Hover card where people add it."
+          - term: amount
+            definition: "ListItem.Value: signed, with cents, \"-$228.52\" for money out and \"$2,177.22\" for money in."
+          - term: method
+            definition: "The description under the amount: how it was paid. A card's name and last four, \"Office supplies · 3620\"; or the rail, \"ACH\" or \"Wire\"."
+      - kind: steps
+        for: all
+        title: The flow
+        description: What people do with a transaction list, in the order they usually do it.
+        ordered: true
+        items:
+          - title: Scan
+            description: Newest at the top, under what's scheduled. Direction, status and amount read at a glance, without opening anything.
+          - title: Spot what needs them
+            description: A flag marks a transaction that's missing something people owe it, like a memo or a receipt.
+          - title: Fix it in place
+            description: The flag opens a hover card with what's missing, so people add a memo or a receipt without leaving the list.
+          - title: Open one
+            description: The whole row opens the transaction's details in a Drawer, and the list stays where it was under it.
+          - title: See all
+            description: Past the rows a panel shows, See all opens the Transactions page, a Table, with the same filter.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: when
+            level: should
+            statement: Use a transaction list wherever money that moved is read one by one, like Home's recent transactions, or a card's, an account's or a vendor's, in a panel, a card or a drawer.
+          - id: when-table
+            level: should
+            statement: On the Transactions page, where people filter, sort and compare columns, use a Table. Its first column is this pattern's row, its day groups are this pattern's groups, and the same status rules apply.
+          - level: should-not
+            statement: Use it for things that haven't moved money and may never, like bills waiting for approval or requests. Those are records of their own, with their own status.
+          - id: order
+            level: must
+            statement: Sort newest first, by when money moved, and group by day. Put scheduled payments above them, soonest last, so the next one sits right on top of today.
+          - id: direction
+            level: must
+            statement: Badge every picture with its direction. Money out, a down arrow on danger; money in, an up arrow on success; a refund, a counter-clockwise arrow on info.
+          - id: amount
+            level: must
+            statement: "Write the amount signed and with cents: \"-$228.52\" for money out, \"$2,177.22\" for money in, never \"+\". Use tabular figures, and never cut it."
+          - id: money-in
+            level: should
+            statement: Color an amount coming in, a deposit or a refund, success. Leave money out neutral.
+          - id: not-settled
+            level: must
+            statement: "Mute a transaction that hasn't settled, scheduled, pending or pending approval: its title and its amount take the muted color. It still counts toward nothing until it settles."
+          - id: failed
+            level: must
+            statement: "Color a declined, failed or returned transaction danger: its title and its amount. Keep its sign; it moved no money, so leave it out of any total."
+          - id: one-flag
+            level: should
+            statement: Show at most one flag on a row, for the first thing missing. Label it with what's missing, and let people add it from the hover card it opens.
+          - id: kind-and-method
+            level: should
+            statement: Under the title, say what kind of payment it was; under the amount, how it was paid. Never repeat one in the other.
+          - id: open
+            level: should
+            statement: Make the whole row open the transaction's details in a Drawer. Put nothing else clickable in the row but the flag.
+          - id: panel-length
+            level: should
+            statement: Show up to about 20 rows in a panel, then See all, which opens the Transactions page filtered the same way.
+          - id: empty
+            level: should
+            statement: "With no transactions, show an Empty state in the list's place that says what will show here, like \"Card spend shows here once the card is used.\""
+          - id: dates
+            level: should
+            statement: "Write a day as \"Dec 21, 2026\", and scheduled days as \"Scheduled for Jan 4, 2027\". Don't say Today or Yesterday: people match these to statements."
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            statement: "Write `<List.Root variant=\"flush\">` inside the panel's `<Card.Body>`, then one `<List.Group title=\"Dec 21, 2026\">` per day holding a `<ListItem.Root onClick={…}>` per transaction."
+          - level: must
+            refines:
+              - to: transaction-list#direction
+            statement: "Give the picture as `<ListItem.Leading avatar={{ name: tx.counterparty, src: tx.logo, badge: { icon: ArrowDown, color: \"danger\", label: \"Money out\" } }} />`. For a transfer with no logo, pass `icon: Bank` or `icon: Globe` in place of `src`."
+          - level: must
+            refines:
+              - to: transaction-list#not-settled
+              - to: transaction-list#failed
+              - to: transaction-list#money-in
+            statement: "Set the same `color` on `<ListItem.Title>` and `<ListItem.Value>`: `muted` for not settled, `danger` for declined, failed or returned. For money in that settled, set `color=\"success\"` on the Value only."
+          - level: must
+            statement: "Write the amount and method as `<ListItem.Trailing><ListItem.Value>-$228.52</ListItem.Value><ListItem.Description>Office supplies · 3620</ListItem.Description></ListItem.Trailing>`."
+          - level: should
+            refines:
+              - to: transaction-list#one-flag
+            statement: "Write a flag as `<ListItem.Actions><HoverCard.Root><HoverCard.Trigger><IconButton icon={Warning} label=\"Missing memo\" size=\"sm\" /></HoverCard.Trigger><HoverCard.Popup>…</HoverCard.Popup></HoverCard.Root></ListItem.Actions>`, after the Content and before the Trailing."
+          - level: should
+            refines:
+              - to: transaction-list#open
+            statement: "Keep the open transaction's id in state; the row's `onClick` sets it, and a `<Drawer.Root open={Boolean(openId)}>` shows its details."
+    uses:
+      - to: list
+      - to: list-item
+      - to: avatar
+      - to: card
+      - to: icon-button
+      - to: hover-card
+      - to: drawer
+      - to: table
+      - to: empty-state
+    refs:
+      - href: https://demo.slash.com
+        rel: relates-to
+        note: Slash's demo, where Home's Transactions panel and the Transactions page show the pattern.
+      - href: ./new-pattern.dsds.yaml
+        rel: relates-to
+        note: How a pattern is written.

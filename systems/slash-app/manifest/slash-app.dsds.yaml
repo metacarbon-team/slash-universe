@@ -263,3 +263,6 @@ refs:
   - href: ./patterns/new-pattern.dsds.yaml
     rel: file
     role: pattern
+  - href: ./patterns/transaction-list.dsds.yaml
+    rel: file
+    role: pattern

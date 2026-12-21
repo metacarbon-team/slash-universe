@@ -4531,7 +4531,130 @@ const CHART: Canvas[] = [
   },
 ];
 
+// ---- Transaction list (a pattern) ------------------------------------------------------------
+
+type TxDirection = "out" | "in" | "refund";
+type TxStatus = "settled" | "pending" | "declined";
+type Tx = {
+  who: string;
+  kind: string;
+  amount: string;
+  method: string;
+  direction?: TxDirection;
+  status?: TxStatus;
+  /** A rail's icon in place of a logo, for a transfer. */
+  rail?: string;
+  /** What's missing, for the flag. */
+  missing?: string;
+};
+const TX_BADGE: Record<TxDirection, Record<string, PropValue>> = {
+  out: { icon: icon("ArrowDown"), color: "danger", label: "Money out" },
+  in: { icon: icon("ArrowUp"), color: "success", label: "Money in" },
+  refund: { icon: icon("ArrowCounterClockwise"), color: "info", label: "Refund" },
+};
+const txFlag = (missing: string, open = false) => {
+  const card = hoverCard(h("IconButton", { icon: icon("Warning"), label: missing, size: "sm" }), [
+    h("span", { className: "typography-body-medium text-neutral-prominent-default" }, missing),
+    h("Textarea", { "aria-label": "Memo", placeholder: "What was it for?" }),
+    h("div", { className: "flex justify-end" }, h("Button", { variant: "solid-neutral", size: "sm" }, "Save memo")),
+  ]);
+  return h("ListItem.Actions", null, open ? opened(card) : card);
+};
+const txRow = (t: Tx, openFlag = false) => {
+  const direction = t.direction ?? "out";
+  const status = t.status ?? "settled";
+  const tone = status === "pending" ? { color: "muted" } : status === "declined" ? { color: "danger" } : null;
+  const valueTone = tone ?? (direction === "out" ? null : { color: "success" });
+  return h(
+    "ListItem.Root",
+    { onClick: noop() },
+    h("ListItem.Leading", { avatar: { name: t.who, ...(t.rail ? { icon: icon(t.rail) } : {}), badge: TX_BADGE[direction] } }),
+    h("ListItem.Content", null, h("ListItem.Title", tone, t.who), h("ListItem.Description", null, t.kind)),
+    t.missing ? txFlag(t.missing, openFlag) : null,
+    h("ListItem.Trailing", null, h("ListItem.Value", valueTone, t.amount), h("ListItem.Description", null, t.method)),
+  );
+};
+const TX_DAYS: { day: string; rows: Tx[] }[] = [
+  { day: "Scheduled for Jan 4, 2027", rows: [{ who: "TechServ LLC", kind: "ACH payment", amount: "-$2,750.00", method: "ACH", rail: "Bank", status: "pending" }] },
+  {
+    day: "Dec 21, 2026",
+    rows: [
+      { who: "Doordash", kind: "Card transaction", amount: "-$228.52", method: "Office supplies · 3620", missing: "Missing memo" },
+    ],
+  },
+  {
+    day: "Dec 20, 2026",
+    rows: [
+      { who: "Freelancer Payments", kind: "Wire transfer", amount: "$2,177.22", method: "Wire", rail: "Globe", direction: "in" },
+      { who: "Bill.com", kind: "Card transaction", amount: "-$258.86", method: "Print services · 1052", status: "declined" },
+    ],
+  },
+];
+const txPanel = (body: Tree) =>
+  h(
+    "Card.Root",
+    { dividers: true },
+    h("Card.Header", null, h("Card.Title", null, "Transactions"), h("Card.Action", null, h("Button", { variant: "ghost-neutral", size: "sm" }, "See all", h("Button.Icon", { icon: icon("CaretRight") })))),
+    h("Card.Body", null, body),
+  );
+
+const TRANSACTION_LIST: Canvas[] = [
+  {
+    id: "in-a-panel",
+    title: "In a panel",
+    description: "Days newest first, with scheduled payments on top. Faded until it settles, red when it's declined, green when money comes in. Hover the flag to add the memo; the row opens the transaction.",
+    items: [
+      {
+        width: 440,
+        tree: txPanel(h("List.Root", { variant: "flush" }, ...TX_DAYS.map((d) => h("List.Group", { title: d.day }, ...d.rows.map((t) => txRow(t)))))),
+      },
+    ],
+  },
+  {
+    id: "statuses",
+    title: "Direction and status",
+    description: "The badge says which way the money went; the title's and the amount's color say where it stands.",
+    items: (
+      [
+        ["money out", { who: "American Airlines", kind: "Card transaction", amount: "-$16.20", method: "Travel expenses · 8144" }],
+        ["money in", { who: "Freelancer Payments", kind: "Wire transfer", amount: "$2,177.22", method: "Wire", rail: "Globe", direction: "in" }],
+        ["refund", { who: "Etsy Partner Network", kind: "Card transaction", amount: "$29.30", method: "Affiliate platform · 8209", direction: "refund" }],
+        ["scheduled or pending", { who: "Office Depot", kind: "ACH payment", amount: "-$895.00", method: "ACH", rail: "Bank", status: "pending" }],
+        ["declined", { who: "Bill.com", kind: "Card transaction", amount: "-$258.86", method: "Print services · 1052", status: "declined" }],
+        ["missing a memo", { who: "Doordash", kind: "Card transaction", amount: "-$228.52", method: "Office supplies · 3620", missing: "Missing memo" }],
+      ] as [string, Tx][]
+    ).map(([caption, t]) => ({ caption, width: 400, tree: listCard(h("List.Root", { variant: "flush" }, txRow(t)), true) })),
+  },
+  {
+    id: "flag",
+    title: "A flag, fixed in place",
+    description: "The flag opens a hover card with what's missing, so people add it without leaving the list.",
+    minHeight: 280,
+    items: [{ width: 420, tree: listCard(h("List.Root", { variant: "flush" }, txRow(TX_DAYS[1].rows[0], true)), true) }],
+  },
+  {
+    id: "empty",
+    title: "No transactions yet",
+    description: "An Empty state in the list's place, saying what will show here.",
+    items: [
+      {
+        width: 440,
+        tree: txPanel(
+          h(
+            "EmptyState.Root",
+            null,
+            h("EmptyState.Icon", { icon: icon("Receipt") }),
+            h("EmptyState.Title", null, "No transactions yet"),
+            h("EmptyState.Description", null, "Card spend shows here once the card is used."),
+          ),
+        ),
+      },
+    ],
+  },
+];
+
 const EXAMPLES: Record<string, Canvas[]> = {
+  "transaction-list": TRANSACTION_LIST,
   chart: CHART,
   "scroll-area": SCROLL_AREA,
   stepper: STEPPER,

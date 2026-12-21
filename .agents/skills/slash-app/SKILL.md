@@ -49,6 +49,8 @@ Import components from the runtime. Each has an entry in `manifest/components/`;
 
 Patterns have no code. Each is an entry in `manifest/patterns/` on a situation screens keep meeting, like creating something: which of these components to use, and how, so every screen answers it the same way. Before you build a situation that has a pattern, read it.
 
+- Transaction list, `manifest/patterns/transaction-list.dsds.yaml`: money that moved, read one by one, in a panel, a card or a drawer. Days newest first, scheduled on top; an Avatar with a direction badge; the amount signed, muted until it settles, danger when declined, success coming in; one flag for what's missing.
+
 ```
 action      Button (solid-cta · solid-neutral · solid-filter · solid-accent · solid-danger ·
             solid-danger-subtle · ghost-neutral · ghost-accent · ghost-danger · link-neutral ·
