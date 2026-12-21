@@ -277,7 +277,9 @@ function placeTree(model: BoardModel, topics: TopicModel[], groups: GroupNode[],
     const width = Math.max(0, ...placedColumn[c].map((p) => at.get(p.topic.key)!.box.width));
     for (const { topic, y, inner } of placedColumn[c]) {
       const { box } = at.get(topic.key)!;
-      groups.push({ id: nodeIds.group(topic.key), type: "part", position: { x, y }, width: box.width, height: box.height, selectable: false, zIndex: -1, data: { topic: topic.key, handle: panelHandle(topic) } });
+      // Every panel in a column is as wide as the column: a line to a panel's parts leaves from the
+      // column's right edge and bends in the gap, never over a wider panel below it.
+      groups.push({ id: nodeIds.group(topic.key), type: "part", position: { x, y }, width, height: box.height, selectable: false, zIndex: -1, data: { topic: topic.key, handle: panelHandle(topic) } });
       for (const n of inner.nodes) nodes.push({ ...n, position: { x: n.position.x + x, y: n.position.y + y } } as BoardNode);
       edges.push(...inner.edges);
       if (topic.parent && at.has(topic.parent) && depth(topic) > 0) {
