@@ -81,8 +81,8 @@ export const dialogStyles = tv({
     // Straight after the header, with no body between, the header's rule is enough.
     footer:
       "flex shrink-0 items-center justify-end gap-3 border-t border-neutral-normal-default px-5 py-4 group-data-[dividers=false]/dialog:border-t-0 group-data-[dividers=false]/dialog:pt-0 group-data-[dividers=false]/dialog:[[data-dialog-header]+&]:pt-4 [&>:first-child:not(:only-child)]:me-auto [[data-dialog-header]+&]:border-t-0",
-    // With a Dialog.Preview: the header sits in the frame over both columns, the card holds the
-    // form and footer, and the preview is a 360px column on the frame beside it.
+    // With a Dialog.Left or Dialog.Right: the header sits in the frame over both columns, the card
+    // holds the body and footer, and the side column is 380px on the frame beside it.
     columns: "flex min-h-0 flex-1",
     // In the frame the card's edge parts it from the body, so it keeps its padding without dividers too.
     framedHeader: "border-b-0 px-4 group-data-[dividers=false]/dialog:pb-4",
@@ -90,7 +90,10 @@ export const dialogStyles = tv({
     framedTabbedHeader: "px-0 pb-0 group-data-[dividers=false]/dialog:border-b-0 group-data-[dividers=false]/dialog:pb-0",
     framedHeaderRow: "px-4",
     framedTabsContent: "px-2",
-    preview: "flex w-95 shrink-0 flex-col overflow-y-auto ps-4 pe-2 pb-3",
+    // 16px from the card, 8px from the frame's edge, mirrored on the left.
+    side: "flex w-95 shrink-0 flex-col overflow-y-auto pb-3",
+    left: "ps-2 pe-4",
+    right: "ps-4 pe-2",
   },
   variants: {
     size: {
@@ -98,7 +101,7 @@ export const dialogStyles = tv({
       md: { popup: "w-128" },
       lg: { popup: "w-200" },
     },
-    // Two columns are wider: the preview adds 396px or so to the card.
+    // Two columns are wider: the side column adds 396px or so to the card.
     previewed: { true: {} },
     // Auto fits the content. A fixed height keeps the dialog still while its content changes, like
     // tabs over a form: the body scrolls and the footer stays put. Never taller than the window.
@@ -152,7 +155,7 @@ export type DialogPopupProps = {
   dividers?: boolean;
   /** Danger tints its frame red, for something that can't be undone; its main button is solid-danger. */
   color?: NonNullable<VariantProps<typeof dialogStyles>["color"]>;
-  /** Dialog.Header, then Dialog.Body if there's more to say, then Dialog.Footer; and Dialog.Preview for two columns. */
+  /** Dialog.Header, then Dialog.Body if there's more to say, then Dialog.Footer; and a Dialog.Left or Dialog.Right for two columns. */
   children: ReactNode;
   /** Focuses the dialog itself by default, so the close button's tooltip doesn't open with it; pass a field's ref to focus it instead. */
   initialFocus?: ComponentProps<typeof Base.Popup>["initialFocus"];
@@ -163,15 +166,17 @@ export type DialogPopupProps = {
 function Popup({ size, height, color, dividers = true, children, initialFocus, className }: DialogPopupProps) {
   const s = dialogStyles({ size, color });
   const popup = useRef<HTMLDivElement>(null);
-  // A Dialog.Preview among the parts makes two columns: the header comes out of the card.
+  // A Dialog.Left or Dialog.Right among the parts makes two columns: the header comes out of the card.
   // Dialog.Tabs wraps the parts; look inside it, and put it back around them.
   const only = Children.toArray(children);
   const tabs = only.length === 1 && isValidElement<DialogTabsProps>(only[0]) && only[0].type === DialogTabs ? only[0] : undefined;
   const parts = tabs ? Children.toArray(tabs.props.children) : only;
   const wrap = (node: ReactNode) => (tabs ? <DialogTabs {...tabs.props}>{node}</DialogTabs> : node);
-  const preview = parts.find((part) => isValidElement(part) && part.type === Preview);
+  const left = parts.find((part) => isValidElement(part) && part.type === Left);
+  const right = parts.find((part) => isValidElement(part) && part.type === Right);
+  const preview = left ?? right;
   const header = preview ? parts.find((part) => isValidElement(part) && part.type === Header) : undefined;
-  const rest = preview ? parts.filter((part) => part !== preview && part !== header) : parts;
+  const rest = preview ? parts.filter((part) => part !== left && part !== right && part !== header) : parts;
   return (
     <Base.Portal>
       {/* data-overlay: a page showing this in a frame can cover the window while it's open. */}
@@ -184,8 +189,9 @@ function Popup({ size, height, color, dividers = true, children, initialFocus, c
                 <>
                   {header}
                   <div className={s.columns()}>
+                    {left}
                     <div className={s.card()}>{rest}</div>
-                    {preview}
+                    {right}
                   </div>
                 </>,
               )}
@@ -293,9 +299,18 @@ function Footer({ className, children }: { className?: string; children: ReactNo
   return <div className={dialogStyles().footer({ className })}>{children}</div>;
 }
 
-/** The second column: a preview of what the form makes, like a card or a document, on the frame beside the card. 360px. */
-function Preview({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={dialogStyles().preview({ className })}>{children}</div>;
+export type DialogSideProps = { className?: string; children: ReactNode };
+
+/** A column on the frame left of the card, 380px, scrolling on its own: a list or nav that picks what the card shows. */
+function Left({ className, children }: DialogSideProps) {
+  const s = dialogStyles();
+  return <div className={s.side({ className: [s.left(), className] })}>{children}</div>;
+}
+
+/** A column on the frame right of the card, 380px, scrolling on its own: a preview of what the form makes, like a card or a document. */
+function Right({ className, children }: DialogSideProps) {
+  const s = dialogStyles();
+  return <div className={s.side({ className: [s.right(), className] })}>{children}</div>;
 }
 
 /** Closes the dialog. Pass the control as its child: `<Dialog.Close><Button>Cancel</Button></Dialog.Close>`. */
@@ -304,4 +319,4 @@ function Close({ children }: { children: ReactElement }) {
 }
 
 /** The centered modal, as compound parts. */
-export const Dialog = { Root, Trigger, Popup, Tabs: DialogTabs, Header, Title, Description, Body, Footer, Preview, Close };
+export const Dialog = { Root, Trigger, Popup, Tabs: DialogTabs, Header, Title, Description, Body, Footer, Left, Right, Close };

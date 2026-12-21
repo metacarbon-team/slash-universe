@@ -2,8 +2,8 @@
   "system": "@slash-universe/slash-app",
   "version": "2.4.0",
   "unreleased": {
-    "next": "2.5.0",
-    "bump": "minor",
+    "next": "3.0.0",
+    "bump": "major",
     "changes": [
       {
         "bump": "minor",
@@ -12,6 +12,13 @@
           "Tabs"
         ],
         "text": "Top-level tabs go in Dialog.Header's tabs, on the header's rule, and scroll sideways in a ScrollArea when they don't fit; inside the body, a segmented control or filled tabs."
+      },
+      {
+        "bump": "major",
+        "names": [
+          "Dialog"
+        ],
+        "text": "Dialog.Left and Dialog.Right are the side columns, the same look on either side; Dialog.Preview is now Dialog.Right."
       },
       {
         "bump": "minor",

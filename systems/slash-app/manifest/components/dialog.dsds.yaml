@@ -21,7 +21,7 @@ entries:
           look follows Slash's simple modal: a white card in a gradient frame, 4px where Slash's is 8px, neutral or danger, its widths 352,
           512 and 800px; the footer's buttons are medium where Slash's are large; with no body, the header's rule stands
           alone; Slash's header can hold breadcrumbs, this one a title and a description; an alert dialog has no close
-          button. Slash's two-column modal is Dialog.Preview, part of Dialog rather than a component of its own, so its
+          button. Slash's two-column modal is Dialog.Left or Dialog.Right, part of Dialog rather than a component of its own, so its
           root, trigger, alert, color and dividers stay the same.
     sourceFiles:
       - platform: react
@@ -82,11 +82,18 @@ entries:
         id: avatar
         name: Avatar
         description: A small Avatar before the title, with Dialog.Header's `avatar`, for what the dialog makes or is about, like a card icon in New virtual card.
-      - kind: boolean
+      - kind: enum
         traitType: variant
-        id: preview
-        name: Preview
-        description: Dialog.Preview makes two columns. The header moves into the frame over both, the card holds the form and footer, and a 380px preview of what it makes sits beside it; 800, 960 or 1024px wide in all.
+        id: columns
+        name: Columns
+        description: A side column makes two. The header moves into the frame over both, the card holds the body and footer, and a 380px column sits on the frame beside it, the same look on either side; 800, 960 or 1024px wide in all.
+        values:
+          - id: body
+            description: The default. The card alone.
+          - id: left
+            description: Dialog.Left, a list or nav that picks what the card shows, like cards by type with their balances.
+          - id: right
+            description: Dialog.Right, a preview of what the form makes, like the card it creates.
       - kind: boolean
         traitType: variant
         id: tabs
@@ -124,10 +131,14 @@ entries:
               - { label: Body, example: form }
               - { label: Without a body, example: confirm }
               - { label: Dividers, example: form }
-              - { label: Preview, example: preview }
               - { label: Avatar, example: new-virtual-card }
               - { label: Tabs, example: tabs }
               - { label: Tabs that don't fit, example: tabs-overflow }
+          - label: Columns
+            items:
+              - { label: body, example: form }
+              - { label: left, example: left }
+              - { label: right, example: preview }
           - label: Height
             items:
               - { label: auto, example: form }
@@ -164,8 +175,8 @@ entries:
             definition: "Dialog.Footer: medium buttons 12px apart, the main one last; with more than one, the first, like Cancel, sits at the start. Dialog.Close wraps one that closes."
           - term: avatar
             definition: "Dialog.Header's avatar: a 24px Avatar on the title's line, 8px before it."
-          - term: preview
-            definition: "Dialog.Preview: a 380px column on the frame beside the card, 16px from it, for a preview of what the form makes. With it, the header sits in the frame over both columns, without a rule."
+          - term: left and right
+            definition: "Dialog.Left and Dialog.Right: a 380px column on the frame beside the card, 16px from it, scrolling on its own; left for a list that picks what the card shows, right for a preview of what the form makes. With one, the header sits in the frame over both columns, without a rule."
           - term: tabs
             definition: "Dialog.Header's tabs: a Tabs.List in a second row of the header, 48px underline tabs whose first label lines up with the title. The current tab's 2px line sits on the header's rule, so there's one line, not two. A ScrollArea scrolls the row sideways when it doesn't fit. Dialog.Tabs holds the value; the Tabs.Panels go in Dialog.Body."
           - term: close button
@@ -189,7 +200,10 @@ entries:
             statement: Name the main action by what it does, like Delete card, not OK, and put it last in the footer.
           - id: two-columns-fixed-height
             level: should
-            statement: Give a two-column dialog, one with a preview, a fixed height, never auto. With auto, the taller column sets the height and the other ends in an empty gap.
+            statement: Give a two-column dialog, one with a left or right column, a fixed height, never auto. With auto, the taller column sets the height and the other ends in an empty gap.
+          - id: side-columns
+            level: should
+            statement: Put a list that picks what the card shows, like cards or accounts, on the left, and a preview of what the dialog makes on the right. One side column per dialog.
           - id: header-tabs
             level: should
             statement: Put a dialog's top-level tabs, views that change the whole body, in its header, under the title. One footer serves every tab, so Save changes saves them all.
@@ -213,7 +227,11 @@ entries:
           - level: should
             refines:
               - to: dialog#two-columns-fixed-height
-            statement: "With a `<Dialog.Preview>`, set `height` on `<Dialog.Popup>` to sm, md or lg, the one closest to the taller column."
+            statement: "With a `<Dialog.Left>` or `<Dialog.Right>`, set `height` on `<Dialog.Popup>` to sm, md or lg, the one closest to the taller column."
+          - level: should
+            refines:
+              - to: dialog#side-columns
+            statement: "Write `<Dialog.Left>` for a list and `<Dialog.Right>` for a preview, among the popup's parts; for the list, vertical `<Tabs.Root orientation=\"vertical\">` tabs whose value sets what the body shows."
           - level: should
             refines:
               - to: dialog#header-tabs

@@ -932,7 +932,7 @@ const dialog = (p: { size?: string; height?: string; color?: string; dividers?: 
           ? h("Button", { variant: "solid-danger", onClick: wait(800) }, "Delete card")
           : h("Button", { variant: "solid-cta", onClick: wait(800) }, "Save"),
       ),
-      p.preview ? h("Dialog.Preview", null, cardPreview()) : null,
+      p.preview ? h("Dialog.Right", null, cardPreview()) : null,
     ),
   );
 
@@ -1094,7 +1094,7 @@ const newVirtualCard = () =>
       ),
       h("Dialog.Footer", null, h("Dialog.Close", null, h("Button", { variant: "ghost-neutral" }, "Cancel")), h("Button", { variant: "solid-cta", onClick: wait(800) }, "Create card")),
       h(
-        "Dialog.Preview",
+        "Dialog.Right",
         null,
         h(
           "div",
@@ -1171,7 +1171,7 @@ const COMBOBOX_ICONS: Canvas = {
 // ---- Dialog with top-level tabs: the tabs in the header, the panels in the body, one footer ----
 
 const sectionHead = (title: string, description: string) =>
-  h("div", { className: "flex flex-col gap-0.5" }, h("span", { className: "typography-title-small text-neutral-prominent-default" }, title), h("span", { className: "typography-body-regular text-neutral-normal-default" }, description));
+  h("div", { className: "flex flex-col gap-0.5" }, h("span", { className: "typography-body-medium text-neutral-prominent-default" }, title), h("span", { className: "typography-body-regular text-neutral-normal-default" }, description));
 
 const RULE_TABS = [
   { value: "global", label: "Global" },
@@ -1266,10 +1266,67 @@ const tabbedDialog = (p: { size?: string; height?: string; dividers?: boolean; o
   );
 };
 
+// ---- Dialog with an aside at the start: a list that picks what the card shows ----
+
+const CASHBACK_CARDS = [
+  { value: "all", label: "All cards", icon: "Stack", amount: "$10,703.99" },
+  { value: "secured", label: "Secured", icon: "ShieldCheck", amount: "$6,418.22" },
+  { value: "charge", label: "Charge", icon: "Lightning", amount: "$2,259.03" },
+  { value: "debit", label: "Debit", icon: "CreditCard", amount: "$1,284.56" },
+  { value: "stablecoin", label: "Stablecoin", icon: "CurrencyCircleDollar", amount: "$742.18" },
+];
+
+const cashbackDialog = () =>
+  h(
+    "Dialog.Root",
+    null,
+    h("Dialog.Trigger", null, h("Button", { variant: "solid-neutral" }, "Cashback")),
+    h(
+      "Dialog.Popup",
+      { size: "lg", height: "md" },
+      h("Dialog.Header", { avatar: h("Avatar", { size: "sm", variant: "borderless", name: "Cashback", icon: icon("CurrencyCircleDollar") }) }, h("Dialog.Title", null, "Cashback")),
+      h(
+        "Dialog.Left",
+        null,
+        h(
+          "Tabs.Root",
+          { orientation: "vertical", defaultValue: "debit" },
+          h("Tabs.List", { className: "w-full" }, ...CASHBACK_CARDS.map((c) => h("Tabs.Tab", { value: c.value, icon: icon(c.icon) }, h("span", { className: "flex-1" }, c.label), h("span", { className: "tabular-nums" }, c.amount)))),
+        ),
+      ),
+      h(
+        "Dialog.Body",
+        { className: "flex flex-col gap-5" },
+        h(
+          "div",
+          { className: "flex flex-col gap-0.5" },
+          h("span", { className: "typography-body-regular text-neutral-subtle-default" }, "Available to redeem"),
+          h("span", { className: "typography-title-semibold text-neutral-prominent-default" }, "$1,284.56"),
+        ),
+        h(
+          "DescriptionList.Root",
+          { align: "end", dividers: true },
+          summaryRow("Rate", "IC minus 0.05%"),
+          summaryRow("Spent this month", "$746,599.04"),
+          summaryRow("Pending", "$157.65"),
+          summaryRow("Resets", "Nov 1"),
+        ),
+      ),
+      h("Dialog.Footer", null, h("Dialog.Close", null, h("Button", { variant: "ghost-neutral" }, "Close")), h("Button", { variant: "solid-cta", onClick: wait(800) }, "Redeem funds")),
+    ),
+  );
+
 const DIALOG: Canvas[] = [
   { id: "form", title: "A short form", description: "512px, with a body for the fields. Open it; Esc, Cancel or the close button closes it.", minHeight: 440, items: [{ caption: "md", tree: dialog({ body: true, title: "Rename card" }) }] },
-  { id: "preview", title: "Two columns", description: "A Dialog.Preview beside the form shows what it makes. The header moves into the frame, over both columns. A fixed height, never auto, so neither column ends in a gap.", minHeight: 480, items: [{ caption: "md · preview · height sm", tree: dialog({ body: true, preview: true, height: "sm", title: "New card" }) }] },
+  { id: "preview", title: "Right column", description: "Dialog.Right beside the form previews what it makes. The header moves into the frame, over both columns. A fixed height, never auto, so neither column ends in a gap.", minHeight: 480, items: [{ caption: "md · right · height sm", tree: dialog({ body: true, preview: true, height: "sm", title: "New card" }) }] },
   { id: "new-virtual-card", title: "New virtual card", description: "Slash's own two-column dialog, rebuilt: a borderless avatar by the title, segmented tabs over the form, and the card it makes with a summary beside it. 960px wide and 800px tall, so switching tabs doesn't move it.", minHeight: 640, items: [{ tree: newVirtualCard() }] },
+  {
+    id: "left",
+    title: "Left column",
+    description: "Dialog.Left: a list that picks what the card shows, on the frame like the right column, mirrored. Vertical tabs pick the card; the body and footer are for the one picked. A fixed height, so the columns end together.",
+    minHeight: 720,
+    items: [{ caption: "lg · left · height md", tree: cashbackDialog() }],
+  },
   {
     id: "tabs",
     title: "Tabs",
@@ -4932,7 +4989,7 @@ const DIALOG_CONTROLS = {
   dividers: control.boolean({ default: true }),
   alert: control.boolean(),
   body: control.boolean({ default: true, label: "Dialog.Body" }),
-  preview: control.boolean({ label: "Dialog.Preview" }),
+  preview: control.boolean({ label: "Dialog.Right" }),
   tabs: control.enum(["none", "two", "many"], { default: "none", label: "Header tabs" }),
   height: control.enum(["auto", "sm", "md", "lg"], { default: "auto" }),
   title: control.text("Rename card", { label: "Title" }),
