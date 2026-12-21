@@ -3136,6 +3136,39 @@ const CHOICEBOX: Canvas[] = [
     ],
   },
   {
+    id: "control-start",
+    title: "Control at the start",
+    description: "controlPosition start puts the radio or box before the picture, like a checklist. The end, the default, keeps the titles lined up with what's around the group.",
+    items: [{ width: 420, tree: h("Choicebox.Root", { label: "Pay with", defaultValue: "ach", controlPosition: "start" }, ...CHOICE_PAY.map((o) => choiceItem(o))) }],
+  },
+  {
+    id: "approvers",
+    title: "People, with a badge or a count",
+    description: "An Avatar before the text; at the end a Badge for a role, or a Counter for how many requests are waiting on them.",
+    items: [
+      {
+        width: 420,
+        tree: h(
+          "Choicebox.Root",
+          { type: "checkbox", label: "Approvers", defaultValue: ["maya"] },
+          ...[
+            { value: "maya", name: "Maya Chen", role: "Finance lead", end: h("Badge", { color: "neutral", size: "xs" }, "Admin") },
+            { value: "jon", name: "Jon Ortiz", role: "Operations", end: h("Counter", { color: "accent" }, "4") },
+            { value: "priya", name: "Priya Shah", role: "Engineering", end: h("Counter", null, "0") },
+          ].map((o) =>
+            h(
+              "Choicebox.Item",
+              { value: o.value },
+              h("Choicebox.Leading", null, h("Avatar", { name: o.name })),
+              h("Choicebox.Content", null, h("Choicebox.Title", null, o.name), h("Choicebox.Description", null, o.role)),
+              h("Choicebox.Trailing", null, o.end),
+            ),
+          ),
+        ),
+      },
+    ],
+  },
+  {
     id: "accounts",
     title: "Accounts to pay from",
     description: "An Entity icon before the text and the balance at the end, like List item's accounts.",
@@ -6219,15 +6252,20 @@ function ListPlayground({ version }: { version: string }) {
 const CHOICEBOX_CONTROLS = {
   type: control.enum(["radio", "checkbox"], { default: "radio" }),
   layout: control.enum(["column", "row"], { default: "column" }),
+  controlPosition: control.enum(["end", "start"], { default: "end", label: "Control position" }),
   label: control.boolean({ default: true, label: "Group label" }),
-  leading: control.boolean({ default: true, label: "Leading" }),
+  leading: control.enum(["icon", "avatar", "entity icon", "none"], { default: "icon", label: "Leading" }),
   description: control.boolean({ default: true, label: "Description" }),
-  trailing: control.boolean({ default: true, label: "Trailing" }),
+  trailing: control.enum(["text", "badge", "counter", "none"], { default: "text", label: "Trailing" }),
   disabled: control.boolean({ label: "Disable one" }),
 };
+// What each payment way shows at its end, for each kind of trailing.
+const CHOICE_PAY_BADGE = [{ color: "success", text: "Free" }, { color: "info", text: "Fast" }, { color: "neutral", text: "Fee" }];
+const CHOICE_PAY_COUNT = ["12", "3", "1"];
+const CHOICE_PAY_COLOR = ["neutral", "info", "success"];
 
 function ChoiceboxPlayground({ version }: { version: string }) {
-  type P = { type: string; layout: string; label: boolean; leading: boolean; description: boolean; trailing: boolean; disabled: boolean };
+  type P = { type: string; layout: string; controlPosition: string; label: boolean; leading: string; description: boolean; trailing: string; disabled: boolean };
   const tree = (p: P) =>
     h(
       "Choicebox.Root",
@@ -6235,11 +6273,27 @@ function ChoiceboxPlayground({ version }: { version: string }) {
         ...(p.type === "checkbox" ? { type: "checkbox", defaultValue: ["ach"] } : { defaultValue: "ach" }),
         ...(p.label ? { label: "Pay with" } : { "aria-label": "Pay with" }),
         ...(p.layout === "column" ? {} : { layout: p.layout }),
+        ...(p.controlPosition === "end" ? {} : { controlPosition: p.controlPosition }),
       },
       ...CHOICE_PAY.map((o, i) =>
-        choiceItem(
-          { value: o.value, title: o.title, icon: p.leading ? o.icon : undefined, description: p.description ? o.description : undefined, trailing: p.trailing ? o.trailing : undefined },
-          p.disabled && i === 2 ? { disabled: true } : {},
+        h(
+          "Choicebox.Item",
+          { value: o.value, ...(p.disabled && i === 2 ? { disabled: true } : {}) },
+          p.leading === "icon"
+            ? h("Choicebox.Leading", { icon: icon(o.icon) })
+            : p.leading === "avatar"
+              ? h("Choicebox.Leading", null, h("Avatar", { name: o.title, icon: icon(o.icon) }))
+              : p.leading === "entity icon"
+                ? h("Choicebox.Leading", null, h("EntityIcon", { type: "account", color: CHOICE_PAY_COLOR[i] }))
+                : null,
+          h("Choicebox.Content", null, h("Choicebox.Title", null, o.title), p.description ? h("Choicebox.Description", null, o.description) : null),
+          p.trailing === "text"
+            ? h("Choicebox.Trailing", null, o.trailing)
+            : p.trailing === "badge"
+              ? h("Choicebox.Trailing", null, h("Badge", { color: CHOICE_PAY_BADGE[i].color, size: "xs" }, CHOICE_PAY_BADGE[i].text))
+              : p.trailing === "counter"
+                ? h("Choicebox.Trailing", null, h("Counter", null, CHOICE_PAY_COUNT[i]))
+                : null,
         ),
       ),
     );

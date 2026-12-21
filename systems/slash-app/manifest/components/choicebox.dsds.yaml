@@ -51,6 +51,16 @@ entries:
           - id: row
             description: Side by side, each card as wide as the next and at least 176px; cards that don't fit wrap onto the next line. For short options.
       - kind: enum
+        traitType: variant
+        id: control-position
+        name: Control position
+        description: Where each card's radio or box sits, set with `controlPosition` on Choicebox.Root.
+        values:
+          - id: end
+            description: The default. At the card's end, after Trailing, so the titles line up with what's around the group.
+          - id: start
+            description: At the card's start, before the picture, like a checklist.
+      - kind: enum
         traitType: state
         id: checked
         name: Checked
@@ -79,7 +89,7 @@ entries:
         traitType: variant
         id: trailing
         name: Trailing
-        description: "Choicebox.Trailing: a fee, a balance or a Badge, before the control."
+        description: "Choicebox.Trailing: text, like a fee or a balance, a Badge, or a Counter, before the control."
       - kind: boolean
         traitType: state
         id: hover
@@ -108,6 +118,10 @@ entries:
             items:
               - { label: column, example: pay-with }
               - { label: row, example: layouts }
+          - label: Control position
+            items:
+              - { label: end, example: pay-with }
+              - { label: start, example: control-start }
           - label: Checked
             items:
               - { label: unchecked, example: pay-with }
@@ -115,9 +129,14 @@ entries:
           - label: Parts
             items:
               - { label: Group label, example: pay-with }
-              - { label: Leading, example: accounts }
+              - { label: Leading, example: pay-with }
+              - { label: "Leading: icon", example: pay-with }
+              - { label: "Leading: Avatar", example: approvers }
+              - { label: "Leading: Entity icon", example: accounts }
               - { label: Description, example: pay-with }
               - { label: Trailing, example: pay-with }
+              - { label: "Trailing: text", example: pay-with }
+              - { label: "Trailing: Badge or Counter", example: approvers }
           - label: States
             items:
               - { label: Hover, example: pay-with }
@@ -146,9 +165,9 @@ entries:
           - term: content
             definition: "Choicebox.Content: Title, body medium, neutral prominent, over Description, caption regular, neutral normal."
           - term: trailing
-            definition: "Choicebox.Trailing: body regular, tabular figures, right aligned."
+            definition: "Choicebox.Trailing: body regular, tabular figures, right aligned. Holds text, an xs Badge or a Counter."
           - term: control
-            definition: Radio group's 14px radio, or Checkbox's 14px box, at the card's end. Drawn by the item.
+            definition: Radio group's 14px radio, or Checkbox's 14px box, at the card's end, or its start with controlPosition start. Drawn by the item.
       - kind: guidelines
         for: all
         title: How to use
@@ -166,6 +185,10 @@ entries:
             statement: Use column for options with longer descriptions, and row for short ones; a row wraps onto the next line when they don't fit.
           - level: should
             statement: Put what decides the pick, like a fee or how long it takes, in the description, so the control reads it. Trailing repeats it at a glance.
+          - level: should
+            statement: Use an icon for a kind of thing, like a way to pay; an Avatar for a person or a company; an Entity icon for an account or a card. Give every card in a group the same kind.
+          - level: should
+            statement: "At the end, use text for a value people compare, like a fee; an xs Badge for a status or a role; a Counter for how many things wait on that option."
           - level: should-not
             statement: Use a choicebox for records people open, like transactions. That's a List with List items.
           - level: should-not
@@ -189,6 +212,7 @@ entries:
       - to: avatar
       - to: entity-icon
       - to: badge
+      - to: counter
       - to: color.bg.surface.neutral
       - to: color.border.neutral.normal.default
       - to: color.border.accent.bold.default
