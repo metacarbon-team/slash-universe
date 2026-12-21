@@ -12,7 +12,7 @@ import { AccountMenu } from "@/components/account-menu";
 import { InlineScript } from "@/components/inline-script";
 import { requireUser, type Viewer } from "@/lib/auth";
 import { getCanvas, type CanvasWithVersions } from "@/lib/canvases";
-import { listThreads, shownThreads } from "@/lib/comments";
+import { isUnread, listThreads, readTimes, shownThreads } from "@/lib/comments";
 import { getDraft, getVersion, listDraftFiles, missingImports, revisionOf } from "@/lib/drafts";
 import { listAssignable } from "@/lib/members";
 import { getPeople, type Person } from "@/lib/people";
@@ -102,12 +102,14 @@ export default async function CanvasPage({ params, searchParams }: PageProps<"/a
 
 /** The threads this version shows, with names to show and what the viewer may do, and the viewer. */
 async function threadViews(canvas: CanvasWithVersions, version: CanvasVersion | null, viewer: Viewer): Promise<{ threads: ThreadView[]; me: PersonView }> {
-  const threads = version ? shownThreads(await listThreads(canvas.id), version) : [];
+  const [all, reads] = version ? await Promise.all([listThreads(canvas.id), readTimes(viewer.userId, canvas.id)]) : [[], new Map<string, Date>()];
+  const threads = version ? shownThreads(all, version) : [];
   const people = await getPeople([viewer.userId, ...threads.flatMap((t) => [t.root.authorId, ...(t.root.resolvedBy ? [t.root.resolvedBy] : []), ...t.replies.map((r) => r.authorId)])]);
   const versions = new Map(canvas.versions.map((v) => [v.id, v]));
   const builder = hasRole(viewer.role, "builder");
   const views = threads.map(({ root, replies, number }) => {
     const on = versions.get(root.versionId);
+    const fromOthers = [root, ...replies].filter((c) => c.authorId !== viewer.userId).at(-1);
     return {
       ...commentView(root, people),
       number,
@@ -118,6 +120,8 @@ async function threadViews(canvas: CanvasWithVersions, version: CanvasVersion | 
       resolved: root.resolvedAt ? { by: personView(root.resolvedBy!, people), at: root.resolvedAt.toISOString() } : null,
       replies: replies.map((r) => commentView(r, people)),
       canResolve: !canvas.archivedAt && (builder || root.authorId === viewer.userId),
+      unread: isUnread({ root, replies }, viewer.userId, reads.get(root.id)),
+      lastFromOthers: fromOthers ? fromOthers.createdAt.toISOString() : null,
     };
   });
   return { threads: views, me: personView(viewer.userId, people) };

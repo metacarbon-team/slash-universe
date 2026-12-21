@@ -186,8 +186,8 @@ function ThreadPin({ thread }: { thread: ThreadView }) {
     <Spot x={thread.x} y={thread.y} onBoard={thread.frameKey === null} raised={open}>
       <CommentPin
         name={thread.author.name}
-        label={`${thread.author.name}'s comment${open ? ", open" : ""}`}
-        state={open ? "open" : thread.resolved ? "resolved" : "default"}
+        label={`${thread.author.name}'s comment${open ? ", open" : thread.unread ? ", unread" : ""}`}
+        state={open ? "open" : thread.unread ? "unread" : thread.resolved ? "resolved" : "default"}
         className="nodrag nopan pointer-events-auto absolute bottom-0 left-0"
         onClick={(event) => {
           event.stopPropagation();
