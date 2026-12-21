@@ -1187,8 +1187,7 @@ const cashbackList = () =>
         { onClick: noop(), ...(c.value === "all" ? { isSelected: true } : {}) },
         h("ListItem.Leading", { icon: icon(c.icon) }),
         h("ListItem.Content", null, h("ListItem.Title", null, c.label), h("ListItem.Description", null, c.rate)),
-        // On the title's line, not centered on the row.
-        h("ListItem.Trailing", { className: "self-start" }, h("ListItem.Value", null, c.amount)),
+        h("ListItem.Trailing", null, h("ListItem.Value", null, c.amount)),
       ),
     ),
   );
