@@ -282,7 +282,7 @@ entries:
         items:
           - id: container-sets-inset
             level: must
-            statement: "Give a container's padded part, like a body, its side padding as `--inset-x`, and pad with that: `[--inset-x:1.25rem] px-(--inset-x) [--bleed-x:var(--inset-x)]`. Then lists, tables and Bleed inside it run to its edges with no change. Add it to the containers in Insets."
+            statement: "Give a container's padded part, like a body, its side padding as `--inset-x`, and pad with that: `[--inset-x:1.25rem] px-(--inset-x) [--bleed-x:var(--inset-x)]`. Then flush lists, tables and Bleed inside it run to its edges with no change. Add it to the containers in Insets."
           - id: edge-reads-inset
             level: must
             statement: "Make a part that runs to its container's edges pull out by `--inset-x` and keep it inside: `mx-[calc(var(--bleed-x,0px)*-1)]` on its outer box, and `px-[var(--inset-x,1.5rem)]` where its text starts and ends. Add it to what bleeds in Insets."

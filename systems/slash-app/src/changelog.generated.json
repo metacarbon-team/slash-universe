@@ -10,7 +10,7 @@
         "names": [
           "Scroll area"
         ],
-        "text": "Use fade on and the scrollbar off by default."
+        "text": "A guideline to use it with fade on and the scrollbar off, unless the content needs a scrollbar; the props' defaults don't change."
       },
       {
         "bump": "minor",
@@ -39,7 +39,7 @@
         "names": [
           "Dialog"
         ],
-        "text": "A two-column dialog takes lg height by default; the playground adds a header avatar and Dialog.Left."
+        "text": "The playground adds a header avatar and Dialog.Left."
       },
       {
         "bump": "minor",
@@ -213,6 +213,17 @@
         "text": "Pictures by who it is: a merchant's logo over a shopping bag, Slash's S for money from Slash, a recipient's initials."
       },
       {
+        "bump": "patch",
+        "names": [
+          "List item",
+          "List",
+          "Table",
+          "Spreadsheet",
+          "Dialog"
+        ],
+        "text": "Links and flush rows show the pressed fill; a header that stops being a date divider loses its clip; meta={0} shows; Table keeps one-shot items and redraws on dependencies, and piled headers' actions stay out of tab order; a resized pinned column moves its neighbors; a two-column dialog stacks under 640px."
+      },
+      {
         "bump": "minor",
         "names": [
           "Dialog"
@@ -273,7 +284,7 @@
         "names": [
           "Table"
         ],
-        "text": "Rebuilt on React Aria's table, with virtualized for long lists. Rows need an id; selectionMode on Table.Root replaces Table.SelectHeaderCell and Table.SelectCell; Row's selected is now current; Table.Body's empty replaces an Empty child with colSpan; HeaderCell takes width, minWidth and maxWidth."
+        "text": "Rebuilt on React Aria's table, with virtualization for long lists. Rows need an id; selectionMode on Table.Root replaces Table.SelectHeaderCell and Table.SelectCell; Row's selected is now current; Table.Body's empty replaces an Empty child with colSpan; HeaderCell takes width, minWidth and maxWidth."
       },
       {
         "bump": "minor",

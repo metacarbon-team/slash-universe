@@ -599,7 +599,8 @@ function Body<T extends object>({ className, items, children, dependencies, empt
     const all = typeof children === "function" ? [...(items ?? [])] : null;
     const rows: unknown[] = all ? all.map((item) => (children as (item: T) => ReactElement)(item)) : Children.toArray(children as ReactNode);
     const grouped = rows.some((row) => isValidElement(row) && (row.type === GroupRow || row.type === GroupHeader));
-    if (!grouped) return { list: [] as Group[], headers: [] as Header[], shownItems: items, shownChildren: children };
+    // The copy, not items itself: a one-shot iterable is spent once read here.
+    if (!grouped) return { list: [] as Group[], headers: [] as Header[], shownItems: all ?? items, shownChildren: children };
     const kept: number[] = [];
     let open = true;
     rows.forEach((row, index) => {
@@ -624,8 +625,9 @@ function Body<T extends object>({ className, items, children, dependencies, empt
       }
     });
     return { list: found, headers: heads, shownItems: all ? kept.map((index) => all[index]) : undefined, shownChildren: all ? children : (shown as ReactNode) };
-    // folding: a group folded or opened inside the table changes which rows show.
-  }, [items, children, groups, folding]);
+    // folding: a group folded or opened inside the table changes which rows show. dependencies: a
+    // controlled GroupHeader's expanded can change with them while the renderer stays the same.
+  }, [items, children, groups, folding, dependencies]);
   useLayoutEffect(() => groups.setList(list, headers), [groups, list, headers]);
   return (
     <AriaTableBody<T> items={shownItems} dependencies={dependencies} renderEmptyState={empty ? () => empty : undefined} className={className}>
@@ -747,7 +749,7 @@ const groupBand = tv({
   },
 });
 
-function GroupHeaderContent({ children, count, expanded = true, actions }: Pick<TableGroupHeaderProps, "children" | "count" | "expanded" | "actions">) {
+function GroupHeaderContent({ children, count, expanded = true, actions, inertActions }: Pick<TableGroupHeaderProps, "children" | "count" | "expanded" | "actions"> & { inertActions?: boolean }) {
   const s = groupBand();
   const Caret = expanded ? CaretDown : CaretRight;
   return (
@@ -758,7 +760,7 @@ function GroupHeaderContent({ children, count, expanded = true, actions }: Pick<
         {count === undefined ? null : <Counter>{count}</Counter>}
       </span>
       {actions ? (
-        <div className={s.actions()} onClick={keepInside} onKeyDown={keepInside} {...stopRow}>
+        <div className={s.actions()} inert={inertActions} onClick={keepInside} onKeyDown={keepInside} {...stopRow}>
           {actions}
         </div>
       ) : null}
@@ -868,7 +870,8 @@ function PiledHeaders({ scroller, groups, rowHeight }: { scroller: HTMLElement |
             groups.toggle(props);
           }}
         >
-          <GroupHeaderContent count={props.count} expanded={groups.isExpanded(key, props.expanded, props.defaultExpanded)} actions={props.actions}>
+          {/* The pile is hidden from screen readers, so its actions are out of reach of the keyboard too. */}
+          <GroupHeaderContent count={props.count} expanded={groups.isExpanded(key, props.expanded, props.defaultExpanded)} actions={props.actions} inertActions>
             {props.children}
           </GroupHeaderContent>
         </div>

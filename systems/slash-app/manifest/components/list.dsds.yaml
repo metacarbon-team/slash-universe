@@ -19,7 +19,7 @@ entries:
           day, and a card's redemptions in the cashback panel. Slash's coded system has no list of its own. Drift: a day's
           header is caption medium, subtle, where Home's sits at the bottom of a 44px band and the cashback panel's is an
           outlined badge; dividers are new, in line with the items' text; a header can carry something at its end, like
-          a day's total. Not here yet: loading more at the end, and a sticky header.
+          a day's total. Not here yet: loading more at the end, and a sticky plain group header; date dividers stick.
     sourceFiles:
       - platform: react
         file: ../../src/components/list.tsx

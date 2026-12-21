@@ -259,7 +259,7 @@ entries:
           - level: should
             refines:
               - to: dialog#header-tabs
-            statement: "Wrap the popup's parts in `<Dialog.Tabs value onValueChange>`, pass `<Tabs.List>` to `<Dialog.Header tabs>`, and put a `<Tabs.Panel value>` for each tab in `<Dialog.Body>`. Give the popup a `height` so it doesn't jump between tabs."
+            statement: "Wrap the popup's parts in `<Dialog.Tabs value onValueChange>`, pass `<Tabs.List>` to `<Dialog.Header tabs>`, and put a `<Tabs.Panel value keepMounted>` for each tab in `<Dialog.Body>`, so a form keeps what people typed when they switch tabs. Give the popup a `height` so it doesn't jump between tabs."
           - level: should
             statement: "Run the main action from its own onClick, and close when it's done: a promise from onClick spins the button until it settles."
     uses:

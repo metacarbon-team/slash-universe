@@ -39,10 +39,13 @@ const insetHover = [
   "has-[>[data-slot=list-item-hit]:enabled:hover]:bg-interactive-neutral-normal-hover has-[>[data-slot=list-item-hit]:enabled:hover]:transition-none",
   "has-[>a[data-slot=list-item-hit]:hover]:bg-interactive-neutral-normal-hover has-[>a[data-slot=list-item-hit]:hover]:transition-none",
   "has-[>[data-slot=list-item-hit]:enabled:active]:bg-interactive-neutral-prominent-hover",
+  "has-[>a[data-slot=list-item-hit]:active]:bg-interactive-neutral-prominent-hover",
 ];
 const flushHover = [
   "has-[>[data-slot=list-item-hit]:enabled:hover]:bg-surface-subtle has-[>[data-slot=list-item-hit]:enabled:hover]:transition-none",
   "has-[>a[data-slot=list-item-hit]:hover]:bg-surface-subtle has-[>a[data-slot=list-item-hit]:hover]:transition-none",
+  "has-[>[data-slot=list-item-hit]:enabled:active]:bg-interactive-neutral-prominent-hover",
+  "has-[>a[data-slot=list-item-hit]:active]:bg-interactive-neutral-prominent-hover",
 ];
 
 // The dividers that touch a hovered or selected row's fill fade out: the row's own, under it, and the

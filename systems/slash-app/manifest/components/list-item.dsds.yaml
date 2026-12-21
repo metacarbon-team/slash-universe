@@ -174,7 +174,7 @@ entries:
         title: Anatomy
         items:
           - term: root
-            definition: "ListItem.Root: a row, an `li` in a List, a `div` on its own. At least 40, 56 or 64px tall, 6, 8 or 12px above and below, its parts 8 or 12px apart. Inset, 8px of padding pulled out by 8px, 6px corners; flush, 24px of padding. Hovered, `bg-interactive-neutral-normal-hover`, or `bg-surface-subtle` flush; pressed, `bg-interactive-neutral-prominent-hover`; selected, `bg-surface-subtle`."
+            definition: "ListItem.Root: a row, an `li` in a List, a `div` on its own. At least 40, 56 or 64px tall, 6, 8 or 12px above and below, its parts 8 or 12px apart. Inset, 8px of padding pulled out by 8px, 6px corners; flush, 24px of padding. Hovered, `bg-interactive-neutral-normal-hover`, or `bg-surface-subtle` flush; pressed, `bg-interactive-neutral-prominent-hover`; selected, `bg-interactive-neutral-prominent-hover`."
           - term: hit
             definition: "A button, or a link with `href`, over the whole row, named by the content and the trailing part, with `focusRing` drawn inside the row, so a scrolling parent never clips it."
           - term: leading

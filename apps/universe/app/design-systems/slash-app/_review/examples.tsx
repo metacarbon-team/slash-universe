@@ -420,10 +420,10 @@ const settingsTabs = (rootProps: Record<string, unknown> = {}) =>
       h("Tabs.Tab", { value: "cards", icon: icon("CreditCard") }, "Cards"),
       h("Tabs.Tab", { value: "billing", icon: icon("Receipt") }, "Billing"),
     ),
-    h("Tabs.Panel", { value: "general" }, h("div", { className: "typography-body-regular text-neutral-normal-default" }, "Company name, address and time zone.")),
-    h("Tabs.Panel", { value: "members" }, h("div", { className: "typography-body-regular text-neutral-normal-default" }, "Who can sign in, and what they can do.")),
-    h("Tabs.Panel", { value: "cards" }, h("div", { className: "typography-body-regular text-neutral-normal-default" }, "Default limits for new cards.")),
-    h("Tabs.Panel", { value: "billing" }, h("div", { className: "typography-body-regular text-neutral-normal-default" }, "Statements and the plan.")),
+    h("Tabs.Panel", { keepMounted: true, value: "general" }, h("div", { className: "typography-body-regular text-neutral-normal-default" }, "Company name, address and time zone.")),
+    h("Tabs.Panel", { keepMounted: true, value: "members" }, h("div", { className: "typography-body-regular text-neutral-normal-default" }, "Who can sign in, and what they can do.")),
+    h("Tabs.Panel", { keepMounted: true, value: "cards" }, h("div", { className: "typography-body-regular text-neutral-normal-default" }, "Default limits for new cards.")),
+    h("Tabs.Panel", { keepMounted: true, value: "billing" }, h("div", { className: "typography-body-regular text-neutral-normal-default" }, "Statements and the plan.")),
   );
 
 const TABS: Canvas[] = [
@@ -1350,7 +1350,7 @@ const newVirtualCard = () =>
         formTabs(
           h(
             "Tabs.Panel",
-            { value: "details", className: "flex flex-col gap-4" },
+            { keepMounted: true, value: "details", className: "flex flex-col gap-4" },
             h(
               "div",
               { className: "flex items-start gap-3" },
@@ -1363,7 +1363,7 @@ const newVirtualCard = () =>
           ),
           h(
             "Tabs.Panel",
-            { value: "limits" },
+            { keepMounted: true, value: "limits" },
             h(
               "DescriptionList.Root",
               { align: "end", dividers: true },
@@ -1377,7 +1377,7 @@ const newVirtualCard = () =>
           ),
           h(
             "Tabs.Panel",
-            { value: "accounting", className: "flex flex-col gap-4" },
+            { keepMounted: true, value: "accounting", className: "flex flex-col gap-4" },
             selectField("QuickBooks account", [{ value: "ads", label: "6100 Advertising" }, { value: "software", label: "6400 Software" }], {}, "Pick an account"),
             selectField("QuickBooks class", [{ value: "marketing", label: "Marketing" }, { value: "ops", label: "Operations" }], {}, "Pick a class"),
             selectField("QuickBooks department", [{ value: "growth", label: "Growth" }, { value: "brand", label: "Brand" }], {}, "Pick a department"),
@@ -1542,7 +1542,7 @@ const tabbedDialog = (p: { size?: string; height?: string; dividers?: boolean; o
           ...tabs.map((t, i) =>
             h(
               "Tabs.Panel",
-              { value: t.value },
+              { keepMounted: true, value: t.value },
               tabs.length > 2 && i > 0
                 ? h("p", { className: "typography-body-regular text-neutral-normal-default" }, `${t.label} for this card.`)
                 : ruleBody(t.value === "global" ? "Shared by every card." : "Only for this card."),

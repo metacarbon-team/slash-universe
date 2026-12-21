@@ -92,6 +92,12 @@ entries:
             statement: "Write `<Card.Body><Bleed><ScrollArea fade scrollbar={false} style={{ height: 360 }}><List.Root variant=\"flush\">…</List.Root></ScrollArea></Bleed></Card.Body>`."
     uses:
       - to: space
+      - to: dialog
+      - to: drawer
+      - to: popover
+      - to: hover-card
+      - to: scroll-area
+      - to: table-toolbar
       - to: bleed
       - to: card
       - to: list

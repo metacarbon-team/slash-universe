@@ -69,6 +69,8 @@ function useStackedPills(ref: RefObject<HTMLUListElement | null>) {
     let scroller: HTMLElement | null = list.parentElement;
     while (scroller && !/(auto|scroll)/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement;
     const update = () => {
+      // A header that stopped being a date divider keeps no clip.
+      for (const plain of list.querySelectorAll<HTMLElement>('[data-slot="list-group-header"]:not([data-sticky])')) plain.style.clipPath = "";
       const all = headers();
       for (let i = 0; i < all.length; i++) {
         const header = all[i];
@@ -122,7 +124,7 @@ function Group({ title, meta, pill = false, className, children, ...props }: Lis
   const id = useId();
   return (
     <li data-slot="list-group" className={pill ? s.groupContents({ className }) : s.group({ className })} {...props}>
-      <div id={id} data-slot="list-group-header" data-sticky={pill ? "" : undefined} className={pill ? s.groupPill() : s.groupTitle({ className: meta ? "flex items-baseline justify-between gap-4" : undefined })}>
+      <div id={id} data-slot="list-group-header" data-sticky={pill ? "" : undefined} className={pill ? s.groupPill() : s.groupTitle({ className: meta != null ? "flex items-baseline justify-between gap-4" : undefined })}>
         {pill ? (
           <Badge color="neutral" size="sm">
             {title}
@@ -130,7 +132,7 @@ function Group({ title, meta, pill = false, className, children, ...props }: Lis
         ) : (
           <span>{title}</span>
         )}
-        {meta ? <span className="shrink-0 tabular-nums">{meta}</span> : null}
+        {meta != null ? <span className="shrink-0 tabular-nums">{meta}</span> : null}
       </div>
       <ul aria-labelledby={id} className={s.groupList()}>
         {children}

@@ -224,6 +224,8 @@ export function usePinnedColumns(table: HTMLTableElement | null) {
     layout();
     const observer = new ResizeObserver(layout);
     observer.observe(table);
+    // A resized column can change its header cell's width without the table's.
+    for (const cell of table.querySelectorAll("thead th")) observer.observe(cell);
     return () => observer.disconnect();
   });
 }

@@ -84,10 +84,11 @@ export const dialogStyles = tv({
       "flex shrink-0 items-center justify-end gap-3 border-t border-neutral-normal-default px-5 py-4 group-data-[dividers=false]/dialog:border-t-0 group-data-[dividers=false]/dialog:pt-0 group-data-[dividers=false]/dialog:[[data-dialog-header]+&]:pt-4 [&>:first-child:not(:only-child)]:me-auto [[data-dialog-header]+&]:border-t-0",
     // With a Dialog.Left or Dialog.Right: the header sits in the frame over both columns, the card
     // holds the body and footer, and the side column, 280, 380 or 480px, is on the frame beside it.
-    columns: "flex min-h-0 flex-1",
+    // Under 640px the column stacks over the card, as tall as its content up to 192px, and scrolls.
+    columns: "flex min-h-0 flex-1 max-sm:flex-col max-sm:gap-1",
     // Beside a column the card keeps its width; in a narrow window the column gives way first, and
     // the card only below 320px.
-    framedCard: "min-w-80",
+    framedCard: "min-w-80 max-sm:min-w-0",
     // In the frame the card's edge parts it from the body, so it keeps its padding without dividers too.
     framedHeader: "border-b-0 px-4 group-data-[dividers=false]/dialog:pb-4",
     // Tabs in the frame sit straight on the card's edge.
@@ -97,7 +98,7 @@ export const dialogStyles = tv({
     // Right: 16px from the card, 8px from the frame's edge. Left: 8px from the frame's edge and 12px
     // from the card, so an inset List item's fill, 8px past its text, sits 4px from both, the frame's
     // own width, and its text lines up with the header's.
-    side: "flex w-(--dialog-side) min-w-60 shrink flex-col overflow-y-auto pb-3",
+    side: "flex w-(--dialog-side) min-w-60 shrink flex-col overflow-y-auto pb-3 max-sm:max-h-48 max-sm:w-full max-sm:min-w-0 max-sm:shrink-0",
     left: "ps-2 pe-3",
     right: "ps-4 pe-2",
   },

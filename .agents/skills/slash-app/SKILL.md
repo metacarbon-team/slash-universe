@@ -35,7 +35,7 @@ type         typography-{group}-{variant}, family and weight included
              number-{medium|small|extra-small}  counter-default   (IBM Plex Mono)
              default app text: typography-body-regular; labels typography-caption-regular
 space        Tailwind's 4px step, everywhere: px-2 gap-1 h-8; no named spacing
-             steps 0 0.5 1 1.5 2 2.5 3 4 5 6 8 10 12 16   page sides px-6 (24)  drawer sides px-3 (12)
+             steps 0 0.5 1 1.5 2 2.5 3 4 5 6 8 10 12 16   page sides px-6 (24); a container's sides are its own (see Insets), never px-0
 size         size-icons-{xxs xs sm md m lg xl 2xl 3xl}   w-sidebar-width  w-sidebar-collapsed-width
              controls h-6 (sm) h-8 (md) h-10 (lg)
 radius       rounded-2xs 2  xs 4  sm 6  md 8  lg 10  xl 12  2xl 16  3xl 24  full   (Slash's rounded-border-radius-*)
@@ -71,7 +71,7 @@ display     Badge (type filled · outlined; color neutral accent info success wa
             Table.Root / Header / HeaderCell / Body / Row / Cell / Empty (React Aria; lines double 56 · single 40, for the
             tallest cell; selectionMode="multiple" + selectedKeys/onSelectionChange, selection hover · always;
             virtualized for anything past 50 rows, in a parent with a fixed height, every HeaderCell with width
-            or minWidth, rows from Body items={rows}; HeaderCell pin start · end, wrap; Row id (required) + onClick + current;
+            or minWidth, rows from Body items={rows}; HeaderCell pin start · end, wrap only when not virtualized; Row id (required) + onClick + current;
             Body empty={<Table.Empty …/>}; GroupRow id + label for a day's divider over its rows, sticky when virtualized; GroupHeader id + count + actions for a group that folds (defaultExpanded, or expanded + onExpandedChange), headers pile up when virtualized, never with GroupRow; Cell
             align="end" numeric for amounts, onClick on every value but the name; one line, ellipsis, 16px visuals;
             a card: entity + last4="4021", shown Design team · 4021, never ••4021 or a CreditCard icon;
