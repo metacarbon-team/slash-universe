@@ -148,6 +148,7 @@ entries:
           - label: Content
             items:
               - { label: A long title or description is cut with an ellipsis; the end never is, example: truncation }
+              - { label: "On its own in a card, or flush as the whole card", example: in-a-card }
           - label: Keyboard
             items:
               - { label: "Tab to a clickable row, then to each of its actions", example: actions }

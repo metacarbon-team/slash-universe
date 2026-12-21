@@ -3026,6 +3026,47 @@ const LIST_ITEM: Canvas[] = [
     description: "The title and description cut with an ellipsis, the full text on hover; the value at the end never does.",
     items: [{ width: 280, tree: listTx({ merchant: "Northwind Office Supply and Furniture Co.", kind: "Bill payment · Invoice 2291 · December", amount: "$12,842.10", method: "ACH · Operating" }) }],
   },
+  {
+    id: "in-a-card",
+    title: "In a card",
+    description: "One item on its own, in a card's body. Flush, with no body, the whole card is the row: its fill and its click reach the card's edges.",
+    items: [
+      {
+        caption: "in the body",
+        width: 380,
+        tree: h(
+          "Card.Root",
+          { padding: "sm" },
+          h(
+            "Card.Body",
+            null,
+            h(
+              "ListItem.Root",
+              null,
+              h("ListItem.Leading", null, h("EntityIcon", { type: "account", color: "info" })),
+              h("ListItem.Content", null, h("ListItem.Title", null, "Chase Business Checking"), h("ListItem.Description", null, "Linked for ACH · 6620")),
+              h("ListItem.Trailing", null, h("Badge", { color: "success", size: "xs" }, "Connected")),
+            ),
+          ),
+        ),
+      },
+      {
+        caption: "the whole card",
+        width: 380,
+        tree: h(
+          "Card.Root",
+          null,
+          h(
+            "ListItem.Root",
+            { variant: "flush", onClick: noop() },
+            h("ListItem.Leading", null, h("EntityIcon", { type: "card", variant: "virtual" })),
+            h("ListItem.Content", null, h("ListItem.Title", null, "Operations · 4821"), h("ListItem.Description", null, "$14,250.00 of $20,000.00 this month")),
+            h("ListItem.Caret"),
+          ),
+        ),
+      },
+    ],
+  },
 ];
 
 const LIST: Canvas[] = [
