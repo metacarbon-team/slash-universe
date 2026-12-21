@@ -8,6 +8,13 @@
       {
         "bump": "minor",
         "names": [
+          "Dialog"
+        ],
+        "text": "A two-column dialog takes lg height by default; the playground adds a header avatar and Dialog.Left."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Dialog",
           "Tabs"
         ],

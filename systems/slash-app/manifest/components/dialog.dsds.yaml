@@ -76,7 +76,7 @@ entries:
           - id: md
             description: 640px.
           - id: lg
-            description: 800px, like New virtual card.
+            description: 800px, like New virtual card. The default for a two-column dialog.
       - kind: boolean
         traitType: variant
         id: avatar
@@ -200,7 +200,7 @@ entries:
             statement: Name the main action by what it does, like Delete card, not OK, and put it last in the footer.
           - id: two-columns-fixed-height
             level: should
-            statement: Give a two-column dialog, one with a left or right column, a fixed height, never auto. With auto, the taller column sets the height and the other ends in an empty gap.
+            statement: Give a two-column dialog, one with a left or right column, a fixed height, never auto, lg by default. With auto, the taller column sets the height and the other ends in an empty gap. Go to md or sm only when both columns are short.
           - id: side-columns
             level: should
             statement: Put a list that picks what the card shows, like cards or accounts, on the left, and a preview of what the dialog makes on the right. One side column per dialog.
@@ -227,7 +227,7 @@ entries:
           - level: should
             refines:
               - to: dialog#two-columns-fixed-height
-            statement: "With a `<Dialog.Left>` or `<Dialog.Right>`, set `height` on `<Dialog.Popup>` to sm, md or lg, the one closest to the taller column."
+            statement: "With a `<Dialog.Left>` or `<Dialog.Right>`, set `height=\"lg\"` on `<Dialog.Popup>`; use md or sm only when both columns are short."
           - level: should
             refines:
               - to: dialog#side-columns
