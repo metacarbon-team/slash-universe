@@ -5350,7 +5350,7 @@ const TRANSACTION_LIST: Canvas[] = [
   {
     id: "in-a-panel",
     title: "In a panel",
-    description: "Days newest first, with scheduled payments on top, in a Scroll area that fades at its edges. Each day's divider sticks and the next slides over it; scroll it. Faded until it settles, red when it's declined, green when money comes in. Hover the flag to add the memo; the row opens the transaction.",
+    description: "Days newest first, with scheduled payments on top, in a Scroll area that fades at its edges. Each day's divider sticks and the next slides over it; scroll it. Faded until it settles, red when it's declined, green when money comes in. Click the flag to add the memo; the row opens the transaction.",
     minHeight: 560,
     items: [
       {

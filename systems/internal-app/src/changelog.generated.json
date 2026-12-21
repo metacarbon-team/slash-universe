@@ -112,13 +112,6 @@
       {
         "bump": "minor",
         "names": [
-          "Comments"
-        ],
-        "text": "Pins take an unread state, dark and flat, for a thread with a comment the viewer hasn't read."
-      },
-      {
-        "bump": "minor",
-        "names": [
           "Scroll area",
           "Canvas sidebar",
           "Layers"

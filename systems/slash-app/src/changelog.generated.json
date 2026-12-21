@@ -101,6 +101,13 @@
       {
         "bump": "patch",
         "names": [
+          "Dialog"
+        ],
+        "text": "On a short phone, a stacked side column takes at most 30% of the screen, so the card's footer stays in view."
+      },
+      {
+        "bump": "patch",
+        "names": [
           "List item"
         ],
         "text": "The selected row takes filled tabs' current fill, darker than hover and visible on any surface, like a dialog's frame."
