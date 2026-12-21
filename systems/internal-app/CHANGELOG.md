@@ -2,6 +2,12 @@
 
 One version line for the whole system. Tags look like `internal-app@0.1.0`. Each change adds a changeset, and `pnpm ds:version` writes them here as a release with its date. Every line starts with the entries it changes.
 
+## 2.1.0 (2026-12-21)
+
+### Minor Changes
+
+- 70c5755: Comments: Pins take an unread state, dark and flat, for a thread with a comment the viewer hasn't read.
+
 ## 2.0.0 (2026-12-21)
 
 ### Major Changes

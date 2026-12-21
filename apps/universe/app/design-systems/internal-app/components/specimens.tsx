@@ -4170,15 +4170,19 @@ function CommentsSpecimen() {
       <Playground
         id="example-pins"
         title="Pins"
-        description="The author's initials in a bubble whose bottom-left corner sits on the spot. White while it waits, dark when open, quiet when resolved."
+        description="The author's initials in a bubble whose bottom-left corner sits on the spot. White while it waits, dark while unread, dark and raised when open, quiet when resolved."
         code={[
           `<CommentPin name="Jonah Park" label="Jonah Park's comment" />`,
+          `<CommentPin name="Ana Ruiz" label="Ana Ruiz's comment, unread" state="unread" />`,
           `<CommentPin name="Maya Chen" label="Maya Chen's comment, open" state="open" />`,
           `<CommentPin name="Leo Brandt" label="Leo Brandt's comment, resolved" state="resolved" />`,
         ].join("\n")}
       >
         <Playground.Item caption="default">
           <CommentPin name="Jonah Park" label="Jonah Park's comment" />
+        </Playground.Item>
+        <Playground.Item caption="unread">
+          <CommentPin name="Ana Ruiz" label="Ana Ruiz's comment, unread" state="unread" />
         </Playground.Item>
         <Playground.Item caption="open">
           <CommentPin name="Maya Chen" label="Maya Chen's comment, open" state="open" />

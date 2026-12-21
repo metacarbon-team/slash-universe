@@ -18,7 +18,7 @@
 // New threads start on the draft or the latest published version, the ones people review.
 
 import "server-only";
-import { and, asc, eq, inArray, isNull, ne } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import type { Comment, Structure } from "@/db/schema";
 import type { Actor } from "./canvases";
@@ -26,7 +26,7 @@ import { activityRow } from "./drafts";
 import { parseFrameKey, type FrameKey } from "./frame-keys";
 import { hasLayout, topicsOf } from "./structure";
 
-const { activity, canvases, canvasVersions, comments } = schema;
+const { activity, canvases, canvasVersions, commentReads, comments } = schema;
 
 export const COMMENT_LIMITS = { body: 5000 };
 
@@ -72,6 +72,39 @@ export async function getThread(threadId: string): Promise<{ root: Comment; repl
   if (!root || root.parentId) return null;
   const replies = await db.select().from(comments).where(eq(comments.parentId, root.id)).orderBy(asc(comments.createdAt), asc(comments.id));
   return { root, replies };
+}
+
+/** When a person last read each of a canvas's threads, by thread id. A thread they never opened isn't there. */
+export async function readTimes(userId: string, canvasId: string): Promise<Map<string, Date>> {
+  const rows = await getDb()
+    .select({ threadId: commentReads.threadId, readAt: commentReads.readAt })
+    .from(commentReads)
+    .innerJoin(comments, eq(comments.id, commentReads.threadId))
+    .where(and(eq(commentReads.userId, userId), eq(comments.canvasId, canvasId)));
+  return new Map(rows.map((r) => [r.threadId, r.readAt]));
+}
+
+/** A thread is unread while it has a comment by someone else newer than the person last read it. */
+export function isUnread(thread: Pick<ThreadRecord, "root" | "replies">, userId: string, readAt: Date | undefined): boolean {
+  return [thread.root, ...thread.replies].some((c) => c.authorId !== userId && (!readAt || c.createdAt > readAt));
+}
+
+/**
+ * Marks a thread read for a person up to one of its comments: the newest one they were shown, so a
+ * reply that came after it stays unread. The time never moves back. False when that comment isn't
+ * in the thread.
+ */
+export async function markThreadRead(userId: string, thread: { root: Comment; replies: Comment[] }, upToId: string): Promise<boolean> {
+  const upTo = [thread.root, ...thread.replies].find((c) => c.id === upToId);
+  if (!upTo) return false;
+  const db = getDb();
+  // The comment's own time, read in the database, so it keeps its full precision.
+  const at = sql`(select ${comments.createdAt} from ${comments} where ${comments.id} = ${upTo.id})`;
+  await db
+    .insert(commentReads)
+    .values({ userId, threadId: thread.root.id, readAt: at })
+    .onConflictDoUpdate({ target: [commentReads.userId, commentReads.threadId], set: { readAt: sql`greatest(${commentReads.readAt}, excluded.read_at)` } });
+  return true;
 }
 
 /**

@@ -1,8 +1,23 @@
 {
   "system": "@slash-universe/internal-app",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "unreleased": null,
   "releases": [
+    {
+      "version": "2.1.0",
+      "date": "2026-12-21",
+      "bump": "minor",
+      "changes": [
+        {
+          "bump": "minor",
+          "names": [
+            "Comments"
+          ],
+          "text": "Pins take an unread state, dark and flat, for a thread with a comment the viewer hasn't read.",
+          "commit": "70c5755"
+        }
+      ]
+    },
     {
       "version": "2.0.0",
       "date": "2026-12-21",

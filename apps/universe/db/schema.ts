@@ -238,6 +238,25 @@ export const comments = pgTable(
   ],
 );
 
+/**
+ * When each person last read each thread: set as they open it. A thread is unread for them while
+ * it has a comment by someone else newer than this, or no row at all. Not history and not undoable,
+ * so no activity row.
+ */
+export const commentReads = pgTable(
+  "comment_reads",
+  {
+    /** Clerk user id. */
+    userId: text("user_id").notNull(),
+    /** The thread's first comment. */
+    threadId: uuid("thread_id")
+      .notNull()
+      .references(() => comments.id, { onDelete: "cascade" }),
+    readAt: timestamp("read_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.threadId] })],
+);
+
 // ---- Presence ----------------------------------------------------------------------------
 
 /**
