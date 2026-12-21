@@ -92,10 +92,10 @@ entries:
             statement: Color an amount coming in, a deposit or a refund, success. Leave money out neutral.
           - id: not-settled
             level: must
-            statement: "Mute a transaction that hasn't settled, scheduled, pending or pending approval: its title and its amount take the muted color. It still counts toward nothing until it settles."
+            statement: "Mute a transaction that hasn't settled, scheduled, pending or pending approval: the whole row, its title, amount and both second lines, takes the muted color. It still counts toward nothing until it settles."
           - id: failed
             level: must
-            statement: "Color a declined, failed or returned transaction danger: its title and its amount. Keep its sign; it moved no money, so leave it out of any total."
+            statement: "Color a declined, failed or returned transaction danger, the whole row: its title, amount and both second lines. Keep its sign; it moved no money, so leave it out of any total."
           - id: one-flag
             level: should
             statement: Show at most one flag on a row, for the first thing missing. Label it with what's missing, and let people add it from the hover card it opens.
@@ -129,7 +129,7 @@ entries:
               - to: transaction-list#not-settled
               - to: transaction-list#failed
               - to: transaction-list#money-in
-            statement: "Set the same `color` on `<ListItem.Title>` and `<ListItem.Value>`: `muted` for not settled, `danger` for declined, failed or returned. For money in that settled, set `color=\"success\"` on the Value only."
+            statement: "Set `color` on `<ListItem.Root>`: `muted` for not settled, `danger` for declined, failed or returned. For money in that settled, set `color=\"success\"` on the Value only; leave a settled payment out neutral."
           - level: must
             statement: "Write the amount and method as `<ListItem.Trailing><ListItem.Value>-$228.52</ListItem.Value><ListItem.Description entityIcon={{ type: \"card\", variant: \"black\" }}>Office supplies · 3620</ListItem.Description></ListItem.Trailing>`; for a rail, `icon={Bank}` for ACH or `icon={ArrowsLeftRight}` for a wire."
           - level: should

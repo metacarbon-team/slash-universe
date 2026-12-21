@@ -109,7 +109,7 @@ entries:
           - term: group
             definition: "List.Group: an `li` holding a header and a `ul` of its items, named by the header. 16px above it, none above the first."
           - term: header
-            definition: "The group's title, caption medium, `text-neutral-subtle-default`, 4px over its first item, its text in line with theirs; its meta at the end. With `pill`, a neutral sm Badge in an 8px strip on the panel's surface, `bg-surface-neutral`, that sticks to the top while the list scrolls; in a Scroll area with fade, rows fade out under it."
+            definition: "The group's title, caption medium, `text-neutral-subtle-default`, 4px over its first item, its text in line with theirs; its meta at the end. With `pill`, a neutral sm Badge in an 8px strip on the panel's surface, `bg-surface-neutral`, that sticks to the top while the list scrolls, covering the rows, with a 16px fade under it while it's stuck. The next group's pill pushes it off and stays sharp on its way up."
           - term: divider
             definition: "A 1px `border-neutral-subtle-default` line under each item, in line with the text, none under the last. It fades out over 100ms where it touches a hovered or selected row's fill: the row's own and the one above it."
       - kind: guidelines

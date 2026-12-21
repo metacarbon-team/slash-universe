@@ -109,7 +109,7 @@ entries:
         traitType: variant
         id: color
         name: Color
-        description: "`color` on a Title or a Value."
+        description: "`color` on the Root, for the whole row's text: Title, Value and both Descriptions follow it. Or on a Title or a Value alone, which wins over the row's."
         values:
           - id: neutral
             description: The default, prominent.
@@ -220,6 +220,9 @@ entries:
             statement: Use inset where the list sits in a page or a panel's padding, and flush where it fills a panel or a card edge to edge.
           - level: should-not
             statement: Color a title or a value for decoration. Use a status color only for what it means, like danger for a negative balance.
+          - id: row-color
+            level: should
+            statement: Color the whole row when its status is about all of it, muted for pending and danger for declined or failed, with `color` on the Root. Color only the Value when only the number means something, like success for money in.
       - kind: guidelines
         for: agent
         title: React
@@ -242,6 +245,10 @@ entries:
             statement: "Write flags as `<ListItem.Title flags={<HoverCard.Root><HoverCard.Trigger><ListItem.Flag label=\"Missing memo\" /></HoverCard.Trigger><HoverCard.Popup>…</HoverCard.Popup></HoverCard.Root>}>Doordash</ListItem.Title>`. Pass several in an array, each with a key."
           - level: should
             statement: "Write `<ListItem.Trailing><ListItem.Value>$14,250.00</ListItem.Value><ListItem.Description>Operations · 4821</ListItem.Description></ListItem.Trailing>` for an amount, and `<ListItem.Value color=\"danger\">` only for a negative balance."
+          - level: should
+            refines:
+              - to: list-item#row-color
+            statement: "Write `<ListItem.Root color=\"danger\">` for a row that's all about its status; don't repeat the color on its Title and Value."
     uses:
       - to: list
       - to: transaction-list

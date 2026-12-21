@@ -28,6 +28,8 @@ export const listStyles = tv({
     // whatever scrolls the list, on the panel's surface, until the next day's pill pushes it off.
     groupPill: "sticky top-0 z-10 flex items-center justify-between gap-4 bg-surface-neutral py-2 typography-caption-medium text-neutral-subtle-default",
     groupList: "flex min-w-0 flex-col",
+    // Under a stuck pill: rows fade out into the strip's surface. Shown only while it's stuck.
+    groupFade: "pointer-events-none absolute inset-x-0 top-full h-4 bg-linear-to-b from-surface-neutral to-transparent opacity-0 transition-opacity duration-100",
   },
   variants: {
     // The header's text lines up with its items' text.
@@ -75,9 +77,12 @@ function Group({ title, meta, pill = false, className, children, ...props }: Lis
     <li data-slot="list-group" className={s.group({ className: cn(pill && "pt-2", className) })} {...props}>
       <div id={id} data-slot="list-group-header" data-sticky={pill ? "" : undefined} className={pill ? s.groupPill() : s.groupTitle({ className: meta ? "flex items-baseline justify-between gap-4" : undefined })}>
         {pill ? (
-          <Badge color="neutral" size="sm">
-            {title}
-          </Badge>
+          <>
+            <Badge color="neutral" size="sm">
+              {title}
+            </Badge>
+            <span aria-hidden data-slot="list-group-header-fade" className={s.groupFade()} />
+          </>
         ) : (
           <span>{title}</span>
         )}

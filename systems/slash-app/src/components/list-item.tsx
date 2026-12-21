@@ -28,7 +28,7 @@ import { createContext, useContext, useId, type ComponentPropsWithoutRef, type M
 import { renderPicture, type PictureEntityIcon, type PictureProps } from "../lib/picture";
 import { EntityIcon, type EntityIconProps } from "./entity-icon";
 import { focusRing } from "../lib/styles";
-import { tv, type VariantProps } from "../lib/tv";
+import { cn, tv, type VariantProps } from "../lib/tv";
 
 // A control in the row sits over the stretched button, so it takes its own clicks.
 const raised = "[&_:is(a,button,input,label,[role=checkbox],[role=switch])]:relative [&_:is(a,button,input,label,[role=checkbox],[role=switch])]:z-10";
@@ -154,7 +154,7 @@ export type ListItemVariant = NonNullable<ListItemVariants["variant"]>;
 /** What a List gives its items: their size, their edge and dividers, and that they're list items. */
 export const ListContext = createContext<{ size?: ListItemSize; variant?: ListItemVariant; dividers?: boolean } | null>(null);
 
-const ItemContext = createContext<{ size: ListItemSize; contentId: string; trailingId: string }>({ size: "md", contentId: "", trailingId: "" });
+const ItemContext = createContext<{ size: ListItemSize; contentId: string; trailingId: string; color?: ListItemTone }>({ size: "md", contentId: "", trailingId: "" });
 
 export type ListItemRootProps = Omit<ComponentPropsWithoutRef<"div">, "onClick"> & {
   /** sm, 40px for one line; md, 56px for two, the default; lg, 64px for what people pick from, like accounts. A List's size by default. */
@@ -169,12 +169,14 @@ export type ListItemRootProps = Omit<ComponentPropsWithoutRef<"div">, "onClick">
   isSelected?: boolean;
   /** Can't be clicked; drawn at half strength. */
   disabled?: boolean;
+  /** The whole row's text, for a status that's about all of it: muted for pending, danger for declined or failed. Title, Value and Descriptions follow it; a color on one of them wins. Neutral by default. */
+  color?: ListItemTone;
   /** Overrides the row's accessible name, read from its title, description and value by default. */
   "aria-label"?: string;
 };
 
 /** The row. A `li` in a List, a `div` on its own; with onClick or href, one click target over all of it. */
-function Root({ size: sizeProp, variant: variantProp, onClick, href, isSelected = false, disabled = false, className, children, "aria-label": ariaLabel, ...props }: ListItemRootProps) {
+function Root({ size: sizeProp, variant: variantProp, onClick, href, isSelected = false, disabled = false, color, className, children, "aria-label": ariaLabel, ...props }: ListItemRootProps) {
   const list = useContext(ListContext);
   const size = sizeProp ?? list?.size ?? "md";
   const variant = variantProp ?? list?.variant ?? "inset";
@@ -186,7 +188,7 @@ function Root({ size: sizeProp, variant: variantProp, onClick, href, isSelected 
   const current = isSelected ? { "aria-current": true as const } : {};
   const Tag = list ? "li" : "div";
   return (
-    <ItemContext.Provider value={{ size, contentId, trailingId }}>
+    <ItemContext.Provider value={{ size, contentId, trailingId, color }}>
       <Tag data-slot="list-item" data-disabled={disabled || undefined} data-selected={isSelected || undefined} className={s.root({ className })} {...props}>
         {href && !disabled ? (
           <a data-slot="list-item-hit" href={href} onClick={onClick} className={s.hit()} {...named} {...current} />
@@ -254,8 +256,10 @@ export type ListItemTitleProps = ComponentPropsWithoutRef<"span"> & {
 };
 
 /** What the row is: a merchant, a card's name, a person. One line, cut with an ellipsis; its flags after it, never cut. */
-function Title({ color, flags, className, children, ...props }: ListItemTitleProps) {
-  const s = listItemStyles({ size: useContext(ItemContext).size });
+function Title({ color: colorProp, flags, className, children, ...props }: ListItemTitleProps) {
+  const item = useContext(ItemContext);
+  const color = colorProp ?? item.color;
+  const s = listItemStyles({ size: item.size });
   const text = (
     <span data-slot="list-item-title" className={s.title({ className: tones({ color, className }) })} title={typeof children === "string" ? children : undefined} {...props}>
       {children}
@@ -317,10 +321,12 @@ export type ListItemDescriptionProps = ComponentPropsWithoutRef<"span"> & {
 
 /** A second line, under the title or under the value: a kind, a date, a card. One line, cut with an ellipsis; a picture before it, never cut. */
 function Description({ icon: Shown, entityIcon, className, children, ...props }: ListItemDescriptionProps) {
-  const size = useContext(ItemContext).size;
+  const { size, color } = useContext(ItemContext);
   const s = listItemStyles({ size });
+  // In a colored row, the second line takes the row's color too; neutral keeps its own, a step lighter.
+  const tone = color && color !== "neutral" ? tones({ color }) : undefined;
   const text = (
-    <span data-slot="list-item-description" className={s.description({ className })} title={typeof children === "string" ? children : undefined} {...props}>
+    <span data-slot="list-item-description" className={s.description({ className: cn(tone, className) })} title={typeof children === "string" ? children : undefined} {...props}>
       {children}
     </span>
   );
@@ -331,7 +337,7 @@ function Description({ icon: Shown, entityIcon, className, children, ...props }:
   ) : null;
   if (!picture) return text;
   return (
-    <span className={s.descriptionRow()}>
+    <span className={s.descriptionRow({ className: tone })}>
       {picture}
       {text}
     </span>
@@ -350,8 +356,10 @@ export type ListItemValueProps = ComponentPropsWithoutRef<"span"> & {
 };
 
 /** A number at the end, like an amount or a balance, in the title's style with even-width digits. */
-function Value({ color, className, ...props }: ListItemValueProps) {
-  const s = listItemStyles({ size: useContext(ItemContext).size });
+function Value({ color: colorProp, className, ...props }: ListItemValueProps) {
+  const item = useContext(ItemContext);
+  const color = colorProp ?? item.color;
+  const s = listItemStyles({ size: item.size });
   return <span data-slot="list-item-value" className={s.value({ className: tones({ color, className }) })} {...props} />;
 }
 

@@ -96,7 +96,7 @@ entries:
           - term: thumb
             definition: A round 6px bar in the neutral bold border color, bolder on hover.
           - term: faders
-            definition: A mask that fades each edge over up to 24px, only on the sides with more to scroll. Under a List group's sticky pill, the top fade starts below it, so the pill stays sharp.
+            definition: "A mask that fades each edge over up to 24px, only on the sides with more to scroll. Under List groups' sticky pills, the top edge isn't faded; the stuck pill's strip covers the rows and fades them out itself, so the next pill stays sharp on its way up."
       - kind: guidelines
         for: all
         title: How to use

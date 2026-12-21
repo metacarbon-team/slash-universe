@@ -86,9 +86,8 @@
 @utility scroll-fade-y {
   --scroll-fade-y: linear-gradient(
     to bottom,
-    #000 var(--scroll-fade-top, 0px),
-    transparent var(--scroll-fade-top, 0px),
-    #000 calc(var(--scroll-fade-top, 0px) + min(24px, var(--scroll-area-overflow-y-start, 0px))),
+    transparent,
+    #000 min(24px, var(--scroll-area-overflow-y-start, 0px)),
     #000 calc(100% - min(24px, var(--scroll-area-overflow-y-end, 24px))),
     transparent
   );
@@ -107,9 +106,8 @@
 @utility scroll-fade-both {
   --scroll-fade-y: linear-gradient(
     to bottom,
-    #000 var(--scroll-fade-top, 0px),
-    transparent var(--scroll-fade-top, 0px),
-    #000 calc(var(--scroll-fade-top, 0px) + min(24px, var(--scroll-area-overflow-y-start, 0px))),
+    transparent,
+    #000 min(24px, var(--scroll-area-overflow-y-start, 0px)),
     #000 calc(100% - min(24px, var(--scroll-area-overflow-y-end, 24px))),
     transparent
   );
@@ -124,11 +122,25 @@
   mask-composite: intersect;
 }
 
-/* A List group's sticky pill stays sharp: the top fade starts under its 40px strip, so rows fade out
-   as they slide under it. Plain CSS: Tailwind drops a nested :has() inside an @utility. */
+/* Under List groups' sticky pills, the top edge isn't masked: a mask would fade the next day's pill on
+   its way up. The stuck pill's opaque strip covers the rows, and its own gradient fades them out under
+   it, only while it's stuck. Plain CSS: Tailwind drops a nested :has() inside an @utility. */
 .scroll-fade-y:has([data-slot="list-group-header"][data-sticky]),
 .scroll-fade-both:has([data-slot="list-group-header"][data-sticky]) {
-  --scroll-fade-top: 40px;
+  --scroll-fade-y: linear-gradient(
+    to bottom,
+    #000,
+    #000 calc(100% - min(24px, var(--scroll-area-overflow-y-end, 24px))),
+    transparent
+  );
+}
+[data-slot="list-group-header"][data-sticky] {
+  container-type: scroll-state;
+}
+@container scroll-state(stuck: top) {
+  [data-slot="list-group-header-fade"] {
+    opacity: 1;
+  }
 }
 
 /* Progress with no value: a bar 40% of the track wide slides across, from just off the left edge to

@@ -92,9 +92,23 @@
       {
         "bump": "patch",
         "names": [
+          "List"
+        ],
+        "text": "The next day's pill stays sharp on its way up; a stuck pill covers the rows and fades them out itself."
+      },
+      {
+        "bump": "patch",
+        "names": [
           "Transaction list"
         ],
         "text": "Days in pill headers; a card's art or the rail's icon before the method."
+      },
+      {
+        "bump": "patch",
+        "names": [
+          "Transaction list"
+        ],
+        "text": "Pending and declined color the whole row; money in colors only the amount."
       },
       {
         "bump": "patch",
@@ -116,6 +130,13 @@
           "List"
         ],
         "text": "A Group's title can be a pill, a neutral Badge, like the dates in Slash's transactions."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "List item"
+        ],
+        "text": "color on the Root colors the whole row, Title, Value and Descriptions; a part's own color wins."
       },
       {
         "bump": "minor",

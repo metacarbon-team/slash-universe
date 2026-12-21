@@ -4665,13 +4665,14 @@ const txFlag = (missing: string, open = false) => {
 const txRow = (t: Tx, openFlag = false) => {
   const direction = t.direction ?? "out";
   const status = t.status ?? "settled";
+  // The whole row for a status about all of it; only the amount for money in.
   const tone = status === "pending" ? { color: "muted" } : status === "declined" ? { color: "danger" } : null;
-  const valueTone = tone ?? (direction === "out" ? null : { color: "success" });
+  const valueTone = tone || direction === "out" ? null : { color: "success" };
   return h(
     "ListItem.Root",
-    { onClick: noop() },
+    { onClick: noop(), ...tone },
     h("ListItem.Leading", { avatar: { name: t.who, ...(t.rail ? { icon: icon(t.rail) } : {}), badge: TX_BADGE[direction] } }),
-    h("ListItem.Content", null, h("ListItem.Title", { ...tone, ...(t.missing ? { flags: txFlag(t.missing, openFlag) } : {}) }, t.who), h("ListItem.Description", null, t.kind)),
+    h("ListItem.Content", null, h("ListItem.Title", t.missing ? { flags: txFlag(t.missing, openFlag) } : null, t.who), h("ListItem.Description", null, t.kind)),
     h("ListItem.Trailing", null, h("ListItem.Value", valueTone, t.amount), h("ListItem.Description", txMethodPicture(t.method), t.method)),
   );
 };
@@ -6374,6 +6375,8 @@ const LIST_ITEM_CONTROLS = {
   descriptionPicture: control.enum(["none", "icon", "entity icon"], { default: "none", label: "Description picture" }),
   trailing: control.enum(["value", "badge", "none"], { default: "value", label: "Trailing" }),
   valuePicture: control.enum(["none", "icon", "entity icon"], { default: "none", label: "Value description picture" }),
+  color: control.enum(["neutral", "muted", "danger"], { default: "neutral", label: "Row color" }),
+  valueColor: control.enum(["row", "success", "danger"], { default: "row", label: "Value color" }),
   clickable: control.boolean({ default: true, label: "Clickable" }),
   isSelected: control.boolean({ label: "Selected" }),
   disabled: control.boolean({ label: "Disabled" }),
@@ -6393,7 +6396,7 @@ const playgroundFlags = (count: string): PropValue => {
 };
 
 function ListItemPlayground({ version }: { version: string }) {
-  type P = { size: string; variant: string; leading: string; flags: string; description: boolean; descriptionPicture: string; trailing: string; valuePicture: string; clickable: boolean; isSelected: boolean; disabled: boolean; actions: boolean; caret: boolean; control: string };
+  type P = { size: string; variant: string; leading: string; flags: string; description: boolean; descriptionPicture: string; trailing: string; valuePicture: string; color: string; valueColor: string; clickable: boolean; isSelected: boolean; disabled: boolean; actions: boolean; caret: boolean; control: string };
   const tree = (p: P) =>
     h(
       "ListItem.Root",
@@ -6403,6 +6406,7 @@ function ListItemPlayground({ version }: { version: string }) {
         ...(p.clickable ? { onClick: noop() } : {}),
         ...(p.isSelected ? { isSelected: true } : {}),
         ...(p.disabled ? { disabled: true } : {}),
+        ...(p.color === "neutral" ? {} : { color: p.color }),
       },
       // A checkbox first, for picking several rows; a switch at the end, for turning what the row is on or off.
       p.control === "checkbox" ? h("ListItem.Leading", null, h("Checkbox.Control", { "aria-label": "Select Figma" })) : null,
@@ -6420,7 +6424,7 @@ function ListItemPlayground({ version }: { version: string }) {
         p.description ? h("ListItem.Description", descriptionPicture(p.descriptionPicture, "CreditCard"), "Card spend") : null,
       ),
       p.trailing === "value"
-        ? h("ListItem.Trailing", null, h("ListItem.Value", null, "$14,250.00"), p.description ? h("ListItem.Description", descriptionPicture(p.valuePicture, "Bank"), "Operations · 4821") : null)
+        ? h("ListItem.Trailing", null, h("ListItem.Value", p.valueColor === "row" ? null : { color: p.valueColor }, "$14,250.00"), p.description ? h("ListItem.Description", descriptionPicture(p.valuePicture, "Bank"), "Operations · 4821") : null)
         : p.trailing === "badge"
           ? h("ListItem.Trailing", null, h("Badge", { color: "success", size: "xs" }, "Settled"))
           : null,
