@@ -24,6 +24,11 @@ type Canvas = {
   resizable?: boolean;
   /** Below 1, for a whole screen: drawn at 1/scale the canvas's width, then zoomed out to fit. */
   scale?: number;
+  /**
+   * The footer's code, instead of the items' JSX: for a canvas with hundreds of rows, whose JSX
+   * would be thousands of lines the page draws, open or not.
+   */
+  code?: string;
 };
 
 // ---- Examples ------------------------------------------------------------------------------
@@ -415,10 +420,10 @@ const settingsTabs = (rootProps: Record<string, unknown> = {}) =>
       h("Tabs.Tab", { value: "cards", icon: icon("CreditCard") }, "Cards"),
       h("Tabs.Tab", { value: "billing", icon: icon("Receipt") }, "Billing"),
     ),
-    h("Tabs.Panel", { value: "general" }, h("div", { className: "typography-body-regular text-neutral-normal-default" }, "Company name, address and time zone.")),
-    h("Tabs.Panel", { value: "members" }, h("div", { className: "typography-body-regular text-neutral-normal-default" }, "Who can sign in, and what they can do.")),
-    h("Tabs.Panel", { value: "cards" }, h("div", { className: "typography-body-regular text-neutral-normal-default" }, "Default limits for new cards.")),
-    h("Tabs.Panel", { value: "billing" }, h("div", { className: "typography-body-regular text-neutral-normal-default" }, "Statements and the plan.")),
+    h("Tabs.Panel", { keepMounted: true, value: "general" }, h("div", { className: "typography-body-regular text-neutral-normal-default" }, "Company name, address and time zone.")),
+    h("Tabs.Panel", { keepMounted: true, value: "members" }, h("div", { className: "typography-body-regular text-neutral-normal-default" }, "Who can sign in, and what they can do.")),
+    h("Tabs.Panel", { keepMounted: true, value: "cards" }, h("div", { className: "typography-body-regular text-neutral-normal-default" }, "Default limits for new cards.")),
+    h("Tabs.Panel", { keepMounted: true, value: "billing" }, h("div", { className: "typography-body-regular text-neutral-normal-default" }, "Statements and the plan.")),
   );
 
 const TABS: Canvas[] = [
@@ -442,13 +447,13 @@ const table = (rootProps: Record<string, unknown> = {}, opts: { clickable?: bool
     h("Table.Header", null, h("Table.HeaderCell", null, "Request"), h("Table.HeaderCell", null, "Requested by"), h("Table.HeaderCell", null, "Status"), h("Table.HeaderCell", { align: "end" }, "Amount")),
     h(
       "Table.Body",
-      null,
+      opts.empty ? { empty: h("Table.Empty", { icon: icon("Tray"), title: "Nothing needs you", description: "Requests that need your approval show up here." }) } : null,
       ...(opts.empty
-        ? [h("Table.Empty", { colSpan: 4, icon: icon("Tray"), title: "Nothing needs you", description: "Requests that need your approval show up here." })]
+        ? []
         : ROWS.map(([title, type, who, color, status, amount], i) =>
             h(
               "Table.Row",
-              opts.clickable !== false ? { onClick: noop(), selected: opts.selected === i || undefined } : null,
+              { id: `request-${i}`, textValue: title, ...(opts.clickable !== false ? { onClick: noop(), current: opts.selected === i || undefined } : {}) },
               h("Table.Cell", rootProps.lines === "single" ? null : { subtitle: type }, title),
               h("Table.Cell", { onClick: noop() }, who),
               h("Table.Cell", null, h("Badge", { color }, status)),
@@ -459,9 +464,9 @@ const table = (rootProps: Record<string, unknown> = {}, opts: { clickable?: bool
   );
 
 const BILLS = [
-  { vendor: "Figma", category: "Software", icon: "Storefront", due: "Dec 18", amount: "$14,250.00", picked: true },
-  { vendor: "Gusto", category: "Payroll", icon: "Users", due: "Dec 20", amount: "$48,912.33", picked: true },
-  { vendor: "Amazon Web Services", category: "Cloud hosting", icon: "Cloud", due: "Dec 28", amount: "$6,104.87", picked: false },
+  { id: "figma", vendor: "Figma", category: "Software", icon: "Storefront", due: "Dec 18", amount: "$14,250.00", picked: true },
+  { id: "gusto", vendor: "Gusto", category: "Payroll", icon: "Users", due: "Dec 20", amount: "$48,912.33", picked: true },
+  { id: "aws", vendor: "Amazon Web Services", category: "Cloud hosting", icon: "Cloud", due: "Dec 28", amount: "$6,104.87", picked: false },
 ] as const;
 
 /** Bills, highest amount first: the order a table sorted by amount, descending, shows. */
@@ -472,13 +477,14 @@ const billsTable = (opts: { sortable?: boolean; selection?: "hover" | "always"; 
     "Table.Root",
     {
       "aria-label": "Bills",
+      ...(opts.selection ? { selectionMode: "multiple" } : {}),
+      ...(opts.selection && opts.picked !== false ? { defaultSelectedKeys: BILLS.filter((b) => b.picked).map((b) => b.id) } : {}),
       ...(opts.selection === "always" ? { selection: "always" } : {}),
       ...(opts.sortable ? { defaultSort: { column: "amount", direction: "descending" } } : {}),
     },
     h(
       "Table.Header",
       null,
-      opts.selection ? h("Table.SelectHeaderCell", { "aria-label": "Select all bills", indeterminate: opts.picked !== false || undefined }) : null,
       h("Table.HeaderCell", opts.sortable ? { sortKey: "vendor" } : null, "Vendor"),
       h("Table.HeaderCell", opts.sortable ? { sortKey: "due" } : null, "Due"),
       h("Table.HeaderCell", opts.sortable ? { sortKey: "amount", align: "end" } : { align: "end" }, "Amount"),
@@ -490,8 +496,7 @@ const billsTable = (opts: { sortable?: boolean; selection?: "hover" | "always"; 
       ...billsByAmount.map((b) =>
         h(
           "Table.Row",
-          { ...(opts.clickable !== false ? { onClick: noop() } : {}), ...(opts.selection && opts.picked !== false && b.picked ? { selected: true } : {}) },
-          opts.selection ? h("Table.SelectCell", { "aria-label": `Select ${b.vendor}`, defaultChecked: (opts.picked !== false && b.picked) || undefined }) : null,
+          { id: b.id, textValue: b.vendor, ...(opts.clickable !== false ? { onClick: noop() } : {}) },
           h("Table.Cell", { icon: icon(b.icon), subtitle: b.category }, b.vendor),
           h("Table.Cell", { onClick: noop() }, b.due),
           h("Table.Cell", { align: "end", numeric: true, onClick: noop() }, b.amount),
@@ -529,7 +534,7 @@ const nameCellsTable = (lines: "single" | "double") =>
       ).map(([lead, name, sub, kind, amount]) =>
         h(
           "Table.Row",
-          { onClick: noop() },
+          { id: name, onClick: noop() },
           h("Table.Cell", { ...lead, ...(lines === "double" ? { subtitle: sub } : {}) }, name),
           h("Table.Cell", { onClick: noop() }, kind),
           h("Table.Cell", { align: "end", numeric: true, onClick: noop() }, amount),
@@ -548,11 +553,10 @@ const TRANSACTIONS = [
 const pinnedTable = (opts: { pinEnd?: number } = {}) =>
   h(
     "Table.Root",
-    { "aria-label": "Transactions", lines: "single" },
+    { "aria-label": "Transactions", lines: "single", selectionMode: "multiple" },
     h(
       "Table.Header",
       null,
-      h("Table.SelectHeaderCell", { "aria-label": "Select all transactions" }),
       h("Table.HeaderCell", { pin: "start" }, "Merchant"),
       h("Table.HeaderCell", null, "Category"),
       h("Table.HeaderCell", null, "Card"),
@@ -568,8 +572,7 @@ const pinnedTable = (opts: { pinEnd?: number } = {}) =>
       ...TRANSACTIONS.map((t) =>
         h(
           "Table.Row",
-          { onClick: noop() },
-          h("Table.SelectCell", { "aria-label": `Select ${t.merchant}` }),
+          { id: t.merchant, onClick: noop() },
           h("Table.Cell", null, t.merchant),
           h("Table.Cell", { onClick: noop(), actionLabel: `Filter by ${t.category}` }, t.category),
           h("Table.Cell", { entity: { type: "card" }, last4: t.last4, onClick: noop() }, t.card),
@@ -579,6 +582,175 @@ const pinnedTable = (opts: { pinEnd?: number } = {}) =>
           h("Table.Cell", { align: "end", numeric: true, onClick: noop() }, t.amount),
           h("Table.ActionsCell", null, h("IconButton", { size: "md", icon: icon("DotsThree"), label: `More for ${t.merchant}` })),
         ),
+      ),
+    ),
+  );
+
+const LONG_MERCHANTS = ["Figma", "Amazon Web Services", "United Airlines", "Notion", "Hilton", "Starbucks", "Waymo", "Gusto", "Linear", "Delta"];
+const LONG_CATEGORIES = ["Software", "Cloud hosting", "Travel", "Software", "Lodging", "Meals", "Travel", "Payroll", "Software", "Travel"];
+const LONG_CARDS = ["Design team", "Engineering", "Maya Chen", "Operations", "Sales team", "Office", "Maya Chen", "Finance", "Engineering", "Sales team"];
+
+/** 2,000 made-up transactions: the same ten merchants, amounts and dates spread out. */
+const LONG_TRANSACTIONS = Array.from({ length: 2000 }, (_, i) => {
+  const m = i % 10;
+  const cents = ((i * 7919) % 900000) + 1200;
+  return {
+    id: `tx-${i + 1}`,
+    merchant: LONG_MERCHANTS[m],
+    category: LONG_CATEGORIES[m],
+    card: LONG_CARDS[m],
+    last4: String(1000 + ((i * 37) % 9000)),
+    date: `Dec ${18 - Math.floor(i / 120)}`,
+    amount: `$${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}`,
+  };
+});
+
+/** A long list in a fixed height: only the rows in view are drawn, and the header stays on top. */
+const virtualTable = () =>
+  h(
+    "div",
+    { style: { display: "flex", flexDirection: "column", height: 480 } },
+    h(
+      "Table.Root",
+      { "aria-label": "Transactions", lines: "single", virtualized: true, selectionMode: "multiple" },
+      h(
+        "Table.Header",
+        null,
+        h("Table.HeaderCell", { width: 240, pin: "start" }, "Merchant"),
+        h("Table.HeaderCell", { width: 160 }, "Category"),
+        h("Table.HeaderCell", { minWidth: 200 }, "Card"),
+        h("Table.HeaderCell", { width: 120 }, "Date"),
+        h("Table.HeaderCell", { width: 140, align: "end" }, "Amount"),
+      ),
+      h(
+        "Table.Body",
+        null,
+        ...LONG_TRANSACTIONS.map((t) =>
+          h(
+            "Table.Row",
+            { id: t.id, onClick: noop(), textValue: t.merchant },
+            h("Table.Cell", null, t.merchant),
+            h("Table.Cell", null, t.category),
+            h("Table.Cell", { entity: { type: "card" }, last4: t.last4 }, t.card),
+            h("Table.Cell", null, t.date),
+            h("Table.Cell", { align: "end", numeric: true }, t.amount),
+          ),
+        ),
+      ),
+    ),
+  );
+
+const ordinal = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th"}`;
+
+/** Transactions by day, newest first: two scheduled days, then a day's divider over each day's rows. */
+const GROUPED_TRANSACTIONS = (() => {
+  const items: ({ kind: "day"; id: string; label: string } | { kind: "row"; id: string; merchant: string; category: string; amount: string })[] = [];
+  const days = [
+    { id: "2027-01-01", label: "Scheduled for Jan 1st, 2027" },
+    { id: "2026-12-25", label: "Scheduled for Dec 25th, 2026" },
+    ...Array.from({ length: 60 }, (_, d) => {
+      const date = new Date(Date.UTC(2026, 11, 18 - d));
+      const month = date.toLocaleString("en-US", { month: "short", timeZone: "UTC" });
+      return { id: date.toISOString().slice(0, 10), label: `${month} ${ordinal(date.getUTCDate())}, ${date.getUTCFullYear()}` };
+    }),
+  ];
+  days.forEach((day, d) => {
+    items.push({ kind: "day", ...day });
+    const count = d < 2 ? 1 : 2 + ((d * 7) % 5);
+    for (let i = 0; i < count; i++) {
+      const m = (d * 3 + i) % 10;
+      const cents = ((d * 131 + i * 7919) % 90000) + 1200;
+      items.push({ kind: "row", id: `${day.id}-${i}`, merchant: LONG_MERCHANTS[m], category: LONG_CATEGORIES[m], amount: `$${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}` });
+    }
+  });
+  return items;
+})();
+
+/** Days over their transactions, virtualized: the day in view sticks under the header. */
+const groupedTable = () =>
+  h(
+    "div",
+    { style: { display: "flex", flexDirection: "column", height: 480 } },
+    h(
+      "Table.Root",
+      { "aria-label": "Transactions", virtualized: true },
+      h(
+        "Table.Header",
+        null,
+        h("Table.HeaderCell", { minWidth: 280 }, "Transaction"),
+        h("Table.HeaderCell", { width: 200 }, "Category"),
+        h("Table.HeaderCell", { width: 160, align: "end" }, "Amount"),
+      ),
+      h(
+        "Table.Body",
+        null,
+        ...GROUPED_TRANSACTIONS.map((t) =>
+          t.kind === "day"
+            ? h("Table.GroupRow", { id: t.id }, t.label)
+            : h(
+                "Table.Row",
+                { id: t.id, onClick: noop(), textValue: t.merchant },
+                h("Table.Cell", { icon: icon("Storefront"), subtitle: "Card transaction" }, t.merchant),
+                h("Table.Cell", null, t.category),
+                h("Table.Cell", { align: "end", numeric: true }, t.amount),
+              ),
+        ),
+      ),
+    ),
+  );
+
+/** Transactions by status: a header over each group, one folded to start, and a long group to scroll through. */
+const STATUS_GROUPS = [
+  { id: "needs-receipt", name: "Needs receipt", count: 24 },
+  { id: "pending", name: "Pending", count: 6, folded: true },
+  { id: "in-review", name: "In review", count: 12 },
+  { id: "settled", name: "Settled", count: 180 },
+  { id: "declined", name: "Declined", count: 4 },
+].map((g, gi) => ({
+  ...g,
+  rows: Array.from({ length: g.count }, (_, i) => {
+    const m = (gi * 3 + i) % 10;
+    const cents = ((gi * 131 + i * 7919) % 90000) + 1200;
+    return { id: `${g.id}-${i}`, merchant: LONG_MERCHANTS[m], category: LONG_CATEGORIES[m], card: LONG_CARDS[m], last4: String(1000 + ((gi * 7 + i * 37) % 9000)), amount: `$${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}` };
+  }),
+}));
+
+/** Groups over their transactions, virtualized: the headers scrolled past pile up under the column header. */
+const groupHeadersTable = () =>
+  h(
+    "div",
+    { style: { display: "flex", flexDirection: "column", height: 480 } },
+    h(
+      "Table.Root",
+      { "aria-label": "Transactions", lines: "single", virtualized: true, selectionMode: "multiple" },
+      h(
+        "Table.Header",
+        null,
+        h("Table.HeaderCell", { minWidth: 280 }, "To or from"),
+        h("Table.HeaderCell", { width: 180 }, "Category"),
+        h("Table.HeaderCell", { width: 240 }, "Card"),
+        h("Table.HeaderCell", { width: 160, align: "end" }, "Amount"),
+      ),
+      h(
+        "Table.Body",
+        null,
+        ...STATUS_GROUPS.flatMap((g) => [
+          h(
+            "Table.GroupHeader",
+            { id: g.id, count: g.count, defaultExpanded: !g.folded, actions: h("IconButton", { size: "sm", icon: icon("DotsThree"), label: `${g.name} actions`, onClick: noop() }) },
+            g.name,
+          ),
+          ...g.rows.map((t) =>
+            h(
+              "Table.Row",
+              { id: t.id, onClick: noop(), textValue: t.merchant },
+              h("Table.Cell", { icon: icon("Storefront") }, t.merchant),
+              h("Table.Cell", null, t.category),
+              h("Table.Cell", { entity: { type: "card" }, last4: t.last4 }, t.card),
+              h("Table.Cell", { align: "end", numeric: true }, t.amount),
+            ),
+          ),
+        ]),
       ),
     ),
   );
@@ -825,6 +997,102 @@ const TABLE: Canvas[] = [
     items: [{ tree: pinnedTable({ pinEnd: 2 }) }],
   },
   {
+    id: "virtualized",
+    title: "Long lists",
+    description: "virtualized: 2,000 transactions in a fixed height. Only the rows in view are drawn, so it opens, picks and sorts as fast as 25 rows. Give every column a width, since rows come and go as you scroll. Scroll it, and pick a few.",
+    layout: "fill",
+    items: [{ tree: virtualTable() }],
+    code: `<div className="flex h-[480px] flex-col">
+  <Table.Root aria-label="Transactions" lines="single" virtualized selectionMode="multiple">
+    <Table.Header>
+      <Table.HeaderCell width={240} pin="start">Merchant</Table.HeaderCell>
+      <Table.HeaderCell width={160}>Category</Table.HeaderCell>
+      <Table.HeaderCell minWidth={200}>Card</Table.HeaderCell>
+      <Table.HeaderCell width={120}>Date</Table.HeaderCell>
+      <Table.HeaderCell width={140} align="end">Amount</Table.HeaderCell>
+    </Table.Header>
+    <Table.Body items={transactions}>
+      {(t) => (
+        <Table.Row id={t.id} onClick={() => open(t)} textValue={t.merchant}>
+          <Table.Cell>{t.merchant}</Table.Cell>
+          <Table.Cell>{t.category}</Table.Cell>
+          <Table.Cell entity={{ type: "card" }} last4={t.last4}>{t.card}</Table.Cell>
+          <Table.Cell>{t.date}</Table.Cell>
+          <Table.Cell align="end" numeric>{t.amount}</Table.Cell>
+        </Table.Row>
+      )}
+    </Table.Body>
+  </Table.Root>
+</div>`,
+  },
+  {
+    id: "group-rows",
+    title: "Date dividers",
+    description: "Table.GroupRow over each day's transactions: a neutral badge across every column, never picked or opened. Scroll it: the day in view sticks under the header, over its rows, until the next day slides over it.",
+    layout: "fill",
+    items: [{ tree: groupedTable() }],
+    code: `<div className="flex h-[480px] flex-col">
+  <Table.Root aria-label="Transactions" virtualized>
+    <Table.Header>
+      <Table.HeaderCell minWidth={280}>Transaction</Table.HeaderCell>
+      <Table.HeaderCell width={200}>Category</Table.HeaderCell>
+      <Table.HeaderCell width={160} align="end">Amount</Table.HeaderCell>
+    </Table.Header>
+    <Table.Body items={daysAndTransactions}>
+      {(item) =>
+        item.kind === "day" ? (
+          <Table.GroupRow id={item.id}>{item.label}</Table.GroupRow>
+        ) : (
+          <Table.Row id={item.id} onClick={() => open(item)} textValue={item.merchant}>
+            <Table.Cell icon={Storefront} subtitle="Card transaction">{item.merchant}</Table.Cell>
+            <Table.Cell>{item.category}</Table.Cell>
+            <Table.Cell align="end" numeric>{item.amount}</Table.Cell>
+          </Table.Row>
+        )
+      }
+    </Table.Body>
+  </Table.Root>
+</div>`,
+  },
+  {
+    id: "group-headers",
+    title: "Groups",
+    description: "Table.GroupHeader over each group's rows: a light band with a caret, the name, a Counter and its actions on hover. Press one to fold its group to the header, and again to open it; Pending starts folded. Scroll it: the headers you pass pile up under the column header.",
+    layout: "fill",
+    items: [{ tree: groupHeadersTable() }],
+    code: `<div className="flex h-[480px] flex-col">
+  <Table.Root aria-label="Transactions" lines="single" virtualized selectionMode="multiple">
+    <Table.Header>
+      <Table.HeaderCell minWidth={280}>To or from</Table.HeaderCell>
+      <Table.HeaderCell width={180}>Category</Table.HeaderCell>
+      <Table.HeaderCell width={240}>Card</Table.HeaderCell>
+      <Table.HeaderCell width={160} align="end">Amount</Table.HeaderCell>
+    </Table.Header>
+    <Table.Body items={groupsAndTransactions}>
+      {(item) =>
+        item.kind === "group" ? (
+          <Table.GroupHeader
+            id={item.id}
+            count={item.count}
+            defaultExpanded={item.id !== "pending"}
+            actions={<IconButton size="sm" icon={DotsThree} label={\`\${item.name} actions\`} />}
+          >
+            {item.name}
+          </Table.GroupHeader>
+        ) : (
+          <Table.Row id={item.id} onClick={() => open(item)} textValue={item.merchant}>
+            <Table.Cell icon={Storefront}>{item.merchant}</Table.Cell>
+            <Table.Cell>{item.category}</Table.Cell>
+            <Table.Cell entity={{ type: "card" }} last4={item.last4}>{item.card}</Table.Cell>
+            <Table.Cell align="end" numeric>{item.amount}</Table.Cell>
+          </Table.Row>
+        )
+      }
+    </Table.Body>
+  </Table.Root>
+</div>`,
+  },
+  {
     id: "row-actions",
     title: "Row actions",
     description: "Medium icon buttons, 32px, at the row's end, their icons 24px from the edge. The rows open on click; the buttons never do.",
@@ -907,17 +1175,42 @@ const cardPreview = () =>
     h("span", { className: "typography-caption-regular text-neutral-subtle-default" }, "Marketing ads · Maya Chen"),
   );
 
-const dialog = (p: { size?: string; height?: string; color?: string; dividers?: boolean; alert?: boolean; body?: boolean; preview?: boolean; title: string }) =>
+// The cards to pick from, as List items on the frame: an icon, the card's name over its rates, and
+// its cashback as the value. The picked one, All cards here, in List item's selected fill.
+const cashbackList = () =>
+  h(
+    "List.Root",
+    null,
+    ...CASHBACK_CARDS.map((c) =>
+      h(
+        "ListItem.Root",
+        { onClick: noop(), ...(c.value === "all" ? { isSelected: true } : {}) },
+        h("ListItem.Leading", { icon: icon(c.icon) }),
+        h("ListItem.Content", null, h("ListItem.Title", null, c.label), h("ListItem.Description", null, c.rate)),
+        h("ListItem.Trailing", null, h("ListItem.Value", null, c.amount)),
+      ),
+    ),
+  );
+
+// The playground's extras: a small avatar by the title, and a list on the left that picks a card.
+const dialogAvatar = () => h("Avatar", { size: "sm", variant: "borderless", name: "Virtual card", icon: icon("CreditCard") });
+// A side column's size prop: md, the default, is left off.
+const sideProps = (size?: string) => (size && size !== "md" ? { size } : null);
+const dialogLeft = (size?: string) => h("Dialog.Left", sideProps(size), cashbackList());
+const dialogRight = (size?: string) => h("Dialog.Right", sideProps(size), cardPreview());
+
+const dialog = (p: { size?: string; height?: string; color?: string; dividers?: boolean; alert?: boolean; body?: boolean; avatar?: boolean; left?: boolean; preview?: boolean; sideSize?: string; trigger?: string; title: string }) =>
   h(
     "Dialog.Root",
     p.alert ? { alert: true } : null,
-    h("Dialog.Trigger", null, h("Button", { variant: p.color === "danger" ? "solid-danger" : "solid-neutral" }, p.color === "danger" ? "Delete card" : "Rename card")),
+    h("Dialog.Trigger", null, h("Button", { variant: p.color === "danger" ? "solid-danger" : "solid-neutral" }, p.trigger ?? (p.color === "danger" ? "Delete card" : "Rename card"))),
     h(
       "Dialog.Popup",
       popupProps(p),
+      p.left ? dialogLeft(p.sideSize) : null,
       h(
         "Dialog.Header",
-        null,
+        p.avatar ? { avatar: dialogAvatar() } : null,
         h("Dialog.Title", null, p.title),
         h("Dialog.Description", null, p.color === "danger" ? "Maya Chen's card ending 4242 stops working right away. You can't undo this." : "Card ending 4242 · Maya Chen"),
       ),
@@ -932,7 +1225,7 @@ const dialog = (p: { size?: string; height?: string; color?: string; dividers?: 
           ? h("Button", { variant: "solid-danger", onClick: wait(800) }, "Delete card")
           : h("Button", { variant: "solid-cta", onClick: wait(800) }, "Save"),
       ),
-      p.preview ? h("Dialog.Preview", null, cardPreview()) : null,
+      p.preview ? dialogRight(p.sideSize) : null,
     ),
   );
 
@@ -1057,7 +1350,7 @@ const newVirtualCard = () =>
         formTabs(
           h(
             "Tabs.Panel",
-            { value: "details", className: "flex flex-col gap-4" },
+            { keepMounted: true, value: "details", className: "flex flex-col gap-4" },
             h(
               "div",
               { className: "flex items-start gap-3" },
@@ -1070,7 +1363,7 @@ const newVirtualCard = () =>
           ),
           h(
             "Tabs.Panel",
-            { value: "limits" },
+            { keepMounted: true, value: "limits" },
             h(
               "DescriptionList.Root",
               { align: "end", dividers: true },
@@ -1084,7 +1377,7 @@ const newVirtualCard = () =>
           ),
           h(
             "Tabs.Panel",
-            { value: "accounting", className: "flex flex-col gap-4" },
+            { keepMounted: true, value: "accounting", className: "flex flex-col gap-4" },
             selectField("QuickBooks account", [{ value: "ads", label: "6100 Advertising" }, { value: "software", label: "6400 Software" }], {}, "Pick an account"),
             selectField("QuickBooks class", [{ value: "marketing", label: "Marketing" }, { value: "ops", label: "Operations" }], {}, "Pick a class"),
             selectField("QuickBooks department", [{ value: "growth", label: "Growth" }, { value: "brand", label: "Brand" }], {}, "Pick a department"),
@@ -1094,7 +1387,7 @@ const newVirtualCard = () =>
       ),
       h("Dialog.Footer", null, h("Dialog.Close", null, h("Button", { variant: "ghost-neutral" }, "Cancel")), h("Button", { variant: "solid-cta", onClick: wait(800) }, "Create card")),
       h(
-        "Dialog.Preview",
+        "Dialog.Right",
         null,
         h(
           "div",
@@ -1168,10 +1461,187 @@ const COMBOBOX_ICONS: Canvas = {
   ],
 };
 
+// ---- Dialog with top-level tabs: the tabs in the header, the panels in the body, one footer ----
+
+const sectionHead = (title: string, description: string) =>
+  h("div", { className: "flex flex-col gap-0.5" }, h("span", { className: "typography-body-medium text-neutral-prominent-default" }, title), h("span", { className: "typography-body-regular text-neutral-normal-default" }, description));
+
+const RULE_TABS = [
+  { value: "global", label: "Global" },
+  { value: "custom", label: "Custom" },
+];
+const MANY_TABS = ["Details", "Limits", "Spending", "Merchants", "Accounting", "Receipts", "Members", "Activity"].map((label) => ({ value: label.toLowerCase(), label }));
+
+const ruleBody = (scope: string) =>
+  h(
+    "div",
+    { className: "flex flex-col gap-6" },
+    h(
+      "div",
+      { className: "flex flex-col gap-4" },
+      sectionHead("Cashback policies", `The first matching policy applies. ${scope}`),
+      h(
+        "DescriptionList.Root",
+        { align: "end", dividers: true },
+        summaryRow("Merchant country is not United States", "0.00%"),
+        summaryRow("Merchant group is Ignored merchants", "0.00%"),
+      ),
+    ),
+    h("Separator"),
+    h(
+      "div",
+      { className: "flex flex-col gap-4" },
+      sectionHead("Default buckets", "For transactions no policy matches."),
+      // Switching inside the body: a segmented control, never a second row of underline tabs.
+      h(
+        "DescriptionList.Root",
+        { align: "end" },
+        h(
+          "DescriptionList.Item",
+          null,
+          h("DescriptionList.Label", null, "Bucket type"),
+          h("DescriptionList.Value", null, h("SegmentedControl.Root", { "aria-label": "Bucket type", defaultValue: "increasing", size: "sm" }, h("SegmentedControl.Item", { value: "increasing" }, "Increasing"), h("SegmentedControl.Item", { value: "decreasing" }, "Decreasing"))),
+        ),
+        h(
+          "DescriptionList.Item",
+          null,
+          h("DescriptionList.Label", null, "Rate type"),
+          h("DescriptionList.Value", null, h("SegmentedControl.Root", { "aria-label": "Rate type", defaultValue: "fixed", size: "sm" }, h("SegmentedControl.Item", { value: "fixed" }, "Fixed"), h("SegmentedControl.Item", { value: "ic" }, "IC-relative"))),
+        ),
+      ),
+      h(
+        "RadioGroup.Root",
+        { label: "Buckets", defaultValue: "pick" },
+        h("RadioGroup.Item", { value: "pick" }, h("RadioGroup.Label", null, "Pick-a-bucket"), h("RadioGroup.Description", null, "The reached bucket's rate applies to all spend.")),
+        h("RadioGroup.Item", { value: "fill" }, h("RadioGroup.Label", null, "Fill-a-bucket"), h("RadioGroup.Description", null, "Each bucket's rate applies to spend in its range.")),
+      ),
+    ),
+  );
+
+const tabbedDialog = (p: { size?: string; height?: string; dividers?: boolean; overflow?: boolean; avatar?: boolean; left?: boolean; right?: boolean; sideSize?: string; title?: string; trigger?: string }) => {
+  const tabs = p.overflow ? MANY_TABS : RULE_TABS;
+  return h(
+    "Dialog.Root",
+    null,
+    h("Dialog.Trigger", null, h("Button", { variant: "solid-neutral" }, p.trigger ?? "Edit limit rule")),
+    h(
+      "Dialog.Popup",
+      popupProps({ size: p.size, height: p.height ?? "md", dividers: p.dividers }),
+      h(
+        "Dialog.Tabs",
+        { defaultValue: tabs[tabs.length > 2 ? 0 : 1].value },
+        p.left ? dialogLeft(p.sideSize) : null,
+        h(
+          "Dialog.Header",
+          { tabs: h("Tabs.List", null, ...tabs.map((t) => h("Tabs.Tab", { value: t.value }, t.label))), ...(p.avatar ? { avatar: dialogAvatar() } : {}) },
+          h("Dialog.Title", null, p.title ?? "Edit limit rule · Secured card"),
+        ),
+        h(
+          "Dialog.Body",
+          null,
+          ...tabs.map((t, i) =>
+            h(
+              "Tabs.Panel",
+              { keepMounted: true, value: t.value },
+              tabs.length > 2 && i > 0
+                ? h("p", { className: "typography-body-regular text-neutral-normal-default" }, `${t.label} for this card.`)
+                : ruleBody(t.value === "global" ? "Shared by every card." : "Only for this card."),
+            ),
+          ),
+        ),
+        h(
+          "Dialog.Footer",
+          null,
+          h("span", { className: "typography-body-regular text-neutral-subtle-default" }, "No changes"),
+          h("Button", { variant: "solid-cta", onClick: wait(800) }, "Save changes"),
+        ),
+        p.right ? dialogRight(p.sideSize) : null,
+      ),
+    ),
+  );
+};
+
+// ---- Dialog with an aside at the start: a list that picks what the card shows ----
+
+const CASHBACK_CARDS = [
+  { value: "all", label: "All cards", icon: "Stack", amount: "$10,703.99", rate: "4 cards" },
+  { value: "secured", label: "Secured", icon: "ShieldCheck", amount: "$6,418.22", rate: "2.00% – 2.30%" },
+  { value: "charge", label: "Charge", icon: "Lightning", amount: "$2,259.03", rate: "1.00% – 2.00%" },
+  { value: "debit", label: "Debit", icon: "CreditCard", amount: "$1,284.56", rate: "IC minus 0.2% – IC minus 0.05%" },
+  { value: "stablecoin", label: "Stablecoin", icon: "CurrencyCircleDollar", amount: "$742.18", rate: "IC minus 0.2% – IC minus 0.05%" },
+];
+
+const cashbackDialog = () =>
+  h(
+    "Dialog.Root",
+    null,
+    h("Dialog.Trigger", null, h("Button", { variant: "solid-neutral" }, "Cashback")),
+    h(
+      "Dialog.Popup",
+      { size: "lg", height: "lg" },
+      h("Dialog.Header", { avatar: h("Avatar", { size: "sm", variant: "borderless", name: "Cashback", icon: icon("CurrencyCircleDollar") }) }, h("Dialog.Title", null, "Cashback")),
+      h(
+        "Dialog.Left",
+        null,
+        cashbackList(),
+      ),
+      h(
+        "Dialog.Body",
+        { className: "flex flex-col gap-5" },
+        h(
+          "div",
+          { className: "flex flex-col gap-0.5" },
+          h("span", { className: "typography-body-regular text-neutral-subtle-default" }, "Available to redeem"),
+          h("span", { className: "typography-title-semibold text-neutral-prominent-default" }, "$10,703.99"),
+        ),
+        h(
+          "DescriptionList.Root",
+          { align: "end", dividers: true },
+          summaryRow("Cards", "4"),
+          summaryRow("Spent this month", "$746,599.04"),
+          summaryRow("Pending", "$157.65"),
+          summaryRow("Resets", "Nov 1"),
+        ),
+      ),
+      h("Dialog.Footer", null, h("Dialog.Close", null, h("Button", { variant: "ghost-neutral" }, "Close")), h("Button", { variant: "solid-cta", onClick: wait(800) }, "Redeem funds")),
+    ),
+  );
+
 const DIALOG: Canvas[] = [
   { id: "form", title: "A short form", description: "512px, with a body for the fields. Open it; Esc, Cancel or the close button closes it.", minHeight: 440, items: [{ caption: "md", tree: dialog({ body: true, title: "Rename card" }) }] },
-  { id: "preview", title: "Two columns", description: "A Dialog.Preview beside the form shows what it makes. The header moves into the frame, over both columns.", minHeight: 480, items: [{ caption: "md · preview", tree: dialog({ body: true, preview: true, title: "New card" }) }] },
+  { id: "preview", title: "Right column", description: "Dialog.Right beside the form previews what it makes. The header moves into the frame, over both columns. A fixed height, never auto, so neither column ends in a gap.", minHeight: 880, items: [{ caption: "md · right · height lg", tree: dialog({ body: true, preview: true, height: "lg", title: "New card" }) }] },
   { id: "new-virtual-card", title: "New virtual card", description: "Slash's own two-column dialog, rebuilt: a borderless avatar by the title, segmented tabs over the form, and the card it makes with a summary beside it. 960px wide and 800px tall, so switching tabs doesn't move it.", minHeight: 640, items: [{ tree: newVirtualCard() }] },
+  {
+    id: "left",
+    title: "Left column",
+    description: "Dialog.Left: a list that picks what the card shows, on the frame like the right column, mirrored. List items list the cards, each with its cashback as the value; the body and footer show the one picked, All cards here. A fixed height, so the columns end together.",
+    minHeight: 880,
+    items: [{ caption: "lg · left · height lg", tree: cashbackDialog() }],
+  },
+  {
+    id: "side-sizes",
+    title: "Column widths",
+    description: "size on Dialog.Left or Dialog.Right: sm, 280px, for a plain nav list; md, 380px, the default, for a list with values or most previews; lg, 480px, for a wide preview. The card keeps its width; the dialog grows or shrinks with the column.",
+    minHeight: 880,
+    items: (["sm", "md", "lg"] as const).map((size) => ({
+      caption: `left · ${size}`,
+      tree: dialog({ body: true, left: true, sideSize: size, title: "Rename card", trigger: `Column ${size}` }),
+    })),
+  },
+  {
+    id: "tabs",
+    title: "Tabs",
+    description: "Top-level tabs in the header, under the title. The current tab's underline sits on the header's rule, so there's one line. The tabs stay put while the body scrolls, and one footer saves every tab. Inside the body, a segmented control switches; never a second row of underline tabs.",
+    minHeight: 720,
+    items: [{ caption: "md · height md", tree: tabbedDialog({}) }],
+  },
+  {
+    id: "tabs-overflow",
+    title: "Tabs that don't fit",
+    description: "When the tabs are wider than the dialog, their row scrolls sideways, with faded edges where there's more. No scrollbar over the rule: a wheel or trackpad scrolls the row, and the tab you pick or reach with the arrow keys scrolls into view.",
+    minHeight: 720,
+    items: [{ caption: "md · 8 tabs", tree: tabbedDialog({ overflow: true, title: "Card settings", trigger: "Card settings" }) }],
+  },
   { id: "confirm", title: "Danger", description: "An alert dialog at 352px in a red frame, the question in its title and no body. Only its buttons and Esc close it.", minHeight: 360, items: [{ caption: "alert · danger · sm", tree: dialog({ alert: true, color: "danger", size: "sm", title: "Delete this card?" }) }] },
 ];
 
@@ -1611,28 +2081,21 @@ const CHECKBOX: Canvas[] = [
   {
     id: "in-a-table",
     title: "In a table",
-    description: "Boxes alone, each named with an aria-label. The header box is mixed while some rows are picked.",
+    description: "A table picks its rows itself, with selectionMode: a box per row, named after it, and a header box that's mixed while some rows are picked.",
     layout: "fill",
     items: [
       {
         tree: h(
           "Table.Root",
-          { "aria-label": "Bills to pay", lines: "single" },
-          h(
-            "Table.Header",
-            null,
-            h("Table.HeaderCell", { style: { width: 40 } }, h("Checkbox.Control", { "aria-label": "Select all bills", indeterminate: true })),
-            h("Table.HeaderCell", null, "Bill"),
-            h("Table.HeaderCell", { align: "end" }, "Amount"),
-          ),
+          { "aria-label": "Bills to pay", lines: "single", selectionMode: "multiple", selection: "always", defaultSelectedKeys: PICK_ROWS.filter(([, , picked]) => picked).map(([bill]) => bill) },
+          h("Table.Header", null, h("Table.HeaderCell", null, "Bill"), h("Table.HeaderCell", { align: "end" }, "Amount")),
           h(
             "Table.Body",
             null,
-            ...PICK_ROWS.map(([bill, amount, picked]) =>
+            ...PICK_ROWS.map(([bill, amount]) =>
               h(
                 "Table.Row",
-                { selected: picked || undefined },
-                h("Table.Cell", null, h("Checkbox.Control", { "aria-label": `Select ${bill}`, defaultChecked: picked || undefined })),
+                { id: bill },
                 h("Table.Cell", null, bill),
                 h("Table.Cell", { align: "end", numeric: true }, amount),
               ),
@@ -1721,7 +2184,7 @@ const SWITCH: Canvas[] = [
             ...AUTO_PAY.map(([vendor, amount, on]) =>
               h(
                 "Table.Row",
-                null,
+                { id: vendor },
                 h("Table.Cell", null, vendor),
                 h("Table.Cell", { align: "end", numeric: true }, amount),
                 h("Table.Cell", { align: "end" }, h("Switch.Control", { "aria-label": `Auto-pay ${vendor}`, size: "sm", defaultChecked: on || undefined })),
@@ -1961,10 +2424,10 @@ const ALERT: Canvas[] = [
   },
 ];
 
-const emptyState = (opts: { variant?: string; colSpan?: number; description?: boolean; actions?: boolean } = {}) =>
+const emptyState = (opts: { variant?: string; description?: boolean; actions?: boolean } = {}) =>
   h(
     "EmptyState.Root",
-    { variant: opts.variant, colSpan: opts.colSpan },
+    { variant: opts.variant },
     h("EmptyState.Icon", { icon: icon("Receipt") }),
     h("EmptyState.Title", null, "No bills yet"),
     opts.description === false ? null : h("EmptyState.Description", null, "Forward invoices to bills@slash.com, or upload them, and they show up here to pay."),
@@ -1992,11 +2455,9 @@ const EMPTY_STATE: Canvas[] = [
           "Table.Root",
           { "aria-label": "Bills" },
           h("Table.Header", null, h("Table.HeaderCell", null, "Vendor"), h("Table.HeaderCell", null, "Due"), h("Table.HeaderCell", null, "Status"), h("Table.HeaderCell", { align: "end" }, "Amount")),
-          h(
-            "Table.Body",
-            null,
-            h("EmptyState.Root", { variant: "table", colSpan: 4 }, h("EmptyState.Icon", { icon: icon("MagnifyingGlass") }), h("EmptyState.Title", null, "No bills match these filters")),
-          ),
+          h("Table.Body", {
+            empty: h("EmptyState.Root", { variant: "table" }, h("EmptyState.Icon", { icon: icon("MagnifyingGlass") }), h("EmptyState.Title", null, "No bills match these filters")),
+          }),
         ),
       },
     ],
@@ -2866,6 +3327,637 @@ const DESCRIPTION_LIST: Canvas[] = [
         ),
       },
     ],
+  },
+];
+
+type ListTx = { merchant: string; kind: string; amount: string; method: string; color?: string };
+const LIST_TX: ListTx[] = [
+  { merchant: "Figma", kind: "Card spend", amount: "$14,250.00", method: "Operations · 4821" },
+  { merchant: "Amazon Web Services", kind: "Card spend", amount: "$3,912.44", method: "Engineering · 1102" },
+  { merchant: "Northwind Office Supply", kind: "Bill payment", amount: "$842.10", method: "ACH · Operating" },
+  { merchant: "Stripe", kind: "Deposit", amount: "+$48,000.00", method: "Operating · 0093" },
+];
+const LIST_TX_YESTERDAY: ListTx[] = [
+  { merchant: "United Airlines", kind: "Card spend", amount: "$1,284.50", method: "Travel · 7730" },
+  { merchant: "Starbucks", kind: "Card spend", amount: "$18.45", method: "Maya Chen · 2214" },
+];
+const LIST_LONG_DAYS = ["Dec 21, 2026", "Dec 20, 2026", "Dec 19, 2026", "Dec 18, 2026", "Dec 17, 2026", "Dec 16, 2026", "Dec 15, 2026"];
+const listTx = (t: ListTx, rootProps: Record<string, PropValue> | null = { onClick: noop() }, extra: Tree[] = []) =>
+  h(
+    "ListItem.Root",
+    rootProps,
+    h("ListItem.Leading", { avatar: { name: t.merchant, icon: icon("ShoppingBag") } }),
+    h("ListItem.Content", null, h("ListItem.Title", null, t.merchant), h("ListItem.Description", null, t.kind)),
+    h("ListItem.Trailing", null, h("ListItem.Value", t.color ? { color: t.color } : null, t.amount), h("ListItem.Description", null, t.method)),
+    ...extra,
+  );
+const LIST_ACCOUNTS = [
+  { name: "Operating", detail: "Checking · 0093", balance: "$5,582,494.65", color: "neutral" },
+  { name: "Payroll", detail: "Checking · 4410", balance: "$248,120.00", color: "info" },
+  { name: "Treasury", detail: "Treasury · 7781", balance: "$1,036,904.18", color: "success" },
+];
+const listAccount = (a: (typeof LIST_ACCOUNTS)[number], rootProps: Record<string, PropValue> = {}) =>
+  h(
+    "ListItem.Root",
+    { onClick: noop(), ...rootProps },
+    h("ListItem.Leading", { entityIcon: { type: "account", color: a.color } }),
+    h("ListItem.Content", null, h("ListItem.Title", null, a.name), h("ListItem.Description", null, a.detail)),
+    h("ListItem.Trailing", null, h("ListItem.Value", null, a.balance)),
+  );
+const listSetting = (iconName: string, title: string, value?: string) =>
+  h(
+    "ListItem.Root",
+    { onClick: noop() },
+    h("ListItem.Leading", { icon: icon(iconName) }),
+    h("ListItem.Content", null, h("ListItem.Title", null, title)),
+    value ? h("ListItem.Trailing", null, h("ListItem.Description", null, value)) : null,
+    h("ListItem.Caret"),
+  );
+// A white card, its padding for an inset list's fills to reach into.
+const listCard = (child: Tree, flush = false) =>
+  h("div", { className: `rounded-lg border border-neutral-subtle-default bg-surface-neutral ${flush ? "py-2" : "p-4"}` }, child);
+
+// ---- Bleed ----
+
+// A card with a header, then a line of text, what bleeds, and another line, so the edges and the text show.
+const bleedCard = (bled: Tree, padding?: string) =>
+  h(
+    "Card.Root",
+    { dividers: true, ...(padding && padding !== "md" ? { padding } : {}) },
+    h("Card.Header", null, h("Card.Title", null, "Marketing ads")),
+    h(
+      "Card.Body",
+      { className: "flex flex-col gap-3" },
+      h("p", { className: "typography-body-regular text-neutral-normal-default" }, "Spent this month across 12 cards."),
+      bled,
+      h("p", { className: "typography-body-regular text-neutral-normal-default" }, "Resets on Jan 1."),
+    ),
+  );
+const bleedImage = () =>
+  h("Bleed", null, h("div", { style: { height: 96, background: "linear-gradient(135deg, #e7e5e4, #a8a29e)" }, "aria-label": "A map of where the cards were used", role: "img" }));
+const bleedBand = () =>
+  h("Bleed", { padded: true, className: "bg-surface-subtle py-3 typography-body-regular text-neutral-prominent-default" }, "$48,912.33 available");
+
+const BLEED: Canvas[] = [
+  {
+    id: "image",
+    title: "To the edges",
+    description: "Bleed takes an image or a map out to its container's edges, by exactly the container's padding: 24px in a card, 16px in a small one.",
+    items: [
+      { caption: "md card", width: 360, tree: bleedCard(bleedImage()) },
+      { caption: "sm card", width: 360, tree: bleedCard(bleedImage(), "sm") },
+    ],
+  },
+  {
+    id: "padded",
+    title: "Padded",
+    description: "padded keeps the padding inside, so a fill runs to the edges while the text in it stays in line with the header.",
+    items: [
+      { caption: "md card", width: 360, tree: bleedCard(bleedBand()) },
+      { caption: "sm card", width: 360, tree: bleedCard(bleedBand(), "sm") },
+    ],
+  },
+  {
+    id: "built-in",
+    title: "Parts that bleed on their own",
+    description: "A flush List, a Table and a Table toolbar run to the edges of a Card, Dialog, Drawer or Popover without a Bleed around them, their edge text in line with the header.",
+    items: [
+      { caption: "flush List in a card", width: 360, tree: bleedCard(h("List.Root", { variant: "flush" }, listTx(LIST_TX[0]), listTx(LIST_TX[1]))) },
+      { caption: "in a small card", width: 360, tree: bleedCard(h("List.Root", { variant: "flush" }, listTx(LIST_TX[0]), listTx(LIST_TX[1])), "sm") },
+    ],
+  },
+];
+
+const BLEED_CONTROLS = {
+  padded: control.boolean(),
+  padding: control.enum(["md", "sm"], { default: "md", label: "Card padding" }),
+};
+
+function BleedPlayground({ version }: { version: string }) {
+  const tree = (p: { padded: boolean; padding: string }) => bleedCard(p.padded ? bleedBand() : bleedImage(), p.padding);
+  return (
+    <Playground title="Bleed" controls={BLEED_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Bleed playground" items={[{ tree: tree(p), width: 360 }]} />}
+    </Playground>
+  );
+}
+
+// ---- Insets (a foundation) ----
+
+// A small and a regular card side by side, each holding the same content, so the text stays in line
+// with the header while what bleeds reaches the edges.
+const insetCard = (title: string, padding: string, ...body: Tree[]) =>
+  h(
+    "Card.Root",
+    { dividers: true, ...(padding === "sm" ? { padding: "sm" } : {}) },
+    h("Card.Header", null, h("Card.Title", null, title)),
+    h("Card.Body", { className: "flex flex-col gap-3" }, ...body),
+  );
+const insetText = (text: string) => h("p", { className: "typography-body-regular text-neutral-normal-default" }, text);
+const insetPair = (title: string, body: () => Tree[]): FrameItem[] => [
+  { caption: "md card · 24px", width: 380, tree: insetCard(title, "md", ...body()) },
+  { caption: "sm card · 16px", width: 380, tree: insetCard(title, "sm", ...body()) },
+];
+const insetTable = () =>
+  h(
+    "Table.Root",
+    { "aria-label": "Cards", lines: "single" },
+    h("Table.Header", null, h("Table.HeaderCell", null, "Card"), h("Table.HeaderCell", { align: "end" }, "Spent")),
+    h(
+      "Table.Body",
+      null,
+      ...[["Marketing ads", "$4,812.20"], ["Office supplies", "$1,204.10"], ["Travel expenses", "$3,398.00"]].map(([card, spent], i) =>
+        h("Table.Row", { id: `inset-${i}`, textValue: card }, h("Table.Cell", null, card), h("Table.Cell", { align: "end", numeric: true }, spent)),
+      ),
+    ),
+  );
+
+const INSET: Canvas[] = [
+  {
+    id: "text",
+    title: "Text keeps the inset",
+    description: "A container pads its sides by its own inset: 24px in a card, 16px in a small one. Text sits inside it, in line with the header.",
+    items: insetPair("Marketing ads", () => [insetText("Spent this month across 12 cards."), insetText("Resets on Jan 1.")]),
+  },
+  {
+    id: "list",
+    title: "A flush List bleeds",
+    description: "The rows' fills and dividers run to the card's edges; their text keeps the card's inset. Hover a row.",
+    items: insetPair("Transactions", () => [h("List.Root", { variant: "flush" }, listTx(LIST_TX[0]), listTx(LIST_TX[1]), listTx(LIST_TX[2]))]),
+  },
+  {
+    id: "table",
+    title: "A Table bleeds",
+    description: "The rows and the header's rule run to the edges; the first and last columns keep the inset.",
+    items: insetPair("Cards", () => [insetTable()]),
+  },
+  {
+    id: "bleed",
+    title: "Bleed, for anything else",
+    description: "An image or a map in a Bleed touches the edges. A padded Bleed runs its fill to the edges and keeps its text in line.",
+    items: insetPair("Marketing ads", () => [insetText("Where the cards were used."), bleedImage(), bleedBand(), insetText("Resets on Jan 1.")]),
+  },
+  {
+    id: "scroll",
+    title: "A Scroll area in a Bleed",
+    description: "A Scroll area clips what's in it, so it goes in a Bleed: its fades and rows reach the edges, and the List inside keeps its text in line.",
+    minHeight: 420,
+    items: insetPair("Transactions", () => [
+      h("Bleed", null, h("ScrollArea", { fade: true, scrollbar: false, style: { height: 240 } }, h("List.Root", { variant: "flush" }, ...[...LIST_TX, ...LIST_TX_YESTERDAY].map((t) => listTx(t))))),
+    ]),
+  },
+];
+
+const LIST_ITEM: Canvas[] = [
+  {
+    id: "transaction",
+    title: "A transaction",
+    description: "A picture, the merchant over what it was, and the amount over what paid it. The whole row opens the transaction.",
+    items: [{ width: 380, tree: listTx(LIST_TX[0]) }],
+  },
+  {
+    id: "sizes",
+    title: "Sizes",
+    description: "sm, 40px, for one line; md, 56px, a title over a description; lg, 64px, for what people pick from, like accounts.",
+    items: [
+      { caption: "sm", width: 380, tree: listSetting("Bell", "Notifications", "Email and push") },
+      { caption: "md", width: 380, tree: listTx(LIST_TX[1]) },
+      { caption: "lg", width: 380, tree: listAccount(LIST_ACCOUNTS[0], { size: "lg" }) },
+    ],
+  },
+  {
+    id: "edges",
+    title: "Inset and flush",
+    description: "Inset lines the text up with what's around it, its fill reaching 8px past; flush fills edge to edge, the text 24px in. Hover a row.",
+    items: [
+      { caption: "inset", width: 380, tree: listCard(h("List.Root", null, listTx(LIST_TX[0]), listTx(LIST_TX[1]))) },
+      { caption: "flush", width: 380, tree: listCard(h("List.Root", { variant: "flush" }, listTx(LIST_TX[0]), listTx(LIST_TX[1])), true) },
+    ],
+  },
+  {
+    id: "leading",
+    title: "Before the text",
+    description: "An Avatar, an Entity icon or a plain icon, centered in a slot as wide as the size's avatar, so the titles line up.",
+    items: [
+      {
+        width: 380,
+        tree: h(
+          "List.Root",
+          null,
+          h("ListItem.Root", null, h("ListItem.Leading", { avatar: { name: "Maya Chen" } }), h("ListItem.Content", null, h("ListItem.Title", null, "Maya Chen"), h("ListItem.Description", null, "Admin"))),
+          h(
+            "ListItem.Root",
+            null,
+            h("ListItem.Leading", { entityIcon: { type: "card", variant: "virtual" } }),
+            h("ListItem.Content", null, h("ListItem.Title", null, "Marketing tools"), h("ListItem.Description", null, "Virtual card · 4021")),
+          ),
+          h("ListItem.Root", null, h("ListItem.Leading", { icon: icon("Bank") }), h("ListItem.Content", null, h("ListItem.Title", null, "Wire to Northwind"), h("ListItem.Description", null, "Scheduled for Dec 22"))),
+        ),
+      },
+    ],
+  },
+  {
+    id: "clickable",
+    title: "Clickable",
+    description: "One button over the whole row: a fill on hover and press, and the focus ring. Selected for the one that's open; a caret for one that goes deeper.",
+    items: [
+      { caption: "button", width: 380, tree: listTx(LIST_TX[0]) },
+      { caption: "selected", width: 380, tree: listTx(LIST_TX[1], { onClick: noop(), isSelected: true }) },
+      { caption: "with a caret", width: 380, tree: listSetting("CreditCard", "Card settings", "3 cards") },
+      { caption: "disabled", width: 380, tree: listTx(LIST_TX[2], { onClick: noop(), disabled: true }) },
+      { caption: "static", width: 380, tree: listTx(LIST_TX[3], null) },
+    ],
+  },
+  {
+    id: "colors",
+    title: "Colors",
+    description: "Neutral by default. Muted for what's inactive; a status color on a title or a value only for what it means.",
+    items: [
+      {
+        width: 380,
+        tree: h(
+          "List.Root",
+          null,
+          listTx({ merchant: "Stripe", kind: "Deposit", amount: "+$48,000.00", method: "Operating · 0093", color: "success" }),
+          listTx({ merchant: "Cashback correction", kind: "Secured card", amount: "−$120.00", method: "Recalculated Sep", color: "danger" }),
+          h(
+            "ListItem.Root",
+            null,
+            h("ListItem.Leading", { entityIcon: { type: "card", state: "paused" } }),
+            h("ListItem.Content", null, h("ListItem.Title", { color: "muted" }, "Travel card"), h("ListItem.Description", null, "Paused · 7730")),
+            h("ListItem.Trailing", null, h("Badge", { color: "warning", size: "xs" }, "Needs receipt")),
+          ),
+        ),
+      },
+    ],
+  },
+  {
+    id: "description-pictures",
+    title: "Pictures in the second line",
+    description: "Either second line can start with an icon or an Entity icon, sized to the line, like a card's art before its name or a bank before ACH. The text is cut before it is.",
+    items: [
+      {
+        width: 400,
+        tree: h(
+          "List.Root",
+          null,
+          h(
+            "ListItem.Root",
+            { onClick: noop() },
+            h("ListItem.Leading", { avatar: { name: "Figma" } }),
+            h("ListItem.Content", null, h("ListItem.Title", null, "Figma"), h("ListItem.Description", { icon: icon("CreditCard") }, "Card spend")),
+            h("ListItem.Trailing", null, h("ListItem.Value", null, "-$14,250.00"), h("ListItem.Description", { entityIcon: { type: "card", variant: "black" } }, "Operations · 4821")),
+          ),
+          h(
+            "ListItem.Root",
+            { onClick: noop() },
+            h("ListItem.Leading", { avatar: { name: "Northwind Office Supply" } }),
+            h("ListItem.Content", null, h("ListItem.Title", null, "Northwind Office Supply"), h("ListItem.Description", { entityIcon: { type: "account", color: "info" } }, "From Payroll")),
+            h("ListItem.Trailing", null, h("ListItem.Value", null, "-$842.10"), h("ListItem.Description", { icon: icon("Bank") }, "ACH")),
+          ),
+        ),
+      },
+    ],
+  },
+  {
+    id: "flags",
+    title: "Flags after the title",
+    description: "Small icons right after the title that say something about the row, like a missing memo, in the warning color by default. The title is cut before they are. Each is a button, so it can open a Hover card.",
+    items: [
+      {
+        width: 400,
+        tree: h(
+          "List.Root",
+          null,
+          h(
+            "ListItem.Root",
+            { onClick: noop() },
+            h("ListItem.Leading", { avatar: { name: "Figma" } }),
+            h("ListItem.Content", null, h("ListItem.Title", { flags: h("ListItem.Flag", { label: "Missing receipt" }) }, "Figma"), h("ListItem.Description", null, "Card spend")),
+            h("ListItem.Trailing", null, h("ListItem.Value", null, "$14,250.00"), h("ListItem.Description", null, "Operations · 4821")),
+          ),
+          h(
+            "ListItem.Root",
+            { onClick: noop() },
+            h("ListItem.Leading", { avatar: { name: "Amazon Web Services" } }),
+            h(
+              "ListItem.Content",
+              null,
+              h("ListItem.Title", { flags: [h("ListItem.Flag", { label: "Missing memo" }), h("ListItem.Flag", { label: "Out of policy", color: "danger", icon: icon("Prohibit") })] }, "Amazon Web Services"),
+              h("ListItem.Description", null, "Card spend"),
+            ),
+            h("ListItem.Trailing", null, h("ListItem.Value", null, "$3,912.44"), h("ListItem.Description", null, "Engineering · 1102")),
+          ),
+        ),
+      },
+    ],
+  },
+  {
+    id: "actions",
+    title: "Actions at the end",
+    description: "Controls raised over the row's button, so they take their own clicks. Tab reaches the row, then each control.",
+    items: [
+      {
+        width: 400,
+        tree: h(
+          "List.Root",
+          null,
+          listTx(LIST_TX[0], { onClick: noop() }, [h("ListItem.Actions", null, h("IconButton", { icon: icon("DotsThree"), label: "More actions for Figma" }))]),
+          h(
+            "ListItem.Root",
+            { onClick: noop() },
+            h("ListItem.Leading", { entityIcon: { type: "card", variant: "virtual" } }),
+            h("ListItem.Content", null, h("ListItem.Title", null, "Marketing tools"), h("ListItem.Description", null, "$2,000 a month")),
+            h("ListItem.Actions", null, h("Switch.Root", null, h("Switch.Control", { "aria-label": "Card on", defaultChecked: true }))),
+          ),
+        ),
+      },
+    ],
+  },
+  {
+    id: "truncation",
+    title: "Long text",
+    description: "The title and description cut with an ellipsis, the full text on hover; the value at the end never does.",
+    items: [{ width: 280, tree: listTx({ merchant: "Northwind Office Supply and Furniture Co.", kind: "Bill payment · Invoice 2291 · December", amount: "$12,842.10", method: "ACH · Operating" }) }],
+  },
+  {
+    id: "in-a-card",
+    title: "In a card",
+    description: "One item on its own, in a card's body. Flush, with no body, the whole card is the row: its fill and its click reach the card's edges.",
+    items: [
+      {
+        caption: "in the body",
+        width: 380,
+        tree: h(
+          "Card.Root",
+          { padding: "sm" },
+          h(
+            "Card.Body",
+            null,
+            h(
+              "ListItem.Root",
+              null,
+              h("ListItem.Leading", { entityIcon: { type: "account", color: "info" } }),
+              h("ListItem.Content", null, h("ListItem.Title", null, "Chase Business Checking"), h("ListItem.Description", null, "Linked for ACH · 6620")),
+              h("ListItem.Trailing", null, h("Badge", { color: "success", size: "xs" }, "Connected")),
+            ),
+          ),
+        ),
+      },
+      {
+        caption: "the whole card",
+        width: 380,
+        tree: h(
+          "Card.Root",
+          null,
+          h(
+            "ListItem.Root",
+            { variant: "flush", onClick: noop() },
+            h("ListItem.Leading", { entityIcon: { type: "card", variant: "virtual" } }),
+            h("ListItem.Content", null, h("ListItem.Title", null, "Operations · 4821"), h("ListItem.Description", null, "$14,250.00 of $20,000.00 this month")),
+            h("ListItem.Caret"),
+          ),
+        ),
+      },
+    ],
+  },
+];
+
+const CHOICE_PAY = [
+  { value: "ach", icon: "Bank", title: "ACH", description: "1 to 3 business days, no fee", trailing: "Free" },
+  { value: "same-day", icon: "Lightning", title: "Same-day ACH", description: "Arrives today if sent by 2 pm ET", trailing: "$1.00" },
+  { value: "wire", icon: "Globe", title: "Wire", description: "Arrives in hours, a $15 fee", trailing: "$15.00" },
+];
+const CHOICE_NOTIFY = [
+  { value: "declines", icon: "Prohibit", title: "Declined transactions", description: "Right away, by email and push" },
+  { value: "large", icon: "CurrencyDollar", title: "Spend over $10,000", description: "Right away, by push" },
+  { value: "weekly", icon: "CalendarBlank", title: "Weekly summary", description: "Mondays, by email" },
+];
+type ChoiceOption = { value: string; icon?: string; title: string; description?: string; trailing?: string };
+const choiceItem = (o: ChoiceOption, itemProps: Record<string, PropValue> = {}) =>
+  h(
+    "Choicebox.Item",
+    {
+      value: o.value,
+      ...(o.icon ? { icon: icon(o.icon) } : {}),
+      title: o.title,
+      ...(o.description ? { description: o.description } : {}),
+      ...(o.trailing ? { trailing: o.trailing } : {}),
+      ...itemProps,
+    },
+  );
+
+const CHOICEBOX: Canvas[] = [
+  {
+    id: "pay-with",
+    title: "Pick one",
+    description: "How to pay a bill: each way with what it costs and how long it takes. Arrow keys move between the cards and pick.",
+    items: [{ width: 420, tree: h("Choicebox.Root", { label: "Pay with", defaultValue: "ach" }, ...CHOICE_PAY.map((o) => choiceItem(o))) }],
+  },
+  {
+    id: "notify",
+    title: "Pick any",
+    description: "Type checkbox: any number of cards, its value a list. Tab moves to each card and Space toggles it.",
+    items: [{ width: 420, tree: h("Choicebox.Root", { type: "checkbox", label: "Notify me about", defaultValue: ["declines", "weekly"] }, ...CHOICE_NOTIFY.map((o) => choiceItem(o))) }],
+  },
+  {
+    id: "layouts",
+    title: "Column and row",
+    description: "Column, the default, for longer descriptions; row for short options, each card as wide as the next and at least 176px, wrapping onto the next line when they don't fit.",
+    items: [
+      {
+        caption: "row",
+        width: 520,
+        tree: h(
+          "Choicebox.Root",
+          { label: "Card type", defaultValue: "virtual", layout: "row" },
+          choiceItem({ value: "virtual", icon: "DeviceMobile", title: "Virtual", description: "Ready right away" }),
+          choiceItem({ value: "physical", icon: "CreditCard", title: "Physical", description: "Ships in 5 to 7 days" }),
+        ),
+      },
+      {
+        caption: "row, wrapping",
+        width: 520,
+        tree: h(
+          "Choicebox.Root",
+          { type: "checkbox", label: "Spend categories", defaultValue: ["travel", "software"], layout: "row" },
+          ...[
+            ["travel", "AirplaneTilt", "Travel"],
+            ["meals", "ForkKnife", "Meals"],
+            ["software", "Code", "Software"],
+            ["ads", "Megaphone", "Advertising"],
+            ["office", "Buildings", "Office"],
+            ["fuel", "GasPump", "Fuel"],
+          ].map(([value, i, title]) => choiceItem({ value, icon: i, title })),
+        ),
+      },
+    ],
+  },
+  {
+    id: "control-start",
+    title: "Control at the start",
+    description: "controlPosition start puts the radio or box before the picture, like a checklist. The end, the default, keeps the titles lined up with what's around the group.",
+    items: [{ width: 420, tree: h("Choicebox.Root", { label: "Pay with", defaultValue: "ach", controlPosition: "start" }, ...CHOICE_PAY.map((o) => choiceItem(o))) }],
+  },
+  {
+    id: "approvers",
+    title: "People, with a badge or a count",
+    description: "An Avatar before the text; at the end a Badge for a role, or a Counter for how many requests are waiting on them.",
+    items: [
+      {
+        width: 420,
+        tree: h(
+          "Choicebox.Root",
+          { type: "checkbox", label: "Approvers", defaultValue: ["maya"] },
+          ...[
+            { value: "maya", name: "Maya Chen", role: "Finance lead", end: h("Badge", { color: "neutral", size: "xs" }, "Admin") },
+            { value: "jon", name: "Jon Ortiz", role: "Operations", end: h("Counter", { color: "accent" }, "4") },
+            { value: "priya", name: "Priya Shah", role: "Engineering", end: h("Counter", null, "0") },
+          ].map((o) =>
+            h("Choicebox.Item", { value: o.value, avatar: { name: o.name }, title: o.name, description: o.role, trailing: o.end }),
+          ),
+        ),
+      },
+    ],
+  },
+  {
+    id: "accounts",
+    title: "Accounts to pay from",
+    description: "An Entity icon before the text and the balance at the end, like List item's accounts.",
+    items: [
+      {
+        width: 420,
+        tree: h(
+          "Choicebox.Root",
+          { label: "Pay from", defaultValue: "Operating" },
+          ...LIST_ACCOUNTS.map((a) =>
+            h("Choicebox.Item", { value: a.name, entityIcon: { type: "account", color: a.color }, title: a.name, description: a.detail, trailing: a.balance }),
+          ),
+        ),
+      },
+    ],
+  },
+  {
+    id: "disabled",
+    title: "Disabled",
+    description: "One card off, with why in its description; or the whole group, with disabled on the root.",
+    items: [
+      {
+        caption: "one card",
+        width: 420,
+        tree: h(
+          "Choicebox.Root",
+          { label: "Pay with", defaultValue: "ach" },
+          choiceItem(CHOICE_PAY[0]),
+          choiceItem({ ...CHOICE_PAY[2], description: "Not set up for this vendor" }, { disabled: true }),
+        ),
+      },
+      {
+        caption: "the group",
+        width: 420,
+        tree: h("Choicebox.Root", { label: "Pay with", defaultValue: "ach", disabled: true }, choiceItem(CHOICE_PAY[0]), choiceItem(CHOICE_PAY[2])),
+      },
+    ],
+  },
+];
+
+const LIST: Canvas[] = [
+  {
+    id: "grouped",
+    title: "By day",
+    description: "Recent transactions under a header for each day, with the day's total at its end.",
+    items: [
+      {
+        width: 400,
+        tree: h(
+          "List.Root",
+          null,
+          h("List.Group", { title: "Today", meta: "$18,162.54" }, ...LIST_TX.map((t) => listTx(t))),
+          h("List.Group", { title: "December 20, 2026", meta: "$1,302.95" }, ...LIST_TX_YESTERDAY.map((t) => listTx(t))),
+        ),
+      },
+    ],
+  },
+  {
+    id: "date-dividers",
+    title: "Date dividers",
+    description: "pill makes each header a date divider, as in Table: a neutral Badge, like the days in Slash's transactions. Every group in a list takes it, or none.",
+    items: [
+      {
+        width: 400,
+        tree: h(
+          "List.Root",
+          null,
+          h("List.Group", { title: "Dec 21, 2026", pill: true }, ...LIST_TX.slice(0, 2).map((t) => listTx(t))),
+          h("List.Group", { title: "Dec 20, 2026", pill: true }, ...LIST_TX_YESTERDAY.map((t) => listTx(t))),
+        ),
+      },
+    ],
+  },
+  {
+    id: "long",
+    title: "A long list that scrolls",
+    description: "A week of transactions under date dividers, in a Scroll area of fixed height with fade and no scrollbar. Each day's divider sticks to the top and floats over the rows; the next one slides over it, as in Table. Scroll it.",
+    items: [
+      {
+        width: 400,
+        tree: listCard(
+          h(
+            "ScrollArea",
+            { fade: true, scrollbar: false, style: { height: 360 } },
+            h(
+              "List.Root",
+              { variant: "flush" },
+              ...LIST_LONG_DAYS.map((day, d) =>
+                h("List.Group", { title: day, pill: true }, ...[...LIST_TX, ...LIST_TX_YESTERDAY].filter((_, i) => (i + d) % 2 === 0).map((t) => listTx(t))),
+              ),
+            ),
+          ),
+          true,
+        ),
+      },
+    ],
+  },
+  {
+    id: "dividers",
+    title: "Dividers",
+    description: "A line under each item but the last, in line with the text. For sm rows and dense lists.",
+    items: [
+      {
+        width: 380,
+        tree: h(
+          "List.Root",
+          { size: "sm", dividers: true },
+          listSetting("Bell", "Notifications", "Email and push"),
+          listSetting("ShieldCheck", "Security", "2FA on"),
+          listSetting("Users", "Team", "12 people"),
+          listSetting("Plugs", "Integrations", "QuickBooks"),
+        ),
+      },
+    ],
+  },
+  {
+    id: "accounts",
+    title: "Accounts to pick from",
+    description: "lg rows, for what people pick from. The picked one in a neutral fill.",
+    items: [{ width: 400, tree: h("List.Root", { size: "lg" }, listAccount(LIST_ACCOUNTS[0], { isSelected: true }), listAccount(LIST_ACCOUNTS[1]), listAccount(LIST_ACCOUNTS[2])) }],
+  },
+  {
+    id: "in-a-card",
+    title: "Flush, in a card",
+    description: "A list that fills a card edge to edge: square fills, the text and headers 24px in.",
+    items: [
+      {
+        width: 420,
+        tree: listCard(h("List.Root", { variant: "flush" }, h("List.Group", { title: "Today" }, ...LIST_TX.slice(0, 3).map((t) => listTx(t)))), true),
+      },
+    ],
+  },
+  {
+    id: "empty",
+    title: "Nothing to list",
+    description: "An Empty state in the list's place, saying what would be here.",
+    items: [{ width: 400, tree: listCard(emptyState({ description: true })) }],
   },
 ];
 
@@ -4133,7 +5225,209 @@ const CHART: Canvas[] = [
   },
 ];
 
+// ---- Transaction list (a pattern) ------------------------------------------------------------
+
+type TxDirection = "out" | "in" | "refund";
+type TxStatus = "settled" | "pending" | "declined";
+type Tx = {
+  who: string;
+  kind: string;
+  amount: string;
+  method: string;
+  direction?: TxDirection;
+  status?: TxStatus;
+  /** Who it is, for the picture: a merchant (its logo, or a shopping bag), Slash (the S) or a recipient (initials). Merchant by default. */
+  face?: "merchant" | "slash" | "recipient";
+  /** A merchant's logo. */
+  logo?: string;
+  /** What's missing, for the flag. */
+  missing?: string;
+};
+const TX_BADGE: Record<TxDirection, Record<string, PropValue>> = {
+  out: { icon: icon("ArrowDown"), color: "danger", label: "Money out" },
+  in: { icon: icon("ArrowUp"), color: "success", label: "Money in" },
+  refund: { icon: icon("ArrowCounterClockwise"), color: "info", label: "Refund" },
+};
+// A click opens it, not a hover, so it works on a phone too: people type into it.
+const txFlag = (missing: string, open = false) => {
+  const card = h(
+    "Popover.Root",
+    null,
+    h("Popover.Trigger", null, h("ListItem.Flag", { label: missing })),
+    h(
+      "Popover.Popup",
+      { side: "bottom", align: "start" },
+      h("Popover.Title", null, missing),
+      h("div", { className: "flex w-64 flex-col gap-3" }, h("Textarea", { "aria-label": "Memo", placeholder: "What was it for?" }), h("div", { className: "flex justify-end" }, h("Popover.Close", null, h("Button", { variant: "solid-neutral", size: "sm" }, "Save memo")))),
+    ),
+  );
+  return open ? opened(card) : card;
+};
+const txRow = (t: Tx, openFlag = false) => {
+  const direction = t.direction ?? "out";
+  const status = t.status ?? "settled";
+  // The whole row for a status about all of it; only the amount for money in.
+  const tone = status === "pending" ? { color: "muted" } : status === "declined" ? { color: "danger" } : null;
+  const valueTone = tone || direction === "out" ? null : { color: "success" };
+  return h(
+    "ListItem.Root",
+    { onClick: noop(), ...tone },
+    h("ListItem.Leading", { avatar: { name: t.who, ...txFace(t), badge: TX_BADGE[direction] } }),
+    h("ListItem.Content", null, h("ListItem.Title", t.missing ? { flags: txFlag(t.missing, openFlag) } : null, t.who), h("ListItem.Description", null, t.kind)),
+    h("ListItem.Trailing", null, h("ListItem.Value", valueTone, t.amount), h("ListItem.Description", txMethodPicture(t.method), t.method)),
+  );
+};
+// The picture's face: a merchant's logo over a shopping bag, Slash's S, or a recipient's initials.
+const txFace = (t: Tx): Record<string, PropValue> => {
+  const face = t.face ?? "merchant";
+  if (face === "slash") return { icon: icon("SlashLogo") };
+  if (face === "recipient") return {};
+  return { icon: icon("ShoppingBag"), ...(t.logo ? { src: t.logo } : {}) };
+};
+// A made-up merchant's logo, for the examples: mock data only.
+const TX_MOCK_LOGO =
+  "data:image/svg+xml," +
+  encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" fill="#1f6f5c"/><path d="M9 22V10h3l4 7 4-7h3v12h-3v-7l-4 6-4-6v7z" fill="#fff"/></svg>');
+// Before the method: a card's art, the rail's icon, or the account's.
+const txMethodPicture = (method: string): Record<string, PropValue> =>
+  method === "ACH"
+    ? { icon: icon("Bank") }
+    : method === "Wire"
+      ? { icon: icon("ArrowsLeftRight") }
+      : method.startsWith("Operating")
+        ? { entityIcon: { type: "account" } }
+        : { entityIcon: { type: "card", variant: "black" } };
+const TX_DAYS: { day: string; rows: Tx[] }[] = [
+  { day: "Scheduled for Jan 4, 2027", rows: [{ who: "TechServ LLC", kind: "ACH payment", amount: "-$2,750.00", method: "ACH", face: "recipient", status: "pending" }] },
+  {
+    day: "Dec 21, 2026",
+    rows: [
+      { who: "Doordash", kind: "Card transaction", amount: "-$228.52", method: "Office supplies · 3620", missing: "Missing memo" },
+      { who: "Slash", kind: "Cashback", amount: "$184.20", method: "Operating · 0093", face: "slash", direction: "in" },
+      { who: "Meridian Market", kind: "Card transaction", amount: "-$64.18", method: "Office supplies · 3620", logo: TX_MOCK_LOGO },
+    ],
+  },
+  {
+    day: "Dec 20, 2026",
+    rows: [
+      { who: "Maya Chen", kind: "Wire transfer", amount: "$2,177.22", method: "Wire", face: "recipient", direction: "in" },
+      { who: "Bill.com", kind: "Card transaction", amount: "-$258.86", method: "Print services · 1052", status: "declined" },
+    ],
+  },
+  {
+    day: "Dec 19, 2026",
+    rows: [
+      { who: "American Airlines", kind: "Card transaction", amount: "-$1,412.40", method: "Travel expenses · 8144" },
+      { who: "Etsy", kind: "Card transaction", amount: "$29.30", method: "Affiliate platform · 8208", direction: "refund" },
+      { who: "Northwind Office Supply", kind: "Card transaction", amount: "-$342.10", method: "Office supplies · 3620", missing: "Missing receipt" },
+    ],
+  },
+  {
+    day: "Dec 18, 2026",
+    rows: [
+      { who: "Priya Patel", kind: "ACH payment", amount: "-$4,800.00", method: "ACH", face: "recipient" },
+      { who: "Amazon Web Services", kind: "Card transaction", amount: "-$3,332.44", method: "Engineering · 1182" },
+    ],
+  },
+  {
+    day: "Dec 17, 2026",
+    rows: [
+      { who: "Slash", kind: "Cashback", amount: "$96.75", method: "Operating · 0093", face: "slash", direction: "in" },
+      { who: "Figma", kind: "Card transaction", amount: "-$540.00", method: "Design tools · 4410" },
+      { who: "Uber", kind: "Card transaction", amount: "-$38.12", method: "Travel expenses · 8144", status: "declined" },
+    ],
+  },
+];
+const txPanel = (body: Tree) =>
+  h(
+    "Card.Root",
+    { dividers: true },
+    h("Card.Header", null, h("Card.Title", null, "Transactions"), h("Card.Action", null, h("Button", { variant: "ghost-neutral", size: "sm" }, "See all", h("Button.Icon", { icon: icon("CaretRight") })))),
+    h("Card.Body", null, body),
+  );
+
+const TRANSACTION_LIST: Canvas[] = [
+  {
+    id: "in-a-panel",
+    title: "In a panel",
+    description: "Days newest first, with scheduled payments on top, in a Scroll area that fades at its edges. Each day's divider sticks and the next slides over it; scroll it. Faded until it settles, red when it's declined, green when money comes in. Click the flag to add the memo; the row opens the transaction.",
+    minHeight: 560,
+    items: [
+      {
+        width: 440,
+        // A Scroll area of fixed height, in a Bleed so its fades and rows run to the card's edges.
+        tree: txPanel(
+          h(
+            "Bleed",
+            null,
+            h(
+              "ScrollArea",
+              { fade: true, scrollbar: false, style: { height: 420 } },
+              h("List.Root", { variant: "flush" }, ...TX_DAYS.map((d) => h("List.Group", { title: d.day, pill: true }, ...d.rows.map((t) => txRow(t))))),
+            ),
+          ),
+        ),
+      },
+    ],
+  },
+  {
+    id: "statuses",
+    title: "Direction and status",
+    description: "The badge says which way the money went; the title's and the amount's color say where it stands.",
+    items: (
+      [
+        ["money out", { who: "American Airlines", kind: "Card transaction", amount: "-$16.20", method: "Travel expenses · 8144" }],
+        ["money in", { who: "Maya Chen", kind: "Wire transfer", amount: "$2,177.22", method: "Wire", face: "recipient", direction: "in" }],
+        ["refund", { who: "Etsy Partner Network", kind: "Card transaction", amount: "$29.30", method: "Affiliate platform · 8209", direction: "refund" }],
+        ["scheduled or pending", { who: "TechServ LLC", kind: "ACH payment", amount: "-$895.00", method: "ACH", face: "recipient", status: "pending" }],
+        ["declined", { who: "Bill.com", kind: "Card transaction", amount: "-$258.86", method: "Print services · 1052", status: "declined" }],
+        ["missing a memo", { who: "Doordash", kind: "Card transaction", amount: "-$228.52", method: "Office supplies · 3620", missing: "Missing memo" }],
+      ] as [string, Tx][]
+    ).map(([caption, t]) => ({ caption, width: 400, tree: listCard(h("List.Root", { variant: "flush" }, txRow(t)), true) })),
+  },
+  {
+    id: "pictures",
+    title: "Pictures",
+    description: "Who it is, in the avatar: a merchant's logo, or a shopping bag without one; Slash's S for money from Slash, like cashback; a recipient's initials.",
+    items: (
+      [
+        ["merchant with a logo", { who: "Meridian Market", kind: "Card transaction", amount: "-$64.18", method: "Office supplies · 3620", logo: TX_MOCK_LOGO }],
+        ["merchant without one", { who: "Doordash", kind: "Card transaction", amount: "-$228.52", method: "Office supplies · 3620" }],
+        ["from Slash", { who: "Slash", kind: "Cashback", amount: "$184.20", method: "Operating · 0093", face: "slash", direction: "in" }],
+        ["recipient", { who: "Maya Chen", kind: "Wire transfer", amount: "$2,177.22", method: "Wire", face: "recipient", direction: "in" }],
+      ] as [string, Tx][]
+    ).map(([caption, t]) => ({ caption, width: 400, tree: listCard(h("List.Root", { variant: "flush" }, txRow(t)), true) })),
+  },
+  {
+    id: "flag",
+    title: "A flag, fixed in place",
+    description: "A click on the flag opens a popover with what's missing, so people add it without leaving the list, on a phone too.",
+    minHeight: 280,
+    items: [{ width: 420, tree: listCard(h("List.Root", { variant: "flush" }, txRow(TX_DAYS[1].rows[0], true)), true) }],
+  },
+  {
+    id: "empty",
+    title: "No transactions yet",
+    description: "An Empty state in the list's place, saying what will show here.",
+    items: [
+      {
+        width: 440,
+        tree: txPanel(
+          h(
+            "EmptyState.Root",
+            null,
+            h("EmptyState.Icon", { icon: icon("Receipt") }),
+            h("EmptyState.Title", null, "No transactions yet"),
+            h("EmptyState.Description", null, "Card spend shows here once the card is used."),
+          ),
+        ),
+      },
+    ],
+  },
+];
+
 const EXAMPLES: Record<string, Canvas[]> = {
+  "transaction-list": TRANSACTION_LIST,
   chart: CHART,
   "scroll-area": SCROLL_AREA,
   stepper: STEPPER,
@@ -4173,12 +5467,17 @@ const EXAMPLES: Record<string, Canvas[]> = {
   "date-picker": DATE_PICKER,
   "filter-pill": FILTER_PILL,
   separator: SEPARATOR,
+  bleed: BLEED,
+  inset: INSET,
   spinner: SPINNER,
   skeleton: SKELETON,
   avatar: [...AVATAR, AVATAR_BADGE_CORNERS],
   "progress-bar": PROGRESS_BAR,
   "progress-circle": PROGRESS_CIRCLE,
   "description-list": DESCRIPTION_LIST,
+  "list-item": LIST_ITEM,
+  list: LIST,
+  choicebox: CHOICEBOX,
   truncate: TRUNCATE,
   timestamp: TIMESTAMP,
   "entity-icon": ENTITY_ICON,
@@ -4200,7 +5499,7 @@ export function SlashExamples({ id, version }: { id: string; version: string }) 
   return (
     <div className="flex flex-col gap-6">
       {canvases.map((c) => (
-        <Playground key={c.id} id={`example-${c.id}`} title={c.title} description={c.description} resizable={c.resizable} code={itemsJsx(c.items)}>
+        <Playground key={c.id} id={`example-${c.id}`} title={c.title} description={c.description} resizable={c.resizable} code={c.code ?? itemsJsx(c.items)}>
           {c.scale ? (
             // Drawn at 1/scale the canvas's width, then zoomed out, so a whole screen fits; zoom, unlike a transform, shrinks its height too.
             <div style={{ width: `${100 / c.scale}%`, zoom: c.scale }}>
@@ -4721,12 +6020,12 @@ const playTable = (p: TablePlayValues) => {
           : p.visual === "crypto"
             ? { crypto: r.coin }
             : {};
-  const columns = 8 + (p.selection === "none" ? 0 : 1) + (p.rowActions ? 1 : 0);
   return h(
     "Table.Root",
     {
       "aria-label": "Transactions",
       ...(double ? {} : { lines: "single" }),
+      ...(p.selection === "none" ? {} : { selectionMode: "multiple", defaultSelectedKeys: [PLAY_ROWS[1].merchant] }),
       ...(p.selection === "always" ? { selection: "always" } : {}),
       ...(p.bordered ? { bordered: true } : {}),
       ...(p.sortable ? { defaultSort: { column: "amount", direction: "descending" } } : {}),
@@ -4734,7 +6033,6 @@ const playTable = (p: TablePlayValues) => {
     h(
       "Table.Header",
       null,
-      p.selection === "none" ? null : h("Table.SelectHeaderCell", { "aria-label": "Select all transactions", indeterminate: true }),
       h("Table.HeaderCell", { ...sort("merchant"), ...(pinStart ? { pin: "start" } : {}) }, "Merchant"),
       h("Table.HeaderCell", pinMore ? { pin: "start" } : null, "Category"),
       h("Table.HeaderCell", null, "Card"),
@@ -4747,17 +6045,18 @@ const playTable = (p: TablePlayValues) => {
     ),
     h(
       "Table.Body",
-      null,
+      p.empty ? { empty: h("Table.Empty", { icon: icon("Receipt"), title: "No transactions yet", description: "Card spend and payments show up here as they post." }) } : null,
       ...(p.empty
-        ? [h("Table.Empty", { colSpan: columns, icon: icon("Receipt"), title: "No transactions yet", description: "Card spend and payments show up here as they post." })]
+        ? []
         : PLAY_ROWS.map((r, i) =>
             h(
               "Table.Row",
               {
+                id: r.merchant,
+                textValue: r.merchant,
                 ...(p.clickable ? { onClick: noop() } : {}),
-                ...((p.clickable && i === 0) || (p.selection !== "none" && i === 1) ? { selected: true } : {}),
+                ...(p.clickable && i === 0 ? { current: true } : {}),
               },
-              p.selection === "none" ? null : h("Table.SelectCell", { "aria-label": `Select ${r.merchant}`, ...(i === 1 ? { defaultChecked: true } : {}) }),
               h("Table.Cell", { ...lead(r), ...(double ? { subtitle: r.category } : {}) }, r.merchant),
               h("Table.Cell", act(`Filter by ${r.category}`), r.category),
               h("Table.Cell", { entity: { type: "card", ...(r.art === "virtual" ? {} : { variant: r.art }) }, last4: r.last4, ...act() }, r.card),
@@ -4820,13 +6119,19 @@ const DIALOG_CONTROLS = {
   dividers: control.boolean({ default: true }),
   alert: control.boolean(),
   body: control.boolean({ default: true, label: "Dialog.Body" }),
-  preview: control.boolean({ label: "Dialog.Preview" }),
+  avatar: control.boolean({ label: "Header avatar" }),
+  side: control.enum(["none", "left", "right"], { default: "none", label: "Side column" }),
+  sideSize: control.enum(["md", "sm", "lg"], { default: "md", label: "Column width" }),
+  tabs: control.enum(["none", "two", "many"], { default: "none", label: "Header tabs" }),
   height: control.enum(["auto", "sm", "md", "lg"], { default: "auto" }),
   title: control.text("Rename card", { label: "Title" }),
 };
 
 function DialogPlayground({ version }: { version: string }) {
-  const tree = (p: { size: string; height: string; color: string; dividers: boolean; alert: boolean; body: boolean; preview: boolean; title: string }) => dialog(p);
+  const tree = (p: { size: string; height: string; color: string; dividers: boolean; alert: boolean; body: boolean; avatar: boolean; side: string; sideSize: string; tabs: string; title: string }) =>
+    p.tabs === "none"
+      ? dialog({ ...p, left: p.side === "left", preview: p.side === "right" })
+      : tabbedDialog({ size: p.size, height: p.height === "auto" ? "md" : p.height, dividers: p.dividers, overflow: p.tabs === "many", avatar: p.avatar, left: p.side === "left", right: p.side === "right", sideSize: p.sideSize, title: p.title });
   return (
     <Playground fullBleed title="Dialog" controls={DIALOG_CONTROLS} code={(p) => toJsx(tree(p))}>
       {(p, { expanded }) => <SystemFrame system={SYSTEM} version={version} title="Dialog playground" items={[{ tree: tree(p) }]} minHeight={400} fill={expanded} />}
@@ -5116,9 +6421,9 @@ const EMPTY_STATE_CONTROLS = {
 
 function EmptyStatePlayground({ version }: { version: string }) {
   const tree = (p: { variant: string; description: boolean; actions: boolean }) => {
-    const state = emptyState({ variant: p.variant === "default" ? undefined : p.variant, colSpan: p.variant === "table" ? 3 : undefined, description: p.description, actions: p.actions });
+    const state = emptyState({ variant: p.variant === "default" ? undefined : p.variant, description: p.description, actions: p.actions });
     return p.variant === "table"
-      ? h("Table.Root", { "aria-label": "Bills" }, h("Table.Header", null, h("Table.HeaderCell", null, "Vendor"), h("Table.HeaderCell", null, "Due"), h("Table.HeaderCell", { align: "end" }, "Amount")), h("Table.Body", null, state))
+      ? h("Table.Root", { "aria-label": "Bills" }, h("Table.Header", null, h("Table.HeaderCell", null, "Vendor"), h("Table.HeaderCell", null, "Due"), h("Table.HeaderCell", { align: "end" }, "Amount")), h("Table.Body", { empty: state }))
       : state;
   };
   return (
@@ -5373,7 +6678,8 @@ function CardPlayground({ version }: { version: string }) {
 const SCROLL_AREA_CONTROLS = {
   orientation: control.enum(["vertical", "horizontal", "both"], { default: "vertical" }),
   fade: control.boolean({ default: true, label: "Fade" }),
-  scrollbar: control.boolean({ default: true, label: "Scrollbar" }),
+  // Fade on and the scrollbar off is the default way to use it.
+  scrollbar: control.boolean({ default: false, label: "Scrollbar" }),
   border: control.boolean({ default: false, label: "In a frame" }),
 };
 
@@ -5736,6 +7042,185 @@ function DescriptionListPlayground({ version }: { version: string }) {
   );
 }
 
+const LIST_ITEM_CONTROLS = {
+  size: control.enum(["sm", "md", "lg"], { default: "md" }),
+  variant: control.enum(["inset", "flush"], { default: "inset" }),
+  leading: control.enum(["avatar", "entity icon", "icon", "none"], { default: "avatar", label: "Leading" }),
+  flags: control.enum(["none", "one", "two"], { default: "none", label: "Flags" }),
+  description: control.boolean({ default: true, label: "Description" }),
+  descriptionPicture: control.enum(["none", "icon", "entity icon"], { default: "none", label: "Description picture" }),
+  trailing: control.enum(["value", "badge", "none"], { default: "value", label: "Trailing" }),
+  valuePicture: control.enum(["none", "icon", "entity icon"], { default: "none", label: "Value description picture" }),
+  color: control.enum(["neutral", "muted", "danger"], { default: "neutral", label: "Row color" }),
+  valueColor: control.enum(["row", "success", "danger"], { default: "row", label: "Value color" }),
+  clickable: control.boolean({ default: true, label: "Clickable" }),
+  isSelected: control.boolean({ label: "Selected" }),
+  disabled: control.boolean({ label: "Disabled" }),
+  actions: control.boolean({ label: "Actions" }),
+  caret: control.boolean({ label: "Caret" }),
+  control: control.enum(["none", "checkbox", "switch"], { default: "none", label: "Control" }),
+};
+
+// A picture before a description: a plain icon, or a card's art.
+const descriptionPicture = (kind: string, name: string): Record<string, PropValue> | null =>
+  kind === "icon" ? { icon: icon(name) } : kind === "entity icon" ? { entityIcon: { type: "card", variant: "black" } } : null;
+
+// One flag, in the warning default, or two, the second in danger.
+const playgroundFlags = (count: string): PropValue => {
+  const one = h("ListItem.Flag", { label: "Missing memo" });
+  return count === "one" ? one : [one, h("ListItem.Flag", { label: "Out of policy", icon: icon("Prohibit"), color: "danger" })];
+};
+
+function ListItemPlayground({ version }: { version: string }) {
+  type P = { size: string; variant: string; leading: string; flags: string; description: boolean; descriptionPicture: string; trailing: string; valuePicture: string; color: string; valueColor: string; clickable: boolean; isSelected: boolean; disabled: boolean; actions: boolean; caret: boolean; control: string };
+  const tree = (p: P) =>
+    h(
+      "ListItem.Root",
+      {
+        ...(p.size === "md" ? {} : { size: p.size }),
+        ...(p.variant === "inset" ? {} : { variant: p.variant }),
+        ...(p.clickable ? { onClick: noop() } : {}),
+        ...(p.isSelected ? { isSelected: true } : {}),
+        ...(p.disabled ? { disabled: true } : {}),
+        ...(p.color === "neutral" ? {} : { color: p.color }),
+      },
+      // A checkbox first, for picking several rows; a switch at the end, for turning what the row is on or off.
+      p.control === "checkbox" ? h("ListItem.Leading", null, h("Checkbox.Control", { "aria-label": "Select Figma" })) : null,
+      p.leading === "avatar"
+        ? h("ListItem.Leading", { avatar: { name: "Figma" } })
+        : p.leading === "entity icon"
+          ? h("ListItem.Leading", { entityIcon: { type: "card", variant: "virtual" } })
+          : p.leading === "icon"
+            ? h("ListItem.Leading", { icon: icon("Storefront") })
+            : null,
+      h(
+        "ListItem.Content",
+        null,
+        h("ListItem.Title", p.flags === "none" ? null : { flags: playgroundFlags(p.flags) }, "Figma"),
+        p.description ? h("ListItem.Description", descriptionPicture(p.descriptionPicture, "CreditCard"), "Card spend") : null,
+      ),
+      p.trailing === "value"
+        ? h("ListItem.Trailing", null, h("ListItem.Value", p.valueColor === "row" ? null : { color: p.valueColor }, "$14,250.00"), p.description ? h("ListItem.Description", descriptionPicture(p.valuePicture, "Bank"), "Operations · 4821") : null)
+        : p.trailing === "badge"
+          ? h("ListItem.Trailing", null, h("Badge", { color: "success", size: "xs" }, "Settled"))
+          : null,
+      p.control === "switch" || p.actions
+        ? h(
+            "ListItem.Actions",
+            null,
+            p.control === "switch" ? h("Switch.Control", { "aria-label": "Figma card on" }) : null,
+            p.actions ? h("IconButton", { icon: icon("DotsThree"), label: "More actions for Figma" }) : null,
+          )
+        : null,
+      p.caret ? h("ListItem.Caret") : null,
+    );
+  return (
+    <Playground title="List item" controls={LIST_ITEM_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="List item playground" items={[{ tree: tree(p), width: 400 }]} />}
+    </Playground>
+  );
+}
+
+const LIST_CONTROLS = {
+  size: control.enum(["sm", "md", "lg"], { default: "md" }),
+  variant: control.enum(["inset", "flush"], { default: "inset" }),
+  dividers: control.boolean({ label: "Dividers" }),
+  groups: control.boolean({ default: true, label: "Groups" }),
+  pill: control.boolean({ label: "Date dividers" }),
+  meta: control.boolean({ default: true, label: "Header meta" }),
+  clickable: control.boolean({ default: true, label: "Clickable" }),
+  selected: control.boolean({ label: "Select one" }),
+};
+
+function ListPlayground({ version }: { version: string }) {
+  type P = { size: string; variant: string; dividers: boolean; groups: boolean; pill: boolean; meta: boolean; clickable: boolean; selected: boolean };
+  const tree = (p: P) => {
+    const row = (t: ListTx, picked = false) =>
+      h(
+        "ListItem.Root",
+        p.clickable ? { onClick: noop(), ...(picked ? { isSelected: true } : {}) } : null,
+        h("ListItem.Leading", { avatar: { name: t.merchant, icon: icon("ShoppingBag") } }),
+        h("ListItem.Content", null, h("ListItem.Title", null, t.merchant), p.size === "sm" ? null : h("ListItem.Description", null, t.kind)),
+        h("ListItem.Trailing", null, h("ListItem.Value", null, t.amount), p.size === "sm" ? null : h("ListItem.Description", null, t.method)),
+      );
+    const today = LIST_TX.slice(0, 3).map((t, i) => row(t, p.selected && i === 1));
+    const earlier = LIST_TX_YESTERDAY.map((t) => row(t));
+    const rootProps = {
+      ...(p.size === "md" ? {} : { size: p.size }),
+      ...(p.variant === "inset" ? {} : { variant: p.variant }),
+      ...(p.dividers ? { dividers: true } : {}),
+    };
+    const body = p.groups
+      ? [
+          h("List.Group", { title: "Today", ...(p.pill ? { pill: true } : {}), ...(p.meta ? { meta: "$19,004.54" } : {}) }, ...today),
+          h("List.Group", { title: "December 20, 2026", ...(p.pill ? { pill: true } : {}), ...(p.meta ? { meta: "$1,302.95" } : {}) }, ...earlier),
+        ]
+      : [...today, ...earlier];
+    return h("List.Root", Object.keys(rootProps).length ? rootProps : null, ...body);
+  };
+  return (
+    <Playground title="List" controls={LIST_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="List playground" items={[{ tree: p.variant === "flush" ? listCard(tree(p), true) : tree(p), width: 420 }]} minHeight={420} />}
+    </Playground>
+  );
+}
+
+const CHOICEBOX_CONTROLS = {
+  type: control.enum(["radio", "checkbox"], { default: "radio" }),
+  layout: control.enum(["column", "row"], { default: "column" }),
+  controlPosition: control.enum(["end", "start"], { default: "end", label: "Control position" }),
+  label: control.boolean({ default: true, label: "Group label" }),
+  leading: control.enum(["icon", "avatar", "entity icon", "none"], { default: "icon", label: "Leading" }),
+  description: control.boolean({ default: true, label: "Description" }),
+  trailing: control.enum(["text", "badge", "counter", "none"], { default: "text", label: "Trailing" }),
+  disabled: control.boolean({ label: "Disable one" }),
+};
+// What each payment way shows at its end, for each kind of trailing.
+const CHOICE_PAY_BADGE = [{ color: "success", text: "Free" }, { color: "info", text: "Fast" }, { color: "neutral", text: "Fee" }];
+const CHOICE_PAY_COUNT = ["12", "3", "1"];
+const CHOICE_PAY_COLOR = ["neutral", "info", "success"];
+
+function ChoiceboxPlayground({ version }: { version: string }) {
+  type P = { type: string; layout: string; controlPosition: string; label: boolean; leading: string; description: boolean; trailing: string; disabled: boolean };
+  const tree = (p: P) =>
+    h(
+      "Choicebox.Root",
+      {
+        ...(p.type === "checkbox" ? { type: "checkbox", defaultValue: ["ach"] } : { defaultValue: "ach" }),
+        ...(p.label ? { label: "Pay with" } : { "aria-label": "Pay with" }),
+        ...(p.layout === "column" ? {} : { layout: p.layout }),
+        ...(p.controlPosition === "end" ? {} : { controlPosition: p.controlPosition }),
+      },
+      ...CHOICE_PAY.map((o, i) =>
+        h("Choicebox.Item", {
+          value: o.value,
+          ...(p.leading === "icon"
+            ? { icon: icon(o.icon) }
+            : p.leading === "avatar"
+              ? { avatar: { name: o.title, icon: icon(o.icon) } }
+              : p.leading === "entity icon"
+                ? { entityIcon: { type: "account", color: CHOICE_PAY_COLOR[i] } }
+                : {}),
+          title: o.title,
+          ...(p.description ? { description: o.description } : {}),
+          ...(p.trailing === "text"
+            ? { trailing: o.trailing }
+            : p.trailing === "badge"
+              ? { trailing: h("Badge", { color: CHOICE_PAY_BADGE[i].color, size: "xs" }, CHOICE_PAY_BADGE[i].text) }
+              : p.trailing === "counter"
+                ? { trailing: h("Counter", null, CHOICE_PAY_COUNT[i]) }
+                : {}),
+          ...(p.disabled && i === 2 ? { disabled: true } : {}),
+        }),
+      ),
+    );
+  return (
+    <Playground title="Choicebox" controls={CHOICEBOX_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Choicebox playground" items={[{ tree: tree(p), width: p.layout === "column" ? 420 : 640 }]} />}
+    </Playground>
+  );
+}
+
 const TRUNCATE_CONTROLS = {
   text: control.text(FILE, { label: "Text" }),
   position: control.enum(["end", "middle", "start"], { default: "end" }),
@@ -5906,6 +7391,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   "date-picker": DatePickerPlayground,
   "filter-pill": FilterPillPlayground,
   separator: SeparatorPlayground,
+  bleed: BleedPlayground,
   spinner: SpinnerPlayground,
   skeleton: SkeletonPlayground,
   card: CardPlayground,
@@ -5917,6 +7403,9 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   avatar: AvatarPlayground,
   "progress-bar": ProgressBarPlayground,
   "description-list": DescriptionListPlayground,
+  "list-item": ListItemPlayground,
+  list: ListPlayground,
+  choicebox: ChoiceboxPlayground,
   truncate: TruncatePlayground,
   timestamp: TimestampPlayground,
   "entity-icon": EntityIconPlayground,

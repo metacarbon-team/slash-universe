@@ -1,0 +1,225 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: choicebox
+    name: Choicebox
+    description: Options as cards, each with a picture, a title over a description and something at its end. Pick one, like how to pay, or any, like which cards a rule applies to. For options that need more than a line of text.
+    metadata:
+      status: { status: experimental }
+      since: 2.5.0
+      group: form
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows the card pickers in Slash's flows, like how to pay a bill or which account to fund from, which its
+          screens draw by hand. Slash's coded system has no card picker of its own. Named and shaped after Geist's
+          Choicebox. Built from scratch on Base UI's RadioGroup and Radio, or CheckboxGroup and Checkbox, with Radio
+          group's radio and Checkbox's box drawn at the card's end, and List item's parts inside. Drift: picked is a
+          2px gold border, the inner pixel a shadow so the card's size never moves; the focus ring goes around the card,
+          not the small control; disabled dims the text and the picture, the card keeps its fill. An error state for
+          the group, and the control at the card's start, aren't here yet.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/choicebox.tsx
+    imports:
+      - platform: react
+        code: import { Choicebox } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: type
+        name: Type
+        description: How many can be picked, set with `type` on Choicebox.Root.
+        values:
+          - id: radio
+            description: The default. Pick one; arrow keys move between cards and pick. `value` is a string.
+          - id: checkbox
+            description: Pick any; Tab moves between cards and Space toggles. `value` is a list of strings.
+      - kind: enum
+        traitType: variant
+        id: layout
+        name: Layout
+        description: How the cards sit, set with `layout` on Choicebox.Root.
+        values:
+          - id: column
+            description: The default. One under the next, each as wide as the group, 12px apart.
+          - id: row
+            description: Side by side, each card as wide as the next and at least 176px; cards that don't fit wrap onto the next line. For short options.
+      - kind: enum
+        traitType: variant
+        id: control-position
+        name: Control position
+        description: Where each card's radio or box sits, set with `controlPosition` on Choicebox.Root.
+        values:
+          - id: end
+            description: The default. At the card's end, after Trailing, so the titles line up with what's around the group.
+          - id: start
+            description: At the card's start, before the picture, like a checklist.
+      - kind: enum
+        traitType: state
+        id: checked
+        name: Checked
+        description: Whether a card is picked. The group holds `value` and `onValueChange`, or `defaultValue`.
+        values:
+          - id: unchecked
+            description: A 1px neutral border, the radio or box off.
+          - id: checked
+            description: A 2px gold border, the radio or box on.
+      - kind: boolean
+        traitType: variant
+        id: groupLabel
+        name: Group label
+        description: The group's name above its cards, from Choicebox.Root's `label`. Without it, an aria-label.
+      - kind: boolean
+        traitType: variant
+        id: leading
+        name: Leading
+        description: "The picture before the text: `icon`, a 20px icon; `avatar`, an md Avatar; or `entityIcon`, an md Entity icon, one at a time. Anything else, like a Crypto icon, goes in a Choicebox.Leading child."
+      - kind: boolean
+        traitType: variant
+        id: description
+        name: Description
+        description: "`description`: a line under the title, in the normal text color. The control reads it after its name."
+      - kind: boolean
+        traitType: variant
+        id: trailing
+        name: Trailing
+        description: "`trailing`: text, like a fee or a balance, an xs Badge, or a Counter, before the control. Anything longer goes in a Choicebox.Trailing child."
+      - kind: boolean
+        traitType: state
+        id: hover
+        name: Hover
+        description: A step darker border; hovering the card hovers its control.
+      - kind: boolean
+        traitType: state
+        id: focus
+        name: Focus
+        description: The system's gold focus ring around the card, from the keyboard only.
+      - kind: boolean
+        traitType: state
+        id: disabled
+        name: Disabled
+        description: Dimmed text and picture, and a dimmed gold border when picked. Set on the group, or on one item.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Type
+            items:
+              - { label: radio, example: pay-with }
+              - { label: checkbox, example: notify }
+          - label: Layout
+            items:
+              - { label: column, example: pay-with }
+              - { label: row, example: layouts }
+          - label: Control position
+            items:
+              - { label: end, example: pay-with }
+              - { label: start, example: control-start }
+          - label: Checked
+            items:
+              - { label: unchecked, example: pay-with }
+              - { label: checked, example: pay-with }
+          - label: Parts
+            items:
+              - { label: Group label, example: pay-with }
+              - { label: Leading, example: pay-with }
+              - { label: "Leading: icon", example: pay-with }
+              - { label: "Leading: Avatar", example: approvers }
+              - { label: "Leading: Entity icon", example: accounts }
+              - { label: Description, example: pay-with }
+              - { label: Trailing, example: pay-with }
+              - { label: "Trailing: text", example: pay-with }
+              - { label: "Trailing: Badge or Counter", example: approvers }
+          - label: States
+            items:
+              - { label: Hover, example: pay-with }
+              - { label: Focus, example: pay-with }
+              - { label: Disabled, example: disabled }
+          - label: Keyboard
+            items:
+              - { label: "Radio: Tab to the picked card, arrow keys move and pick", example: pay-with }
+              - { label: "Checkbox: Tab to each card, Space toggles it", example: notify }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: root
+            definition: "Choicebox.Root: the group, a column with an 8px gap between its label and its cards, 12px between cards."
+          - term: group label
+            definition: Caption regular, neutral normal, like Radio group's. It names the group.
+          - term: item
+            definition: "Choicebox.Item: the card, a label with a 1px border, 8px corners and 16px inside, its parts in a row 12px apart. Clicking anywhere on it picks the option."
+          - term: leading
+            definition: "A slot at least 32px wide, the picture centered in it. Filled by `icon`, `avatar` or `entityIcon`, sized to fit, or by a Choicebox.Leading child."
+          - term: content
+            definition: "`title`, body medium, neutral prominent, over `description`, caption regular, neutral normal."
+          - term: trailing
+            definition: "`trailing`, or a Choicebox.Trailing child: body regular, tabular figures, right aligned. Holds text, an xs Badge or a Counter."
+          - term: control
+            definition: Radio group's 14px radio, or Checkbox's 14px box, at the card's end, or its start with controlPosition start. Drawn by the item.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: when
+            level: should
+            statement: Use a choicebox for two to six options that each need a picture or a line of explanation, like how to pay a bill or which account to pay from. For options a word or two long, use a Radio group or Checkboxes.
+          - id: named
+            level: must
+            statement: Name the group, with its label or an aria-label, and every card, with its `title`.
+            tags: [accessibility]
+          - level: should
+            statement: With type radio, pick a sensible default with defaultValue, so the form never starts with nothing picked.
+          - level: should
+            statement: Use column for options with longer descriptions, and row for short ones; a row wraps onto the next line when they don't fit.
+          - level: should
+            statement: Put what decides the pick, like a fee or how long it takes, in the description, so the control reads it. Trailing repeats it at a glance.
+          - level: should
+            statement: Use an icon for a kind of thing, like a way to pay; an Avatar for a person or a company; an Entity icon for an account or a card. Give every card in a group the same kind.
+          - level: should
+            statement: "At the end, use text for a value people compare, like a fee; an xs Badge for a status or a role; a Counter for how many things wait on that option."
+          - level: should-not
+            statement: Use a choicebox for records people open, like transactions. That's a List with List items.
+          - level: should-not
+            statement: Put buttons or links inside a card. A click anywhere on it picks the option.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: choicebox#named
+            statement: "Write `<Choicebox.Root label=\"…\" defaultValue=\"…\">`, then one `<Choicebox.Item value=\"…\" title=\"…\" description=\"…\" />` per option. The item draws the radio or box."
+          - level: must
+            statement: "Give a card's picture as a prop: `icon={Bank}`, `avatar={{ name, src }}` or `entityIcon={{ type: \"account\", color }}`, never with a size; the card sizes it. Use a `<Choicebox.Leading>` child only for a picture none of them draws."
+          - level: should
+            statement: "For pick any, set `type=\"checkbox\"` and give `defaultValue` or `value` a list: `defaultValue={[\"declines\"]}`. Control either type with `value` and `onValueChange`."
+          - level: should
+            statement: "Set `layout=\"row\"` for short options side by side; they wrap on their own. Pass `disabled` on the root for the whole group, or on one item."
+    uses:
+      - to: radio-group
+      - to: checkbox
+      - to: list-item
+      - to: avatar
+      - to: entity-icon
+      - to: badge
+      - to: counter
+      - to: color.bg.surface.neutral
+      - to: color.border.neutral.normal.default
+      - to: color.border.accent.bold.default
+      - to: color.focus
+      - to: typography.body.medium
+      - to: typography.body.regular
+      - to: typography.caption.regular
+      - to: radius.lg

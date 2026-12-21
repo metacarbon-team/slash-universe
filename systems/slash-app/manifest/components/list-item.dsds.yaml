@@ -1,0 +1,270 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: list-item
+    name: List item
+    description: One row of a list, like a transaction, a card, a person or a chat. A picture, a title over a description, and at its end a value, badges, actions or a caret. Static, or one click target that opens or picks what it shows.
+    metadata:
+      status: { status: experimental }
+      since: 2.5.0
+      group: display
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows Slash's List item in its coded system (list-item-v2), built from scratch, and the rows Slash's screens
+          draw by hand: the compact transaction rows on Home, a card's redemptions in the cashback panel, and Table's
+          name cell, whose lead slot, body title and subtle caption it shares. Drift: list-item-v2 is only the text
+          column, a label, caption, paragraph and support paragraph; here the row is whole, with Leading, Content,
+          Trailing, Value, Actions and Caret parts; its paragraph and support paragraph are one Description; its five
+          label tones are Title's and Value's color, neutral, muted, success, warning and danger; three sizes, 40, 56 and
+          64px, where list-item-v2 has a prominent and a regular label; a click target stretched over the row, so
+          actions at its end still take their own clicks, is new; the inset edge, a fill 8px past the text, follows the
+          cashback panel's clickable redemptions, and the flush edge, Home's transaction rows. Not here yet: a leading
+          checkbox for picking several, drag to reorder, and swipe actions on mobile.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/list-item.tsx
+    imports:
+      - platform: react
+        code: import { ListItem } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: size
+        name: Size
+        description: The row's height and what fits in it. A List sets it for its items.
+        values:
+          - id: sm
+            description: At least 40px, 8px between parts, a 20px slot before the text. One line, like a setting or an account in a menu-like list.
+          - id: md
+            description: The default. At least 56px, 12px between parts, a 32px slot. A title over a description, like a transaction.
+          - id: lg
+            description: At least 64px, a 40px slot, the title and value in title medium and the description in body text. For what people pick from, like accounts or cards.
+      - kind: enum
+        traitType: variant
+        id: variant
+        name: Variant
+        description: How the row meets the edge of what it's in. A List sets it for its items.
+        values:
+          - id: inset
+            description: The default. The text lines up with what's around the row; its fill reaches 8px past it, with 6px corners.
+          - id: flush
+            description: The fill runs edge to edge, square, the text 24px in. For a list that fills a panel or a card, like Table's rows.
+      - kind: boolean
+        traitType: variant
+        id: interactive
+        name: Clickable
+        description: "With `onClick` or `href`, the whole row is one button or link, named by its text: a fill on hover and press, and Slash's focus ring."
+      - kind: boolean
+        traitType: variant
+        id: selected
+        name: Selected
+        description: "`isSelected`: the row that's open or picked, in the fill filled tabs give their current tab, a 10% neutral wash darker than hover's that shows on any surface, with `aria-current`."
+      - kind: boolean
+        traitType: variant
+        id: disabled
+        name: Disabled
+        description: "`disabled`: can't be clicked; drawn at half strength."
+      - kind: boolean
+        traitType: variant
+        id: leading
+        name: Leading
+        description: "ListItem.Leading: `icon`, `avatar` or `entityIcon`, one at a time and sized to the row, or anything else as children, like a Crypto icon or a Checkbox; centered in a slot as wide as the size's avatar, so titles line up."
+      - kind: boolean
+        traitType: variant
+        id: description
+        name: Description
+        description: "ListItem.Description: a second line, in caption regular, neutral normal, under the title or under the value."
+      - kind: boolean
+        traitType: variant
+        id: trailing
+        name: Trailing
+        description: "ListItem.Trailing: right-aligned and never cut, a Value over a Description, or a Badge."
+      - kind: boolean
+        traitType: variant
+        id: descriptionPicture
+        name: Description picture
+        description: "`icon` or `entityIcon` on a ListItem.Description, under the title or under the value: a picture before the text, like a card's art before its name or a bank before ACH. The text is cut before it is."
+      - kind: boolean
+        traitType: variant
+        id: flags
+        name: Flags
+        description: "Title's `flags`: ListItem.Flags, small icons right after the title, like a missing memo, in the warning color by default. The title is cut before they are."
+      - kind: boolean
+        traitType: variant
+        id: actions
+        name: Actions
+        description: "ListItem.Actions: controls at the end, like an IconButton or a Switch, raised over the row's click target, so they take their own clicks."
+      - kind: boolean
+        traitType: variant
+        id: caret
+        name: Caret
+        description: "ListItem.Caret: a caret at the end, for a row that opens something deeper."
+      - kind: enum
+        traitType: variant
+        id: color
+        name: Color
+        description: "`color` on the Root, for the whole row's text: Title, Value and both Descriptions follow it. Or on a Title or a Value alone, which wins over the row's."
+        values:
+          - id: neutral
+            description: The default, prominent.
+          - id: muted
+            description: Subtle, for something inactive, like a frozen card.
+          - id: success
+            description: For money in, or a positive change, where the sign alone isn't enough.
+          - id: warning
+            description: For something that needs a look.
+          - id: danger
+            description: For a negative balance or a failure.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Size
+            items:
+              - { label: sm, example: sizes }
+              - { label: md, example: sizes }
+              - { label: lg, example: sizes }
+          - label: Variant
+            items:
+              - { label: inset, example: edges }
+              - { label: flush, example: edges }
+          - label: Parts
+            items:
+              - { label: Leading, example: leading }
+              - { label: Description, example: transaction }
+              - { label: Trailing, example: transaction }
+              - { label: Description picture, example: description-pictures }
+              - { label: Flags, example: flags }
+              - { label: Actions, example: actions }
+              - { label: Caret, example: clickable }
+          - label: Color
+            items:
+              - { label: neutral, example: colors }
+              - { label: muted, example: colors }
+              - { label: success, example: colors }
+              - { label: warning, example: colors }
+              - { label: danger, example: colors }
+          - label: States
+            items:
+              - { label: Clickable, example: clickable }
+              - { label: Hovered, example: clickable }
+              - { label: Selected, example: clickable }
+              - { label: Disabled, example: clickable }
+          - label: Content
+            items:
+              - { label: A long title or description is cut with an ellipsis; the end never is, example: truncation }
+              - { label: "On its own in a card, or flush as the whole card", example: in-a-card }
+          - label: Keyboard
+            items:
+              - { label: "Tab to a clickable row, then to each of its actions", example: actions }
+              - { label: Enter or Space runs the row's button; Enter follows its link, example: clickable }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: root
+            definition: "ListItem.Root: a row, an `li` in a List, a `div` on its own. At least 40, 56 or 64px tall, 6, 8 or 12px above and below, its parts 8 or 12px apart. Inset, 8px of padding pulled out by 8px, 6px corners; flush, 24px of padding. Hovered, `bg-interactive-neutral-normal-hover`, or `bg-surface-subtle` flush; pressed, `bg-interactive-neutral-prominent-hover`; selected, `bg-interactive-neutral-prominent-hover`."
+          - term: hit
+            definition: "A button, or a link with `href`, over the whole row, named by the content and the trailing part, with `focusRing` drawn inside the row, so a scrolling parent never clips it."
+          - term: leading
+            definition: "ListItem.Leading: a slot 20, 32 or 40px wide, its picture centered; an `icon` 16, 20 or 24px, `text-neutral-normal-default`."
+          - term: content
+            definition: "ListItem.Content: a column that takes the free width, 2px between its lines from md up."
+          - term: title
+            definition: "ListItem.Title: body regular, or title medium at lg, `text-neutral-prominent-default`, one line."
+          - term: description
+            definition: "ListItem.Description: caption regular, `text-neutral-normal-default`; body regular at lg. One line. Its `icon`, 12px, 16px at lg, or `entityIcon`, sm, md at lg, sits 4px before the text, in the text's color."
+          - term: trailing
+            definition: "ListItem.Trailing: a right-aligned column, never cut."
+          - term: value
+            definition: "ListItem.Value: in the title's style, with even-width digits, on one line."
+          - term: flag
+            definition: "ListItem.Flag: a 16px icon, 20px at lg, 6px after the title and 2px from the next, in `text-warning-normal-default` by default; danger, info or neutral by `color`. A button raised over the row's click target, named by its label."
+          - term: actions
+            definition: "ListItem.Actions: controls 4px apart, raised over the row's click target."
+          - term: caret
+            definition: "ListItem.Caret: a 16px caret right, `text-neutral-subtle-default`."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: when
+            level: should
+            statement: Use list items for records read one by one, like recent transactions, a card's redemptions or chats. For records compared column by column, sorted or picked in bulk, use a Table; for one record's details, a Description list.
+          - level: should
+            statement: Use md for a title and a description, sm for one line, and lg only for what people pick from, like accounts.
+          - level: should
+            statement: Put the same kind of picture before every item in a list, or none, so the titles line up.
+          - level: should
+            statement: Put an amount at the end as a Value, with what it was paid with, or when, as a Description under it.
+          - id: clickable
+            level: should
+            statement: Make the whole row clickable when it opens what it shows, like a transaction's panel. Add a caret only when it opens something deeper in the same place, like a sub-screen.
+          - level: must-not
+            statement: Put a button or a link in the title or description of a clickable row. Put controls in Actions, at the end; the one exception is a Flag, in the title's `flags`.
+          - id: flags
+            level: should
+            statement: "Flag what people should notice about a row, like a missing receipt, with a Flag after its title: warning for something they owe it, danger for what's overdue or blocks it. Show one or two at most. Let each open a Popover on click when people act on it, like adding a memo, or a Hover card when it only says what it is."
+          - level: should
+            statement: Use inset where the list sits in a page or a panel's padding, and flush where it fills a panel or a card edge to edge.
+          - level: should-not
+            statement: Color a title or a value for decoration. Use a status color only for what it means, like danger for a negative balance.
+          - id: row-color
+            level: should
+            statement: Color the whole row when its status is about all of it, muted for pending and danger for declined or failed, with `color` on the Root. Color only the Value when only the number means something, like success for money in.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: list-item#when
+            statement: "Write `<ListItem.Root>` with, in order, an optional `<ListItem.Leading>`, a `<ListItem.Content>` holding a `<ListItem.Title>` and an optional `<ListItem.Description>`, then an optional `<ListItem.Trailing>`, `<ListItem.Actions>` and `<ListItem.Caret />`. Put items in a `<List.Root>` when there's more than one."
+          - level: must
+            refines:
+              - to: list-item#clickable
+            statement: "Make a row clickable with `onClick` or `href` on `<ListItem.Root>`, never by wrapping it in a button or a link. Set `isSelected` on the row whose panel is open."
+          - level: should
+            statement: "Write `<ListItem.Leading avatar={{ name: tx.merchant, src: tx.logo }} />` for a person or a company, `<ListItem.Leading entityIcon={{ type: \"card\", variant: \"virtual\" }} />` for a card or an account, and `<ListItem.Leading icon={Bank} />` for a plain icon. Never give them a size: the row sizes them, xs, md or lg. Put anything else, like a Crypto icon or a Checkbox, inside as children."
+          - level: should
+            statement: "Put a picture before a second line with `<ListItem.Description entityIcon={{ type: \"card\", variant: \"black\" }}>Office supplies · 3620</ListItem.Description>` for a card or an account, or `icon={Bank}` for anything else. Never give it a size: the line sizes it."
+          - level: should
+            refines:
+              - to: list-item#flags
+            statement: "Write flags as `<ListItem.Title flags={<Popover.Root><Popover.Trigger><ListItem.Flag label=\"Missing memo\" /></Popover.Trigger><Popover.Popup>…</Popover.Popup></Popover.Root>}>Doordash</ListItem.Title>`, or `HoverCard` parts for a flag that only explains. Pass several in an array, each with a key."
+          - level: should
+            statement: "Write `<ListItem.Trailing><ListItem.Value>$14,250.00</ListItem.Value><ListItem.Description>Operations · 4821</ListItem.Description></ListItem.Trailing>` for an amount, and `<ListItem.Value color=\"danger\">` only for a negative balance."
+          - level: should
+            refines:
+              - to: list-item#row-color
+            statement: "Write `<ListItem.Root color=\"danger\">` for a row that's all about its status; don't repeat the color on its Title and Value."
+    uses:
+      - to: list
+      - to: transaction-list
+      - to: avatar
+      - to: entity-icon
+      - to: badge
+      - to: icon-button
+      - to: table
+      - to: description-list
+      - to: color.bg.interactive.neutral.normal.hover
+      - to: color.bg.interactive.neutral.prominent.hover
+      - to: color.content.neutral.prominent.default
+      - to: color.content.neutral.normal.default
+      - to: color.content.neutral.subtle.default
+      - to: color.border.neutral.subtle.default
+      - to: color.focus
+      - to: typography.body.regular
+      - to: typography.caption.regular
+      - to: typography.title.medium

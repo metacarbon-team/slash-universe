@@ -111,7 +111,7 @@ entries:
           - term: action
             definition: "Card.Action: what acts on the whole card, at the header's right."
           - term: body
-            definition: "Card.Body: the content, padded like the header, 16px under it (8px small); 20px under a divider (12px small)."
+            definition: "Card.Body: the content, padded like the header, 16px under it (8px small); 20px under a divider (12px small). Its side padding is `--inset-x`: a flush List, a Table or a Bleed in it runs to the edges by that much. See Insets."
           - term: footer
             definition: "Card.Footer: buttons 8px apart at the right, under the body with 20px below (12px small). With dividers, under a hairline with 12px above and below."
           - term: dividers
@@ -144,8 +144,10 @@ entries:
           - level: should
             statement: "In a flow's side panel, write `<Card.Root variant=\"raised\" padding=\"sm\">`, and a DescriptionList in its body for the summary's rows."
           - level: should
-            statement: "Give Card.Body `className=\"p-0\"` for content that runs to the edges, like a table or a chart."
+            statement: "Keep Card.Body's padding. Put a flush List or a Table in it as it is, and wrap anything else that runs to the edges, like a chart or an image, in `<Bleed>`. See Insets."
     uses:
+      - to: inset
+      - to: bleed
       - to: description-list
       - to: button
       - to: color.bg.surface.neutral

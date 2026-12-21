@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: bleed
+    name: Bleed
+    description: Takes what's inside out to its container's edges, by exactly the container's padding, like an image across a card.
+    metadata:
+      status: { status: experimental }
+      since: 3.0.0
+      group: layout
+      aliases: [Inset, Full bleed]
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: >-
+          Slash has no Bleed; its screens zero a container's padding and pad the content again by hand. Modeled on
+          Polaris's Bleed and Radix Themes' Inset, but it reads the container's padding from --inset-x instead of
+          taking an amount, so it's flush in any container at any size.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/bleed.tsx
+    imports:
+      - platform: react
+        code: import { Bleed } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: padded
+        name: Padded
+        description: "Off, the default: what's inside touches the edges, for an image or a map. On: the container's padding stays inside, so a fill or a rule runs to the edges while the text in it lines up with the header."
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Variants
+            items:
+              - { label: Padded, example: padded }
+          - label: Built in
+            items:
+              - { label: "A flush List, a Table, a Table toolbar", example: built-in }
+          - label: Keyboard
+            items:
+              - { label: "None; it doesn't take focus", none: true }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: root
+            definition: "A `div` with a negative side margin of `--bleed-x`, the padding its nearest Card.Body, Dialog.Body, Drawer.Body, Popover or Hover card sets. Outside one, no margin. What's inside has nothing left to pull out, so a flush List in a Scroll area in it stays put and keeps `--inset-x` for its text. Padded adds `--inset-x` back as side padding. See Insets."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: in-a-container
+            level: must
+            statement: Put Bleed straight in a container's padded part, like Card.Body, not inside another padded box, which it would only partly undo.
+          - level: should
+            statement: Use padded for anything with text, like a band with a figure, so the text stays in line with the header.
+          - level: should-not
+            statement: Wrap a flush List, a Table or a Table toolbar in Bleed. They run to the edges on their own; only a Scroll area around one goes in a Bleed.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: bleed#in-a-container
+            statement: "Write `<Bleed>` as a direct child of `<Card.Body>`, `<Dialog.Body>`, `<Drawer.Body>` or a Popover's popup: `<Bleed><img … /></Bleed>`, or `<Bleed padded className=\"bg-surface-subtle py-3\">…</Bleed>` for a band with text. Give it its vertical space with the parent's gap or `py-*`, never side margin or padding."
+    uses:
+      - to: inset
+      - to: card

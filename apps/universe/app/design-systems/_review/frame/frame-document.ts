@@ -21,7 +21,9 @@ const loadIcon = (name) => {
       name,
       import("@phosphor-icons/react/icons/" + name)
         .then((m) => { icons[name] = m[name] || m[name + "Icon"]; })
-        .catch(() => {}),
+        // Not one of Phosphor's: one of the system's own, like SlashLogo, which its runtime exports.
+        // ds:check keeps their names apart from Phosphor's.
+        .catch(() => { if (system[name]) icons[name] = system[name]; }),
     );
   }
   return loading.get(name);

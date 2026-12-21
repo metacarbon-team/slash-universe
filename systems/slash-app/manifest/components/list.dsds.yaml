@@ -1,0 +1,156 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: list
+    name: List
+    description: List items one under another, like recent transactions or a card's redemptions. Sets its items' size and edge, draws dividers between them, and groups them under headers, like a day.
+    metadata:
+      status: { status: experimental }
+      since: 2.5.0
+      group: display
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows the lists in Slash's screens, built from scratch: the compact transactions on Home, with a date over each
+          day, and a card's redemptions in the cashback panel. Slash's coded system has no list of its own. Drift: a day's
+          header is caption medium, subtle, where Home's sits at the bottom of a 44px band and the cashback panel's is an
+          outlined badge; dividers are new, in line with the items' text; a header can carry something at its end, like
+          a day's total. Not here yet: loading more at the end, and a sticky plain group header; date dividers stick.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/list.tsx
+    imports:
+      - platform: react
+        code: import { List, ListItem } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: size
+        name: Size
+        description: Every item's size; an item's own wins.
+        values:
+          - id: sm
+            description: 40px rows, one line.
+          - id: md
+            description: The default. 56px rows, a title over a description.
+          - id: lg
+            description: 64px rows, for what people pick from.
+      - kind: enum
+        traitType: variant
+        id: variant
+        name: Variant
+        description: How every item meets the list's edge.
+        values:
+          - id: inset
+            description: The default. The text lines up with what's around the list; each row's fill reaches 8px past it, rounded.
+          - id: flush
+            description: Fills edge to edge, square, the text and headers 24px in. For a list that fills a panel or a card. In a Card, Dialog, Drawer or Popover it runs out to the edges by the container's padding, and its text keeps that padding, in line with the header. See Insets.
+      - kind: boolean
+        traitType: variant
+        id: dividers
+        name: Dividers
+        description: A subtle line under every item but the last of a group, in line with the text. The lines that touch a hovered or selected row's fill, under it and above it, fade out.
+      - kind: boolean
+        traitType: variant
+        id: group
+        name: Group
+        description: List.Group, items under a header in caption medium, subtle, like a day; 16px above it, none above the first.
+      - kind: boolean
+        traitType: variant
+        id: pill
+        name: Date dividers
+        description: "`pill` on a Group makes its header a date divider, as in Table: its title in a neutral sm Badge, like the days in Slash's transactions. It sticks to the top of what scrolls the list, and the next day's divider slides over it."
+      - kind: boolean
+        traitType: variant
+        id: meta
+        name: Header meta
+        description: "`meta` on a Group: something at the header's end, like a day's total."
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Size
+            items:
+              - { label: sm, example: dividers }
+              - { label: md, example: grouped }
+              - { label: lg, example: accounts }
+          - label: Variant
+            items:
+              - { label: inset, example: grouped }
+              - { label: flush, example: in-a-card }
+          - label: Options
+            items:
+              - { label: Dividers, example: dividers }
+              - { label: Group, example: grouped }
+              - { label: Date dividers, example: date-dividers }
+              - { label: Header meta, example: grouped }
+          - label: Empty
+            items:
+              - { label: Nothing to list shows an Empty state in its place, example: empty }
+          - label: Keyboard
+            items:
+              - { label: Tab moves through the clickable rows in order, example: grouped }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: root
+            definition: "List.Root: a `ul`, a column with no gap; it gives its items their size, edge and dividers."
+          - term: group
+            definition: "List.Group: an `li` holding a header and a `ul` of its items, named by the header. 16px above it, none above the first."
+          - term: header
+            definition: "The group's title, caption medium, `text-neutral-subtle-default`, 4px over its first item, its text in line with theirs; its meta at the end. With `pill`, a date divider: a neutral sm Badge in a 40px row with no fill of its own, 8px above it after a row. Stuck at the top of what scrolls the list, it floats over the rows; it stays put, and the next one slides over it, hiding it from the incoming badge's top edge down, as Table's date dividers do."
+          - term: divider
+            definition: "A 1px `border-neutral-subtle-default` line under each item, in line with the text, none under the last. It fades out over 100ms where it touches a hovered or selected row's fill: the row's own and the one above it."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: when
+            level: should
+            statement: Use a list for records read one by one. Use a Table when people compare them column by column, sort them or pick several.
+          - level: should
+            statement: Group a long list by day, newest first, or by kind, like virtual and physical cards.
+          - id: pill
+            level: should
+            statement: Divide a list of money by day with date dividers, like transactions, so they read the same as in Slash's tables, sticky while scrolling. Give every group in a list a date divider, or none.
+          - level: should
+            statement: Use dividers for sm rows and dense lists; leave them out of md lists with pictures, where the pictures already mark each row.
+          - level: should
+            statement: Show an Empty state in place of a list with nothing in it, saying what would be here.
+          - level: should-not
+            statement: Show more than about 20 rows at once in a panel. End with a button that opens the full table.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: list#when
+            statement: "Write `<List.Root>` with `<ListItem.Root>`s in it, or `<List.Group title=\"Today\">`s holding them. Nothing else goes directly in a list: it's a `ul`."
+          - level: should
+            statement: "Set `size`, `variant` and `dividers` on `<List.Root>`, not on each item. Write `<List.Root variant=\"flush\">` for a list that fills a panel or a card."
+          - level: should
+            statement: "Write a day's header as `<List.Group title=\"December 14, 2026\" meta=\"$1,284.50\">`."
+          - level: should
+            refines:
+              - to: list#pill
+            statement: "Write a date divider as `<List.Group title=\"Dec 21, 2026\" pill>`."
+    uses:
+      - to: inset
+      - to: list-item
+      - to: empty-state
+      - to: table
+      - to: color.content.neutral.subtle.default
+      - to: color.border.neutral.subtle.default
+      - to: typography.caption.medium

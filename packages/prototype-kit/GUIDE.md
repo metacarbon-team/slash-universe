@@ -85,6 +85,7 @@ export const handlers = [
 - Handlers answer the screens' `fetch` calls, MSW-style: `({ request, params, db, viewAs, url })`. Return `HttpResponse.json(…)`, `HttpResponse.problem(422, "Why")`, or a plain value. `await delay(400)` shows a loading state.
 - In screens, `useQuery(url)` GETs and refetches after every change; `await api.post(url, body)` changes things and throws an `ApiError` on a failure.
 - `useDb()` reads the database directly, for quick reads that wouldn't be an API call.
+- A list that can pass 50 rows, like transactions, goes in a virtualized Table: `<Table.Root virtualized>` in a parent with a fixed height, a width on every `Table.HeaderCell`, and rows from `<Table.Body items={rows}>`. Seed a few hundred rows to show it. Divide transactions by day with `<Table.GroupRow id={day}>Dec 18th, 2026</Table.GroupRow>` before each day's rows. Or group them, like by status, with `<Table.GroupHeader id="pending" count={6}>Pending</Table.GroupHeader>` before each group's rows: it folds its group, and the table leaves a folded group's rows out. Dividers or groups in one table, never both.
 - The clock is fixed: `now()`, `today()` and `TODAY` are the same on every replay, and so are `id("txn")`, `Math.random()` and `crypto.randomUUID()`. Write dates in seed data relative to `TODAY`.
 
 ## Flows

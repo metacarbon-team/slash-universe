@@ -23,7 +23,7 @@ export const hoverCardStyles = tv({
     positioner: "z-50",
     // The frame: 10px corners around the card's 8px.
     popup: [tintFrame, popupMotion, "max-w-sm rounded-lg outline-none"],
-    card: [tintCard, "flex flex-col gap-2 rounded-md p-2.5 typography-body-regular text-neutral-normal-default"],
+    card: [tintCard, "flex flex-col gap-2 rounded-md px-(--inset-x) [--bleed-x:var(--inset-x)] py-2.5 [--inset-x:0.625rem] typography-body-regular text-neutral-normal-default"],
   },
   variants: {
     color: {

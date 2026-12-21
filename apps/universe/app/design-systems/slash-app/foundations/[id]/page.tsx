@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Definitions, Files, Guidelines, KindLine, Part, Text } from "../../../_review/review";
 import { History } from "../../_review/changelog";
 import { GROUPS, ReviewPage, StatusMeta, system } from "../../_review/entry";
+import { SlashExamples } from "../../_review/examples";
 import { FoundationTokens } from "../specimens";
 import { requireUser } from "@/lib/auth";
 
@@ -11,6 +12,11 @@ export const dynamicParams = false;
 export function generateStaticParams() {
   return GROUPS.foundations.map((e) => ({ id: e.id }));
 }
+
+// Foundations shown in live frames, like how content sits in a container.
+const EXAMPLES = new Set(["inset"]);
+/** The version the frames load: the one these entries are. */
+const VERSION = system.metadata?.version ?? "0.1.0";
 
 const find = (id: string) => GROUPS.foundations.find((e) => e.id === id);
 
@@ -35,6 +41,11 @@ export default async function FoundationPage({ params }: PageProps<"/design-syst
       {/* How it's built, then what's in it, then how to use it. */}
       <Definitions entry={entry} />
       <FoundationTokens id={entry.id} />
+      {EXAMPLES.has(entry.id) ? (
+        <Part id="examples" title="Examples">
+          <SlashExamples id={entry.id} version={VERSION} />
+        </Part>
+      ) : null}
       <Part id="guidelines" title="Guidelines">
         <Guidelines entry={entry} />
       </Part>

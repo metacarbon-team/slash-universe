@@ -149,6 +149,9 @@ entries:
             statement: Add a count only where it matters, like items waiting in accounting. Keep counters neutral; accent is for the rare count that needs attention.
           - level: should
             statement: Put page tabs right under the page header, with the page's side padding and a rule under the row.
+          - id: top-level-only
+            level: should
+            statement: Keep underline tabs with a divider for the top level, a page's or a dialog's, where they sit on the header's rule. In a dialog they go in its header; inside its body, switch with a SegmentedControl or filled tabs.
       - kind: guidelines
         for: agent
         title: React

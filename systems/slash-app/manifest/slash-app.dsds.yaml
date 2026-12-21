@@ -62,6 +62,9 @@ refs:
   - href: ./foundations/space.dsds.yaml
     rel: file
     role: foundation
+  - href: ./foundations/inset.dsds.yaml
+    rel: file
+    role: foundation
   - href: ./foundations/size.dsds.yaml
     rel: file
     role: foundation
@@ -164,6 +167,9 @@ refs:
   - href: ./components/radio-group.dsds.yaml
     rel: file
     role: component
+  - href: ./components/choicebox.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/segmented-control.dsds.yaml
     rel: file
     role: component
@@ -227,6 +233,9 @@ refs:
   - href: ./components/separator.dsds.yaml
     rel: file
     role: component
+  - href: ./components/bleed.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/skeleton.dsds.yaml
     rel: file
     role: component
@@ -245,6 +254,12 @@ refs:
   - href: ./components/description-list.dsds.yaml
     rel: file
     role: component
+  - href: ./components/list.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/list-item.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/entity-icon.dsds.yaml
     rel: file
     role: component
@@ -252,5 +267,8 @@ refs:
     rel: file
     role: pattern
   - href: ./patterns/new-pattern.dsds.yaml
+    rel: file
+    role: pattern
+  - href: ./patterns/transaction-list.dsds.yaml
     rel: file
     role: pattern

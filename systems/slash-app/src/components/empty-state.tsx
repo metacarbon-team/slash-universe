@@ -2,7 +2,7 @@
 
 // EmptyState: what a list, table or panel shows when there's nothing in it, and what to do next.
 // An icon in Slash's illustrated box, a title, a description and actions, centred. In a table's
-// body, variant="table" makes it a row across every column, under the header.
+// body, variant="table" gives it the table's spacing, under the header.
 //
 //   <EmptyState.Root>
 //     <EmptyState.Icon icon={Receipt} />
@@ -11,9 +11,10 @@
 //     <EmptyState.Actions><Button variant="solid-cta">Upload a bill</Button></EmptyState.Actions>
 //   </EmptyState.Root>
 //
-//   <Table.Body>
-//     <EmptyState.Root variant="table" colSpan={4}>…</EmptyState.Root>
-//   </Table.Body>
+//   <Table.Body empty={<EmptyState.Root variant="table">…</EmptyState.Root>}>…</Table.Body>
+//   <Spreadsheet.Body>
+//     <EmptyState.Root variant="table" colSpan={8}>…</EmptyState.Root>
+//   </Spreadsheet.Body>
 
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { createContext, useContext, useId, type ComponentPropsWithoutRef } from "react";
@@ -48,11 +49,12 @@ const EmptyStateContext = createContext<{ variant: Variant }>({ variant: "defaul
 export type EmptyStateRootProps = ComponentPropsWithoutRef<"div"> & {
   /** default: in a panel, card or page. table: a row in a Table.Body, under the header. */
   variant?: Variant;
-  /** With variant="table": how many columns the row spans, every one of the table's. */
+  /** With variant="table" in a Spreadsheet's body: how many columns its row spans, every one. Table
+   *  places it under its header itself, as Table.Body's empty: leave colSpan out there. */
   colSpan?: number;
 };
 
-/** Holds the parts, centred. With variant="table", it's a row and a cell across the table. */
+/** Holds the parts, centred. With variant="table" and a colSpan, it's a row and a cell across a Spreadsheet. */
 function Root({ variant = "default", colSpan, className, children, ...props }: EmptyStateRootProps) {
   const content = (
     <div className={emptyStateStyles({ variant }).root({ className })} {...props}>
@@ -61,7 +63,7 @@ function Root({ variant = "default", colSpan, className, children, ...props }: E
   );
   return (
     <EmptyStateContext.Provider value={{ variant }}>
-      {variant === "table" ? (
+      {variant === "table" && colSpan != null ? (
         <tr>
           <td colSpan={colSpan} className="p-0">
             {content}
