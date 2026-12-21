@@ -178,4 +178,5 @@ sections_set  topic "composer":
 - Each state is one frame. Title it by the state, like Focus, Mention open or Disabled, not by the step that got there.
 - For a few ways of building the component, make them directions of its topic (see Directions above), each with its own playground and states.
 - A component made of parts is a tree: a topic for the whole, then a topic for each part with `parent` naming the whole, each with its own block, playground and states.
+- When the whole component comes in looks or layouts you're choosing between, like a raised and a muted chat, make each a variant: a root topic with `variant` and its own complete tree, lettered A, B like the directions on a screens page. Never show them side by side as a row of states called Tones: a variant can be built from different parts, and a row of states can't show that.
 - One based on a system component names it: `{ key: "send", title: "Send button", block: "blocks/twin/SendButton.tsx", base: "Button" }`.
