@@ -3,17 +3,18 @@
 // Comments on a canvas: the comment tool, the pins on frames, the thread and composer popups by
 // each pin, the Comments panel on the right and the floating toolbar that picks the tool.
 //
-// Pins sit inside each frame's node, as fractions of the 1440x900 page, so they move and zoom with
-// the board; they keep their size on screen as it zooms (--pin-scale, set by the board). A frame
+// Pins sit in React Flow's viewport portal, one layer over every frame, so no frame covers a pin or
+// an open popup. A frame's pins are placed on its box there, as fractions of the 1440x900 page, so
+// they move and zoom with the board; they keep their size on screen as it zooms (--pin-scale, set by the board). A frame
 // takes pins while the comment tool is on: a layer over it takes the click instead of waking it.
 // Step frames always take pins; a Prototype only while it's asleep, showing its first step. While
 // it plays, its pins hide and the comment tool passes it by: a comment on a later screen goes on
 // that step's frame.
 //
 // A click on the board outside any frame pins a thread to the board itself, for a comment about
-// the work as a whole. Those pins sit in React Flow's viewport portal, in board units.
+// the work as a whole. Those pins are in board units, and show only on the page they were left on.
 
-import { createContext, useContext, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { ViewportPortal } from "@xyflow/react";
 import { ArrowCounterClockwise, ChatCircle, CheckCircle, Cursor, Hand, PaperPlaneRight, X } from "@phosphor-icons/react";
 import {
@@ -32,9 +33,10 @@ import {
   Timestamp,
   ScrollArea,
 } from "@slash-universe/internal-app";
-import type { FrameInfo } from "@/lib/board-model";
+import { boardThreadPage, type BoardModel, type FrameInfo } from "@/lib/board-model";
 import type { FrameKey } from "@/lib/frame-keys";
 import { addReply, addThread, resolveThread } from "./comment-actions";
+import type { FrameBox } from "./board-layout";
 import type { CommentView, PersonView, ThreadView } from "./canvas-view";
 
 export type Tool = "select" | "hand" | "comment";
@@ -52,7 +54,10 @@ export type CommentsState = {
   /** Where new threads go: the shown version. */
   version: "draft" | number;
   threads: ThreadView[];
-  /** Threads by the frame they're pinned to; the board's own under null. */
+  model: BoardModel;
+  /** The key of the page the board shows; null before there's one. */
+  page: string | null;
+  /** Threads by the frame they're pinned to; under null, the shown page's own, outside any frame. */
   byFrame: Map<FrameKey | null, ThreadView[]>;
   frames: Map<FrameKey, FrameInfo>;
   /** The frames' steps are known; until then a step's thread can't be placed, nor called removed. */
@@ -85,9 +90,13 @@ const via = (c: CommentView) => (c.via === "claude" ? "via Claude" : undefined);
 const replies = (n: number) => (n ? `${n} ${n === 1 ? "reply" : "replies"}` : null);
 const versionLabel = (v: ThreadView["version"]) => (v ? (v.status === "draft" ? `draft v${v.number}` : `v${v.number}`) : null);
 
-/** Where a thread is: its frame's short name, "Canvas" for one on the board, "Frame removed", or a wait while the steps load. */
+/** Where a thread is: its frame's short name, "Canvas" for one on the board, with its page when there are several, "Frame removed", or a wait while the steps load. */
 function frameName(thread: ThreadView, c: CommentsState) {
-  if (thread.frameKey === null) return "Canvas";
+  if (thread.frameKey === null) {
+    const page = boardThreadPage(c.model, thread.page);
+    if (!page) return thread.page === null ? "Canvas" : "Page removed";
+    return c.model.pages.length > 1 ? `Canvas · ${page.title}` : "Canvas";
+  }
   const frame = c.frames.get(thread.frameKey);
   if (frame) return frame.short;
   const isStep = thread.frameKey.split("/").length === 3;
@@ -106,20 +115,15 @@ function fromElsewhere(thread: ThreadView, version: CommentsState["version"]) {
 /** Click and pointer events inside a frame's comments stay there: they don't pick or wake the frame. */
 const keep = (event: MouseEvent) => event.stopPropagation();
 
-/**
- * Over one frame: its pins, the comment tool's layer, and the popup of an open thread or a new
- * comment. Sits on the frame's box, the same size as the frame.
- */
 /** The pins to draw: open threads, resolved ones under the resolved filter, and the one that's open. */
 function pinned(threads: ThreadView[] | undefined, c: CommentsState) {
   return (threads ?? []).filter((t) => !t.resolved || c.filter === "resolved" || (c.open?.kind === "thread" && c.open.id === t.id));
 }
 
-export function FrameComments({ frameKey, takesPins, hidden = false }: { frameKey: FrameKey; takesPins: boolean; hidden?: boolean }) {
+/** Over one frame, the same size: the layer that takes the comment tool's clicks, or the hand's. */
+export function FrameCommentTool({ frameKey, takesPins }: { frameKey: FrameKey; takesPins: boolean }) {
   const c = useComments();
-  const threads = hidden ? [] : pinned(c.byFrame.get(frameKey), c);
-  const composing = !hidden && c.open?.kind === "new" && c.open.frameKey === frameKey ? c.open : null;
-  const placing = c.tool === "comment" && takesPins && c.canStart && !hidden;
+  const placing = c.tool === "comment" && takesPins && c.canStart;
 
   const place = (event: MouseEvent<HTMLDivElement>) => {
     event.stopPropagation();
@@ -135,28 +139,41 @@ export function FrameComments({ frameKey, takesPins, hidden = false }: { frameKe
       {placing ? <div aria-hidden className="nodrag nopan pointer-events-auto absolute inset-0 cursor-crosshair" onClick={place} /> : null}
       {/* The hand tool pans over frames too, and a click doesn't wake them. */}
       {c.tool === "hand" ? <div aria-hidden className="pointer-events-auto absolute inset-0" onClick={keep} /> : null}
-      {threads.map((t) => (
-        <ThreadPin key={t.id} thread={t} />
-      ))}
-      {composing ? <NewComment frameKey={frameKey} x={composing.x} y={composing.y} /> : null}
     </div>
   );
 }
 
-/**
- * The comments on the board itself, outside any frame: their pins, and a new one's composer. In the
- * viewport portal, so board units are pixels and they pan and zoom with the frames.
- */
-export function BoardComments() {
+/** One place's comments, a frame's or the board's: its pins, and a new one's composer. */
+function Pins({ frameKey }: { frameKey: FrameKey | null }) {
   const c = useComments();
-  const threads = pinned(c.byFrame.get(null), c);
-  const composing = c.open?.kind === "new" && c.open.frameKey === null ? c.open : null;
+  const composing = c.open?.kind === "new" && c.open.frameKey === frameKey ? c.open : null;
   return (
-    <ViewportPortal>
-      {threads.map((t) => (
+    <>
+      {pinned(c.byFrame.get(frameKey), c).map((t) => (
         <ThreadPin key={t.id} thread={t} />
       ))}
-      {composing ? <NewComment frameKey={null} x={composing.x} y={composing.y} /> : null}
+      {composing ? <NewComment frameKey={frameKey} x={composing.x} y={composing.y} /> : null}
+    </>
+  );
+}
+
+/**
+ * The shown page's comments, on its frames and on the board around them. In the viewport portal, so
+ * board units are pixels and they pan and zoom with the frames. A frame's layer has no z-index, so
+ * an open thread goes over every other pin, whichever frame it's on. `playing` is the frame whose
+ * pins hide: a Prototype that's awake.
+ */
+export function BoardComments({ boxes, playing }: { boxes: FrameBox[]; playing: string | null }) {
+  return (
+    <ViewportPortal>
+      <Pins frameKey={null} />
+      {boxes.map((b) =>
+        b.nodeId === playing ? null : (
+          <div key={b.nodeId} className="pointer-events-none absolute" style={{ left: b.x, top: b.y, width: b.width, height: b.height }}>
+            <Pins frameKey={b.frameKey} />
+          </div>
+        ),
+      )}
     </ViewportPortal>
   );
 }
@@ -301,13 +318,23 @@ function NewComment({ frameKey, x, y }: { frameKey: FrameKey | null; x: number; 
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  // Closed while it posts, by Escape or a page change: the thread is saved, but doesn't open.
+  const closed = useRef(false);
+  useEffect(() => {
+    closed.current = false;
+    return () => {
+      closed.current = true;
+    };
+  }, []);
   const where = frameKey === null ? "Canvas" : (c.frames.get(frameKey)?.short ?? "this frame");
 
   const post = async () => {
     if (!text.trim() || busy) return;
     setBusy(true);
     setProblem(null);
-    const result = await addThread({ canvasId: c.canvasId, version: c.version, frameKey, x, y, body: text });
+    const page = frameKey === null ? (c.model.pages.find((p) => p.key === c.page)?.id ?? null) : null;
+    const result = await addThread({ canvasId: c.canvasId, version: c.version, frameKey, page, x, y, body: text });
+    if (closed.current) return;
     setBusy(false);
     if (result.ok) c.setOpen({ kind: "thread", id: result.id, where: "board" });
     else setProblem(result.problem);

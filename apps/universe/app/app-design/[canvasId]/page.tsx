@@ -60,7 +60,7 @@ export default async function CanvasPage({ params, searchParams }: PageProps<"/a
   const data: CanvasData = {
     id: canvas.id,
     // The page the board opens on (?page=); the first page when it names none, or one this version doesn't have.
-    page: typeof page === "string" && /^[a-z0-9-]{1,40}$/.test(page) ? page : null,
+    page: typeof page === "string" && /^[a-z0-9][a-z0-9-]{0,47}$/.test(page) ? page : null,
     title: canvas.title,
     description: canvas.description,
     links: canvas.links,
@@ -114,6 +114,7 @@ async function threadViews(canvas: CanvasWithVersions, version: CanvasVersion | 
       ...commentView(root, people),
       number,
       frameKey: root.frameKey,
+      page: root.page,
       x: root.x ?? 0.5,
       y: root.y ?? 0.5,
       version: on ? { number: on.number, status: on.status } : null,
