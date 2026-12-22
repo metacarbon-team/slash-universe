@@ -16,7 +16,7 @@ import "server-only";
 import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import type { Comment } from "@/db/schema";
-import { boardFrames, boardModel, framePresence, frameSizeOf } from "../board-model";
+import { boardFrames, boardModel, boardThreadPage, framePresence, frameSizeOf } from "../board-model";
 import { COMPONENT_FRAME, COMPONENT_FRAME_LIMITS, pagesOf } from "../structure";
 import { DIRECTION_LIMIT } from "../layout-changes";
 import {
@@ -847,6 +847,26 @@ async function threadDescriber(canvas: CanvasWithVersions, version: NonNullable<
     };
   };
 
+  /** A board thread: outside any frame, on one of the canvas's pages. */
+  const onBoard = (root: Comment) => {
+    const page = boardThreadPage(model, root.page);
+    // From before pages were saved: it shows on the first page, but may have been left on another.
+    if (root.page === null) {
+      return {
+        frame: null,
+        where: "On the canvas, outside any frame: about the work as a whole",
+        ...(page ? { page: page.key } : {}),
+        ...(page && model.pages.length > 1 ? { note: `It shows on the ${page.title} page, the first; the page it was left on wasn't saved.` } : {}),
+      };
+    }
+    if (page) return { frame: null, where: `On the ${page.title} page, outside any frame: about the page as a whole`, page: page.key };
+    return {
+      frame: null,
+      where: `On a page that isn't in this version, first keyed ${root.page.split("~")[0]}, outside any frame`,
+      note: "Its page isn't in this version: the thread shows in the comments list only.",
+    };
+  };
+
   return (t: ThreadRecord) => {
     const { root } = t;
     const on = versions.get(root.versionId);
@@ -854,8 +874,8 @@ async function threadDescriber(canvas: CanvasWithVersions, version: NonNullable<
       ...comment(root),
       number: t.number,
       status: root.resolvedAt ? "resolved" : "open",
-      // A thread on the board itself is about the whole piece of work, not one screen.
-      ...(root.frameKey === null ? { frame: null, where: "On the canvas, outside any frame: about the work as a whole" } : onFrame(root, root.frameKey)),
+      // A thread on the board itself is about its page, or the whole piece of work, not one screen.
+      ...(root.frameKey === null ? onBoard(root) : onFrame(root, root.frameKey)),
       on_version: on ? (on.status === "draft" ? `draft v${on.number}` : `v${on.number}`) : null,
       replies: t.replies.map(comment),
       resolved: root.resolvedAt ? { by: personRef(root.resolvedBy, people), at: root.resolvedAt.toISOString() } : null,

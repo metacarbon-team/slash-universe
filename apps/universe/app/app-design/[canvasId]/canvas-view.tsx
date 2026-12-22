@@ -54,7 +54,7 @@ import {
   type Key,
 } from "@slash-universe/internal-app";
 import type { CanvasLink, RenderReport, Structure } from "@/db/schema";
-import { boardFrames, nodeIds, statesOf } from "@/lib/board-model";
+import { boardFrames, boardThreadPage, nodeIds, statesOf } from "@/lib/board-model";
 import { SPEC_PARTS, type FrameKey, type SpecPartKey } from "@/lib/frame-keys";
 import { FRAME_PAN, isFrameZoom, type FrameMessage } from "@/components/frames/prototype-frame";
 import { useFrameSource } from "@/components/frames/use-frame-source";
@@ -64,7 +64,7 @@ import { CanvasLinks } from "./canvas-links";
 import { CopyLink, ReviewPanel, type AssigneeOption } from "./canvas-status";
 import { readThread } from "./comment-actions";
 import { heartbeat } from "./presence-actions";
-import { boardElements, boardModel, layerNodes, shownPage, type BoardModel, type BoardNode, type Flows, type PageModel, type PrototypeModel, type RowModel, type SpecSizes, type TopicModel } from "./board-layout";
+import { boardElements, boardModel, frameBoxes, layerNodes, shownPage, type BoardModel, type BoardNode, type Flows, type PageModel, type PrototypeModel, type RowModel, type SpecSizes, type TopicModel } from "./board-layout";
 import { BoardComments, CanvasTools, CommentsContext, CommentsPanel, type CommentFilter, type CommentsState, type OpenComment, type Tool } from "./comments";
 import {
   BoardContext,
@@ -114,6 +114,8 @@ export type ThreadView = CommentView & {
   number: number;
   /** The frame it's pinned to; null for a thread on the board, about the whole piece of work. */
   frameKey: FrameKey | null;
+  /** The page a board thread is on, by its id; null on a frame's, and on one from before pages were saved. */
+  page: string | null;
   /** The pin: on a frame, fractions of the 1440x900 page; on the board, board units. */
   x: number;
   y: number;
@@ -330,6 +332,7 @@ function Canvas({ data, shown, account }: { data: CanvasData; shown: ShownVersio
               onPage={(key) => {
                 // A page picked by hand opens fitted, as the canvas does.
                 movedRef.current = false;
+                if (key !== page.key) comments.leavePage();
                 setPageKey(key);
               }}
             />
@@ -397,23 +400,34 @@ function useCanvasComments(data: CanvasData, shown: ShownVersion, model: BoardMo
   );
   const byFrame = useMemo(() => {
     const map = new Map<FrameKey | null, ThreadView[]>();
-    for (const t of threads) map.set(t.frameKey, [...(map.get(t.frameKey) ?? []), t]);
+    for (const t of threads) {
+      // The board's own threads are each on one page: only the shown page's have pins.
+      if (t.frameKey === null && (boardThreadPage(model, t.page)?.key ?? null) !== page) continue;
+      map.set(t.frameKey, [...(map.get(t.frameKey) ?? []), t]);
+    }
     return map;
-  }, [threads]);
+  }, [threads, model, page]);
 
   /**
-   * Opens a thread by its pin: zoomed to its frame, or to its spot on the board. One whose frame
-   * isn't on the board opens in the panel.
+   * Opens a thread by its pin: zoomed to its frame, or to its spot on the board, on its page. One
+   * whose frame or page isn't in this version opens in the panel.
    */
   const pick = useCallback(
     (thread: ThreadView) => {
       if (thread.resolved) setFilter("resolved");
       if (thread.frameKey === null) {
+        const on = boardThreadPage(model, thread.page)?.key ?? null;
+        if (on === null && thread.page !== null) return changeOpen({ kind: "thread", id: thread.id, where: "panel" });
         changeOpen({ kind: "thread", id: thread.id, where: "board" });
         movedRef.current = true;
-        // The pin a little left of the middle, so its popup fits beside it; closer in, never further out.
-        const zoom = Math.max(flow.current.getZoom(), 1);
-        void flow.current.setCenter(thread.x + 150 / zoom, thread.y + 60 / zoom, { zoom, duration: 400 });
+        const center = () => {
+          // The pin a little left of the middle, so its popup fits beside it; closer in, never further out.
+          const zoom = Math.max(flow.current.getZoom(), 1);
+          void flow.current.setCenter(thread.x + 150 / zoom, thread.y + 60 / zoom, { zoom, duration: 400 });
+        };
+        if (on === null || on === page) return center();
+        setPage(on);
+        requestAnimationFrame(() => requestAnimationFrame(center));
         return;
       }
       const frame = frames.get(thread.frameKey);
@@ -429,7 +443,7 @@ function useCanvasComments(data: CanvasData, shown: ShownVersion, model: BoardMo
       movedRef.current = true;
       requestAnimationFrame(() => requestAnimationFrame(zoom));
     },
-    [frames, focus, flow, movedRef, page, setPage, changeOpen, showFrame],
+    [model, frames, focus, flow, movedRef, page, setPage, changeOpen, showFrame],
   );
 
   // ?thread= opens a thread once its frame is on the board, or once it's clear it won't be.
@@ -454,11 +468,19 @@ function useCanvasComments(data: CanvasData, shown: ShownVersion, model: BoardMo
     setOpen((o) => (o?.kind === "new" ? null : o));
   }, []);
 
+  // Another page picked by hand: what's open by a pin on this one closes. A thread open in the panel
+  // has no pin on any page, so it stays.
+  const leavePage = useCallback(() => {
+    if (open && !(open.kind === "thread" && open.where === "panel")) changeOpen(null);
+  }, [open, changeOpen]);
+
   const state = useMemo<CommentsState>(
     () => ({
       canvasId: data.id,
       version: shown.status === "draft" ? "draft" : shown.number,
       threads,
+      model,
+      page,
       byFrame,
       frames,
       flowsKnown: model.flowsKnown,
@@ -470,9 +492,9 @@ function useCanvasComments(data: CanvasData, shown: ShownVersion, model: BoardMo
       canStart,
       canReply,
     }),
-    [data.id, shown.status, shown.number, threads, byFrame, frames, model.flowsKnown, tool, open, changeOpen, filter, me, canStart, canReply],
+    [data.id, shown.status, shown.number, threads, model, page, byFrame, frames, tool, open, changeOpen, filter, me, canStart, canReply],
   );
-  return { state, pick, setTool: changeTool, setFilter };
+  return { state, pick, setTool: changeTool, setFilter, leavePage };
 }
 
 // ---- Pages ---------------------------------------------------------------------------------------
@@ -725,6 +747,8 @@ function Board({ canvasId, model, page, source, versionLabel, system, onMessage,
   const { nodes: placed, edges } = useMemo(() => boardElements(model, page, sizes), [model, page, sizes]);
   const nodes = useMemo(() => placed.map((n) => (n.type === "spec" && sizes[n.id] ? { ...n, measured: sizes[n.id] } : n)), [placed, sizes]);
 
+  const boxes = useMemo(() => frameBoxes(nodes), [nodes]);
+
   const [awake, setAwake] = useState<string | null>(null);
   const [resets, setResets] = useState<Record<string, number>>({});
   const [starts, setStarts] = useState<Record<FrameKey, Start>>({});
@@ -804,7 +828,7 @@ function Board({ canvasId, model, page, source, versionLabel, system, onMessage,
     if (!movedRef.current) void flow.current.fitView({ ...first, padding: VIEW_PADDING, maxZoom: 1 });
   }, [flow, movedRef, nodes]);
 
-  // The frame with an open comment: its node goes on top, so its popup isn't under the next frame.
+  // The frame with an open comment.
   const comments = useContext(CommentsContext);
   const openFrame = !open
     ? null
@@ -813,13 +837,15 @@ function Board({ canvasId, model, page, source, versionLabel, system, onMessage,
       : open.where === "board"
         ? (comments?.threads.find((t) => t.id === open.id)?.frameKey ?? null)
         : null;
-  const openId = openFrame ? nodeIds.step(openFrame) : null;
-  const raised = openFrame ? (comments?.frames.get(openFrame)?.node ?? openId) : null;
+  const commented = openFrame ? nodeIds.step(openFrame) : null;
+  // A spec page draws its own pins: with one open it goes on top, so the popup isn't under the next page.
+  const holder = openFrame ? (comments?.frames.get(openFrame)?.node ?? commented) : null;
+  const raised = holder === commented ? null : holder;
 
   // A thread on a playing Prototype opens on its first step, where its pins are: it goes back to
   // sleep. Adjusted as it renders, like useRenderReporter's revision.
-  if (openId && raised === openId && awake === openId && prototypes.has(openId)) {
-    putToSleep(openId);
+  if (commented && !raised && awake === commented && prototypes.has(commented)) {
+    putToSleep(commented);
     setAwake(null);
   }
 
@@ -829,7 +855,7 @@ function Board({ canvasId, model, page, source, versionLabel, system, onMessage,
   const shownNodes = useMemo(
     () =>
       selected.size || raised
-        ? nodes.map((n) => (selected.has(n.id) || n.id === raised ? { ...n, selected: selected.has(n.id), ...(n.id === raised ? { zIndex: 1000 } : {}) } : n))
+        ? nodes.map((n) => (n.id === raised ? { ...n, zIndex: 1000 } : selected.has(n.id) ? { ...n, selected: true } : n))
         : nodes,
     [nodes, selected, raised],
   );
@@ -930,7 +956,7 @@ function Board({ canvasId, model, page, source, versionLabel, system, onMessage,
           aria-label="Canvas"
         >
           <Background variant={BackgroundVariant.Dots} gap={16} size={1} color="var(--border-color-secondary)" />
-          <BoardComments />
+          <BoardComments boxes={boxes} playing={awake && prototypes.has(awake) ? awake : null} />
         </ReactFlow>
       </div>
       {presenting && presentingTopic ? (

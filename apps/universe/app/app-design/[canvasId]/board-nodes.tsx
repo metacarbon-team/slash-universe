@@ -57,7 +57,7 @@ import { usePageTheme } from "@/components/frames/page-theme";
 import { DEFAULT_WIDTH, PrototypeFrame, WIDTHS, type FrameMessage, type FrameSource, type FrameWidth } from "@/components/frames/prototype-frame";
 import { rowOf } from "@/lib/board-model";
 import { FRAME, HANDLE_TOP, SIZES, type ConnectorEdge, type DirectionNode, type TopicModel, type PrototypeModel, type PrototypeNode, type SectionNode, type StepNode, type TopicNode, type WaitingNode } from "./board-layout";
-import { FrameComments } from "./comments";
+import { FrameCommentTool } from "./comments";
 
 // ---- The board's state -------------------------------------------------------------------
 
@@ -172,7 +172,7 @@ type FrameSlotProps = {
   selected: boolean;
   first?: boolean;
   onWake: () => void;
-  /** Over the screen and not clipped to it: the frame's comments. */
+  /** Over the screen and not clipped to it: the comment tool's layer. */
   overlay: ReactNode;
   /** A component's window: the screen takes its shape. */
   size?: { width: number; height: number } | null;
@@ -699,7 +699,7 @@ export function PrototypeNodeView({ data, selected }: NodeProps<PrototypeNode>) 
         first
         onWake={() => board.play(prototype)}
         // Pins go on the Prototype only while it's asleep, showing its first step.
-        overlay={<FrameComments frameKey={prototype.frameKey} takesPins={!playing} hidden={playing} />}
+        overlay={<FrameCommentTool frameKey={prototype.frameKey} takesPins={!playing} />}
       >
         {board.source ? (
           <PrototypeFrame
@@ -778,7 +778,7 @@ export function StepNodeView({ data, selected }: NodeProps<StepNode>) {
         </span>
       ) : null}
       <Handle type="target" position={Position.Left} id="in" isConnectable={false} style={{ ...hidden, top: HANDLE_TOP.step }} />
-      <FrameSlot id={id} awake={awake} selected={selected} onWake={() => board.wake(id)} overlay={<FrameComments frameKey={step.frameKey} takesPins />}>
+      <FrameSlot id={id} awake={awake} selected={selected} onWake={() => board.wake(id)} overlay={<FrameCommentTool frameKey={step.frameKey} takesPins />}>
         {board.source ? (
           <PrototypeFrame
             source={board.source}

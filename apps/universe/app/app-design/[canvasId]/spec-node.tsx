@@ -39,7 +39,7 @@ import { usePageTheme } from "@/components/frames/page-theme";
 import { PrototypeFrame, type FrameMessage, type PrototypeFrameProps } from "@/components/frames/prototype-frame";
 import type { BranchEdge, PrototypeModel, RowModel, SectionModel, SpecNode, StepModel, TopicModel } from "./board-layout";
 import { FrameSlot, slotWidthOf, useBoard } from "./board-nodes";
-import { FrameComments, useOpenThreads, usePlacePin } from "./comments";
+import { SpecComments, useOpenThreads, usePlacePin } from "./comments";
 
 /** The room a component's frame has on each stage, in px; a wider one is scaled down to it. */
 const ROOM = { playground: 680, alone: 1000, states: 780, anatomy: 1000, anatomyStates: 780 };
@@ -83,7 +83,7 @@ function Section({ topic, part, children, ...props }: { topic: TopicModel; part:
   return (
     <CanvasSpecSection title={SPEC_PARTS[part]} data-board-id={nodeIds.specPart(topic.key, part)} onClick={usePlacePin(key)} {...props}>
       {children}
-      <FrameComments frameKey={key} takesPins={false} />
+      <SpecComments frameKey={key} />
     </CanvasSpecSection>
   );
 }
@@ -216,7 +216,7 @@ function Playground({ topic, prototype }: { topic: TopicModel; prototype: Protot
           onWake={() => board.play(prototype)}
           onMessage={onMessage}
           resetKey={start.at}
-          comments={<FrameComments frameKey={frameKey} takesPins />}
+          comments={<SpecComments frameKey={frameKey} frame />}
         />
       </CanvasSpecStage>
     </CanvasSpecPlayground>
@@ -310,7 +310,7 @@ function States({ topic, row }: { topic: TopicModel; row: RowModel }) {
           boot={{ mode: "step", flow: section.file, step: step.key }}
           onWake={() => board.wake(step.nodeId)}
           onMessage={onMessage}
-          comments={<FrameComments frameKey={step.frameKey} takesPins />}
+          comments={<SpecComments frameKey={step.frameKey} frame />}
         />
       </CanvasSpecStage>
     </CanvasSpecStates>
@@ -438,7 +438,7 @@ export function SpecNodeView({ data }: NodeProps<SpecNode>) {
             description={topic.note}
             base={topic.base ? { name: topic.base, href: componentHref(board.system, topic.base) } : undefined}
           />
-          <FrameComments frameKey={about} takesPins={false} />
+          <SpecComments frameKey={about} />
         </div>
         <PlaygroundSection topic={topic} />
         <PartsSection topic={topic} />

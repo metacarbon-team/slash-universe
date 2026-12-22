@@ -26,6 +26,9 @@ export function pagesOf(structure: Structure): StructurePage[] {
   return [];
 }
 
+/** What a page's comments are saved with: the same through renames, and never another page's. */
+export const pageId = (page: Pick<StructurePage, "key" | "id">) => page.id ?? page.key;
+
 /** Every topic on every page, with its page. */
 export function topicsOf(structure: Structure): { page: StructurePage; topic: StructureTopic }[] {
   return pagesOf(structure).flatMap((page) => page.topics.map((topic) => ({ page, topic })));

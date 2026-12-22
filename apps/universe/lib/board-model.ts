@@ -19,7 +19,7 @@
 
 import type { RenderReport, Structure, StructureTopic, TopicSpec } from "@/db/schema";
 import { prototypeFrameKey, SPEC_PARTS, specFrameKey, stepFrameKey, type FrameKey, type SpecPartKey } from "./frame-keys";
-import { componentFrame, DEFAULT_PAGE, pagesOf, type FrameSize, type PageKind } from "./structure";
+import { componentFrame, DEFAULT_PAGE, pageId, pagesOf, type FrameSize, type PageKind } from "./structure";
 
 export type Flows = RenderReport["flows"];
 type Flow = Flows[number];
@@ -58,7 +58,7 @@ export type TopicModel = {
   prototypes: PrototypeModel[];
   sections: SectionModel[];
 };
-export type PageModel = { key: string; title: string; kind: PageKind; note?: string; topics: TopicModel[]; frames: number };
+export type PageModel = { key: string; title: string; kind: PageKind; note?: string; id: string; topics: TopicModel[]; frames: number };
 /** `topics` is every page's, in order, for whatever looks across pages. */
 export type BoardModel = { pages: PageModel[]; topics: TopicModel[]; flowsKnown: boolean };
 
@@ -201,7 +201,7 @@ export function boardModel(structure: Structure, flows: Flows | null): BoardMode
     const topics = withTree(page.topics.map((t) => topicModel(t, page, flows)), page);
     // A components page is counted by its components, a spec page each.
     const frames = page.kind === "components" ? topics.length : topics.reduce((n, t) => n + t.prototypes.length + t.sections.reduce((m, s) => m + s.steps.length, 0), 0);
-    return { key: page.key, title: page.title, kind: page.kind, note: page.note, topics, frames };
+    return { key: page.key, title: page.title, kind: page.kind, note: page.note, id: pageId(page), topics, frames };
   });
   return { flowsKnown: flows !== null, pages, topics: pages.flatMap((p) => p.topics) };
 }
@@ -266,6 +266,15 @@ export function statesOf(model: BoardModel, key: FrameKey): string | null {
   const topic = step === undefined ? undefined : model.topics.find((t) => t.key === topicKey && t.kind === "components");
   const section = topic?.sections.find((s) => s.key === sectionKey);
   return topic && section ? statesId(topic.key, section.direction) : null;
+}
+
+/**
+ * The page a thread on the board shows on, from the page id it was saved with: the first page when it
+ * was saved without one, or null when this version doesn't have its page any more.
+ */
+export function boardThreadPage(model: BoardModel, page: string | null): PageModel | null {
+  if (page === null) return model.pages[0] ?? null;
+  return model.pages.find((p) => p.id === page) ?? null;
 }
 
 /** A frame's size in px: a component's own, or the screen window the comment pins were placed on. */

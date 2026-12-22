@@ -40,9 +40,11 @@
   display: none;
 }
 
-/* Comments on the board sit in React Flow's viewport portal, which covers the whole board: clicks
-   go through it to the board, except on a pin or a popup. */
+/* Comments sit in React Flow's viewport portal, which covers the whole board: clicks go through it to
+   the board, except on a pin or a popup. It goes over every frame: React Flow raises a selected one
+   by 1000. */
 .canvas-board .react-flow__viewport-portal {
+  z-index: 2000;
   pointer-events: none;
 }
 

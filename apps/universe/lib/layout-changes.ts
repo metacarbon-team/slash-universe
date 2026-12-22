@@ -4,7 +4,7 @@
 // message tells Claude or the person what to change.
 
 import type { Structure, StructureDirection, StructurePage, StructureSection, StructureVariant, TopicSpec } from "@/db/schema";
-import { componentFrame, DEFAULT_PAGE, pagesOf, withPages } from "./structure";
+import { componentFrame, DEFAULT_PAGE, pageId, pagesOf, withPages } from "./structure";
 
 /** A refusal whose message is for Claude or the person: what to change. */
 export class DraftProblem extends Error {}
@@ -55,15 +55,29 @@ export function withPagesSet(structure: Structure, pages: PageInput[]): Structur
     );
   }
   const home = legacy ? (pages.find((p) => p.key === DEFAULT_PAGE.key) ?? pages.find((p) => p.kind === "screens") ?? pages[0]).key : null;
+  // A page keeps its id through a rename, so its comments stay with it. A new page's is its key, or
+  // when a renamed page has that one, the key and a number: a tilde never appears in a key.
+  const ids = new Set([...existing.values()].map(pageId));
+  const idFor = (p: PageInput) => {
+    const before = existing.get(sourceOf(p));
+    if (before) return pageId(before);
+    if (p.key === home) return DEFAULT_PAGE.key;
+    let id = p.key;
+    for (let n = 2; ids.has(id); n++) id = `${p.key}~${n}`;
+    ids.add(id);
+    return id;
+  };
   return withPages(
     structure,
     pages.map((p) => {
+      const id = idFor(p);
       const topics = p.key === home && legacy ? legacy : (existing.get(sourceOf(p))?.topics ?? []);
       return {
         key: p.key,
         title: p.title,
         kind: p.kind,
         ...(p.note ? { note: p.note } : {}),
+        ...(id !== p.key ? { id } : {}),
         // A page that turns into screens drops its frame sizes: screens run in a window.
         topics: p.kind === "screens" ? asScreens(topics) : topics,
       };
