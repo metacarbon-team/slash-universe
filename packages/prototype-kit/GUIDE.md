@@ -11,7 +11,7 @@ mocks/requests.ts                  seed data, scenarios and request handlers    
 
 Write a new file whole. To change one that's already in the draft, use `screens_edit` for any of these folders: a list of `old_text` and `new_text` pairs, each `old_text` exactly as it is in the file and there once. It's converted and checked like a write, and nothing is saved unless every edit applies. Send a whole file again only when most of it changes. `screens_read` gives a file's current text and hash; pass the hash as `base_hash` so an edit fails if the file changed since.
 
-Then `pages_set`, `topics_set` and `sections_set` lay the canvas out: pages, a row per topic on each, each with a Prototype section and a Flow section per flow, a frame per step.
+Then `pages_set`, `topics_set` and `sections_set` lay the canvas out: pages, a row per topic on each, each with a Prototype section and a Flow section per flow, a frame per step. On a components page each topic is a spec page instead, and `specs_set` writes the rest of it.
 
 ## Build only with components
 
@@ -126,7 +126,7 @@ export default flow("Approve a request", [
 A canvas has pages, and reviewers see one at a time. There are two kinds:
 
 - **Screens**: full pages of the app. Each frame is a browser window, 1440 wide unless a reviewer changes it. Name the page for where it runs, like Web, Mobile web or Email.
-- **Components**: proposed components, each shown on its own. One topic per component. Its Prototype section is the component's playground, and each Flow section is a row of its states. Each frame is the size its section sets, with the component centered in it. A component that is a whole page, like an app shell, sets `fill: true` on its frames, so it fills the window edge to edge.
+- **Components**: proposed components, one topic each, shown as a spec page: a playground with settings, its parts, its states, its anatomy and its behavior. The pages are laid out as a tree, from the whole component on the left to its parts on the right. The Prototype section is the playground, and each Flow section is a group of states, shown one at a time. Each frame is the size its section sets, with the component centered in it. A component that is a whole page, like an app shell, sets `fill: true` on its frames, so it fills the window edge to edge.
 
 ```
 pages_set     [{ key: "web", title: "Web", kind: "screens" },
@@ -162,7 +162,7 @@ sections_set  topic "chat-shell":
 - Give each direction a note that says what's different about it in a sentence or two, not what the topic is.
 - Every section names its direction, and each direction has one Prototype. Section keys are unique across the topic, so suffix them by direction.
 - Keep the same step keys in each direction's flow where the moment is the same, like `closed` and `docked`, so the rows line up in reviewers' heads.
-- Directions work on a components page too: each is a playground and its states, like a card or an inline row.
+- Directions work on a components page too: the spec page shows a playground and states for each, like a card or an inline row.
 - Once one is picked, drop the others with `sections_set`, leaving out `directions`.
 
 ## Proposing a component
@@ -170,10 +170,10 @@ sections_set  topic "chat-shell":
 When the work needs a component the system doesn't have, like a new composer, put it on a components page before the screens use it. Don't show its states as full pages. Build it the way you build a page: a working prototype first, then its states.
 
 1. Write the component as a block, like `blocks/twin/Composer.tsx`, one component a file. The screens import this file; never a copy of it.
-2. Write a screen per state, each rendering only the component at its real width, like `screens/composer/Empty.tsx` at `/composer/empty`. Put no app shell or page around it: the frame centers it on the page background.
-3. Write a screen for the playground, like `/composer`. It renders the component working: typing, menus and sending against the mock API.
-4. Write a flow for the playground (`flows/composer-playground.ts`, one step at `/composer`) and a flow for the states (`flows/composer-states.ts`, a step per state).
-5. Lay it out on the components page:
+2. Write a screen per state, each rendering only the component at its real width, like `screens/composer/Empty.tsx` at `/composer/empty`. Put no app shell, page or background around it, like `bg-surface-neutral` on a full-size `main`: the frame centers it on the spec page's dots, which show through.
+3. Write a screen for the playground, like `/composer`. It renders the component working, with the settings people pick: `<Composer {...useControls<ComposerProps>()} />`. Typing, menus and sending run against the mock API. The component fills its slot; see The slot below.
+4. Write a flow for the playground (`flows/composer-playground.ts`, one step at `/composer`) and a flow for the states (`flows/composer-states.ts`, a step per state, each with a `note`).
+5. Lay it out on the components page, then write its spec with `specs_set` (see Writing a component's spec below):
 
 ```
 topics_set    page "components": [{ key: "composer", title: "Composer", note: "Rings in place of borders; notches for reply and menus.", block: "blocks/twin/Composer.tsx" }]
@@ -183,14 +183,45 @@ sections_set  topic "composer":
 ```
 
 - Size each frame to the component's real width, plus about 40px on each side, and high enough for its tallest state, open menus included. A 400px composer fits 480 by 280.
-- Group states into rows when there are many, like Typing, Replying and Errors, each a Flow section with its own title.
+- **The slot.** A playground's component sits in a slot, and full screen has handles that drag the slot to any width. You don't build that. The component has to fill the slot: `w-full` on it and on anything around it, never a width in px, in the block or the playground's screen. A `fixed inset-0` screen fills the slot too, and `h-full` in it is the slot's height. A small component, like an avatar or a button, keeps its own size.
+- The slot starts at the frame's width less 40px on each side. To offer widths in the settings, add a control named `width` with px values: `{ prop: "width", label: "Width", type: "enum", options: ["320", "400", "560"], default: "400" }`. It sets the slot, so the screen never reads it. When something changes at a width, like a label folding to its icon, measure the component, not the window.
+- Check it full screen before you finish: drag the slot to 320 and to 960. The component follows both edges, and nothing is cut off.
+- Show every state. Reviewers pick one at a time from a list, so there's room for many. Group them when there are more than about eight, like Typing, Replying and Errors, each a Flow section with its own title.
+- Frames up to 680 wide show at their real size in the playground, and up to 780 in the states; a wider one is scaled down.
 - Each state is one frame. Title it by the state, like Focus, Mention open or Disabled, not by the step that got there.
 - For a few ways of building the component, make them directions of its topic (see Directions above), each with its own playground and states.
 - One based on a system component names it: `{ key: "send", title: "Send button", block: "blocks/twin/SendButton.tsx", base: "Button" }`.
 
+### Writing a component's spec
+
+`specs_set` writes what a component's page says besides its playground and states. Every component has all four parts; `versions_publish` refuses the draft without them.
+
+```
+specs_set  topic "composer":
+  controls: [{ prop: "tone", label: "Tone", type: "enum", options: ["white", "gray"], group: "Look" },
+             { prop: "showAttach", label: "Attach button", type: "boolean", default: true, group: "Parts" },
+             { prop: "attachLabel", label: "Attach label", type: "text", default: "Attach", group: "Parts", under: "showAttach" }]
+  parts:    [{ name: "Field", note: "Grows with the text, up to eight lines." },
+             { name: "Send button", note: "Off until there's something to send.", component: "Icon button" }]
+  anatomy:  { items: [{ name: "Field", part: "field", measures: "40 high, padding 12", token: "p-3" },
+                      { name: "Send button", part: "send-button", measures: "28 by 28, radius 8", token: "rounded-md" }] }
+  behavior: [{ keys: ["Enter"], does: "Sends the message." },
+             { when: "Paste an image", does: "Adds it above the field." }]
+```
+
+- **Controls** are the block's own props, so the block takes a prop for each. Cover its structure, not only its looks: which optional parts it has, how many, and its words. `useControls()` gives the playground's screen the values; a change arrives in place, so typed text stays.
+- **Everything people can choose is a control.** The playground's screen draws the component and nothing else: no tabs, switches or buttons of its own to change what shows, like a You and Support toggle over a message. Make that a control, like From.
+- **A component made of parts lets people build it.** Give each part that can come and go a switch, and the part's own states under it: Decision card on, then its State. A chat's playground can add a chain of thought, a decision, a checkpoint, a reply and files, in any mix. Changing only its look isn't enough.
+- **Hide what doesn't apply.** A setting that only matters for one choice goes under it: `{ prop: "avatar", under: "from", is: ["Twin"], … }`. Every setting on screen should change something.
+- **Never switch between variants in a playground.** Raised and muted are variants A and B, each with its own tree, so A's playground only ever shows raised.
+- **Parts** are what it renders, top to bottom. Name the system component a part is with `component`, and the page links to it; the block has to use that component. Leave it out for a new part, and it shows as New. Give `topic` when the part has its own page.
+- **Anatomy** measures the running component. Mark each part in the block with `data-part`, like `data-part="send-button"`, and give the item the same `part`: its number points there. Write what the code uses, not a guess. An item without `part`, like a gap, is listed only. When its parts are never all there at once, name a few `states`, as `<section>/<step>`.
+- **Behavior** is what people do and what happens then: keys, pointer, focus, overflow and errors. One line each.
+- **A state's note** goes on its step: `step("Disabled", { route: "/composer/disabled", note: "While Twin is answering." })`.
+
 ### Structuring a component
 
-A component made of parts is a tree: a topic for the whole, then a topic for each part with `parent` naming the whole, each with its own block, playground and states. The tree is the code, not an outline of it:
+A component made of parts is a tree: a topic for the whole, then a topic for each part with `parent` naming the whole, each with its own block and spec page. The tree is the code, not an outline of it:
 
 - **Show real parts only.** A part is a topic when it's a component its parent renders, like the chat's Message or Composer. Don't add topics for groupings that aren't components, like Conversation or Answers: if there's no component to import, there's no topic.
 - **Put a part under what renders it.** A chain of thought and a decision card that the chat renders between messages are parts of the chat, not of Message, even when they read like part of an answer.
@@ -199,4 +230,4 @@ A component made of parts is a tree: a topic for the whole, then a topic for eac
 - **Name parts by what they are, in the words other systems use.** Check Geist, Primer, shadcn and ai-elements first: Checkpoint, not Join line. Name the role, not this one use of it, so the part can be reused.
 - **Order the tree as it reads.** The whole first, then its parts in the order they appear in it, top to bottom.
 
-When the whole component comes in looks or layouts you're choosing between, like a raised and a muted chat, make each a variant: a root topic with `variant` and its own complete tree, lettered A, B like the directions on a screens page. Repeat the parts the variants share in each tree, so each stands alone. Never show them side by side as a row of states called Tones: a variant can be built from different parts, and a row of states can't show that. Each tree shows only its own look: where a part changes with the variant, like a card whose tiles follow the composer, give that part flows that render it in this variant's look, and never one row that shows both. A variant whose tree plays only the first variant's flows shows nothing of its own, and is a problem.
+When the whole component comes in looks or layouts you're choosing between, like a raised and a muted chat, make each a variant: a root topic with `variant` and its own complete tree, lettered A, B like the directions on a screens page. Repeat the parts the variants share in each tree, so each stands alone. Never list them as states called Tones: a variant can be built from different parts, and a state can't show that. Each tree shows only its own look: where a part changes with the variant, like a card whose tiles follow the composer, give that part flows that render it in this variant's look, and never one list that shows both. A variant whose tree plays only the first variant's flows shows nothing of its own, and is a problem.

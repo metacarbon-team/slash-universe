@@ -12,5 +12,5 @@ export { createDb, MockDb, Table, type Db, type Row, type Tables } from "./db";
 export { Scenario, scenario, seed } from "./scenario";
 export { flow, step, keyFor, type Flow, type Step, type StepOptions } from "./flow";
 export { http, HttpResponse, delay, type Handler, type Resolver, type ResolverInfo } from "./http";
-export { Link, navigate, useNavigate, useRoute, useParams, useDb, useViewAs, useQuery, api, ApiError } from "./react";
+export { Link, navigate, useNavigate, useRoute, useParams, useDb, useViewAs, useControls, useQuery, api, ApiError } from "./react";
 export { boot, type BootConfig } from "./boot";

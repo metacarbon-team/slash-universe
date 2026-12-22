@@ -104,6 +104,9 @@ refs:
   - href: ./components/canvas-sidebar.dsds.yaml
     rel: file
     role: component
+  - href: ./components/canvas-spec.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/canvas-toolbar.dsds.yaml
     rel: file
     role: component

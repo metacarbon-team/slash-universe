@@ -106,8 +106,12 @@ export const canvasFrameStyles = tv({
     actions: "ml-auto flex h-6 shrink-0 items-center rounded-sm bg-primary material-small",
     // Full screen: the page fills the window, and the buttons float over it in a small pill.
     fullScreen:
-      "fixed inset-0 z-50 bg-primary outline-none transition-opacity duration-(--duration-base) data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none",
+      "fixed inset-0 z-50 flex flex-col bg-primary outline-none transition-opacity sm:flex-row duration-(--duration-base) data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none",
+    // The page and the pill over it, beside the panel when there is one. On a phone there's no room
+    // beside it, so the panel goes under the page.
+    fullScreenPage: "relative min-h-0 min-w-0 flex-1",
     stage: "absolute inset-0",
+    panel: "h-2/5 w-full shrink-0 overflow-y-auto border-t border-divider-secondary sm:h-auto sm:w-panel sm:border-t-0 sm:border-l",
     pill: "absolute left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-md bg-primary p-1 material-popover",
     pillDivider: "mx-0.5 h-5 shrink-0 border-l border-divider-secondary",
     // A grip on a window's edge that drags its width: a 12px target, the grip 6 by 40 in its middle.
@@ -470,6 +474,8 @@ export type CanvasFrameFullScreenProps = {
   placement?: CanvasFrameFullScreenPlacement;
   /** With it, the pill starts with an arrow that moves it to the other edge, gliding there. */
   onPlacementChange?: (placement: CanvasFrameFullScreenPlacement) => void;
+  /** Beside the page, on the right, like a component's settings: a column of its own that scrolls. The page and the pill take the rest. */
+  panel?: ReactNode;
   /** The page. It fills the window at its real size, as it would in a browser of its own. */
   children: ReactNode;
   className?: string;
@@ -570,6 +576,7 @@ export function CanvasFrameFullScreen({
   exitLabel = "Exit full screen",
   placement = "bottom",
   onPlacementChange,
+  panel,
   children,
   className,
 }: CanvasFrameFullScreenProps) {
@@ -605,30 +612,33 @@ export function CanvasFrameFullScreen({
       <Base.Portal>
         <Base.Popup ref={popup} initialFocus={popup} className={s.fullScreen({ className })} data-full-screen="">
           <Base.Title className="sr-only">{title}</Base.Title>
-          <div className={s.stage()}>{children}</div>
-          <div ref={pill} className={canvasFrameStyles({ placement }).pill()}>
-            {onPlacementChange ? (
-              <>
-                <IconButton
-                  size="sm"
-                  icon={placement === "bottom" ? <ArrowLineUp /> : <ArrowLineDown />}
-                  label={`Move the toolbar to the ${other}`}
-                  onClick={() => {
-                    from.current = pill.current?.getBoundingClientRect().top ?? null;
-                    onPlacementChange(other);
-                  }}
-                />
-                <CanvasFrameFullScreenDivider />
-              </>
-            ) : null}
-            {actions ? (
-              <>
-                {actions}
-                <CanvasFrameFullScreenDivider />
-              </>
-            ) : null}
-            <Base.Close render={<Button variant="ghost" size="sm" aria-label={exitLabel} iconEnd={<Kbd size="sm">Esc</Kbd>}>Exit</Button>} />
+          <div className={s.fullScreenPage()}>
+            <div className={s.stage()}>{children}</div>
+            <div ref={pill} className={canvasFrameStyles({ placement }).pill()}>
+              {onPlacementChange ? (
+                <>
+                  <IconButton
+                    size="sm"
+                    icon={placement === "bottom" ? <ArrowLineUp /> : <ArrowLineDown />}
+                    label={`Move the toolbar to the ${other}`}
+                    onClick={() => {
+                      from.current = pill.current?.getBoundingClientRect().top ?? null;
+                      onPlacementChange(other);
+                    }}
+                  />
+                  <CanvasFrameFullScreenDivider />
+                </>
+              ) : null}
+              {actions ? (
+                <>
+                  {actions}
+                  <CanvasFrameFullScreenDivider />
+                </>
+              ) : null}
+              <Base.Close render={<Button variant="ghost" size="sm" aria-label={exitLabel} iconEnd={<Kbd size="sm">Esc</Kbd>}>Exit</Button>} />
+            </div>
           </div>
+          {panel ? <div className={s.panel()}>{panel}</div> : null}
         </Base.Popup>
       </Base.Portal>
     </Base.Root>

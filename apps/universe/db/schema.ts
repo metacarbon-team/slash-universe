@@ -44,12 +44,16 @@ export type CanvasLink = { url: string; label?: string };
  * prototype builds only with components: the system's, or custom ones in blocks/, each with a topic.
  * `defines`: its own components (capitalized functions that return JSX). `restyled`: the system's
  * components it gives look classes or a style to. `drawn`: plain elements it draws a surface on,
- * like a div with a border and rounded corners.
+ * like a div with a border and rounded corners. `uses`: the system's components it imports.
+ * `reads`: it reads a playground's settings with the kit's useControls(), so it's a playground's screen.
  */
 export type FileComponents = {
   defines: { name: string; exported: boolean; default: boolean; line: number }[];
   restyled: { component: string; classes: string[]; style: boolean; line: number }[];
   drawn: { tag: string; classes: string[]; line: number }[];
+  /** Left out in a file written before specs. */
+  uses?: string[];
+  reads?: boolean;
 };
 export type FileImports = { draft: string[]; icons: string[]; components?: FileComponents };
 /** One file of a version: its source and compiled module, each in Blob under its content hash. */
@@ -82,6 +86,40 @@ export type StructureDirection = { key: string; title: string; note?: string };
  */
 export type StructureVariant = { of?: string; title: string; note?: string };
 /**
+ * A setting of a component's playground: `prop` is the component's own prop, which the playground's
+ * screen reads with useControls(). `group` is the heading it sits under, like Look, Parts or
+ * Content; `under` names the setting it belongs to, and it shows only while that switch is on, or
+ * while that enum is one of `is`.
+ */
+export type SpecControl = {
+  prop: string;
+  label: string;
+  type: "enum" | "boolean" | "text";
+  group?: string;
+  /** An enum's values, in order. */
+  options?: string[];
+  default?: string | boolean;
+  under?: string;
+  is?: string[];
+};
+/** Something the component renders. `component` is the system component it is; without one it's new. `topic` has its own spec. */
+export type SpecPart = { name: string; note: string; component?: string; topic?: string };
+/** One measured part: `part` is the data-part it's marked with in the block, which the drawing's number points at. */
+export type SpecMeasure = { name: string; part?: string; measures: string; token?: string };
+/** What people do, as keys, words or both, and what happens then. */
+export type SpecBehavior = { keys?: string[]; when?: string; does: string };
+/**
+ * A component's spec, below its playground and states (which are the topic's sections): what it's made
+ * of, what it measures and what it does. `anatomy.states` are the states to draw, as
+ * <section>/<step>, for optional parts that aren't all there at once; the first state otherwise.
+ */
+export type TopicSpec = {
+  controls?: SpecControl[];
+  parts?: SpecPart[];
+  anatomy?: { states?: string[]; items: SpecMeasure[] };
+  behavior?: SpecBehavior[];
+};
+/**
  * One part of the work: a row on a page of screens, or one component on a components page. There,
  * `parent` names the topic of the component it's a part of, so the page reads as a tree: the whole
  * component, then its parts. A whole component (no parent) can be a `variant`.
@@ -99,6 +137,7 @@ export type StructureTopic = {
   variant?: StructureVariant;
   block?: string;
   base?: string;
+  spec?: TopicSpec;
   directions?: StructureDirection[];
   sections: StructureSection[];
 };
@@ -131,7 +170,7 @@ export type RenderReport = {
   revision: string;
   at: string;
   errors: { phase: string; file: string | null; message: string }[];
-  flows: { file: string; title: string; steps: { key: string; title: string; route: string }[] }[];
+  flows: { file: string; title: string; steps: { key: string; title: string; route: string; note?: string }[] }[];
 };
 
 const timestamps = {

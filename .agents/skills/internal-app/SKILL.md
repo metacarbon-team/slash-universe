@@ -100,7 +100,16 @@ display      Avatar (round person or square tile; default · outlined; tone neut
              CanvasFrameCaption index from 1, current, live with meta, actions in the same chip for a
              step's width, theme and Reset; CanvasFrameFullScreen open, onOpenChange, title
              for screen readers, sm IconButtons in a pill at the bottom, the page in children filling
-             the window unscaled; the main way to play: Play as the cta, Play on canvas under it)
+             the window unscaled, panel for a component's settings on the right; a component stands on
+             dots in a slot it fills, with a CanvasFrameResizeHandle on each side; the main way to
+             play: Play as the cta, Play on canvas under it)
+             CanvasSpec (a proposed component's spec page on a canvas's components page: 1080px wide, as
+             tall as its content; CanvasSpecHeader title, path, description, base for a changed system
+             component; variants are stacked trees, each with a CanvasDirection; then a CanvasSpecSection each for Playground, Parts, States, Anatomy and
+             Behavior, empty when it isn't written yet; draw the component in a CanvasSpecStage, with
+             CanvasSpecPlayground (under nests a control, is for some of an enum's values;
+             CanvasSpecSettings is its settings alone, for full screen), CanvasSpecParts + CanvasSpecPart, CanvasSpecStates, CanvasSpecCallouts +
+             CanvasSpecMeasures, CanvasSpecBehavior; CanvasSpecConnector for the tree's lines)
              CanvasSidebar (one full-height panel a side over a relative board, cut into sections; left:
              header, alerts, pages, layers; right: review, comments; loading for skeletons; resizable,
              280 to 560px from the edge facing the board, kept per side;

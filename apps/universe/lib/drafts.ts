@@ -10,8 +10,8 @@
 import "server-only";
 import { and, asc, eq } from "drizzle-orm";
 import { getDb, schema } from "@/db";
-import type { CanvasVersion, FileImports, RenderReport, Structure } from "@/db/schema";
-import { DraftProblem, withPagesSet, withSectionsSet, withTopicsSet, type DirectionInput, type PageInput, type SectionInput, type TopicInput } from "./layout-changes";
+import type { CanvasVersion, FileImports, RenderReport, Structure, TopicSpec } from "@/db/schema";
+import { DraftProblem, withPagesSet, withSectionsSet, withSpecSet, withTopicsSet, type DirectionInput, type PageInput, type SectionInput, type TopicInput } from "./layout-changes";
 import type { Actor } from "./canvases";
 import { canvasPaths, putImmutable, readText, sha256 } from "./prototypes/blob";
 import { compileDraftFile, CompileError, prototypeCss, stem } from "./prototypes/compile";
@@ -276,6 +276,11 @@ export async function setSections(canvasId: string, topicKey: string, sections: 
   return setStructure(canvasId, (structure) => withSectionsSet(structure, topicKey, sections, directions), "draft.sections.set", actor);
 }
 
+/** Sets one component's spec: lib/layout-changes.ts has the rules. */
+export async function setSpec(canvasId: string, topicKey: string, spec: TopicSpec, actor: Actor) {
+  return setStructure(canvasId, (structure) => withSpecSet(structure, topicKey, spec), "draft.spec.set", actor);
+}
+
 // ---- The components rule -------------------------------------------------------------------
 
 /**
@@ -288,13 +293,17 @@ export async function draftComponentProblems(canvasId: string, draft: CanvasVers
   const facts = await Promise.all(
     files.map(async (f) => {
       const imports = f.imports.draft;
-      if (f.imports.components || !/^(screens|blocks)\/.*\.tsx$/.test(f.path)) return { path: f.path, components: f.imports.components, imports };
+      // A file kept before specs doesn't say what it uses or whether it reads settings, so it's read again too.
+      if (f.imports.components?.reads !== undefined || !/^(screens|blocks)\/.*\.tsx$/.test(f.path)) return { path: f.path, components: f.imports.components, imports };
       const source = await readText(canvasPaths.source(canvasId, f.contentHash, "tsx"));
-      const components = source === null ? undefined : await analyzeComponents(f.path, source, draft.system).catch(() => undefined);
+      const components = source === null ? f.imports.components : await analyzeComponents(f.path, source, draft.system).catch(() => f.imports.components);
       return { path: f.path, components, imports };
     }),
   );
-  return componentProblems(facts, draft.structure ?? {}, draft.system);
+  // The flows' steps are only known once these files have rendered.
+  const report = draft.renderReport;
+  const flows = report && report.revision === revisionOf(files, latestPins(draft.system)) ? report.flows : null;
+  return componentProblems(facts, draft.structure ?? {}, draft.system, flows);
 }
 
 // ---- What frames report --------------------------------------------------------------------
@@ -316,10 +325,11 @@ export async function recordRenderReport(canvasId: string, revision: string, rep
     revision,
     at: new Date().toISOString(),
     errors: report.errors.slice(0, 20).map((e) => ({ phase: clip(e.phase, 12), file: e.file ? clip(e.file, 140) : null, message: clip(e.message, 600) })),
-    flows: report.flows.slice(0, 20).map((f) => ({
+    // A components page has a playground and states for each component, so a draft can have many.
+    flows: report.flows.slice(0, 120).map((f) => ({
       file: clip(f.file, 140),
       title: clip(f.title, 120),
-      steps: f.steps.slice(0, 30).map((s) => ({ key: clip(s.key, 60), title: clip(s.title, 120), route: clip(s.route, 200) })),
+      steps: f.steps.slice(0, 30).map((s) => ({ key: clip(s.key, 60), title: clip(s.title, 120), route: clip(s.route, 200), ...(s.note ? { note: clip(s.note, 300) } : {}) })),
     })),
   };
   await getDb().update(canvasVersions).set({ renderReport: next }).where(eq(canvasVersions.id, draft.id));
