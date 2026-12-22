@@ -2,6 +2,12 @@
 
 One version line for the whole system. Tags look like `slash-app@0.1.0`. Each change adds a changeset, and `pnpm ds:version` writes them here as a release with its date. Every line starts with the entries it changes.
 
+## 3.0.1 (2026-12-22)
+
+### Patch Changes
+
+- 030cb2c: Icon button: Its entry says it lists only the variants that suit an icon.
+
 ## 3.0.0 (2026-12-21)
 
 ### Major Changes

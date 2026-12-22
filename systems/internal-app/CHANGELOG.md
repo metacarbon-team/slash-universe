@@ -2,6 +2,12 @@
 
 One version line for the whole system. Tags look like `internal-app@0.1.0`. Each change adds a changeset, and `pnpm ds:version` writes them here as a release with its date. Every line starts with the entries it changes.
 
+## 2.2.1 (2026-12-22)
+
+### Patch Changes
+
+- 030cb2c: Meter: Its entry says the neutral tone is the one you get with tone left out.
+
 ## 2.2.0 (2026-12-22)
 
 ### Minor Changes
