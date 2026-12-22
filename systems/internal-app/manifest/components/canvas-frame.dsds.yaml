@@ -162,6 +162,7 @@ entries:
               - { label: "The page fills the window at its real size, unscaled; the window is its width", example: full-screen }
               - { label: "The pill: the frame's buttons, a divider, then Exit", example: full-screen }
               - { label: "Exit alone, for a frame with no buttons", none: true }
+              - { label: "A panel beside the page, like a component's settings", example: full-screen }
               - { label: "Named by its title, which isn't shown", example: full-screen }
           - label: Caption
             items:
@@ -239,6 +240,8 @@ entries:
             definition: "Rendered. The whole window. The page goes in it and fills it at its real size, so nothing of the app shows around it."
           - term: pill
             definition: "Rendered. Floating 16px from the bottom, or the top with `placement=\"top\"`, centered: `rounded-md`, `bg-primary`, `material-popover`, 4px padding, 4px between controls. The arrow and a divider, the controls in `actions`, a divider, then Exit: a ghost sm Button with an sm Kbd for Esc."
+          - term: panel
+            definition: "Rendered, with `panel`. A `w-panel` column on the right, the window's height, scrolling on its own behind a `divider-secondary` line, like a component's settings. The page and the pill share the rest."
           - term: arrow
             definition: "Rendered, with `onPlacementChange`. At the pill's left end: an sm IconButton, ArrowLineUp at the bottom and ArrowLineDown at the top, labeled for where it goes. It moves the pill to the other edge, gliding there over 320ms with `ease-standard`, or at once with reduced motion."
           - term: CanvasFrameFullScreenDivider
@@ -269,7 +272,7 @@ entries:
             statement: Let people move the pill to the top or bottom, so it doesn't cover what the page shows there, and remember where they left it. Open its menus away from that edge.
           - id: component-width
             level: should
-            statement: Show a component full screen at its own width, in a window as tall as the screen, with a `CanvasFrameResizeHandle` on each edge so people can see it at any width. Both edges move, from the middle. Put the width in the pill as a menu of its own width and a few others.
+            statement: Show a component full screen on the dotted ground, in a slot at its own width that it fills, with a `CanvasFrameResizeHandle` on each side so people can see it at any width. Both sides move, from the middle. Draw no window or column around it. Put the width in the pill as a menu of its own width and a few others.
           - id: hover-action
             level: should
             statement: Show a step's play buttons, like Play from here, at the screen's bottom right on hover and on keyboard focus, so the board stays quiet.

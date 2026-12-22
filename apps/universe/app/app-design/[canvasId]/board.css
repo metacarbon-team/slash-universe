@@ -85,14 +85,13 @@
 .canvas-board .board-above-labels {
   translate: 0 calc(32px * (1 - var(--label-scale, 1)));
 }
-/* On a components page's tree a part's heading and panel stay put at 100% and closer, so the panel's
-   padding is exact; zoomed out they make room for the labels and captions, which keep their size. */
-.canvas-board .board-part-heading {
-  translate: 0 min(0px, calc(32px * (1 - var(--label-scale, 1))));
+/* A spec page's own buttons, links and fields rest while the comment tool pins on it, or the hand
+   pans over it; its pins and their popups don't. */
+.canvas-board:is([data-tool="comment"], [data-tool="hand"], [data-panning]) .board-spec :is(button, a, input, label, [tabindex]):not(.board-pins *) {
+  pointer-events: none;
 }
-.canvas-board .board-part-panel {
-  top: min(0px, calc(32px * (1 - var(--label-scale, 1))));
-  bottom: min(0px, calc(24px * (1 - var(--label-scale, 1))));
+.canvas-board[data-tool="comment"] .board-spec {
+  cursor: crosshair;
 }
 .canvas-board .board-label-span {
   width: calc(100% / (var(--label-scale, 1) * var(--label-size, 1)));

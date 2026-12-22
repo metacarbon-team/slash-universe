@@ -13,6 +13,20 @@
         "text": "CanvasTopic takes a base, the system component a custom one is based on, in a chip after its title."
       },
       {
+        "bump": "minor",
+        "names": [
+          "Canvas frame"
+        ],
+        "text": "Full screen takes a panel beside the page, like a component's settings, and shows a component on dots in a slot people drag to any width."
+      },
+      {
+        "bump": "patch",
+        "names": [
+          "Playground"
+        ],
+        "text": "Code stays valid when typed text has quotes or tags."
+      },
+      {
         "bump": "patch",
         "names": [
           "Meter"
@@ -32,6 +46,13 @@
           "Canvas frame"
         ],
         "text": "CanvasConnector draws the board's lines, and CanvasDirection takes a rail to join a component's variants."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Canvas spec"
+        ],
+        "text": "A proposed component's spec page on a canvas: playground, parts, states, anatomy and behavior."
       }
     ]
   },

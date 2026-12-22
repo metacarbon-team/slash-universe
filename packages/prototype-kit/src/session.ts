@@ -12,6 +12,8 @@ export type Location = { path: string; pathname: string; params: Record<string, 
 
 type Guard = (to: string, from: string) => boolean;
 
+export type ControlValues = Record<string, string | boolean>;
+
 export class Session {
   db: Db = createDb();
   viewAs: string | null = null;
@@ -49,6 +51,28 @@ export class Session {
   setViewAs(viewAs: string | null) {
     this.viewAs = viewAs;
     this.emit();
+  }
+
+  /**
+   * A component's playground settings, by prop, as the spec page has them. They have listeners of
+   * their own: a setting isn't data, so changing one doesn't ask the mock API again. `width` is
+   * left out: it sets the slot, which the page does, and the component fills it.
+   */
+  controls: ControlValues = {};
+  private controlListeners = new Set<() => void>();
+
+  subscribeControls = (listener: () => void) => {
+    this.controlListeners.add(listener);
+    return () => {
+      this.controlListeners.delete(listener);
+    };
+  };
+
+  getControls = () => this.controls;
+
+  setControls(values: ControlValues) {
+    this.controls = Object.fromEntries(Object.entries(values).filter(([prop]) => prop !== "width"));
+    for (const listener of this.controlListeners) listener();
   }
 
   /** Goes to a path in the prototype, like /requests/r1?tab=history. */

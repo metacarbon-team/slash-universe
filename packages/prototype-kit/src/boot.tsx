@@ -13,7 +13,7 @@ import { isFlow, type Flow, type Step } from "./flow";
 import { installFetch, isHandler, type Handler } from "./http";
 import { Problem, ScreenBoundary, useRoute } from "./react";
 import { isScenario } from "./scenario";
-import { session } from "./session";
+import { session, type ControlValues } from "./session";
 
 export type BootConfig = {
   /** Every draft file, like screens/action-center/List.tsx; blocks load through the screens that use them. */
@@ -22,12 +22,23 @@ export type BootConfig = {
   /** The flow file and step key to start at (prototype) or to show (step). */
   flow?: string;
   step?: string;
+  /** A component's playground settings to start with, by prop: useControls() reads them. */
+  controls?: ControlValues;
+  /**
+   * The parts to measure for a spec's anatomy, by the data-part they're marked with. With `all`,
+   * one that isn't on the page is an error; without, the state just doesn't have it.
+   */
+  measure?: { parts: string[]; all: boolean };
 };
+
+/** Where a part is, in the frame's own px. */
+type PartBox = { part: string; x: number; y: number; width: number; height: number };
 
 type Message =
   | { type: "ready"; route: string; flow: string | null; step: string | null }
   | { type: "error"; phase: "load" | "render" | "runtime"; file: string | null; message: string }
-  | { type: "flows"; flows: { file: string; title: string; steps: { key: string; title: string; route: string; viewAs: string | null }[] }[] }
+  | { type: "flows"; flows: { file: string; title: string; steps: { key: string; title: string; route: string; viewAs: string | null; note?: string }[] }[] }
+  | { type: "parts"; parts: PartBox[] }
   | { type: "step"; flow: string; step: string }
   | { type: "route"; path: string }
   | { type: "blocked"; to: string }
@@ -216,6 +227,8 @@ export async function boot(config: BootConfig) {
   addEventListener("auxclick", (event) => event.button === 1 && event.preventDefault(), true);
   addEventListener("mousedown", (event) => event.button === 1 && event.preventDefault(), true);
 
+  if (config.controls) session.setControls(config.controls);
+
   const { handlers, screens, flows } = collect(await load(config.files));
   session.setRoutes(screens);
   installFetch({
@@ -227,7 +240,7 @@ export async function boot(config: BootConfig) {
 
   report({
     type: "flows",
-    flows: flows.map(({ file, flow }) => ({ file, title: flow.title, steps: flow.steps.map((s) => ({ key: s.key, title: s.title, route: s.route, viewAs: s.viewAs })) })),
+    flows: flows.map(({ file, flow }) => ({ file, title: flow.title, steps: flow.steps.map((s) => ({ key: s.key, title: s.title, route: s.route, viewAs: s.viewAs, ...(s.note ? { note: s.note } : {}) })) })),
   });
 
   const playing = flows.find((f) => f.file === config.flow) ?? flows[0] ?? null;
@@ -291,7 +304,9 @@ export async function boot(config: BootConfig) {
   // The page can move a playing Prototype to a step (Play from here) or start it over.
   addEventListener("message", (event) => {
     if (event.source !== parent || !event.data || typeof event.data !== "object") return;
-    const { type, flow: file, step: key } = event.data as { type?: string; flow?: string; step?: string };
+    const { type, flow: file, step: key, values } = event.data as { type?: string; flow?: string; step?: string; values?: ControlValues };
+    // The playground's settings changed: the component takes them in place, and keeps what was typed.
+    if (type === "controls" && values && typeof values === "object") return session.setControls(values);
     if (type !== "goto" && type !== "reset") return;
     if (config.mode === "step" && type === "goto") return;
     const target = flows.find((f) => f.file === (file ?? playing?.file)) ?? playing;
@@ -306,4 +321,48 @@ export async function boot(config: BootConfig) {
   if (!root) throw new Error("The frame has no #root.");
   createRoot(root).render(createElement(App, { onError: (error, file) => report({ type: "error", phase: "render", file, message: errorText(error) }) }));
   report({ type: "ready", route: session.path, flow: playing?.file ?? null, step: playing && current >= 0 ? playing.flow.steps[current].key : null });
+  if (config.measure) measureParts(config.measure, playing?.file ?? null);
+}
+
+/** How long a screen has to draw every part, its mock data included, before a missing one is an error. */
+const PARTS_WITHIN = 4000;
+
+/** Says where each marked part is, now and whenever the screen changes size or content. */
+function measureParts({ parts, all }: NonNullable<BootConfig["measure"]>, file: string | null) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let last = "";
+  const find = (part: string) => document.querySelector(`[data-part="${CSS.escape(part)}"]`);
+  // Where a part is drawn; null when it's missing, hidden or has no size, so no number can point at it.
+  const boxOf = (part: string) => {
+    const box = find(part)?.getBoundingClientRect();
+    return box && (box.width || box.height) ? box : null;
+  };
+  const measure = () => {
+    timer = undefined;
+    const found = parts.flatMap((part): PartBox[] => {
+      const box = boxOf(part);
+      return box ? [{ part, x: box.x, y: box.y, width: box.width, height: box.height }] : [];
+    });
+    const next = JSON.stringify(found);
+    if (next === last) return;
+    last = next;
+    report({ type: "parts", parts: found });
+  };
+  const soon = () => (timer ??= setTimeout(measure, 50));
+  new ResizeObserver(soon).observe(document.body);
+  new MutationObserver(soon).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true });
+  void document.fonts?.ready.then(soon);
+  // A part can move with nothing above changing: styles or an image arriving late, or an animation ending.
+  for (const event of ["load", "transitionend", "animationend"]) window.addEventListener(event, soon, true);
+  const settling = setInterval(soon, 250);
+  soon();
+  setTimeout(() => {
+    clearInterval(settling);
+    if (!all) return;
+    for (const part of parts) {
+      if (boxOf(part)) continue;
+      const what = find(part) ? "which is on the page but hidden or has no size. Mark an element people can see" : "which isn't on the page. Mark the element with it in the block";
+      report({ type: "error", phase: "render", file, message: `The anatomy points at data-part="${part}", ${what}, or change the item's part.` });
+    }
+  }, PARTS_WITHIN);
 }

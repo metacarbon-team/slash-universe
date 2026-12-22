@@ -8,13 +8,12 @@
 //
 //   <SystemFrame system="slash-app" version="0.1.0" items={[{ caption: "solid-cta", tree: h("Button", …) }]} />
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { newNonce, systemDocument } from "@/components/frames/frame-document";
+import { usePageTheme } from "@/components/frames/page-theme";
 import { loadSystemFrame } from "./actions";
 import { SYSTEM_FRAME_CSS, systemRenderer, treeIcons } from "./frame-document";
 import type { FrameItem } from "./tree";
-
-type Theme = "light" | "dark";
 
 // One load per system and icon set while its links are fresh (they last 30 minutes at least), so a
 // page of frames that name the same icons, like the components grid, asks the server once.
@@ -29,13 +28,6 @@ function frameSource(system: string, icons: string[]) {
   promise.catch(() => sources.delete(key));
   return promise;
 }
-
-function subscribeTheme(onChange: () => void) {
-  const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  return () => observer.disconnect();
-}
-const readTheme = (): Theme => (document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light");
 
 export type SystemFrameProps = {
   system: string;
@@ -71,7 +63,7 @@ export function SystemFrame({ system, items, layout = "row", minHeight = 0, fill
   };
   // The frame's document, and the icons its import map lists.
   const [doc, setDoc] = useState<{ html: string; icons: string } | null>(null);
-  const theme = useSyncExternalStore(subscribeTheme, readTheme, () => "light" as Theme);
+  const theme = usePageTheme();
 
   // The icons the frame's import map lists. It only grows: a playground that picks a new icon
   // reloads the frame once, with the new one listed.

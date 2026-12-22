@@ -54,8 +54,8 @@ import {
   type Key,
 } from "@slash-universe/internal-app";
 import type { CanvasLink, RenderReport, Structure } from "@/db/schema";
-import { boardFrames, boardThreadPage } from "@/lib/board-model";
-import type { FrameKey } from "@/lib/frame-keys";
+import { boardFrames, boardThreadPage, nodeIds, statesOf } from "@/lib/board-model";
+import { SPEC_PARTS, type FrameKey, type SpecPartKey } from "@/lib/frame-keys";
 import { FRAME_PAN, isFrameZoom, type FrameMessage } from "@/components/frames/prototype-frame";
 import { useFrameSource } from "@/components/frames/use-frame-source";
 import { reportRender } from "./actions";
@@ -64,16 +64,14 @@ import { CanvasLinks } from "./canvas-links";
 import { CopyLink, ReviewPanel, type AssigneeOption } from "./canvas-status";
 import { readThread } from "./comment-actions";
 import { heartbeat } from "./presence-actions";
-import { boardElements, boardModel, frameBoxes, layerNodes, shownPage, type BoardModel, type BoardNode, type Flows, type PageModel, type PrototypeModel, type RowModel, type TopicModel } from "./board-layout";
+import { boardElements, boardModel, frameBoxes, layerNodes, shownPage, type BoardModel, type BoardNode, type Flows, type PageModel, type PrototypeModel, type RowModel, type SpecSizes, type TopicModel } from "./board-layout";
 import { BoardComments, CanvasTools, CommentsContext, CommentsPanel, type CommentFilter, type CommentsState, type OpenComment, type Tool } from "./comments";
 import {
   BoardContext,
   BootQueue,
-  BranchEdgeView,
   ConnectorEdgeView,
   DEFAULT_VIEW,
   DirectionNodeView,
-  GroupNodeView,
   PrototypeNodeView,
   PrototypePlayer,
   SectionNodeView,
@@ -84,6 +82,7 @@ import {
   type FrameView,
   type Start,
 } from "./board-nodes";
+import { BranchEdgeView, PlaygroundSettings, specDefaults, SpecNodeView } from "./spec-node";
 
 export type VersionSummary = {
   number: number;
@@ -193,13 +192,12 @@ const VIEW_PADDING = { top: "40px", right: "360px", bottom: "72px", left: "360px
  * A frame is 256 wide on the board for a 1440 window, about 0.18 of real size, so 6 was only about
  * 1:1. 16 reaches about 2.8x real size, close enough to check 1px rings and shadows.
  */
-const ZOOM = { min: 0.1, max: 16 } as const;
+const ZOOM = { min: 0.05, max: 16 } as const;
 /** The most one wheel event zooms with Ctrl, in powers of two: a mouse wheel notch, about 1.15x. */
 const NOTCH = 0.2;
 
 const nodeTypes: NodeTypes = {
-  // Not "group": React Flow gives that type a border and fill of its own.
-  part: GroupNodeView,
+  spec: SpecNodeView,
   topic: TopicNodeView,
   direction: DirectionNodeView,
   prototype: PrototypeNodeView,
@@ -277,7 +275,17 @@ function Canvas({ data, shown, account }: { data: CanvasData; shown: ShownVersio
   const versionLabel = isDraft ? `draft v${shown.number}` : `v${shown.number}`;
   const [pageKey, setPageKey] = usePageParam(data.page);
   const page = shownPage(model, pageKey);
-  const comments = useCanvasComments(data, shown, model, movedRef, page?.key ?? null, setPageKey);
+  // The state each spec page shows: here, since a comment or a layer can pick one too.
+  const [states, setStates] = useState<BoardState["states"]>({});
+  const showState = useCallback((list: string, key: FrameKey) => setStates((s) => ({ ...s, [list]: key })), []);
+  const showFrame = useCallback(
+    (key: FrameKey) => {
+      const list = statesOf(model, key);
+      if (list) showState(list, key);
+    },
+    [model, showState],
+  );
+  const comments = useCanvasComments(data, shown, model, movedRef, page?.key ?? null, setPageKey, showFrame);
 
   return (
     <CommentsContext.Provider value={comments.state}>
@@ -297,6 +305,8 @@ function Canvas({ data, shown, account }: { data: CanvasData; shown: ShownVersio
           onTool={comments.setTool}
           open={comments.state.open}
           onOpen={comments.state.setOpen}
+          states={states}
+          showState={showState}
         />
       ) : (
         <Empty />
@@ -328,7 +338,7 @@ function Canvas({ data, shown, account }: { data: CanvasData; shown: ShownVersio
             />
           ) : null
         }
-        layers={shown.files.length && page && page.topics.length ? <BoardLayers key={page.key} model={model} page={page} movedRef={movedRef} /> : null}
+        layers={shown.files.length && page && page.topics.length ? <BoardLayers key={page.key} model={model} page={page} movedRef={movedRef} showFrame={showFrame} /> : null}
       />
       <CanvasSidebar
         side="right"
@@ -346,7 +356,7 @@ function Canvas({ data, shown, account }: { data: CanvasData; shown: ShownVersio
 // ---- Comments ----------------------------------------------------------------------------
 
 /** The comment tool, what's open, the panel's filter, and the threads by frame. */
-function useCanvasComments(data: CanvasData, shown: ShownVersion, model: BoardModel, movedRef: RefObject<boolean>, page: string | null, setPage: (key: string) => void) {
+function useCanvasComments(data: CanvasData, shown: ShownVersion, model: BoardModel, movedRef: RefObject<boolean>, page: string | null, setPage: (key: string) => void, showFrame: (key: FrameKey) => void) {
   const [tool, setTool] = useState<Tool>("select");
   const [open, setOpen] = useState<OpenComment>(null);
   const [filter, setFilter] = useState<CommentFilter>("open");
@@ -423,13 +433,17 @@ function useCanvasComments(data: CanvasData, shown: ShownVersion, model: BoardMo
       const frame = frames.get(thread.frameKey);
       if (!frame) return changeOpen({ kind: "thread", id: thread.id, where: "panel" });
       changeOpen({ kind: "thread", id: thread.id, where: "board" });
-      if (frame.page === page) return focus([frame.nodeId], 2.5);
+      // A component's state shows in its list first.
+      showFrame(thread.frameKey);
+      const inSpec = frame.node !== frame.nodeId;
+      const zoom = () => focus([frame.nodeId], 2.5);
+      if (frame.page === page && !inSpec) return zoom();
       // On another page: go there, then zoom once its board has laid out its frames.
-      setPage(frame.page);
+      if (frame.page !== page) setPage(frame.page);
       movedRef.current = true;
-      requestAnimationFrame(() => requestAnimationFrame(() => focus([frame.nodeId], 2.5)));
+      requestAnimationFrame(() => requestAnimationFrame(zoom));
     },
-    [model, frames, focus, flow, movedRef, page, setPage, changeOpen],
+    [model, frames, focus, flow, movedRef, page, setPage, changeOpen, showFrame],
   );
 
   // ?thread= opens a thread once its frame is on the board, or once it's clear it won't be.
@@ -534,8 +548,19 @@ function useFlow() {
   return ref;
 }
 
+/** Where something is on the board, in its units: a node, or part of a spec page by its data-board-id. */
+function boundsOf(flow: ReturnType<typeof useReactFlow>, id: string) {
+  if (flow.getNode(id)) return flow.getNodesBounds([id]);
+  const el = document.querySelector(`.canvas-board [data-board-id="${CSS.escape(id)}"]`);
+  if (!el) return null;
+  const box = el.getBoundingClientRect();
+  const zoom = flow.getZoom();
+  return { ...flow.screenToFlowPosition({ x: box.x, y: box.y }), width: box.width / zoom, height: box.height / zoom };
+}
+
 /**
- * Fits the board to these nodes, and counts as moving it: the board stops fitting itself. It sets
+ * Fits the board to these nodes, or parts of a spec page, and counts as moving it: the board stops
+ * fitting itself. One spec page, taller than the window, fits its width and shows its top. It sets
  * the viewport itself: React Flow's fitView waits for the nodes to change, and on this read-only
  * board they don't. The board fills the window.
  */
@@ -545,8 +570,18 @@ function useFocus(movedRef: RefObject<boolean>) {
     (ids: string[], maxZoom = ids.length === 1 ? 5 : 1.5) => {
       if (!ids.length) return;
       movedRef.current = true;
-      const bounds = flow.current.getNodesBounds(ids);
-      const viewport = getViewportForBounds(bounds, window.innerWidth, window.innerHeight, 0.1, maxZoom, VIEW_PADDING);
+      const boxes = ids.flatMap((id) => boundsOf(flow.current, id) ?? []);
+      if (!boxes.length) return;
+      const x = Math.min(...boxes.map((b) => b.x));
+      const y = Math.min(...boxes.map((b) => b.y));
+      const width = Math.max(...boxes.map((b) => b.x + b.width)) - x;
+      let height = Math.max(...boxes.map((b) => b.y + b.height)) - y;
+      // A spec page and its parts are at their real size, so they don't go past it. The panels take
+      // 720px of the window's width between them, and the toolbar and margins 112 of its height.
+      const only = ids.length === 1 ? flow.current.getNode(ids[0]) : null;
+      const inSpec = only === undefined || only?.type === "spec";
+      if (only?.type === "spec") height = Math.min(height, (window.innerHeight - 112) / Math.min(1, Math.max(320, window.innerWidth - 720) / width));
+      const viewport = getViewportForBounds({ x, y, width, height }, window.innerWidth, window.innerHeight, ZOOM.min, inSpec ? 1 : maxZoom, VIEW_PADDING);
       void flow.current.setViewport(viewport, { duration: 400 });
     },
     [flow, movedRef],
@@ -698,12 +733,19 @@ type BoardProps = {
   onTool: (tool: Tool) => void;
   open: OpenComment;
   onOpen: (open: OpenComment) => void;
+  states: BoardState["states"];
+  showState: BoardState["showState"];
 };
 
-function Board({ canvasId, model, page, source, versionLabel, system, onMessage, movedRef, tool, onTool, open, onOpen }: BoardProps) {
+function Board({ canvasId, model, page, source, versionLabel, system, onMessage, movedRef, tool, onTool, open, onOpen, states, showState }: BoardProps) {
   const flow = useFlow();
   const box = useRef<HTMLDivElement>(null);
-  const { nodes, edges } = useMemo(() => boardElements(model, page), [model, page]);
+  // Spec pages are as tall as what's in them: React Flow measures them. The layout uses the sizes, to
+  // put one variant's tree under another, and they go back with the nodes, so fitting and zooming
+  // use the real ones.
+  const [sizes, setSizes] = useState<SpecSizes>({});
+  const { nodes: placed, edges } = useMemo(() => boardElements(model, page, sizes), [model, page, sizes]);
+  const nodes = useMemo(() => placed.map((n) => (n.type === "spec" && sizes[n.id] ? { ...n, measured: sizes[n.id] } : n)), [placed, sizes]);
 
   const boxes = useMemo(() => frameBoxes(nodes), [nodes]);
 
@@ -766,6 +808,8 @@ function Board({ canvasId, model, page, source, versionLabel, system, onMessage,
     [awake, putToSleep],
   );
 
+  const [settings, setAllSettings] = useState<BoardState["settings"]>({});
+  const setSettings = useCallback<BoardState["setSettings"]>((id, values) => setAllSettings((all) => ({ ...all, [id]: values })), []);
   const [views, setViews] = useState<BoardState["views"]>({});
   const setView = useCallback((id: string, view: Partial<FrameView>) => setViews((v) => ({ ...v, [id]: { ...DEFAULT_VIEW, ...v[id], ...view } })), []);
 
@@ -777,9 +821,11 @@ function Board({ canvasId, model, page, source, versionLabel, system, onMessage,
   const stepTitle = useCallback((flowFile: string, step: string) => titles.get(`${flowFile}#${step}`) ?? step, [titles]);
   const [queue] = useState(() => new BootQueue(3));
 
-  // Until someone moves the board, it fits what's on it, as flows arrive and the layout grows.
+  // Until someone moves the board, it fits what's on it, as flows arrive and the layout grows. A
+  // components page fits its first component: all of a tree is too small to read. Shift+1 has it all.
   useEffect(() => {
-    if (!movedRef.current) void flow.current.fitView({ padding: VIEW_PADDING, maxZoom: 1 });
+    const first = nodes[0]?.type === "spec" ? { nodes: [{ id: nodes[0].id }] } : {};
+    if (!movedRef.current) void flow.current.fitView({ ...first, padding: VIEW_PADDING, maxZoom: 1 });
   }, [flow, movedRef, nodes]);
 
   // The frame with an open comment.
@@ -791,11 +837,14 @@ function Board({ canvasId, model, page, source, versionLabel, system, onMessage,
       : open.where === "board"
         ? (comments?.threads.find((t) => t.id === open.id)?.frameKey ?? null)
         : null;
-  const commented = openFrame ? `frame:${openFrame}` : null;
+  const commented = openFrame ? nodeIds.step(openFrame) : null;
+  // A spec page draws its own pins: with one open it goes on top, so the popup isn't under the next page.
+  const holder = openFrame ? (comments?.frames.get(openFrame)?.node ?? commented) : null;
+  const raised = holder === commented ? null : holder;
 
   // A thread on a playing Prototype opens on its first step, where its pins are: it goes back to
   // sleep. Adjusted as it renders, like useRenderReporter's revision.
-  if (commented && awake === commented && prototypes.has(commented)) {
+  if (commented && !raised && awake === commented && prototypes.has(commented)) {
     putToSleep(commented);
     setAwake(null);
   }
@@ -804,10 +853,15 @@ function Board({ canvasId, model, page, source, versionLabel, system, onMessage,
   // Shift adds to what's picked. React Flow reports picks as changes; only those are kept.
   const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set());
   const shownNodes = useMemo(
-    () => (selected.size ? nodes.map((n) => (selected.has(n.id) ? { ...n, selected: true } : n)) : nodes),
-    [nodes, selected],
+    () =>
+      selected.size || raised
+        ? nodes.map((n) => (n.id === raised ? { ...n, zIndex: 1000 } : selected.has(n.id) ? { ...n, selected: true } : n))
+        : nodes,
+    [nodes, selected, raised],
   );
   const onNodesChange = useCallback((changes: NodeChangeset<BoardNode>) => {
+    const measured = changes.getByType("dimensions").flatMap((c) => (c.dimensions && flow.current.getNode(c.id)?.type === "spec" ? [[c.id, c.dimensions] as const] : []));
+    if (measured.length) setSizes((before) => ({ ...before, ...Object.fromEntries(measured) }));
     const picks = changes.getByType("select");
     if (!picks.length) return;
     setSelected((before) => {
@@ -818,7 +872,7 @@ function Board({ canvasId, model, page, source, versionLabel, system, onMessage,
       }
       return next;
     });
-  }, []);
+  }, [flow]);
 
   const fitAll = useCallback(() => zoomTo(nodes.map((n) => n.id), 1), [nodes, zoomTo]);
   const fitSelection = useCallback(() => zoomTo(selected.size ? [...selected] : awake ? [awake] : []), [selected, awake, zoomTo]);
@@ -850,8 +904,8 @@ function Board({ canvasId, model, page, source, versionLabel, system, onMessage,
   const panMode = panning || tool === "hand";
 
   const state = useMemo<BoardState>(
-    () => ({ source, versionLabel, system, awake, panning: panMode, resets, starts, current, wake, sleep, restart, play, present, views, setView, zoomTo, onMessage, onStep, stepTitle, queue }),
-    [source, versionLabel, system, awake, panMode, resets, starts, current, wake, sleep, restart, play, present, views, setView, zoomTo, onMessage, onStep, stepTitle, queue],
+    () => ({ source, versionLabel, system, awake, panning: panMode, resets, starts, current, wake, sleep, restart, play, present, views, setView, states, showState, settings, setSettings, zoomTo, onMessage, onStep, stepTitle, queue }),
+    [source, versionLabel, system, awake, panMode, resets, starts, current, wake, sleep, restart, play, present, views, setView, states, showState, settings, setSettings, zoomTo, onMessage, onStep, stepTitle, queue],
   );
 
   return (
@@ -892,7 +946,7 @@ function Board({ canvasId, model, page, source, versionLabel, system, onMessage,
           minZoom={ZOOM.min}
           maxZoom={ZOOM.max}
           fitView
-          fitViewOptions={{ padding: VIEW_PADDING, maxZoom: 1 }}
+          fitViewOptions={{ ...(nodes[0]?.type === "spec" ? { nodes: [{ id: nodes[0].id }] } : {}), padding: VIEW_PADDING, maxZoom: 1 }}
           onMoveStart={(event) => {
             if (event) movedRef.current = true;
           }}
@@ -906,7 +960,15 @@ function Board({ canvasId, model, page, source, versionLabel, system, onMessage,
         </ReactFlow>
       </div>
       {presenting && presentingTopic ? (
-        <PrototypePlayer topic={presentingTopic} prototype={presenting.prototype} from={presenting.from} onClose={() => setPresenting(null)} />
+        <PrototypePlayer
+          topic={presentingTopic}
+          prototype={presenting.prototype}
+          from={presenting.from}
+          settings={presentingTopic.spec.controls?.length ? (prototype) => <PlaygroundSettings topic={presentingTopic} prototype={prototype} /> : undefined}
+          defaults={presentingTopic.spec.controls?.length ? specDefaults(presentingTopic.spec) : undefined}
+          onRestart={presentingTopic.spec.controls?.length ? (prototype) => setSettings(prototype.nodeId, specDefaults(presentingTopic.spec)) : undefined}
+          onClose={() => setPresenting(null)}
+        />
       ) : null}
     </BoardContext.Provider>
   );
@@ -1076,9 +1138,9 @@ function Problems({ problems, missing }: { problems: Problem[]; missing: Record<
  * board to what it stands for. Rows are keyed by their node on the board. Everything starts open,
  * and a flow that shows up later does too: the tree is open but for what people fold.
  */
-function BoardLayers({ model, page, movedRef }: { model: BoardModel; page: PageModel; movedRef: RefObject<boolean> }) {
+function BoardLayers({ model, page, movedRef, showFrame }: { model: BoardModel; page: PageModel; movedRef: RefObject<boolean>; showFrame: (key: FrameKey) => void }) {
   const focus = useFocus(movedRef);
-  const zoom = (layer: { topic: string; direction?: string; section?: string; step?: string }) => () => focus(layerNodes(model, layer));
+  const zoom = (layer: { topic: string; direction?: string; section?: string; step?: string; part?: SpecPartKey }) => () => focus(layerNodes(model, layer));
   const [folded, setFolded] = useState<ReadonlySet<Key>>(() => new Set());
   const topics = page.topics;
   const parents = useMemo(
@@ -1091,8 +1153,11 @@ function BoardLayers({ model, page, movedRef }: { model: BoardModel; page: PageM
     [topics],
   );
   if (!topics.length) return null;
-  // On a components page a topic is a component: its playground, then rows of its states.
+  // On a components page a topic is a component's spec page.
   const components = page.kind === "components";
+  // The rest of a component's spec page, once it's written.
+  const partLayer = (topic: TopicModel, part: SpecPartKey, written: boolean) =>
+    components && written ? <Layer key={nodeIds.specPart(topic.key, part)} id={nodeIds.specPart(topic.key, part)} icon={<Rows />} title={SPEC_PARTS[part]} onAction={zoom({ topic: topic.key, part })} /> : null;
   // A row's Prototype, then its flows, each with its steps.
   const rowLayers = (topic: TopicModel, row: RowModel) => [
     ...(row.prototype
@@ -1101,7 +1166,7 @@ function BoardLayers({ model, page, movedRef }: { model: BoardModel; page: PageM
             key={row.prototype.nodeId}
             id={row.prototype.nodeId}
             icon={components ? <Cube /> : <MonitorPlay />}
-            title={row.prototype.title}
+            title={components ? SPEC_PARTS.playground : row.prototype.title}
             onAction={zoom({ topic: topic.key, section: row.prototype.key })}
           />,
         ]
@@ -1116,7 +1181,12 @@ function BoardLayers({ model, page, movedRef }: { model: BoardModel; page: PageM
         onAction={zoom({ topic: topic.key, section: section.key })}
       >
         {section.steps.map((step) => (
-          <Layer key={step.nodeId} id={step.nodeId} index={step.index + 1} title={step.title} onAction={zoom({ topic: topic.key, section: section.key, step: step.key })} />
+          <Layer key={step.nodeId} id={step.nodeId} index={step.index + 1} title={step.title}
+            onAction={() => {
+              showFrame(step.frameKey);
+              zoom({ topic: topic.key, section: section.key, step: step.key })();
+            }}
+          />
         ))}
       </Layer>
     )),
@@ -1148,6 +1218,9 @@ function BoardLayers({ model, page, movedRef }: { model: BoardModel; page: PageM
             ) : null,
           )
         : rowLayers(topic, topic.rows[0])}
+      {partLayer(topic, "parts", Boolean(topic.spec.parts?.length))}
+      {partLayer(topic, "anatomy", Boolean(topic.spec.anatomy?.items.length))}
+      {partLayer(topic, "behavior", Boolean(topic.spec.behavior?.length))}
       {partsOf(topic.key).map(topicLayer)}
     </Layer>
   );
@@ -1203,7 +1276,7 @@ function useRenderReporter(canvasId: string, revision: string | null, send: bool
       setHeard(true);
       setSettled((n) => n + 1);
     } else if (m.type === "flows") {
-      setFlows(m.flows.map((f) => ({ file: f.file, title: f.title, steps: f.steps.map((s) => ({ key: s.key, title: s.title, route: s.route })) })));
+      setFlows(m.flows.map((f) => ({ file: f.file, title: f.title, steps: f.steps.map((s) => ({ key: s.key, title: s.title, route: s.route, ...(s.note ? { note: String(s.note).slice(0, 500) } : {}) })) })));
       setFresh(true);
     } else if (m.type === "ready") {
       setHeard(true);
