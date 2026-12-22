@@ -105,8 +105,9 @@ export type StructureTopic = {
 /**
  * A page of the canvas. Screens: full pages of the app, played in a browser-sized window.
  * Components: proposed components, each shown on its own, sized to fit.
+ * `was`: the keys it had before it was renamed, so comments left on it then still find it.
  */
-export type StructurePage = { key: string; title: string; kind: "screens" | "components"; note?: string; topics: StructureTopic[] };
+export type StructurePage = { key: string; title: string; kind: "screens" | "components"; note?: string; was?: string[]; topics: StructureTopic[] };
 export type Structure = {
   pages?: StructurePage[];
   /** Before pages: one page of screens. Read through lib/structure.ts, which turns it into one. */
@@ -253,6 +254,11 @@ export const comments = pgTable(
       .references(() => canvasVersions.id),
     /** The frame's key, the same in every version; null for a thread on the board, outside any frame. */
     frameKey: text("frame_key"),
+    /**
+     * For a thread on the board, the key of the page it's on. Null on a frame's thread, whose frame
+     * says the page, and on a board thread from before pages were saved: it shows on the first page.
+     */
+    page: text("page"),
     parentId: uuid("parent_id").references((): AnyPgColumn => comments.id),
     /** Clerk user id. */
     authorId: text("author_id").notNull(),

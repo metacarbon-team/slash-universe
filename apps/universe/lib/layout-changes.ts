@@ -59,11 +59,14 @@ export function withPagesSet(structure: Structure, pages: PageInput[]): Structur
     structure,
     pages.map((p) => {
       const topics = p.key === home && legacy ? legacy : (existing.get(sourceOf(p))?.topics ?? []);
+      // Its earlier keys, so the comments left on it still find it.
+      const was = [...new Set([...(existing.get(sourceOf(p))?.was ?? []), ...(p.from ? [p.from] : [])])].filter((key) => key !== p.key);
       return {
         key: p.key,
         title: p.title,
         kind: p.kind,
         ...(p.note ? { note: p.note } : {}),
+        ...(was.length ? { was } : {}),
         // A page that turns into screens drops its frame sizes: screens run in a window.
         topics: p.kind === "screens" ? asScreens(topics) : topics,
       };

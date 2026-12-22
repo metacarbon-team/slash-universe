@@ -98,6 +98,18 @@ function panelHandle(topic: TopicModel) {
 
 export const SIZES = { chip: CHIP, chipGap: CHIP_GAP, caption: CAPTION, captionGap: CAPTION_GAP, controls: CONTROLS, stepGap: STEP_GAP };
 
+/** A frame's screen on the board, in board units: what its comment pins are placed on. */
+export type FrameBox = Box & { nodeId: string; frameKey: FrameKey; x: number; y: number };
+
+/** Where each frame's screen is: a step's at the top of its node, a Prototype's under its label. */
+export function frameBoxes(nodes: BoardNode[]): FrameBox[] {
+  return nodes.flatMap((n) => {
+    if (n.type === "step") return [{ nodeId: n.id, frameKey: n.data.step.frameKey, ...n.position, ...n.data.box }];
+    if (n.type === "prototype") return [{ nodeId: n.id, frameKey: n.data.prototype.frameKey, x: n.position.x, y: n.position.y + CHIP + CHIP_GAP, ...n.data.box }];
+    return [];
+  });
+}
+
 /** The page the board shows: the one asked for, or the first. */
 export function shownPage(model: BoardModel, key: string | null): PageModel | null {
   return model.pages.find((p) => p.key === key) ?? model.pages[0] ?? null;

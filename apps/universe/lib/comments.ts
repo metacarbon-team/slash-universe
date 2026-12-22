@@ -4,7 +4,7 @@
 //
 // A thread is its first comment, which holds the pin, and the replies under it (parent_id). A pin
 // sits on a frame (frame_key, x and y as fractions of the 1440x900 page) or on the board itself, for
-// a comment about the whole piece of work (no frame_key, x and y in board units). Every comment of a
+// a comment about the whole piece of work (no frame_key; its page, and x and y in board units). Every comment of a
 // thread has the thread's version_id, and only the first holds resolved_at. Threads keep their
 // version:
 //
@@ -24,7 +24,7 @@ import type { Comment, Structure } from "@/db/schema";
 import type { Actor } from "./canvases";
 import { activityRow } from "./drafts";
 import { parseFrameKey, type FrameKey } from "./frame-keys";
-import { hasLayout, topicsOf } from "./structure";
+import { hasLayout, pagesOf, topicsOf } from "./structure";
 
 const { activity, canvases, canvasVersions, commentReads, comments } = schema;
 
@@ -162,8 +162,11 @@ async function openCanvas(canvasId: string) {
 
 // ---- Writes ---------------------------------------------------------------------------
 
-/** A frame key for a pin on a frame (x and y from 0 to 1); null for one on the board (x and y in board units). */
-export type NewThread = { canvasId: string; version: "draft" | number; frameKey: FrameKey | null; x: number; y: number; body: string };
+/**
+ * A frame key for a pin on a frame (x and y from 0 to 1); null for one on the board (x and y in board
+ * units), with the key of the page it's on. A frame's own page is worked out from its key.
+ */
+export type NewThread = { canvasId: string; version: "draft" | number; frameKey: FrameKey | null; page: string | null; x: number; y: number; body: string };
 
 /** How far from the board's origin a pin can sit, in board units: far past any layout. */
 const BOARD_EDGE = 1_000_000;
@@ -189,6 +192,11 @@ export async function startThread(input: NewThread, actor: Actor): Promise<Comme
   }
   const frameProblem = input.frameKey === null ? null : frameKeyProblem(version.structure, input.frameKey);
   if (frameProblem) throw new CommentProblem(frameProblem);
+  // Without a layout there's one page, which has no key of its own yet.
+  const page = input.frameKey === null && hasLayout(version.structure) ? input.page : null;
+  if (page !== null && !pagesOf(version.structure).some((p) => p.key === page)) {
+    throw new CommentProblem("That page isn't on this version any more. Reload the canvas and try again.");
+  }
 
   const now = new Date();
   const comment = {
@@ -196,6 +204,7 @@ export async function startThread(input: NewThread, actor: Actor): Promise<Comme
     canvasId: canvas.id,
     versionId: version.id,
     frameKey: input.frameKey,
+    page,
     parentId: null,
     authorId: actor.userId,
     via: actor.via,
@@ -225,6 +234,7 @@ export async function replyToThread(root: Comment, body: string, actor: Actor): 
     canvasId: root.canvasId,
     versionId: root.versionId,
     frameKey: root.frameKey,
+    page: root.page,
     parentId: root.id,
     authorId: actor.userId,
     via: actor.via,

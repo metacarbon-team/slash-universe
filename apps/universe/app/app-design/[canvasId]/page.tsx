@@ -114,6 +114,7 @@ async function threadViews(canvas: CanvasWithVersions, version: CanvasVersion | 
       ...commentView(root, people),
       number,
       frameKey: root.frameKey,
+      page: root.page,
       x: root.x ?? 0.5,
       y: root.y ?? 0.5,
       version: on ? { number: on.number, status: on.status } : null,

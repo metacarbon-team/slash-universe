@@ -55,7 +55,7 @@ export type TopicModel = {
   prototypes: PrototypeModel[];
   sections: SectionModel[];
 };
-export type PageModel = { key: string; title: string; kind: PageKind; note?: string; topics: TopicModel[]; frames: number };
+export type PageModel = { key: string; title: string; kind: PageKind; note?: string; was: string[]; topics: TopicModel[]; frames: number };
 /** `topics` is every page's, in order, for whatever looks across pages. */
 export type BoardModel = { pages: PageModel[]; topics: TopicModel[]; flowsKnown: boolean };
 
@@ -193,7 +193,7 @@ export function boardModel(structure: Structure, flows: Flows | null): BoardMode
   const pages = source.map((page) => {
     const topics = withTree(page.topics.map((t) => topicModel(t, page, flows)), page);
     const frames = topics.reduce((n, t) => n + t.prototypes.length + t.sections.reduce((m, s) => m + s.steps.length, 0), 0);
-    return { key: page.key, title: page.title, kind: page.kind, note: page.note, topics, frames };
+    return { key: page.key, title: page.title, kind: page.kind, note: page.note, was: page.was ?? [], topics, frames };
   });
   return { flowsKnown: flows !== null, pages, topics: pages.flatMap((p) => p.topics) };
 }
@@ -236,6 +236,16 @@ export function boardFrames(model: BoardModel): Map<FrameKey, FrameInfo> {
     }
   }
   return frames;
+}
+
+/**
+ * The page a thread on the board shows on, from the page it was saved with: the first page when it
+ * was saved without one, the page that had its key when it's been renamed since, or null when this
+ * version doesn't have its page any more.
+ */
+export function boardThreadPage(model: BoardModel, page: string | null): PageModel | null {
+  if (page === null) return model.pages[0] ?? null;
+  return model.pages.find((p) => p.key === page) ?? model.pages.find((p) => p.was.includes(page)) ?? null;
 }
 
 /** A frame's size in px: a component's own, or the screen window the comment pins were placed on. */
