@@ -1,20 +1,23 @@
 {
   "system": "@slash-universe/slash-app",
-  "version": "3.0.0",
-  "unreleased": {
-    "next": "3.0.1",
-    "bump": "patch",
-    "changes": [
-      {
-        "bump": "patch",
-        "names": [
-          "Icon button"
-        ],
-        "text": "Its entry says it lists only the variants that suit an icon."
-      }
-    ]
-  },
+  "version": "3.0.1",
+  "unreleased": null,
   "releases": [
+    {
+      "version": "3.0.1",
+      "date": "2026-12-22",
+      "bump": "patch",
+      "changes": [
+        {
+          "bump": "patch",
+          "names": [
+            "Icon button"
+          ],
+          "text": "Its entry says it lists only the variants that suit an icon.",
+          "commit": "030cb2c"
+        }
+      ]
+    },
     {
       "version": "3.0.0",
       "date": "2026-12-21",
