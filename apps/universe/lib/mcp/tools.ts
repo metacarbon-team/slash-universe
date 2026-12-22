@@ -185,6 +185,7 @@ export function registerTools(server: McpServer, role: Role | null) {
       return safely(async () => {
         const entry = getEntry(name ?? "slash-app", id, part);
         if (!entry) throw new McpRefusal(`${name ?? "slash-app"} has no entry ${id}. Find one with ds_search.`);
+        if (part && !("part" in entry)) throw new McpRefusal(`Only a system's own entry has parts, and ${id} isn't one. Leave part out to read it, or pass id ${name ?? "slash-app"} for part ${part}.`);
         return json(entry);
       });
     },

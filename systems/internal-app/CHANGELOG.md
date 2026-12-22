@@ -2,6 +2,20 @@
 
 One version line for the whole system. Tags look like `internal-app@0.1.0`. Each change adds a changeset, and `pnpm ds:version` writes them here as a release with its date. Every line starts with the entries it changes.
 
+## 2.2.0 (2026-12-22)
+
+### Minor Changes
+
+- a33a5a8: Canvas frame: CanvasTopic takes a base, the system component a custom one is based on, in a chip after its title.
+- 30d4f4f: Canvas frame: Full screen takes a panel beside the page, like a component's settings, and shows a component on dots in a slot people drag to any width.
+- 03ed47a: Canvas frame: CanvasTopic takes a path and CanvasGroup draws a part's panel, for a components page as a tree of a component's parts.
+- 6040d12: Canvas frame: CanvasConnector draws the board's lines, and CanvasDirection takes a rail to join a component's variants.
+- 30d4f4f: Canvas spec: A proposed component's spec page on a canvas: playground, parts, states, anatomy and behavior.
+
+### Patch Changes
+
+- 85e302d: Playground: Code stays valid when typed text has quotes or tags.
+
 ## 2.1.0 (2026-12-21)
 
 ### Minor Changes

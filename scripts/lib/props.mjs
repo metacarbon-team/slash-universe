@@ -26,7 +26,8 @@ const OPTIONS = {
   resolveJsonModule: true,
 };
 
-const COMPONENT = /^[A-Z][a-z]/;
+/** A component's name, like Table or XClose; a constant, like TODAY, has no lowercase. */
+const COMPONENT = /^[A-Z][A-Za-z0-9]*[a-z]/;
 /** React's types, and the DOM's: what any element takes. */
 const EVERY_ELEMENT = /[\\/]node_modules[\\/](@types[\\/]react|csstype|typescript)[\\/]|[\\/]@react-types[\\/]shared[\\/]/;
 /** Longer than this, a type is cut: its name says enough. */
@@ -43,7 +44,8 @@ const listed = (values) => values.map((v) => JSON.stringify(v)).join(" | ");
 /**
  * Reads the names an entry file exports. Returns `components`, each with its source file and props,
  * a compound component's parts by their full name (Table.Row); and `functions`, each with its
- * signature.
+ * signature. A class or an object of functions gives one for each thing it has: new Scenario(…),
+ * HttpResponse.json(…).
  */
 export function readApi(entryFile, packageDir) {
   const program = ts.createProgram([entryFile], OPTIONS);
@@ -136,15 +138,41 @@ export function readApi(entryFile, packageDir) {
     }
   };
 
+  const signatures = (list) => shorten(list.map((s) => checker.signatureToString(s, source, ts.TypeFormatFlags.NoTruncation)).join("; "));
+  const addFunction = (name, type, symbol) => {
+    const calls = type.getCallSignatures();
+    const description = doc(symbol);
+    functions.push({ name, signature: calls.length ? signatures(calls) : `: ${text(type)}`, ...(description ? { description } : {}) });
+  };
+  const isPrivate = (symbol) => (symbol.declarations ?? []).some((d) => ts.getCombinedModifierFlags(d) & (ts.ModifierFlags.Private | ts.ModifierFlags.Protected));
+  const addMembers = (name, type) => {
+    for (const member of checker.getPropertiesOfType(type)) {
+      if (member.name === "prototype" || isPrivate(member) || isEveryElement(member)) continue;
+      addFunction(`${name}.${member.name}`, checker.getTypeOfSymbolAtLocation(member, source), member);
+    }
+  };
+
   for (const exported of checker.getExportsOfModule(module)) {
     const symbol = exported.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported;
     if (!(symbol.flags & ts.SymbolFlags.Value)) continue;
     const type = checker.getTypeOfSymbolAtLocation(symbol, source);
-    if (COMPONENT.test(exported.name)) addComponent(exported.name, type, fileOf(symbol));
-    else if (type.getCallSignatures().length) {
+    if (!COMPONENT.test(exported.name)) {
+      addFunction(exported.name, type, symbol);
+      continue;
+    }
+    const constructors = type.getConstructSignatures();
+    if (constructors.length) {
       const description = doc(symbol);
-      functions.push({ name: exported.name, signature: shorten(type.getCallSignatures().map((s) => checker.signatureToString(s, source, ts.TypeFormatFlags.NoTruncation)).join("; ")), ...(description ? { description } : {}) });
-    } else functions.push({ name: exported.name, signature: `: ${text(type)}` });
+      functions.push({ name: `new ${exported.name}`, signature: signatures(constructors), ...(description ? { description } : {}) });
+      addMembers(exported.name, type);
+      // What an instance has, under the class's name.
+      addMembers(exported.name, constructors[0].getReturnType());
+      continue;
+    }
+    const before = components.length;
+    addComponent(exported.name, type, fileOf(symbol));
+    // Not a component after all, like HttpResponse.
+    if (components.length === before) addMembers(exported.name, type);
   }
   return { components, functions };
 }
