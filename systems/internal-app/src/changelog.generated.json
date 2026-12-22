@@ -1,7 +1,19 @@
 {
   "system": "@slash-universe/internal-app",
   "version": "2.2.0",
-  "unreleased": null,
+  "unreleased": {
+    "next": "2.2.1",
+    "bump": "patch",
+    "changes": [
+      {
+        "bump": "patch",
+        "names": [
+          "Meter"
+        ],
+        "text": "Its entry says the neutral tone is the one you get with tone left out."
+      }
+    ]
+  },
   "releases": [
     {
       "version": "2.2.0",

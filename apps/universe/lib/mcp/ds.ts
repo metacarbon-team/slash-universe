@@ -1,16 +1,21 @@
 // The design system, for Claude: ds_search finds entries by what they're for, and ds_get_entry
-// returns one entry's whole DSDS file, with its guidelines for agents. The system's own entry also
-// carries its skill and the guide to building a prototype, so Claude starts there.
+// returns one entry's whole DSDS file, with its guidelines for agents, and a component's props. The
+// system's own entry leads to its skill, the guide to building a prototype, and the names of its
+// tokens and components, so Claude starts there. Nothing here is a list of its own: tokens come from
+// the system's data, props and the kit's functions from the code, through pnpm ds:publish.
 
 import "server-only";
 import { manifest as slashApp, tokens as slashAppTokens } from "@slash-universe/slash-app/data";
-import { kitRuntime, systemRuntime } from "../prototypes/runtimes";
+import { KIT_PACKAGE, kitRuntime, systemPackage, systemRuntime, type ComponentApi, type FunctionApi } from "../prototypes/runtimes";
 
 /** Systems prototypes are built on. The app's own system, Internal app, isn't one. */
 export const PROTOTYPE_SYSTEMS = { "slash-app": { files: slashApp.files, tokens: slashAppTokens } } as const;
 export type PrototypeSystem = keyof typeof PROTOTYPE_SYSTEMS;
 
-type Entry = { id: string; kind: string; name: string; description: string; metadata?: { group?: string; tags?: string[]; status?: { status?: string } } };
+type Entry = { id: string; kind: string; name: string; description: string; metadata?: { group?: string; tags?: string[]; status?: { status?: string } }; sourceFiles?: { file: string | { href: string } }[] };
+
+/** A sourceFiles link, from the entry's own folder, as a path in the system's package: src/components/button.tsx. */
+const sourcePath = (file: string | { href: string }) => (typeof file === "string" ? file : file.href).replace(/^(\.\.?\/)+/, "");
 
 function entries(system: PrototypeSystem) {
   return PROTOTYPE_SYSTEMS[system].files.flatMap((file) => (file.doc.entries as Entry[]).map((entry) => ({ entry, file })));
@@ -42,8 +47,70 @@ export function searchEntries(system: PrototypeSystem, query: string, kinds?: st
   }));
 }
 
-/** One entry by id or name: its DSDS file as YAML. The system's entry adds its skill and the prototype guide. */
-export function getEntry(system: PrototypeSystem, idOrName: string) {
+/**
+ * What the system's entry has besides its DSDS file, each read on its own: together they're more
+ * than Claude Code keeps of one result, so it would see only the start.
+ */
+export const SYSTEM_PARTS = {
+  skill: "How to build with the system: class names, components in short, and rules.",
+  guide: "How a prototype's files are laid out, and every function the prototype kit exports.",
+  tokens: "Every token's class name.",
+  components: "Every component and part the runtime exports, with its props' names, and its hooks and helpers, like useToast.",
+} as const;
+export type SystemPart = keyof typeof SYSTEM_PARTS;
+
+/** `name (required): type — what it's for`, a prop a line. */
+const propLines = (component: ComponentApi) =>
+  component.props.map((p) => `${p.name}${p.required ? " (required)" : ""}: ${p.type}${p.description ? ` — ${p.description}` : ""}`);
+
+const functionLine = (f: FunctionApi) => `${f.name}${f.signature}${f.description ? ` — ${f.description}` : ""}`;
+
+/** Class names with the same start on one line: bg-neutral-subtle-{default hover active disabled}. */
+function tokenLines(system: PrototypeSystem) {
+  const groups = new Map<string, string[]>();
+  for (const { utility } of PROTOTYPE_SYSTEMS[system].tokens) {
+    if (!utility) continue;
+    const cut = /^[\w.-]+$/.test(utility) ? utility.lastIndexOf("-") + 1 : 0;
+    const start = utility.slice(0, cut);
+    const ends = groups.get(start) ?? [];
+    if (!ends.includes(utility.slice(cut))) ends.push(utility.slice(cut));
+    groups.set(start, ends);
+  }
+  return [...groups].flatMap(([start, ends]) => (!start ? ends : ends.length === 1 ? [start + ends[0]] : [`${start}{${ends.join(" ")}}`])).join("\n");
+}
+
+function systemPart(system: PrototypeSystem, part: SystemPart) {
+  const runtime = systemRuntime(system);
+  const kit = kitRuntime();
+  switch (part) {
+    case "skill":
+      return { skill: runtime?.skill ?? null };
+    case "guide":
+      return {
+        guide: kit?.guide ?? null,
+        kit: kit && {
+          package: KIT_PACKAGE,
+          functions: kit.api.functions.map(functionLine),
+          components: Object.fromEntries(kit.api.components.map((c) => [c.name, propLines(c)])),
+        },
+      };
+    case "tokens":
+      return { tokens: tokenLines(system) };
+    case "components":
+      return {
+        package: systemPackage(system),
+        components: runtime?.components.map((c) => `${c.name}: ${c.props.map((p) => p.name + (p.required ? "*" : "")).join(" ") || "no props of its own"}`).join("\n") ?? null,
+        functions: runtime?.functions.map(functionLine) ?? null,
+        note: "* is required. Each also takes what its element does, like className. ds_get_entry with a component's name gives its props' types and its rules.",
+      };
+  }
+}
+
+/**
+ * One entry by id or name: its DSDS file as YAML, and for a component its props, from the code. The
+ * system's entry lists its parts, and with `part` returns that one alone.
+ */
+export function getEntry(system: PrototypeSystem, idOrName: string, part?: SystemPart) {
   const needle = idOrName.trim().toLowerCase();
   // An export's name finds its entry too: IconButton is Icon button.
   const bare = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -52,7 +119,8 @@ export function getEntry(system: PrototypeSystem, idOrName: string) {
     entries(system).find(({ entry }) => bare(entry.id) === bare(needle) || bare(entry.name) === bare(needle));
   if (!found) return null;
   const { entry, file } = found;
-  const tokenCount = PROTOTYPE_SYSTEMS[system].tokens.length;
+  // Only the system's entry comes in parts.
+  if (part && entry.kind === "system") return { id: entry.id, part, ...systemPart(system, part) };
   const runtime = systemRuntime(system);
   const result: Record<string, unknown> = {
     id: entry.id,
@@ -63,10 +131,14 @@ export function getEntry(system: PrototypeSystem, idOrName: string) {
     dsds: file.yaml,
   };
   if (entry.kind === "system") {
-    result.runtime = runtime ? { package: `@slash-universe/${system}`, version: runtime.version, exports: runtime.exports } : null;
-    result.tokens = `${tokenCount} tokens; find one with ds_search and kinds ["token"].`;
-    result.skill = runtime?.skill ?? null;
-    result.prototype_guide = kitRuntime()?.guide ?? null;
+    result.runtime = runtime ? { package: systemPackage(system), version: runtime.version } : null;
+    result.parts = { note: "Read each with ds_get_entry, this id and part. Before you build, read skill and guide.", ...SYSTEM_PARTS };
+  }
+  if (entry.kind === "component") {
+    const sources = new Set((entry.sourceFiles ?? []).map((s) => sourcePath(s.file)));
+    const parts = runtime?.components.filter((c) => c.file && sources.has(c.file)) ?? [];
+    // From the code of the version prototypes load, so it's what exists; the DSDS file says how to use it.
+    result.props = Object.fromEntries(parts.map((c) => [c.name, propLines(c)]));
   }
   return result;
 }

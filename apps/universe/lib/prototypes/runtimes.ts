@@ -8,10 +8,13 @@ import type { RuntimePins } from "@/db/schema";
 import index from "./runtimes.generated.json";
 
 type Folder = { version: string; released: string | null; path: string; files: string[] };
+/** A component or one of its parts, like Table.Row, and the props its TypeScript takes. */
+export type ComponentApi = { name: string; file: string | null; props: { name: string; type: string; required?: boolean; description?: string }[] };
+export type FunctionApi = { name: string; signature: string; description?: string };
 type Index = {
   built: "local" | "preview" | "production";
-  systems: Record<string, Folder & { name: string; skill: string | null; exports: string[]; fontFaces: string; tailwind: string }>;
-  kits: Record<string, Folder & { exports: string[]; guide: string }>;
+  systems: Record<string, Folder & { name: string; skill: string | null; exports: string[]; components: ComponentApi[]; functions: FunctionApi[]; fontFaces: string; tailwind: string }>;
+  kits: Record<string, Folder & { exports: string[]; api: { components: ComponentApi[]; functions: FunctionApi[] }; guide: string }>;
   vendor: {
     react?: Folder & { exports: Record<string, string[]> };
     phosphor?: Folder & { icons: string[]; exports: string[] };

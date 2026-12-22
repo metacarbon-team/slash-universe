@@ -45,7 +45,7 @@ entries:
         description: The fill's color. Gray unless the amount needs action.
         values:
           - id: neutral
-            description: "`bg-inverse-primary`. The default."
+            description: "`bg-inverse-primary`. The default, with `tone` left out."
           - id: info
             description: "`bg-info-solid`. Worth knowing, nothing to do yet."
           - id: success
@@ -142,3 +142,7 @@ entries:
     alternatives:
       - to: progress
       - to: badge
+    $extensions:
+      slash.props:
+        context: Where traits differ from the code on purpose, for pnpm ds:check. unset names a trait's value that means leaving the prop out.
+        unset: { tone: neutral }

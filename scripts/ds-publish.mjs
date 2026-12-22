@@ -24,9 +24,9 @@
 //   anywhere else             .published/ in the repo, as the same dev versions, to look at.
 //
 // Then it writes apps/universe/lib/prototypes/runtimes.generated.json, which the app reads: each
-// folder's version and path, the exports prototypes may import, the system's fonts and the Tailwind
-// input that styles a prototype's own classes. The app's build runs this first, so every pnpm build
-// does too.
+// folder's version and path, the exports prototypes may import, each component's props and the kit's
+// signatures from their TypeScript, the system's fonts and the Tailwind input that styles a
+// prototype's own classes. The app's build runs this first, so every pnpm build does too.
 
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -35,6 +35,7 @@ import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildOutputs } from "./build-system.mjs";
 import { parseChangelog, systemPackages } from "./lib/changelog.mjs";
+import { readApi } from "./lib/props.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const OUT = join(root, ".published");
@@ -184,6 +185,7 @@ async function systemFolder({ system, dir }) {
     banner: { js: `/* ${pkg.name} ${pkg.version}: imports react and react-dom from the page's import map. */` },
   });
   const { css, fonts } = await stylesCss(dir, tokens);
+  const api = readApi(join(dir, "src", "runtime.ts"), dir);
   return {
     kind: "systems",
     name: system,
@@ -196,6 +198,10 @@ async function systemFolder({ system, dir }) {
       // How to build with it, for Claude over MCP: the system's skill in .agents/skills.
       skill: existsSync(join(root, ".agents", "skills", system, "SKILL.md")) ? readFileSync(join(root, ".agents", "skills", system, "SKILL.md"), "utf8") : null,
       exports: runtime.exports,
+      // Every component and part with its props, for ds_get_entry.
+      components: api.components.map((c) => ({ ...c, props: c.props.map(({ values: _, ...p }) => p) })),
+      // Its hooks and helpers, like useToast; not the components' own class builders.
+      functions: api.functions.filter((f) => !f.name.endsWith("Styles")),
       // The @font-face rules, with their fonts/ links, so a frame can point them at signed links.
       fontFaces: (css.match(/@font-face\s*{[^}]*}/g) ?? []).join("\n"),
       tailwind: await prototypeTailwindInput(dir),
@@ -222,7 +228,7 @@ async function kitFolder() {
     released: release?.date ?? null,
     folder: new Map([["kit.js", kit.contents], ["CHANGELOG.md", changelog]]),
     manifest: (version) => ({ kit: "prototype", package: pkg.name, version, released: release?.date ?? null, exports: kit.exports }),
-    index: async () => ({ exports: kit.exports, guide: readFileSync(join(dir, "GUIDE.md"), "utf8") }),
+    index: async () => ({ exports: kit.exports, api: readApi(join(dir, "src", "index.ts"), dir), guide: readFileSync(join(dir, "GUIDE.md"), "utf8") }),
   };
 }
 

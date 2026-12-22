@@ -155,3 +155,7 @@ entries:
       - to: button
       - to: tooltip
       - to: size.icons.md
+    $extensions:
+      slash.props:
+        context: Where traits differ from the code on purpose, for pnpm ds:check. partial lists traits that leave out some of a prop's values.
+        partial: [variant]
