@@ -37,7 +37,7 @@ entries:
         traitType: variant
         id: groups
         name: State groups
-        description: Headings over groups of states, for a component with many.
+        description: Headings over groups of states, for a component with many states.
       - kind: boolean
         traitType: state
         id: empty
