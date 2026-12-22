@@ -26,6 +26,10 @@
 //      removed since (its lines were checked as changesets before ds:version wrote them)
 //  14. a system's own icons (icons/*.svg) build cleanly, the runtime exports them, and none takes a
 //      Phosphor icon's name
+//  15. a component entry's enum traits have the values the code takes, for a trait named like a prop
+//      (label-position is labelPosition): none the code doesn't have, and none missing. An entry
+//      that differs on purpose says so in $extensions, under slash.props: partial for a trait that
+//      leaves some values out, unset for a value that means leaving the prop out
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve as resolvePath } from "node:path";
@@ -36,6 +40,7 @@ import YAML from "yaml";
 import { buildOutputs } from "./build-system.mjs";
 import { BUMPS, compareVersions, parseChangelog, parseLine, pendingChangesets } from "./lib/changelog.mjs";
 import { listFiles } from "./lib/manifest.mjs";
+import { readApi } from "./lib/props.mjs";
 import { loadTheme, loadTokens, oklchHex, tailwindFor, themeNames } from "./lib/tokens.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -276,6 +281,35 @@ for (const system of systems) {
     if (!pointedAt.has(f)) report(f, "has no DSDS entry pointing at it (a component's sourceFiles)");
   }
   for (const f of exported) if (!existsSync(f)) report(index, `exports ./${relative(src, f).replace(/\.tsx$/, "")}, which doesn't exist`);
+
+  // 15. Traits and props. The code says which values exist; the entry says what each is for. A trait
+  // with no prop of its name, like a state or a choice between parts, has nothing to compare with.
+  if (existsSync(index)) {
+    const { components } = readApi(index, dir);
+    const bare = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+    for (const { entry, file } of entries.values()) {
+      if (entry.kind !== "component") continue;
+      const base = sourceRoot && isLocal(sourceRoot) ? resolvePath(dirname(systemEntry.file), sourceRoot) : dirname(file);
+      const sources = new Set((entry.sourceFiles ?? []).map((s) => hrefOf(s.file)).filter(isLocal).map((href) => resolvePath(base, href)));
+      const parts = components.filter((c) => c.file && sources.has(join(dir, c.file)));
+      const { partial = [], unset = {} } = entry.$extensions?.["slash.props"] ?? {};
+      for (const id of [...partial, ...Object.keys(unset)]) {
+        if (!(entry.traits ?? []).some((t) => t.id === id && t.kind === "enum")) report(file, `${entry.id}: slash.props names ${id}, which isn't one of its enum traits`);
+      }
+      for (const trait of (entry.traits ?? []).filter((t) => t.kind === "enum")) {
+        const found = parts.flatMap((part) => part.props.filter((p) => p.values && bare(p.name) === bare(trait.id)).map((p) => ({ part: part.name, name: p.name, values: p.values.map(String) })));
+        if (!found.length) continue;
+        const documented = (trait.values ?? []).map((v) => String(v.id)).filter((v) => v !== String(unset[trait.id]));
+        const taken = new Set(found.flatMap((p) => p.values));
+        const unknown = documented.filter((v) => !taken.has(v));
+        if (unknown.length) report(file, `${entry.id}: ${trait.id} lists ${unknown.join(", ")}, which ${found[0].part}'s ${found[0].name} doesn't take`);
+        // Parts can share a prop's name with values of their own, like a row's color and a flag's:
+        // the trait has to cover one of them whole.
+        const missing = found.map((p) => ({ ...p, left: p.values.filter((v) => !documented.includes(v)) })).sort((a, b) => a.left.length - b.left.length)[0];
+        if (missing.left.length && !partial.includes(trait.id)) report(file, `${entry.id}: ${trait.id} leaves out ${missing.left.join(", ")}, which ${missing.part}'s ${missing.name} takes`);
+      }
+    }
+  }
 
   // 11. Spec trees. Branches group (`label`, `items`); each leaf is a case, linking to the example that
   // shows it (`example`, an id on the entry's page) and the test that checks it (`check`, a file), or

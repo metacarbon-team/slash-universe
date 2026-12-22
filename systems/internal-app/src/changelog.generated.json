@@ -13,6 +13,13 @@
         "text": "CanvasTopic takes a base, the system component a custom one is based on, in a chip after its title."
       },
       {
+        "bump": "patch",
+        "names": [
+          "Meter"
+        ],
+        "text": "Its entry says the neutral tone is the one you get with tone left out."
+      },
+      {
         "bump": "minor",
         "names": [
           "Canvas frame"

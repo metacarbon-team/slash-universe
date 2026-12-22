@@ -30,6 +30,7 @@ pnpm workspaces. Run everything from the root: `pnpm dev`, `pnpm build`, `pnpm d
 - Each system is its own package with one version line. Entries follow DSDS 0.23.1; tokens follow DTCG 2025.10.
 - Change tokens in `manifest/tokens/*.tokens.json`, then run `pnpm ds:build`. Never edit `src/theme.css` or `src/*.generated.json` by hand.
 - Every component a screen uses must exist as a DSDS entry in its system. `pnpm ds:check` must pass before a commit.
+- Props have one source, the component's TypeScript: `pnpm ds:publish` reads them, and Claude gets them from `ds_get_entry`. An entry's traits say what each value is for, and `pnpm ds:check` fails when they and the code differ. If they differ on purpose, say so in the entry's `$extensions`, under `slash.props`.
 - The app's own screens use the Internal app system only. Don't mix systems in one screen, and never copy code from the old prototyping repo.
 - Internal app spacing uses Tailwind's standard 4px step; colors, type, radii and shadows are the system's own. See `.agents/skills/internal-app`.
 

@@ -1,7 +1,19 @@
 {
   "system": "@slash-universe/slash-app",
   "version": "3.0.0",
-  "unreleased": null,
+  "unreleased": {
+    "next": "3.0.1",
+    "bump": "patch",
+    "changes": [
+      {
+        "bump": "patch",
+        "names": [
+          "Icon button"
+        ],
+        "text": "Its entry says it lists only the variants that suit an icon."
+      }
+    ]
+  },
   "releases": [
     {
       "version": "3.0.0",
