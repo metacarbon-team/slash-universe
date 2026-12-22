@@ -108,7 +108,8 @@ display      Avatar (round person or square tile; default · outlined; tone neut
              component; variants are stacked trees, each with a CanvasDirection; then a CanvasSpecSection each for Playground, Parts, States, Anatomy and
              Behavior, empty when it isn't written yet; draw the component in a CanvasSpecStage, with
              CanvasSpecPlayground (under nests a control, is for some of an enum's values;
-             CanvasSpecSettings is its settings alone, for full screen), CanvasSpecParts + CanvasSpecPart, CanvasSpecStates, CanvasSpecCallouts +
+             CanvasSpecSettings is its settings alone, for full screen), CanvasSpecParts + CanvasSpecPart, CanvasSpecStateList + CanvasSpecStateItem for every state,
+             CanvasSpecStates only to switch an anatomy between states, CanvasSpecCallouts +
              CanvasSpecMeasures, CanvasSpecBehavior; CanvasSpecConnector for the tree's lines)
              CanvasSidebar (one full-height panel a side over a relative board, cut into sections; left:
              header, alerts, pages, layers; right: review, comments; loading for skeletons; resizable,

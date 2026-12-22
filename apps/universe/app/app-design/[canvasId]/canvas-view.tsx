@@ -54,7 +54,7 @@ import {
   type Key,
 } from "@slash-universe/internal-app";
 import type { CanvasLink, RenderReport, Structure } from "@/db/schema";
-import { boardFrames, boardThreadPage, nodeIds, statesOf } from "@/lib/board-model";
+import { boardFrames, boardThreadPage, nodeIds } from "@/lib/board-model";
 import { SPEC_PARTS, type FrameKey, type SpecPartKey } from "@/lib/frame-keys";
 import { FRAME_PAN, isFrameZoom, type FrameMessage } from "@/components/frames/prototype-frame";
 import { useFrameSource } from "@/components/frames/use-frame-source";
@@ -275,17 +275,7 @@ function Canvas({ data, shown, account }: { data: CanvasData; shown: ShownVersio
   const versionLabel = isDraft ? `draft v${shown.number}` : `v${shown.number}`;
   const [pageKey, setPageKey] = usePageParam(data.page);
   const page = shownPage(model, pageKey);
-  // The state each spec page shows: here, since a comment or a layer can pick one too.
-  const [states, setStates] = useState<BoardState["states"]>({});
-  const showState = useCallback((list: string, key: FrameKey) => setStates((s) => ({ ...s, [list]: key })), []);
-  const showFrame = useCallback(
-    (key: FrameKey) => {
-      const list = statesOf(model, key);
-      if (list) showState(list, key);
-    },
-    [model, showState],
-  );
-  const comments = useCanvasComments(data, shown, model, movedRef, page?.key ?? null, setPageKey, showFrame);
+  const comments = useCanvasComments(data, shown, model, movedRef, page?.key ?? null, setPageKey);
 
   return (
     <CommentsContext.Provider value={comments.state}>
@@ -305,8 +295,6 @@ function Canvas({ data, shown, account }: { data: CanvasData; shown: ShownVersio
           onTool={comments.setTool}
           open={comments.state.open}
           onOpen={comments.state.setOpen}
-          states={states}
-          showState={showState}
         />
       ) : (
         <Empty />
@@ -338,7 +326,7 @@ function Canvas({ data, shown, account }: { data: CanvasData; shown: ShownVersio
             />
           ) : null
         }
-        layers={shown.files.length && page && page.topics.length ? <BoardLayers key={page.key} model={model} page={page} movedRef={movedRef} showFrame={showFrame} /> : null}
+        layers={shown.files.length && page && page.topics.length ? <BoardLayers key={page.key} model={model} page={page} movedRef={movedRef} /> : null}
       />
       <CanvasSidebar
         side="right"
@@ -356,7 +344,7 @@ function Canvas({ data, shown, account }: { data: CanvasData; shown: ShownVersio
 // ---- Comments ----------------------------------------------------------------------------
 
 /** The comment tool, what's open, the panel's filter, and the threads by frame. */
-function useCanvasComments(data: CanvasData, shown: ShownVersion, model: BoardModel, movedRef: RefObject<boolean>, page: string | null, setPage: (key: string) => void, showFrame: (key: FrameKey) => void) {
+function useCanvasComments(data: CanvasData, shown: ShownVersion, model: BoardModel, movedRef: RefObject<boolean>, page: string | null, setPage: (key: string) => void) {
   const [tool, setTool] = useState<Tool>("select");
   const [open, setOpen] = useState<OpenComment>(null);
   const [filter, setFilter] = useState<CommentFilter>("open");
@@ -433,8 +421,6 @@ function useCanvasComments(data: CanvasData, shown: ShownVersion, model: BoardMo
       const frame = frames.get(thread.frameKey);
       if (!frame) return changeOpen({ kind: "thread", id: thread.id, where: "panel" });
       changeOpen({ kind: "thread", id: thread.id, where: "board" });
-      // A component's state shows in its list first.
-      showFrame(thread.frameKey);
       const inSpec = frame.node !== frame.nodeId;
       const zoom = () => focus([frame.nodeId], 2.5);
       if (frame.page === page && !inSpec) return zoom();
@@ -443,7 +429,7 @@ function useCanvasComments(data: CanvasData, shown: ShownVersion, model: BoardMo
       movedRef.current = true;
       requestAnimationFrame(() => requestAnimationFrame(zoom));
     },
-    [model, frames, focus, flow, movedRef, page, setPage, changeOpen, showFrame],
+    [model, frames, focus, flow, movedRef, page, setPage, changeOpen],
   );
 
   // ?thread= opens a thread once its frame is on the board, or once it's clear it won't be.
@@ -560,7 +546,7 @@ function boundsOf(flow: ReturnType<typeof useReactFlow>, id: string) {
 
 /**
  * Fits the board to these nodes, or parts of a spec page, and counts as moving it: the board stops
- * fitting itself. One spec page, taller than the window, fits its width and shows its top. It sets
+ * fitting itself. One spec page, or a part of it, taller than the window fits its width and shows its top. It sets
  * the viewport itself: React Flow's fitView waits for the nodes to change, and on this read-only
  * board they don't. The board fills the window.
  */
@@ -580,7 +566,8 @@ function useFocus(movedRef: RefObject<boolean>) {
       // 720px of the window's width between them, and the toolbar and margins 112 of its height.
       const only = ids.length === 1 ? flow.current.getNode(ids[0]) : null;
       const inSpec = only === undefined || only?.type === "spec";
-      if (only?.type === "spec") height = Math.min(height, (window.innerHeight - 112) / Math.min(1, Math.max(320, window.innerWidth - 720) / width));
+      // A tall one, like a long list of states, fits its width and shows its top too.
+      if (inSpec) height = Math.min(height, (window.innerHeight - 112) / Math.min(1, Math.max(320, window.innerWidth - 720) / width));
       const viewport = getViewportForBounds({ x, y, width, height }, window.innerWidth, window.innerHeight, ZOOM.min, inSpec ? 1 : maxZoom, VIEW_PADDING);
       void flow.current.setViewport(viewport, { duration: 400 });
     },
@@ -733,11 +720,9 @@ type BoardProps = {
   onTool: (tool: Tool) => void;
   open: OpenComment;
   onOpen: (open: OpenComment) => void;
-  states: BoardState["states"];
-  showState: BoardState["showState"];
 };
 
-function Board({ canvasId, model, page, source, versionLabel, system, onMessage, movedRef, tool, onTool, open, onOpen, states, showState }: BoardProps) {
+function Board({ canvasId, model, page, source, versionLabel, system, onMessage, movedRef, tool, onTool, open, onOpen }: BoardProps) {
   const flow = useFlow();
   const box = useRef<HTMLDivElement>(null);
   // Spec pages are as tall as what's in them: React Flow measures them. The layout uses the sizes, to
@@ -904,8 +889,8 @@ function Board({ canvasId, model, page, source, versionLabel, system, onMessage,
   const panMode = panning || tool === "hand";
 
   const state = useMemo<BoardState>(
-    () => ({ source, versionLabel, system, awake, panning: panMode, resets, starts, current, wake, sleep, restart, play, present, views, setView, states, showState, settings, setSettings, zoomTo, onMessage, onStep, stepTitle, queue }),
-    [source, versionLabel, system, awake, panMode, resets, starts, current, wake, sleep, restart, play, present, views, setView, states, showState, settings, setSettings, zoomTo, onMessage, onStep, stepTitle, queue],
+    () => ({ source, versionLabel, system, awake, panning: panMode, resets, starts, current, wake, sleep, restart, play, present, views, setView, settings, setSettings, zoomTo, onMessage, onStep, stepTitle, queue }),
+    [source, versionLabel, system, awake, panMode, resets, starts, current, wake, sleep, restart, play, present, views, setView, settings, setSettings, zoomTo, onMessage, onStep, stepTitle, queue],
   );
 
   return (
@@ -1138,7 +1123,7 @@ function Problems({ problems, missing }: { problems: Problem[]; missing: Record<
  * board to what it stands for. Rows are keyed by their node on the board. Everything starts open,
  * and a flow that shows up later does too: the tree is open but for what people fold.
  */
-function BoardLayers({ model, page, movedRef, showFrame }: { model: BoardModel; page: PageModel; movedRef: RefObject<boolean>; showFrame: (key: FrameKey) => void }) {
+function BoardLayers({ model, page, movedRef }: { model: BoardModel; page: PageModel; movedRef: RefObject<boolean> }) {
   const focus = useFocus(movedRef);
   const zoom = (layer: { topic: string; direction?: string; section?: string; step?: string; part?: SpecPartKey }) => () => focus(layerNodes(model, layer));
   const [folded, setFolded] = useState<ReadonlySet<Key>>(() => new Set());
@@ -1181,12 +1166,7 @@ function BoardLayers({ model, page, movedRef, showFrame }: { model: BoardModel; 
         onAction={zoom({ topic: topic.key, section: section.key })}
       >
         {section.steps.map((step) => (
-          <Layer key={step.nodeId} id={step.nodeId} index={step.index + 1} title={step.title}
-            onAction={() => {
-              showFrame(step.frameKey);
-              zoom({ topic: topic.key, section: section.key, step: step.key })();
-            }}
-          />
+          <Layer key={step.nodeId} id={step.nodeId} index={step.index + 1} title={step.title} onAction={zoom({ topic: topic.key, section: section.key, step: step.key })} />
         ))}
       </Layer>
     )),

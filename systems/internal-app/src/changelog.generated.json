@@ -1,8 +1,23 @@
 {
   "system": "@slash-universe/internal-app",
-  "version": "2.2.1",
+  "version": "2.3.0",
   "unreleased": null,
   "releases": [
+    {
+      "version": "2.3.0",
+      "date": "2026-12-22",
+      "bump": "minor",
+      "changes": [
+        {
+          "bump": "minor",
+          "names": [
+            "Canvas spec"
+          ],
+          "text": "CanvasSpecStateList shows every state one under another, all the same height, with the name and note in a narrow column.",
+          "commit": "2e8f4e0"
+        }
+      ]
+    },
     {
       "version": "2.2.1",
       "date": "2026-12-22",

@@ -290,10 +290,14 @@ export function layerNodes(model: BoardModel, layer: { topic: string; direction?
     if (layer.part) return [nodeIds.specPart(topic.key, layer.part)];
     // With directions, each has a row of its own in the playground and in the states.
     const place = (row: RowModel | undefined, part: "playground" | "states") => [row?.direction ? nodeIds.specWay(topic.key, part, row.direction.key) : nodeIds.specPart(topic.key, part)];
-    // A state shows in the list's one frame, so the whole list is in view with it.
     if (layer.section) {
       const row = topic.rows.find((r) => r.prototype?.key === layer.section || r.sections.some((s) => s.key === layer.section));
-      return place(row, row?.prototype?.key === layer.section ? "playground" : "states");
+      if (row?.prototype?.key === layer.section) return place(row, "playground");
+      const section = row?.sections.find((s) => s.key === layer.section);
+      // Before its flow has loaded there's no list to go to, only the section.
+      if (!section?.steps.length) return place(row, "states");
+      const step = section.steps.find((s) => s.key === layer.step);
+      return [step ? nodeIds.specState(step.frameKey) : section.nodeId];
     }
     // A direction's playground, where it's told apart; its states when it has none.
     const way = layer.direction ? topic.rows.find((r) => r.direction?.key === layer.direction) : undefined;

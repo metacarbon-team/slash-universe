@@ -19,6 +19,8 @@ import {
   CanvasSpecPlayground,
   CanvasSpecSection,
   CanvasSpecStage,
+  CanvasSpecStateItem,
+  CanvasSpecStateList,
   CanvasSpecStates,
   IconButton,
   Playground,
@@ -114,12 +116,33 @@ function PartsSection() {
 }
 
 function StatesSection({ groups }: { groups: boolean }) {
+  return (
+    <CanvasSpecSection title="States" note="Every state it can be in.">
+      <div className="flex flex-col gap-10">
+        {(groups ? GROUPS : [{ title: undefined, states: STATES }]).map((group) => (
+          <CanvasSpecStateList key={group.title ?? ""} label="Composer's states" title={group.title}>
+            {group.states.map((state) => (
+              <CanvasSpecStateItem key={state.id} title={state.title} note={state.note}>
+                <CanvasSpecStage className="p-8 material-small">
+                  <Composer {...state.props} />
+                </CanvasSpecStage>
+              </CanvasSpecStateItem>
+            ))}
+          </CanvasSpecStateList>
+        ))}
+      </div>
+    </CanvasSpecSection>
+  );
+}
+
+/** Parts that are never there at once: a state to switch to for each. */
+function StatesPicker() {
   const [id, setId] = useState("empty");
   const state = STATES.find((s) => s.id === id) ?? STATES[0];
   return (
-    <CanvasSpecSection title="States" note="Pick a state to see it. Arrow keys step through them.">
-      <CanvasSpecStates groups={groups ? GROUPS : [{ states: STATES }]} value={id} onValueChange={setId} label="Composer's states" title={state.title} note={state.note}>
-        <CanvasSpecStage className="min-h-60 p-8">
+    <CanvasSpecSection title="Anatomy" note="Pick a state to see its parts. Arrow keys step through them.">
+      <CanvasSpecStates groups={[{ states: STATES }]} value={id} onValueChange={setId} label="Composer's anatomy" title={state.title} note={state.note}>
+        <CanvasSpecStage className="min-h-60 rounded-none p-8">
           {/* Each state starts from its own text, not what was typed in the last one. */}
           <Composer key={state.id} {...state.props} />
         </CanvasSpecStage>
@@ -261,7 +284,7 @@ export function SpecSpecimen() {
       <Playground
         id="example-sections"
         title="Sections"
-        description="The same five on every page, in this order. Pick a state, change a setting or open the code."
+        description="The same five on every page, in this order. Change a setting or open the code."
         code={`<CanvasSpecSection title="Parts" note="What it renders, top to bottom.">\n  <CanvasSpecParts>\n    <CanvasSpecPart name="Send" note="Sends the message" component={{ name: "Button", href }} />\n  </CanvasSpecParts>\n</CanvasSpecSection>`}
       >
         <CanvasSpec className="shrink-0">
@@ -271,6 +294,16 @@ export function SpecSpecimen() {
           <StatesSection groups />
           <AnatomySection />
           <BehaviorSection />
+        </CanvasSpec>
+      </Playground>
+      <Playground
+        id="example-picker"
+        title="Anatomy in several states"
+        description="When a component's parts are never all there at once, people switch between the states that have them."
+        code={`<CanvasSpecStates groups={[{ states }]} value={id} onValueChange={setId} label="Composer's anatomy" title={state.title} note={state.note}>\n  <CanvasSpecStage>…</CanvasSpecStage>\n</CanvasSpecStates>`}
+      >
+        <CanvasSpec className="shrink-0">
+          <StatesPicker />
         </CanvasSpec>
       </Playground>
       <Playground

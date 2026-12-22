@@ -10,9 +10,9 @@
 //   ├─ CanvasSpecSection      Parts
 //   │  └─ CanvasSpecParts        new, or a link to the design system
 //   ├─ CanvasSpecSection      States
-//   │  └─ CanvasSpecStates       a list of states, one drawn at a time
+//   │  └─ CanvasSpecStateList    every state, a CanvasSpecStateItem each
 //   ├─ CanvasSpecSection      Anatomy
-//   │  ├─ CanvasSpecStage with CanvasSpecCallouts
+//   │  ├─ CanvasSpecStage with CanvasSpecCallouts, in a CanvasSpecStates when it needs several states
 //   │  └─ CanvasSpecMeasures     what each part measures
 //   └─ CanvasSpecSection      Behavior
 //      └─ CanvasSpecBehavior     what people do, and what happens
@@ -276,6 +276,49 @@ export function CanvasSpecPart({ name, note, component, onOpen }: CanvasSpecPart
 
 // ---- States -----------------------------------------------------------------------------
 
+export type CanvasSpecStateListProps = {
+  /** Names the list, like Composer's states. */
+  label: string;
+  /** The group's name, over its states, when the component has several groups. */
+  title?: string;
+  /** A CanvasSpecStateItem for each state. */
+  children: ReactNode;
+} & Omit<ComponentProps<"div">, "title" | "children">;
+
+/** Every state, one under another. All are as tall as the tallest, so the list keeps an even rhythm. */
+export function CanvasSpecStateList({ label, title, children, className, ...props }: CanvasSpecStateListProps) {
+  return (
+    <div className={cn("flex flex-col gap-4", className)} {...props}>
+      {title ? <h4 className="text-heading-16-semibold text-primary">{title}</h4> : null}
+      <ul aria-label={title ? `${label}, ${title}` : label} className="grid auto-rows-fr gap-6">
+        {children}
+      </ul>
+    </div>
+  );
+}
+
+export type CanvasSpecStateItemProps = {
+  /** The state, like Focus. */
+  title: string;
+  /** When it happens, or what's different. */
+  note?: ReactNode;
+  /** The state: a CanvasSpecStage with it drawn inside. */
+  children: ReactNode;
+} & Omit<ComponentProps<"li">, "title" | "children">;
+
+/** One state: its name and note in a narrow column, and the component in the rest of the width. */
+export function CanvasSpecStateItem({ title, note, children, className, ...props }: CanvasSpecStateItemProps) {
+  return (
+    <li className={cn("flex gap-6", className)} {...props}>
+      <div className="flex w-44 shrink-0 flex-col gap-0.5">
+        <p className="text-label-14-medium text-primary">{title}</p>
+        {note ? <p className="text-body-13 text-secondary">{note}</p> : null}
+      </div>
+      {children}
+    </li>
+  );
+}
+
 export type CanvasSpecState = {
   id: string;
   title: string;
@@ -299,7 +342,7 @@ export type CanvasSpecStatesProps = {
   className?: string;
 };
 
-/** Every state in a list, one drawn at a time beside it. Arrow keys step through them. */
+/** A few states to switch between, one drawn at a time: an anatomy whose parts are never all there at once. Arrow keys step through them. The States section shows every one, in a CanvasSpecStateList. */
 export function CanvasSpecStates({ groups, value, onValueChange, label, title, note, children, className }: CanvasSpecStatesProps) {
   const list = useRef<HTMLDivElement>(null);
   const id = useId();

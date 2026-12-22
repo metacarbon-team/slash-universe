@@ -74,20 +74,10 @@ export const nodeIds = {
   specPart: (topic: string, part: SpecPartKey) => `frame:${specFrameKey(topic, part)}`,
   /** One direction's row in a spec page's playground or states. */
   specWay: (topic: string, part: "playground" | "states", direction: string) => `frame:${specFrameKey(topic, part)}/${direction}`,
+  /** One state's row in a spec page's list: its name and note beside its frame. */
+  specState: (key: FrameKey) => `state:${key}`,
   waiting: (topic: string, section: string) => `waiting:${topic}/${section}`,
 };
-
-/**
- * A components row's frames all take its tallest frame's height, keeping their own widths, so the
- * row lines up instead of stepping up and down. Each row keeps its own: a compact row isn't made as
- * tall as a big one beside it.
- */
-function evenRow(row: RowModel): RowModel {
-  const height = Math.max(0, ...[row.prototype?.frame, ...row.sections.map((s) => s.frame)].map((f) => f?.height ?? 0));
-  if (!height) return row;
-  const even = <T extends Sized>(item: T): T => (item.frame ? { ...item, frame: { ...item.frame, height } } : item);
-  return { ...row, prototype: row.prototype ? even(row.prototype) : null, sections: row.sections.map(even) };
-}
 
 /** A direction's letter: A for the first. */
 export const directionMark = (index: number) => String.fromCharCode(65 + index);
@@ -138,9 +128,7 @@ function topicModel(topic: StructureTopic, page: { key: string; kind: PageKind }
         }),
     };
   };
-  const rows = (directions.length ? directions.map((d) => row(d, topic.sections.filter((s) => s.direction === d.key))) : [row(null, topic.sections)]).map(
-    evenRow,
-  );
+  const rows = directions.length ? directions.map((d) => row(d, topic.sections.filter((s) => s.direction === d.key))) : [row(null, topic.sections)];
   return {
     nodeId: nodeIds.topic(topic.key),
     key: topic.key,
@@ -257,17 +245,6 @@ export function boardFrames(model: BoardModel): Map<FrameKey, FrameInfo> {
     }
   }
   return frames;
-}
-
-/** The states a spec page shows one at a time: a component's, or one direction's when it has several. */
-export const statesId = (topic: string, direction: string | null) => (direction ? `${topic}#${direction}` : topic);
-
-/** The list of states a frame is in, by statesId, or null when it isn't a component's state. */
-export function statesOf(model: BoardModel, key: FrameKey): string | null {
-  const [topicKey, sectionKey, step] = key.split("/");
-  const topic = step === undefined ? undefined : model.topics.find((t) => t.key === topicKey && t.kind === "components");
-  const section = topic?.sections.find((s) => s.key === sectionKey);
-  return topic && section ? statesId(topic.key, section.direction) : null;
 }
 
 /**

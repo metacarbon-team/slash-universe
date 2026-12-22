@@ -1,7 +1,7 @@
 "use client";
 
 // A component's spec page on a canvas's components page: its playground with settings, its parts, its
-// states one at a time, its anatomy measured from the running component, and its behavior. The page
+// states in a list, its anatomy measured from the running component, and its behavior. The page
 // is the Internal app's Canvas spec; the component in it runs in frames, like everything else on the
 // board, so it's the draft's own block and not a drawing of it.
 
@@ -23,6 +23,8 @@ import {
   CanvasSpecSection,
   CanvasSpecSettings,
   CanvasSpecStage,
+  CanvasSpecStateItem,
+  CanvasSpecStateList,
   CanvasSpecStates,
   cn,
   control,
@@ -31,7 +33,7 @@ import {
   type CanvasSpecSectionProps,
 } from "@slash-universe/internal-app";
 import type { TopicSpec } from "@/db/schema";
-import { nodeIds, statesId } from "@/lib/board-model";
+import { nodeIds } from "@/lib/board-model";
 import { SPEC_PARTS, specFrameKey, type SpecPartKey } from "@/lib/frame-keys";
 import type { FrameSize } from "@/lib/structure";
 import type { ControlValues } from "@/components/frames/frame-document";
@@ -39,7 +41,7 @@ import { usePageTheme } from "@/components/frames/page-theme";
 import { PrototypeFrame, type FrameMessage, type PrototypeFrameProps } from "@/components/frames/prototype-frame";
 import type { BranchEdge, PrototypeModel, RowModel, SectionModel, SpecNode, StepModel, TopicModel } from "./board-layout";
 import { FrameSlot, slotWidthOf, useBoard } from "./board-nodes";
-import { SpecComments, useOpenThreads, usePlacePin } from "./comments";
+import { SpecComments, usePlacePin } from "./comments";
 
 /** The room a component's frame has on each stage, in px; a wider one is scaled down to it. */
 const ROOM = { playground: 680, alone: 1000, states: 780, anatomy: 1000, anatomyStates: 780 };
@@ -274,35 +276,16 @@ type State = { section: SectionModel; step: StepModel };
 
 const statesIn = (row: RowModel): State[] => row.sections.flatMap((section) => section.steps.map((step) => ({ section, step })));
 
-function States({ topic, row }: { topic: TopicModel; row: RowModel }) {
+/** One state: its name and note beside its own frame. */
+function StateRow({ topic, state: { section, step } }: { topic: TopicModel; state: State }) {
   const board = useBoard();
-  const threads = useOpenThreads();
-  const list = statesId(topic.key, row.direction?.key ?? null);
-  const states = statesIn(row);
-  const shown = states.find((s) => s.step.frameKey === board.states[list]) ?? states[0];
   const { onMessage: tell } = board;
-  const key = shown?.step.frameKey;
-  const onMessage = useCallback((m: FrameMessage) => (key ? tell(key, m) : undefined), [tell, key]);
-  if (!shown) return <p className="text-body-14 text-tertiary">The states show once the playground has loaded them.</p>;
-  const { section, step } = shown;
+  const key = step.frameKey;
+  const onMessage = useCallback((m: FrameMessage) => tell(key, m), [tell, key]);
   return (
-    <CanvasSpecStates
-      label={`${topic.title}'s states${row.direction ? `, ${row.direction.title}` : ""}`}
-      groups={row.sections
-        .filter((s) => s.steps.length)
-        .map((s, _i, all) => ({ title: all.length > 1 ? s.title : undefined, states: s.steps.map((st) => ({ id: st.frameKey, title: st.title, comments: threads(st.frameKey) })) }))}
-      value={step.frameKey}
-      onValueChange={(next) => {
-        if (board.awake === step.nodeId) board.sleep();
-        board.showState(list, next);
-      }}
-      title={step.title}
-      note={step.note}
-    >
-      <CanvasSpecStage className="min-h-60 rounded-none">
+    <CanvasSpecStateItem title={step.title} note={step.note} data-board-id={nodeIds.specState(key)}>
+      <CanvasSpecStage className="material-small">
         <ComponentFrame
-          // Each state is a frame of its own: only the one that's shown runs.
-          key={step.nodeId}
           id={step.nodeId}
           size={section.frame!}
           room={ROOM.states}
@@ -310,17 +293,38 @@ function States({ topic, row }: { topic: TopicModel; row: RowModel }) {
           boot={{ mode: "step", flow: section.file, step: step.key }}
           onWake={() => board.wake(step.nodeId)}
           onMessage={onMessage}
-          comments={<SpecComments frameKey={step.frameKey} frame />}
+          comments={<SpecComments frameKey={key} frame />}
         />
       </CanvasSpecStage>
-    </CanvasSpecStates>
+    </CanvasSpecStateItem>
+  );
+}
+
+function States({ topic, row }: { topic: TopicModel; row: RowModel }) {
+  const groups = row.sections.filter((s) => s.steps.length);
+  if (!groups.length) return <p className="text-body-14 text-tertiary">The states show once the playground has loaded them.</p>;
+  return (
+    <div className="flex flex-col gap-10">
+      {groups.map((section) => (
+        <CanvasSpecStateList
+          key={section.key}
+          label={`${topic.title}'s states${row.direction ? `, ${row.direction.title}` : ""}`}
+          title={groups.length > 1 ? section.title : undefined}
+          data-board-id={section.nodeId}
+        >
+          {section.steps.map((step) => (
+            <StateRow key={step.nodeId} topic={topic} state={{ section, step }} />
+          ))}
+        </CanvasSpecStateList>
+      ))}
+    </div>
   );
 }
 
 function StatesSection({ topic }: { topic: TopicModel }) {
   const rows = topic.rows.filter((r) => r.sections.length);
   return (
-    <Section topic={topic} part="states" note="Pick a state to see it. Arrow keys step through them." empty={!rows.length}>
+    <Section topic={topic} part="states" note="Every state it can be in. Click one to try it." empty={!rows.length}>
       {rows.map((row) => (
         <div key={row.direction?.key ?? ""} data-board-id={row.direction ? nodeIds.specWay(topic.key, "states", row.direction.key) : undefined} className="flex flex-col gap-3">
           <Way row={row} />

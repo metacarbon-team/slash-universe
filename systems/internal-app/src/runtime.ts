@@ -67,6 +67,8 @@ export {
   CanvasSpecSection,
   CanvasSpecSettings,
   CanvasSpecStage,
+  CanvasSpecStateItem,
+  CanvasSpecStateList,
   CanvasSpecStates,
   canvasSpecDefaults,
   canvasSpecStyles,
@@ -84,6 +86,8 @@ export {
   type CanvasSpecSettingsProps,
   type CanvasSpecStageProps,
   type CanvasSpecState,
+  type CanvasSpecStateItemProps,
+  type CanvasSpecStateListProps,
   type CanvasSpecStatesProps,
 } from "./components/canvas-spec";
 export {
