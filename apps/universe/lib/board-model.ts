@@ -5,8 +5,9 @@
 // frame on any page, or to say it's gone from a version.
 //
 // On a page of screens a frame is a browser window. On a page of components a topic is one
-// component: its Prototype is the component's playground, its Flow sections rows of its states, and
-// each frame is the size its section sets.
+// component, shown as one spec page: its Prototype is the component's playground, its Flow sections
+// its states, one drawn at a time, and its spec says what it's made of, measures and does. Each
+// frame is the size its section sets.
 
 // A components page can be a tree: a topic that names a parent is a part of that topic's component.
 // The topic carries its parent's key and the titles of the parts it sits in, outermost first; a
@@ -16,8 +17,8 @@
 // with its own Prototype and Flow sections. Without, it's one row. Section keys are unique across
 // the topic either way, so frame keys don't name the direction.
 
-import type { RenderReport, Structure, StructureTopic } from "@/db/schema";
-import { prototypeFrameKey, stepFrameKey, type FrameKey } from "./frame-keys";
+import type { RenderReport, Structure, StructureTopic, TopicSpec } from "@/db/schema";
+import { prototypeFrameKey, SPEC_PARTS, specFrameKey, stepFrameKey, type FrameKey, type SpecPartKey } from "./frame-keys";
 import { componentFrame, DEFAULT_PAGE, pagesOf, type FrameSize, type PageKind } from "./structure";
 
 export type Flows = RenderReport["flows"];
@@ -26,7 +27,7 @@ type Flow = Flows[number];
 /** A component frame's size in px; null for a screen, which runs in a browser window. */
 type Sized = { frame: FrameSize | null };
 
-export type StepModel = { nodeId: string; frameKey: FrameKey; key: string; title: string; route: string; index: number };
+export type StepModel = { nodeId: string; frameKey: FrameKey; key: string; title: string; route: string; note?: string; index: number };
 export type SectionModel = Sized & { nodeId: string; key: string; title: string; note?: string; file: string; flow: Flow | null; steps: StepModel[]; direction: string | null };
 export type PrototypeModel = Sized & { nodeId: string; frameKey: FrameKey; key: string; title: string; flow: string; note?: string; direction: string | null };
 /** One way of solving a topic, beside the others: its letter, A to F, and what's different about it. */
@@ -50,6 +51,8 @@ export type TopicModel = {
   /** On a components page: the component's blocks/ file, and the system component it's based on, if any. */
   block: string | null;
   base: string | null;
+  /** On a components page: what its spec page says, empty until it's written. */
+  spec: TopicSpec;
   rows: RowModel[];
   directions: DirectionModel[];
   prototypes: PrototypeModel[];
@@ -61,12 +64,14 @@ export type BoardModel = { pages: PageModel[]; topics: TopicModel[]; flowsKnown:
 
 export const nodeIds = {
   topic: (topic: string) => `topic:${topic}`,
-  group: (topic: string) => `group:${topic}`,
   prototype: (key: FrameKey) => `frame:${key}`,
   step: (key: FrameKey) => `frame:${key}`,
   section: (topic: string, section: string) => `section:${topic}/${section}`,
   direction: (topic: string, direction: string) => `direction:${topic}/${direction}`,
   variant: (topic: string) => `variant:${topic}`,
+  /** A component's spec page: one node on the board, with its frames and sections inside. */
+  spec: (topic: string) => `spec:${topic}`,
+  specPart: (topic: string, part: SpecPartKey) => `frame:${specFrameKey(topic, part)}`,
   waiting: (topic: string, section: string) => `waiting:${topic}/${section}`,
 };
 
@@ -125,7 +130,7 @@ function topicModel(topic: StructureTopic, page: { key: string; kind: PageKind }
             direction: direction?.key ?? null,
             steps: (flow?.steps ?? []).map((step, index) => {
               const frameKey = stepFrameKey(topic.key, section.key, step.key);
-              return { nodeId: nodeIds.step(frameKey), frameKey, key: step.key, title: step.title, route: step.route, index };
+              return { nodeId: nodeIds.step(frameKey), frameKey, key: step.key, title: step.title, route: step.route, note: step.note, index };
             }),
           };
         }),
@@ -146,6 +151,7 @@ function topicModel(topic: StructureTopic, page: { key: string; kind: PageKind }
     variant: null,
     block: page.kind === "components" ? (topic.block ?? null) : null,
     base: page.kind === "components" ? (topic.base ?? null) : null,
+    spec: page.kind === "components" ? (topic.spec ?? {}) : {},
     rows,
     directions,
     prototypes: rows.flatMap((r) => (r.prototype ? [r.prototype] : [])),
@@ -153,7 +159,7 @@ function topicModel(topic: StructureTopic, page: { key: string; kind: PageKind }
   };
 }
 
-/** Each topic's parent and path, from the parents the layout names; only on a components page. */
+/** Each topic's parent and path, from the parents the layout names, and its spec's links to parts still on the page; only on a components page. */
 function withTree(topics: TopicModel[], page: { kind: PageKind; topics: StructureTopic[] }): TopicModel[] {
   if (page.kind !== "components") return topics;
   const byKey = new Map(topics.map((t) => [t.key, t]));
@@ -173,7 +179,8 @@ function withTree(topics: TopicModel[], page: { kind: PageKind; topics: Structur
       path.unshift(byKey.get(p)!.title);
     }
     const parent = parentOf.get(topic.key) ?? null;
-    return { ...topic, parent, path, variant: parent ? null : (variants.get(topic.key) ?? null) };
+    const spec = topic.spec.parts ? { ...topic.spec, parts: topic.spec.parts.map((p) => (p.topic && !byKey.has(p.topic) ? { ...p, topic: undefined } : p)) } : topic.spec;
+    return { ...topic, spec, parent, path, variant: parent ? null : (variants.get(topic.key) ?? null) };
   });
 }
 
@@ -192,7 +199,8 @@ export function boardModel(structure: Structure, flows: Flows | null): BoardMode
       : [];
   const pages = source.map((page) => {
     const topics = withTree(page.topics.map((t) => topicModel(t, page, flows)), page);
-    const frames = topics.reduce((n, t) => n + t.prototypes.length + t.sections.reduce((m, s) => m + s.steps.length, 0), 0);
+    // A components page is counted by its components, a spec page each.
+    const frames = page.kind === "components" ? topics.length : topics.reduce((n, t) => n + t.prototypes.length + t.sections.reduce((m, s) => m + s.steps.length, 0), 0);
     return { key: page.key, title: page.title, kind: page.kind, note: page.note, topics, frames };
   });
   return { flowsKnown: flows !== null, pages, topics: pages.flatMap((p) => p.topics) };
@@ -201,9 +209,10 @@ export function boardModel(structure: Structure, flows: Flows | null): BoardMode
 /**
  * A frame on the board: where it is, in words, like "Receipts › Submit a receipt › 2. Review", and
  * for short, like "Review", or "Prototype · Receipts" for a topic's Prototype. With more than one
- * page, the label starts with the page. `page` is the page it's on.
+ * page, the label starts with the page. `page` is the page it's on. `node` is the
+ * board node it's in: itself, or on a components page the component's spec page.
  */
-export type FrameInfo = { key: FrameKey; nodeId: string; label: string; short: string; kind: "prototype" | "step"; page: string };
+export type FrameInfo = { key: FrameKey; nodeId: string; node: string; label: string; short: string; kind: "prototype" | "step" | "spec"; page: string };
 
 /** Every frame on the board, on every page, by key. */
 export function boardFrames(model: BoardModel): Map<FrameKey, FrameInfo> {
@@ -212,19 +221,29 @@ export function boardFrames(model: BoardModel): Map<FrameKey, FrameInfo> {
   for (const page of model.pages) {
     const at = several ? `${page.title} › ` : "";
     for (const topic of page.topics) {
+      const inSpec = page.kind === "components" ? nodeIds.spec(topic.key) : null;
+      if (inSpec) {
+        for (const [part, title] of Object.entries(SPEC_PARTS) as [SpecPartKey, string][]) {
+          const key = specFrameKey(topic.key, part);
+          frames.set(key, { key, nodeId: nodeIds.specPart(topic.key, part), node: inSpec, label: `${at}${topic.title} › ${title}`, short: `${title} · ${topic.title}`, kind: "spec", page: page.key });
+        }
+      }
       for (const row of topic.rows) {
         // In a topic with directions, a frame says which: "Chat shell › B. Bottom left › Prototype".
         const way = row.direction ? `${row.direction.mark}. ${row.direction.title} › ` : "";
         const wayShort = row.direction ? ` · ${row.direction.mark}` : "";
         if (row.prototype) {
           const p = row.prototype;
-          frames.set(p.frameKey, { key: p.frameKey, nodeId: p.nodeId, label: `${at}${topic.title} › ${way}${p.title}`, short: `${p.title} · ${topic.title}${wayShort}`, kind: "prototype", page: page.key });
+          // A component's Prototype is its spec page's playground, whatever its section is called.
+          const title = inSpec ? SPEC_PARTS.playground : p.title;
+          frames.set(p.frameKey, { key: p.frameKey, nodeId: p.nodeId, node: inSpec ?? p.nodeId, label: `${at}${topic.title} › ${way}${title}`, short: `${title} · ${topic.title}${wayShort}`, kind: "prototype", page: page.key });
         }
         for (const section of row.sections) {
           for (const step of section.steps) {
             frames.set(step.frameKey, {
               key: step.frameKey,
               nodeId: step.nodeId,
+              node: inSpec ?? step.nodeId,
               label: `${at}${topic.title} › ${way}${section.title} › ${step.index + 1}. ${step.title}`,
               short: `${step.title}${wayShort}`,
               kind: "step",
@@ -236,6 +255,17 @@ export function boardFrames(model: BoardModel): Map<FrameKey, FrameInfo> {
     }
   }
   return frames;
+}
+
+/** The states a spec page shows one at a time: a component's, or one direction's when it has several. */
+export const statesId = (topic: string, direction: string | null) => (direction ? `${topic}#${direction}` : topic);
+
+/** The list of states a frame is in, by statesId, or null when it isn't a component's state. */
+export function statesOf(model: BoardModel, key: FrameKey): string | null {
+  const [topicKey, sectionKey, step] = key.split("/");
+  const topic = step === undefined ? undefined : model.topics.find((t) => t.key === topicKey && t.kind === "components");
+  const section = topic?.sections.find((s) => s.key === sectionKey);
+  return topic && section ? statesId(topic.key, section.direction) : null;
 }
 
 /** A frame's size in px: a component's own, or the screen window the comment pins were placed on. */

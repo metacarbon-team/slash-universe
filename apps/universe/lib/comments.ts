@@ -23,7 +23,7 @@ import { getDb, schema } from "@/db";
 import type { Comment, Structure } from "@/db/schema";
 import type { Actor } from "./canvases";
 import { activityRow } from "./drafts";
-import { parseFrameKey, type FrameKey } from "./frame-keys";
+import { parseFrameKey, specPartOf, type FrameKey } from "./frame-keys";
 import { hasLayout, topicsOf } from "./structure";
 
 const { activity, canvases, canvasVersions, commentReads, comments } = schema;
@@ -135,10 +135,12 @@ export function frameKeyProblem(structure: Structure, key: FrameKey): string | n
   if (!parts) return `${key} isn't a frame key: it's <topic>/<section>, or <topic>/<section>/<step> for a step.`;
   // Without a layout, the canvas plays its first flow as prototype/prototype.
   const topics = hasLayout(structure)
-    ? topicsOf(structure).map(({ topic }) => topic)
-    : [{ key: "prototype", sections: [{ key: "prototype", kind: "prototype" as const }] }];
+    ? topicsOf(structure).map(({ page, topic }) => ({ key: topic.key, kind: page.kind, sections: topic.sections }))
+    : [{ key: "prototype", kind: "screens" as const, sections: [{ key: "prototype", kind: "prototype" as const }] }];
   const topic = topics.find((t) => t.key === parts.topic);
   if (!topic) return `This version has no topic ${parts.topic}.`;
+  // A component's spec page takes comments on its parts too, like ~anatomy.
+  if (topic.kind === "components" && parts.step === null && specPartOf(parts.section)) return null;
   const section = topic.sections.find((s) => s.key === parts.section);
   if (!section) return `${parts.topic} has no section ${parts.section} in this version.`;
   if (parts.step === null) return section.kind === "prototype" ? null : `${key} is a Flow section; comments go on its steps' frames.`;

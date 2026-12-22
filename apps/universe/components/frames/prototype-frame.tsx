@@ -12,8 +12,8 @@
 // and keeps it, so the links refreshing never reloads a frame.
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { CanvasFrameResizeHandle, cn, Skeleton } from "@slash-universe/internal-app";
-import { newNonce, prototypeDocument, type BootConfig, type FrameLinks, type FrameTheme } from "./frame-document";
+import { CanvasFrameResizeHandle, cn, Skeleton, Spinner } from "@slash-universe/internal-app";
+import { newNonce, prototypeDocument, type BootConfig, type ControlValues, type FrameLinks, type FrameSlotBox, type FrameTheme } from "./frame-document";
 
 export type { FrameTheme } from "./frame-document";
 
@@ -35,13 +35,14 @@ export type FrameSource = FrameLinks & { css: string; files: string[]; revision:
 export type FrameMessage =
   | { type: "ready"; route: string; flow: string | null; step: string | null }
   | { type: "error"; phase: string; file: string | null; message: string }
-  | { type: "flows"; flows: { file: string; title: string; steps: { key: string; title: string; route: string; viewAs: string | null }[] }[] }
+  | { type: "flows"; flows: { file: string; title: string; steps: { key: string; title: string; route: string; viewAs: string | null; note?: string }[] }[] }
+  | { type: "parts"; parts: { part: string; x: number; y: number; width: number; height: number }[] }
   | { type: "step"; flow: string; step: string }
   | { type: "route"; path: string }
   | { type: "blocked"; to: string }
   | { type: "miss"; method: string; path: string };
 
-const TYPES = new Set(["ready", "error", "flows", "step", "route", "blocked", "miss"]);
+const TYPES = new Set(["ready", "error", "flows", "step", "route", "blocked", "miss", "parts"]);
 
 /** The event a frame's element sends for a middle-button drag inside it; `detail` is `{ dx, dy }` in screen pixels. */
 export const FRAME_PAN = "framepan";
@@ -81,6 +82,20 @@ function asMessage(data: unknown): FrameMessage | null {
   return data as FrameMessage;
 }
 
+/** Kept clear on each side of a slot, for its handles. */
+const SLOT_SIDES = { fill: 48, stage: 16 };
+/** Kept clear over and under a slot. */
+const SLOT_ENDS = 24;
+
+function sendSlot(to: Window | null | undefined, box: FrameSlotBox | null) {
+  if (box) to?.postMessage({ source: "universe", type: "slot", box }, "*");
+}
+
+/** Sends a playground's settings to its frame, as JSON holds them. */
+function sendControls(to: Window | null | undefined, controls: string | null) {
+  if (controls) to?.postMessage({ source: "universe", type: "controls", values: JSON.parse(controls) }, "*");
+}
+
 // ---- Focus ---------------------------------------------------------------------------
 //
 // An asleep frame doesn't keep the focus. A screen that focuses a field or a panel as it boots
@@ -113,7 +128,11 @@ function giveFocusBack(frame: HTMLIFrameElement) {
 
 export type PrototypeFrameProps = {
   source: FrameSource;
-  boot: Omit<BootConfig, "files">;
+  boot: Omit<BootConfig, "files" | "controls">;
+  /** A component's playground settings, by prop. They change in place: the component keeps what was typed. */
+  controls?: ControlValues;
+  /** Drawn on whatever is behind it, like a spec page's dots: no ground, and no placeholder while it loads. */
+  clear?: boolean;
   /** Takes the pointer and keyboard. Off, a cover sits over it. */
   interactive: boolean;
   title: string;
@@ -136,6 +155,18 @@ export type PrototypeFrameProps = {
    */
   stage?: { width: number; height: number; fill?: boolean };
   /**
+   * With `stage`, for a component's playground: how wide its slot is, in px. The component fills the
+   * slot, in the middle of the window, so its menus and shadows have room around it. With width
+   * "fill", `onScreenChange` puts a handle on each side of the slot. It changes in place, and is
+   * never wider than there's room for.
+   */
+  slot?: number;
+  /**
+   * With `slot`: more room over or under it, in px, for something that floats over the frame, like
+   * full screen's toolbar. The frame still runs behind that, so a shadow or a menu isn't cut off.
+   */
+  slotClear?: { top?: number; bottom?: number };
+  /**
    * With width "fill": the window's width in px instead of the box's, as tall as the box. Narrower,
    * it stands in the box's middle on a quiet ground; wider, it's scaled down to fit. Full screen's
    * screen sizes use it. It changes in place.
@@ -154,7 +185,7 @@ export type PrototypeFrameProps = {
   className?: string;
 };
 
-export function PrototypeFrame({ source, boot, interactive, title, onMessage, resetKey = 0, cover, onWake, width = DEFAULT_WIDTH, stage, screen, onScreenChange, onScreenReset, screenLimits = { min: 160, max: 1920 }, theme = "light", className }: PrototypeFrameProps) {
+export function PrototypeFrame({ source, boot, interactive, title, onMessage, resetKey = 0, cover, onWake, width = DEFAULT_WIDTH, stage, slot, slotClear, screen, onScreenChange, onScreenReset, screenLimits = { min: 160, max: 1920 }, controls, clear = false, theme = "light", className }: PrototypeFrameProps) {
   const frame = useRef<HTMLIFrameElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -171,6 +202,26 @@ export function PrototypeFrame({ source, boot, interactive, title, onMessage, re
     themeNow.current = theme;
     frame.current?.contentWindow?.postMessage({ source: "universe", type: "theme", theme }, "*");
   }, [theme]);
+
+  // A playground's settings go in the same way.
+  const controlsKey = controls ? JSON.stringify(controls) : null;
+  const controlsNow = useRef(controlsKey);
+  useEffect(() => {
+    controlsNow.current = controlsKey;
+    sendControls(frame.current?.contentWindow, controlsKey);
+  }, [controlsKey]);
+
+  // A component's slot, as wide as asked or as there's room for, goes in the same way.
+  const slotted = stage !== undefined && !stage.fill && slot !== undefined;
+  const slotRoom = width === "fill" ? (size.width ? size.width - SLOT_SIDES.fill * 2 : Infinity) : (stage?.width ?? Infinity) - SLOT_SIDES.stage * 2;
+  const slotWidth = slotted ? Math.round(Math.max(0, Math.min(slot, slotRoom))) : null;
+  const slotTop = SLOT_ENDS + (slotClear?.top ?? 0);
+  const slotBottom = SLOT_ENDS + (slotClear?.bottom ?? 0);
+  const slotNow = useRef<FrameSlotBox | null>(null);
+  useEffect(() => {
+    slotNow.current = slotWidth === null ? null : { width: slotWidth, top: slotTop, bottom: slotBottom };
+    sendSlot(frame.current?.contentWindow, slotNow.current);
+  }, [slotWidth, slotTop, slotBottom]);
 
   // Asleep, it gives back any focus its screen takes. The page's window blurs as the focus moves
   // into a frame; by the next task the frame is the active element.
@@ -198,11 +249,11 @@ export function PrototypeFrame({ source, boot, interactive, title, onMessage, re
   // The document, built once per draft revision, step and reset; not when links refresh, nor when
   // the theme changes: it starts in the theme of the moment, and later changes go by message.
   // A whole page on a stage fills its window like a screen: only a component on its own is centered.
-  const staged = stage !== undefined && !stage.fill;
-  const key = `${source.revision}|${JSON.stringify(boot)}|${resetKey}|${staged}`;
-  const [built, setBuilt] = useState(() => ({ key, doc: prototypeDocument(source, boot, newNonce(), theme, staged) }));
+  const staged = slotWidth !== null ? { slot: { width: slotWidth, top: slotTop, bottom: slotBottom } } : stage !== undefined && !stage.fill;
+  const key = `${source.revision}|${JSON.stringify(boot)}|${resetKey}|${slotted ? "slot" : staged}|${clear}`;
+  const [built, setBuilt] = useState(() => ({ key, doc: prototypeDocument(source, { ...boot, controls }, newNonce(), theme, staged, clear) }));
   if (built.key !== key) {
-    setBuilt({ key, doc: prototypeDocument(source, boot, newNonce(), theme, staged) });
+    setBuilt({ key, doc: prototypeDocument(source, { ...boot, controls }, newNonce(), theme, staged, clear) });
     setReady(false);
   }
   const doc = built.doc;
@@ -248,6 +299,8 @@ export function PrototypeFrame({ source, boot, interactive, title, onMessage, re
       if (message.type === "ready") {
         setReady(true);
         win.postMessage({ source: "universe", type: "theme", theme: themeNow.current }, "*");
+        sendControls(win, controlsNow.current);
+        sendSlot(win, slotNow.current);
       }
       listener.current?.(message);
     };
@@ -260,8 +313,8 @@ export function PrototypeFrame({ source, boot, interactive, title, onMessage, re
   // the window is the box itself, at its real size, like a browser's.
   const fill = width === "fill";
   // At a screen width, filling: the window is that wide and as tall as the box, scaled down when
-  // it's wider than the box. A component's stage takes it too, still centered in it.
-  const screenScale = fill && screen && size.width ? Math.min(1, size.width / screen) : 1;
+  // it's wider than the box, less room for its handles when it has them.
+  const screenScale = fill && screen && size.width ? Math.min(1, (size.width - (onScreenChange ? 48 : 0)) / screen) : 1;
   const sized = fill && screen !== undefined;
   const viewport = sized ? { width: screen, height: size.height / screenScale } : fill ? size : (stage ?? viewportAt(width));
   const ratio = stage ?? VIEWPORT;
@@ -271,12 +324,20 @@ export function PrototypeFrame({ source, boot, interactive, title, onMessage, re
   const place =
     fill && !sized ? { inset: 0, width: "100%", height: "100%" } : { left, top, width: viewport.width, height: viewport.height, transform: `scale(${scale})` };
   // Narrower than the box, the window stands on a quiet ground, its edges drawn.
-  const narrow = sized && screen < size.width;
+  const narrow = sized && viewport.width * scale < size.width;
+  // What the handles drag: a component's slot, or the window. Both edges move, so it grows by twice
+  // the pointer's move, in its own px.
+  const drag =
+    slotWidth !== null && fill && size.width
+      ? { value: slotWidth, left: (size.width - slotWidth) / 2, shown: slotWidth, scale: 0.5, max: slotRoom }
+      : sized && scale > 0
+        ? { value: screen, left, shown: viewport.width * scale, scale: scale / 2, max: Math.max(Math.floor(size.width - 48), stage?.width ?? 0) }
+        : null;
 
   return (
     <div
       ref={box}
-      className={cn("relative w-full overflow-hidden bg-primary", narrow && "bg-secondary", className)}
+      className={cn("relative w-full overflow-hidden", clear ? "" : "bg-primary", narrow && "bg-secondary", className)}
       style={fill ? undefined : { aspectRatio: `${ratio.width} / ${ratio.height}` }}
     >
       {scale > 0 ? (
@@ -296,25 +357,26 @@ export function PrototypeFrame({ source, boot, interactive, title, onMessage, re
             if (!awake.current) giveFocusBack(event.currentTarget);
           }}
           className={cn("absolute block origin-top-left border-0", narrow && "border-x border-divider-primary bg-primary")}
-          style={place}
+          // A frame is see-through only in the color scheme of its own page.
+          style={clear ? { ...place, colorScheme: theme } : place}
         />
       ) : null}
-      {sized && onScreenChange && scale > 0
+      {drag && onScreenChange
         ? (["start", "end"] as const).map((side) => (
             <CanvasFrameResizeHandle
               key={side}
               side={side}
               label="Width"
-              value={screen}
+              value={drag.value}
               min={screenLimits.min}
-              // No wider than the box, less the handles, so they stay in it.
-              max={Math.max(screenLimits.min, Math.min(screenLimits.max, Math.floor(size.width - 48)))}
-              // Both edges move, so the window grows by twice the pointer's move, in its own px.
-              scale={scale / 2}
+              // No wider than there's room for, so the handles stay in the box.
+              max={Math.max(screenLimits.min, Math.min(screenLimits.max, drag.max))}
+              scale={drag.scale}
               onChange={onScreenChange}
               onReset={onScreenReset}
-              className="absolute top-1/2 -translate-y-1/2"
-              style={side === "start" ? { left: left - 16 } : { left: left + viewport.width * scale + 4 }}
+              className="absolute -translate-y-1/2"
+              // Halfway down the slot, which is off the box's middle when one end has more room.
+              style={{ top: `calc(50% + ${slotWidth === null ? 0 : (slotTop - slotBottom) / 2}px)`, left: side === "start" ? drag.left - 16 : drag.left + drag.shown + 4 }}
             />
           ))
         : null}
@@ -328,7 +390,7 @@ export function PrototypeFrame({ source, boot, interactive, title, onMessage, re
         </div>
       )}
       {/* Booting: the same placeholder as a frame waiting its turn (FrameScreen's loading). */}
-      {ready ? null : <Skeleton className="absolute inset-0 size-full" />}
+      {ready ? null : clear ? <Spinner aria-hidden className="absolute inset-0 m-auto text-tertiary" /> : <Skeleton className="absolute inset-0 size-full" />}
     </div>
   );
 }

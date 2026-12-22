@@ -25,7 +25,7 @@ export {
 const FOUNDATIONS = ["color", "typography", "space", "size", "radius", "material", "motion", "icons"];
 
 /** Canvas components in the order you meet them: what's on the board, then the chrome around it. */
-const CANVAS = ["canvas-frame", "comments", "canvas-toolbar", "canvas-sidebar", "canvas-header", "page-list", "layers"];
+const CANVAS = ["canvas-frame", "canvas-spec", "comments", "canvas-toolbar", "canvas-sidebar", "canvas-header", "page-list", "layers"];
 
 export const review = makeReview({ manifest, base: "/design-systems/internal-app", foundations: FOUNDATIONS, canvas: CANVAS });
 export const { entries, byId, system, BASE, GROUPS, CANVAS: CANVAS_ENTRIES, NAV, hrefFor, CHANGELOG_HREF, StatusMeta, VersionMeta, ReviewPage } = review;

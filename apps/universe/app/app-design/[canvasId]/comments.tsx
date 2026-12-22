@@ -115,6 +115,34 @@ function pinned(threads: ThreadView[] | undefined, c: CommentsState) {
   return (threads ?? []).filter((t) => !t.resolved || c.filter === "resolved" || (c.open?.kind === "thread" && c.open.id === t.id));
 }
 
+/** How many open threads a frame has, by its key. */
+export function useOpenThreads() {
+  const { byFrame } = useComments();
+  return (key: FrameKey) => (byFrame.get(key) ?? []).filter((t) => !t.resolved).length;
+}
+
+/** Where on an element a click landed, as fractions of it. */
+function spotIn(event: MouseEvent<HTMLElement>) {
+  const box = event.currentTarget.getBoundingClientRect();
+  const clamp = (n: number) => Math.min(1, Math.max(0, n));
+  return { x: clamp((event.clientX - box.left) / box.width), y: clamp((event.clientY - box.top) / box.height) };
+}
+
+/**
+ * For a section of a spec page: with the comment tool, a click anywhere on it, outside its frames,
+ * starts a comment there. Undefined with the other tools. FrameComments, without pins of its own to
+ * take, draws them.
+ */
+export function usePlacePin(frameKey: FrameKey) {
+  const c = useComments();
+  if (c.tool !== "comment" || !c.canStart) return undefined;
+  return (event: MouseEvent<HTMLElement>) => {
+    event.stopPropagation();
+    if (c.open) return c.setOpen(null);
+    c.setOpen({ kind: "new", frameKey, ...spotIn(event) });
+  };
+}
+
 export function FrameComments({ frameKey, takesPins, hidden = false }: { frameKey: FrameKey; takesPins: boolean; hidden?: boolean }) {
   const c = useComments();
   const threads = hidden ? [] : pinned(c.byFrame.get(frameKey), c);
@@ -125,16 +153,14 @@ export function FrameComments({ frameKey, takesPins, hidden = false }: { frameKe
     event.stopPropagation();
     // With a thread or a comment open, a click elsewhere closes it first, as on the board.
     if (c.open) return c.setOpen(null);
-    const box = event.currentTarget.getBoundingClientRect();
-    const clamp = (n: number) => Math.min(1, Math.max(0, n));
-    c.setOpen({ kind: "new", frameKey, x: clamp((event.clientX - box.left) / box.width), y: clamp((event.clientY - box.top) / box.height) });
+    c.setOpen({ kind: "new", frameKey, ...spotIn(event) });
   };
 
   return (
-    <div className="pointer-events-none absolute inset-0">
+    <div className="board-pins pointer-events-none absolute inset-0">
       {placing ? <div aria-hidden className="nodrag nopan pointer-events-auto absolute inset-0 cursor-crosshair" onClick={place} /> : null}
       {/* The hand tool pans over frames too, and a click doesn't wake them. */}
-      {c.tool === "hand" ? <div aria-hidden className="pointer-events-auto absolute inset-0" onClick={keep} /> : null}
+      {c.tool === "hand" && takesPins ? <div aria-hidden className="pointer-events-auto absolute inset-0" onClick={keep} /> : null}
       {threads.map((t) => (
         <ThreadPin key={t.id} thread={t} />
       ))}

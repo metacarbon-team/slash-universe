@@ -29,7 +29,7 @@ const report = z.object({
       z.object({
         file: z.string().max(200),
         title: z.string().max(200),
-        steps: z.array(z.object({ key: z.string().max(100), title: z.string().max(200), route: z.string().max(300) })).max(50),
+        steps: z.array(z.object({ key: z.string().max(100), title: z.string().max(200), route: z.string().max(300), note: z.string().max(500).optional() })).max(50),
       }),
     )
     .max(30),

@@ -17,6 +17,13 @@
         "names": [
           "Canvas frame"
         ],
+        "text": "Full screen takes a panel beside the page, like a component's settings, and shows a component on dots in a slot people drag to any width."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Canvas frame"
+        ],
         "text": "CanvasTopic takes a path and CanvasGroup draws a part's panel, for a components page as a tree of a component's parts."
       },
       {
@@ -25,6 +32,13 @@
           "Canvas frame"
         ],
         "text": "CanvasConnector draws the board's lines, and CanvasDirection takes a rail to join a component's variants."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Canvas spec"
+        ],
+        "text": "A proposed component's spec page on a canvas: playground, parts, states, anatomy and behavior."
       }
     ]
   },

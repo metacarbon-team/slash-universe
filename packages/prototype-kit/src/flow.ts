@@ -23,6 +23,8 @@ export type StepOptions = {
   reachedWhen?: (db: Db) => boolean;
   /** A stable key for the step's frame; the title in lowercase with dashes when left out. */
   key?: string;
+  /** On a component's spec page: when it's in this state, or what changed, in a sentence. */
+  note?: string;
 };
 
 export type Step = {
@@ -32,6 +34,7 @@ export type Step = {
   scenario: Scenario;
   viewAs: string | null;
   reachedWhen: ((db: Db) => boolean) | null;
+  note?: string;
 };
 
 export type Flow = { kind: "flow"; title: string; steps: Step[] };
@@ -70,7 +73,7 @@ export function flow(title: string, steps: PendingStep[]): Flow {
     keys.add(key);
     scenario = options.scenario ?? scenario;
     viewAs = options.viewAs ?? viewAs;
-    return { key, title: stepTitle, route: options.route, scenario, viewAs, reachedWhen: options.reachedWhen ?? null };
+    return { key, title: stepTitle, route: options.route, scenario, viewAs, reachedWhen: options.reachedWhen ?? null, ...(options.note ? { note: options.note } : {}) };
   });
   return { kind: "flow", title, steps: built };
 }

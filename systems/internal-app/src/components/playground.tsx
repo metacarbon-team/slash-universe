@@ -97,14 +97,16 @@ export const control = {
   },
 };
 
-const initialOf = (c: PlaygroundControl) => (c.type === "enum" ? (c.default ?? c.options[0]) : c.type === "boolean" ? (c.default ?? false) : (c.default ?? ""));
+// The controls, their values and their code are shared with Canvas spec, which draws the component
+// in a frame of its own.
+export const initialOf = (c: PlaygroundControl) => (c.type === "enum" ? (c.default ?? c.options[0]) : c.type === "boolean" ? (c.default ?? false) : (c.default ?? ""));
 
 /** "iconEnd" reads "Icon end"; "children" reads "Label". */
 const labelOf = (key: string, c: PlaygroundControl) =>
   c.label ?? (key === "children" ? "Label" : key.replace(/([A-Z])/g, " $1").toLowerCase().replace(/^./, (s) => s.toUpperCase()));
 
 /** The JSX for the current values. Defaults are left out, as they would be in real code. */
-function jsx(name: string, controls: Record<string, PlaygroundControl>, values: Record<string, unknown>) {
+export function jsx(name: string, controls: Record<string, PlaygroundControl>, values: Record<string, unknown>) {
   const attrs: string[] = [];
   let children = "";
   for (const [key, c] of Object.entries(controls)) {
@@ -127,7 +129,7 @@ function jsx(name: string, controls: Record<string, PlaygroundControl>, values: 
   return children ? `<${open}>${children}</${name}>` : `<${open} />`;
 }
 
-function ControlRow({ name, c, value, onChange }: { name: string; c: PlaygroundControl; value: unknown; onChange: (v: unknown) => void }) {
+export function ControlRow({ name, c, value, onChange }: { name: string; c: PlaygroundControl; value: unknown; onChange: (v: unknown) => void }) {
   const label = labelOf(name, c);
   if (c.type === "boolean") {
     return <Switch label={label} checked={value as boolean} onCheckedChange={onChange} className="text-label-13-medium" />;
@@ -527,7 +529,7 @@ export function Playground<const C extends Record<string, PlaygroundControl> = R
 }
 
 /** The footer's copy button: copies the code, open or closed, and says so for a moment. */
-function CopyCode({ code }: { code: string }) {
+export function CopyCode({ code }: { code: string }) {
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (!copied) return;

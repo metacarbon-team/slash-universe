@@ -1,7 +1,8 @@
 "use client";
 
 // What sits on a canvas's board: topic titles, the Prototype, section labels, a frame per flow step,
-// and the connectors from the Prototype to each flow. Nodes get their place and keys from
+// and the connectors from the Prototype to each flow. A components page's spec pages are in
+// spec-node.tsx. Nodes get their place and keys from
 // board-layout.ts and everything that changes (which frame is awake, where the Prototype has got
 // to) from the board's context, so the 3-second refresh never rebuilds them.
 
@@ -14,7 +15,6 @@ import {
   CaretLeft,
   CaretRight,
   CornersOut,
-  Cube,
   DeviceMobile,
   DeviceTablet,
   FlowArrow,
@@ -23,7 +23,6 @@ import {
   MonitorPlay,
   Moon,
   Play,
-  SquaresFour,
   Stop,
 } from "@phosphor-icons/react";
 import {
@@ -32,7 +31,6 @@ import {
   CanvasConnector,
   CanvasDirection,
   CanvasDirectionMark,
-  CanvasGroup,
   CanvasTopic,
   CanvasFrame,
   CanvasFrameCaption,
@@ -41,6 +39,7 @@ import {
   CanvasFrameLabel,
   CanvasFrameScreen,
   IconButton,
+  Spinner,
   Menu,
   MenuGroup,
   MenuGroupLabel,
@@ -53,9 +52,11 @@ import {
   MenuTrigger,
 } from "@slash-universe/internal-app";
 import type { FrameKey } from "@/lib/frame-keys";
+import type { ControlValues } from "@/components/frames/frame-document";
+import { usePageTheme } from "@/components/frames/page-theme";
 import { DEFAULT_WIDTH, PrototypeFrame, WIDTHS, type FrameMessage, type FrameSource, type FrameWidth } from "@/components/frames/prototype-frame";
 import { rowOf } from "@/lib/board-model";
-import { HANDLE_TOP, SIZES, type BranchEdge, type ConnectorEdge, type DirectionNode, type GroupNode, type TopicModel, type PrototypeModel, type PrototypeNode, type SectionNode, type StepNode, type TopicNode, type WaitingNode } from "./board-layout";
+import { FRAME, HANDLE_TOP, SIZES, type ConnectorEdge, type DirectionNode, type TopicModel, type PrototypeModel, type PrototypeNode, type SectionNode, type StepNode, type TopicNode, type WaitingNode } from "./board-layout";
 import { FrameComments } from "./comments";
 
 // ---- The board's state -------------------------------------------------------------------
@@ -90,6 +91,12 @@ export type BoardState = {
   /** How each frame runs while it's awake, by node id: its width on the canvas, and its theme there and full screen, where the window is its width. Asleep, every frame is 1440 and light. */
   views: Record<string, FrameView>;
   setView: (nodeId: string, view: Partial<FrameView>) => void;
+  /** The state each spec page's list shows, by the list (statesId); its first when it isn't here. */
+  states: Record<string, FrameKey>;
+  showState: (list: string, key: FrameKey) => void;
+  /** What people set in each component's playground, by its Prototype's node id. Full screen has them too. */
+  settings: Record<string, ControlValues>;
+  setSettings: (nodeId: string, values: ControlValues) => void;
   zoomTo: (nodeIds: string[]) => void;
   onMessage: (frame: FrameKey, message: FrameMessage) => void;
   onStep: (prototype: FrameKey, flow: string, step: string | null) => void;
@@ -99,7 +106,7 @@ export type BoardState = {
 
 export const BoardContext = createContext<BoardState | null>(null);
 
-function useBoard() {
+export function useBoard() {
   const board = useContext(BoardContext);
   if (!board) throw new Error("Board nodes render inside a BoardContext.");
   return board;
@@ -169,6 +176,8 @@ type FrameSlotProps = {
   overlay: ReactNode;
   /** A component's window: the screen takes its shape. */
   size?: { width: number; height: number } | null;
+  /** On a spec page's stage: no ground or ring of its own until it's awake. */
+  clear?: boolean;
   children: ReactNode;
 };
 
@@ -177,7 +186,7 @@ type FrameSlotProps = {
  * turn comes, and unmounts after a while far away, so a big canvas doesn't keep every app it has
  * shown running. An awake frame stays.
  */
-function FrameSlot({ id, awake, selected, first, onWake, overlay, size, children }: FrameSlotProps) {
+export function FrameSlot({ id, awake, selected, first, onWake, overlay, size, clear = false, children }: FrameSlotProps) {
   const { queue, source, panning } = useBoard();
   const ref = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
@@ -227,14 +236,16 @@ function FrameSlot({ id, awake, selected, first, onWake, overlay, size, children
       selected={selected}
       size={size ?? undefined}
       // Waiting its turn: a click wakes it, and a woken frame goes straight in.
-      loading={!mounted}
+      loading={!mounted && !clear}
+      aria-busy={!mounted || undefined}
+      style={clear && !awake ? { boxShadow: "none" } : undefined}
       onClick={mounted ? undefined : onWake}
       overlay={overlay}
       // Awake, it takes the pointer and the wheel: the board doesn't pan or zoom under it. While the
       // board pans, with the hand tool or Space, a drag goes through it to the board.
-      className={cn("board-frame-ring", awake && (panning ? "[&_iframe]:pointer-events-none" : "nodrag nopan nowheel"))}
+      className={cn("board-frame-ring", clear && "bg-transparent", awake && (panning ? "[&_iframe]:pointer-events-none" : "nodrag nopan nowheel"))}
     >
-      {children}
+      {mounted ? children : clear ? <Spinner aria-hidden className="absolute inset-0 m-auto text-tertiary" /> : null}
     </CanvasFrameScreen>
   );
 }
@@ -244,14 +255,10 @@ const hidden = { opacity: 0 } as const;
 /** What each width stands for, beside it in the menu. */
 const WIDTH_NAMES: Record<FrameWidth, string> = { 1280: "Laptop", 1440: "Desktop", 1920: "Wide screen" };
 
-/**
- * A frame's width and theme on the board, in its chip: a menu of widths and a dark theme toggle. A
- * component's frame keeps the size its section set, so it has the theme only.
- */
-function ViewControls({ id, component = false }: { id: string; component?: boolean }) {
+/** A frame's width and theme on the board, in its chip: a menu of widths and a dark theme toggle. */
+function ViewControls({ id }: { id: string }) {
   const { views, setView } = useBoard();
   const view = views[id] ?? DEFAULT_VIEW;
-  if (component) return <IconButton size="xs" icon={<Moon />} label="Dark theme" pressed={view.dark} onPressedChange={(dark) => setView(id, { dark })} />;
   return (
     <>
       <Menu>
@@ -330,26 +337,74 @@ function usePlacement() {
   return [placement, set] as const;
 }
 
+/** Kept clear for full screen's toolbar, on the edge it's on. */
+const TOOLBAR = 64;
+
+/** Kept clear on each side of a component in its frame, as the guide has it: a 400px one is 480 wide. */
+const SLOT_ROOM = 40;
+
+/**
+ * How wide a playground's slot is: its `width` setting, when the component has one, or its frame's
+ * width less the room around it. Dragging the slot sets the same setting, so they never disagree.
+ */
+export function slotWidthOf(frame: { width: number; fill?: boolean }, values?: ControlValues) {
+  const set = Number(values?.width);
+  return set > 0 ? set : frame.fill ? frame.width : frame.width - SLOT_ROOM * 2;
+}
+
+/** The dots a component stands on full screen, in the component's own theme, whatever the page's is. */
+const dotsIn = (dark: boolean) => {
+  const gray = dark ? "--palette-gray-dark" : "--palette-gray";
+  return {
+    backgroundColor: `var(${gray}-1)`,
+    backgroundImage: `radial-gradient(var(${gray}-7) 1px, transparent 1px)`,
+    backgroundSize: "16px 16px",
+  };
+};
+
+export type PrototypePlayerProps = {
+  topic: TopicModel;
+  prototype: PrototypeModel;
+  from?: { flow: string; step: string };
+  /** A component's playground: its settings, in a panel beside it. They build every state, so there are no flows to step through. */
+  settings?: ReactNode;
+  /** What those settings start as. */
+  defaults?: ControlValues;
+  /** Restart, on top of starting over, like putting the settings back. */
+  onRestart?: () => void;
+  onClose: () => void;
+};
+
 /**
  * A topic's Prototype full screen: a frame of its own, over everything, from its start or a step,
  * filling the window as it runs in a browser. Its theme is the Prototype's on the canvas too. A
  * floating toolbar, which people move to the top or bottom, has the
  * direction, when the topic has several; the flow and step, to jump to any step or step through;
  * the screen size; the theme; Restart; and Exit. Switching direction keeps the step when the other
- * direction has one with the same key.
+ * direction has one with the same key. A component stands on dots, in a slot people drag to any
+ * width; it fills the slot.
  */
-export function PrototypePlayer({ topic, prototype: first, from, onClose }: { topic: TopicModel; prototype: PrototypeModel; from?: { flow: string; step: string }; onClose: () => void }) {
-  const { source, views, setView, onMessage } = useBoard();
+export function PrototypePlayer({ topic, prototype: first, from, settings: panel, defaults, onRestart, onClose }: PrototypePlayerProps) {
+  const { source, views, setView, settings, setSettings, onMessage } = useBoard();
+  const pageDark = usePageTheme() === "dark";
   const [shown, setShown] = useState<{ prototype: PrototypeModel; flow: string; step?: string }>({ prototype: first, flow: from?.flow ?? first.flow, step: from?.step });
   const prototype = shown.prototype;
-  const view = views[prototype.nodeId] ?? DEFAULT_VIEW;
+  // A component starts in the page's theme, as on its spec page.
+  const view = views[prototype.nodeId] ?? { ...DEFAULT_VIEW, dark: Boolean(prototype.frame) && pageDark };
   const [resets, setResets] = useState(0);
   const [at, setAt] = useState<{ flow: string; step: string } | null>(from ?? null);
   const [screen, setScreen] = useState<number | undefined>(undefined);
-  // A component's width, by its Prototype: its own until people pick or drag another.
+  // A component's width: its own until people pick or drag another. With a width setting, that's
+  // where it's kept, so the panel and the spec page follow; without, by its Prototype.
+  const values = defaults || settings[prototype.nodeId] ? { ...defaults, ...settings[prototype.nodeId] } : undefined;
   const [widths, setWidths] = useState<Record<string, number>>({});
-  const componentWidth = widths[prototype.nodeId] ?? prototype.frame?.width ?? 0;
-  const setComponentWidth = (width: number) => setWidths((all) => ({ ...all, [prototype.nodeId]: width }));
+  const widthIsSetting = Number(defaults?.width) > 0;
+  const ownWidth = prototype.frame ? slotWidthOf(prototype.frame, defaults) : 0;
+  const componentWidth = prototype.frame ? (widthIsSetting ? slotWidthOf(prototype.frame, values) : (widths[prototype.nodeId] ?? ownWidth)) : 0;
+  const setComponentWidth = (width: number) => {
+    if (widthIsSetting) setSettings(prototype.nodeId, { ...values, width: String(width) });
+    else setWidths((all) => ({ ...all, [prototype.nodeId]: width }));
+  };
   const [placement, setPlacement] = usePlacement();
   const handle = useCallback(
     (m: FrameMessage) => {
@@ -362,7 +417,7 @@ export function PrototypePlayer({ topic, prototype: first, from, onClose }: { to
 
   const row = rowOf(topic, prototype.key) ?? topic.rows[0];
   const ways = topic.rows.filter((r) => r.direction && r.prototype);
-  const flows = row.sections.filter((s) => s.steps.length);
+  const flows = panel ? [] : row.sections.filter((s) => s.steps.length);
   const section = flows.find((s) => s.file === at?.flow) ?? null;
   const index = section && at ? section.steps.findIndex((s) => s.key === at.step) : -1;
   const step = section && index >= 0 ? section.steps[index] : null;
@@ -416,6 +471,7 @@ export function PrototypePlayer({ topic, prototype: first, from, onClose }: { to
       title={`${prototype.title}, full screen`}
       placement={placement}
       onPlacementChange={setPlacement}
+      panel={panel}
       actions={
         <>
           {ways.length > 1 && row.direction ? (
@@ -490,14 +546,14 @@ export function PrototypePlayer({ topic, prototype: first, from, onClose }: { to
               />
               <MenuPopup side={side} align="end" className="w-60">
                 <MenuRadioGroup
-                  value={componentWidth === prototype.frame.width ? "own" : String(componentWidth)}
-                  onValueChange={(key: string) => setComponentWidth(key === "own" ? prototype.frame!.width : Number(key))}
+                  value={componentWidth === ownWidth ? "own" : String(componentWidth)}
+                  onValueChange={(key: string) => setComponentWidth(key === "own" ? ownWidth : Number(key))}
                 >
-                  <MenuRadioItem value="own" meta={prototype.frame.width}>
+                  <MenuRadioItem value="own" meta={ownWidth}>
                     Its own width
                   </MenuRadioItem>
                   <MenuSeparator />
-                  {COMPONENT_WIDTHS.filter((w) => w !== prototype.frame!.width).map((w) => (
+                  {COMPONENT_WIDTHS.filter((w) => w !== ownWidth).map((w) => (
                     <MenuRadioItem key={w} value={String(w)} meta={w}>
                       {w}px
                     </MenuRadioItem>
@@ -526,27 +582,45 @@ export function PrototypePlayer({ topic, prototype: first, from, onClose }: { to
             </Menu>
           )}
           <IconButton size="sm" icon={<Moon />} label="Dark theme" pressed={view.dark} onPressedChange={(dark) => setView(prototype.nodeId, { dark })} />
-          <IconButton size="sm" icon={<ArrowCounterClockwise />} label="Restart" onClick={() => go({ flow: shown.flow, step: shown.step })} />
+          <IconButton size="sm" icon={<ArrowCounterClockwise />} label={panel ? "Reset" : "Restart"}
+            onClick={() => {
+              onRestart?.();
+              if (panel) setWidths({});
+              go({ flow: shown.flow, step: shown.step });
+            }}
+          />
         </>
       }
     >
-      <PrototypeFrame
-        source={source}
-        boot={{ mode: "prototype", flow: shown.flow, ...(shown.step ? { step: shown.step } : {}) }}
-        interactive
-        resetKey={resets}
-        title={`${prototype.title}, the prototype`}
-        onMessage={handle}
-        width="fill"
-        // A component full screen sits in the middle of a window as tall as the screen, at its own
-        // width or one people drag its edges to.
-        screen={prototype.frame ? componentWidth : screen}
-        stage={prototype.frame ?? undefined}
-        onScreenChange={prototype.frame ? setComponentWidth : undefined}
-        onScreenReset={prototype.frame ? () => setComponentWidth(prototype.frame!.width) : undefined}
-        theme={view.dark ? "dark" : "light"}
-        className="h-full"
-      />
+      {/* A component ends clear of the toolbar, which would cover its edge, like a chat's composer. Its
+          frame still runs behind the toolbar, so its shadow isn't cut off; a whole page's window ends there. */}
+      <div
+        className={cn("size-full", !prototype.frame && "bg-secondary", prototype.frame?.fill && (placement === "bottom" ? "pb-16" : "pt-16"))}
+        style={prototype.frame ? dotsIn(view.dark) : undefined}
+      >
+        <PrototypeFrame
+          source={source}
+          boot={{ mode: "prototype", flow: shown.flow, ...(shown.step ? { step: shown.step } : {}) }}
+          // What was set in a component's playground on the board comes along.
+          controls={values}
+          interactive
+          resetKey={resets}
+          title={`${prototype.title}, the prototype`}
+          onMessage={handle}
+          width="fill"
+          // A component fills a slot on the dots, at its own width or one people drag it to. One that
+          // is a whole page has a window of that width instead, as a page's own breakpoints need.
+          slot={prototype.frame && !prototype.frame.fill ? componentWidth : undefined}
+          slotClear={{ [placement]: TOOLBAR }}
+          screen={prototype.frame ? (prototype.frame.fill ? componentWidth : undefined) : screen}
+          stage={prototype.frame ?? undefined}
+          clear={Boolean(prototype.frame && !prototype.frame.fill)}
+          onScreenChange={prototype.frame ? setComponentWidth : undefined}
+          onScreenReset={prototype.frame ? () => setComponentWidth(ownWidth) : undefined}
+          theme={view.dark ? "dark" : "light"}
+          className={cn("h-full", prototype.frame && "bg-transparent")}
+        />
+      </div>
     </CanvasFrameFullScreen>
   );
 }
@@ -554,38 +628,9 @@ export function PrototypePlayer({ topic, prototype: first, from, onClose }: { to
 // ---- Nodes ---------------------------------------------------------------------------------
 
 export function TopicNodeView({ data }: NodeProps<TopicNode>) {
-  const board = useBoard();
-  // A custom component's base links to that component's page in the system, to compare with the original.
-  const base = data.base ? (
-    <a
-      href={`/design-systems/${board.system}/components/${data.base.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
-      target="_blank"
-      rel="noreferrer"
-      className="nodrag nopan underline-offset-2 hover:underline"
-    >
-      {data.base}
-    </a>
-  ) : undefined;
-  // On a components page's tree the heading sits inside its part's panel, 24px from its edge: zoomed
-  // in, it stays there; zoomed out, it rises as the frame labels under it grow, and the panel with it.
-  // Elsewhere it rises as the labels grow, and falls as they shrink.
   return (
-    <div className={cn("flex h-full", data.path ? "board-part-heading items-start" : "board-above-labels items-end")}>
-      <CanvasTopic title={data.title} note={data.note} path={data.path} base={base} />
-    </div>
-  );
-}
-
-/**
- * A part's panel on a components page's tree, under its heading and frames. Zoomed out, it grows up
- * with its heading and down with the captions, which keep their size on screen, so they stay inside.
- */
-export function GroupNodeView({ data }: NodeProps<GroupNode>) {
-  return (
-    <div className="relative size-full">
-      <Handle type="target" position={Position.Left} id="in" isConnectable={false} style={{ ...hidden, top: data.handle }} />
-      <CanvasGroup className="board-part-panel absolute inset-0" />
-      <Handle type="source" position={Position.Right} id="out" isConnectable={false} style={{ ...hidden, top: data.handle }} />
+    <div className="board-above-labels flex h-full items-end">
+      <CanvasTopic title={data.title} note={data.note} />
     </div>
   );
 }
@@ -605,11 +650,9 @@ export function DirectionNodeView({ data }: NodeProps<DirectionNode>) {
 
 export function PrototypeNodeView({ data, selected }: NodeProps<PrototypeNode>) {
   const board = useBoard();
-  const { prototype, box } = data;
+  const { prototype } = data;
   const id = prototype.nodeId;
   const playing = board.awake === id;
-  // On a components page it's the component's playground: the component on its own, to try.
-  const component = prototype.frame !== null;
   const start = board.starts[prototype.frameKey] ?? { flow: prototype.flow, at: 0 };
   const here = board.current[prototype.frameKey];
 
@@ -630,17 +673,17 @@ export function PrototypeNodeView({ data, selected }: NodeProps<PrototypeNode>) 
 
   return (
     // React Flow lets pointers through nodes that can't be selected or dragged; frames take them back.
-    <CanvasFrame className="pointer-events-auto" style={{ width: box.width }}>
-      <Handle type="source" position={Position.Right} id="out" isConnectable={false} style={{ ...hidden, top: HANDLE_TOP.prototype(box) }} />
+    <CanvasFrame className="pointer-events-auto" style={{ width: FRAME.width }}>
+      <Handle type="source" position={Position.Right} id="out" isConnectable={false} style={{ ...hidden, top: HANDLE_TOP.prototype }} />
       <CanvasFrameLabel
-        icon={component ? <Cube /> : <MonitorPlay />}
+        icon={<MonitorPlay />}
         title={prototype.title}
         // Playing, a row as wide as the frame with its buttons; asleep, a tag no wider than it.
         className={cn("board-label-above", playing ? "board-label-span" : "board-label-fit")}
         actions={
           playing ? (
             <span className="board-actions nodrag nopan contents">
-              <ViewControls id={id} component={component} />
+              <ViewControls id={id} />
               <IconButton size="xs" icon={<ArrowCounterClockwise />} label="Restart" onClick={() => board.restart(id)} />
               {/* Full screen goes on from the step it's on. */}
               <IconButton size="xs" icon={<CornersOut />} label="Full screen" onClick={() => board.present(prototype, here)} />
@@ -657,7 +700,6 @@ export function PrototypeNodeView({ data, selected }: NodeProps<PrototypeNode>) 
         onWake={() => board.play(prototype)}
         // Pins go on the Prototype only while it's asleep, showing its first step.
         overlay={<FrameComments frameKey={prototype.frameKey} takesPins={!playing} hidden={playing} />}
-        size={prototype.frame}
       >
         {board.source ? (
           <PrototypeFrame
@@ -669,14 +711,10 @@ export function PrototypeNodeView({ data, selected }: NodeProps<PrototypeNode>) 
             onMessage={handle}
             onWake={() => board.play(prototype)}
             width={playing ? view.width : DEFAULT_WIDTH}
-            stage={prototype.frame ?? undefined}
             theme={playing && view.dark ? "dark" : "light"}
             cover={
-              // A click on the cover around the buttons plays it on the canvas, as it always has. A
-              // component is tried where it is: a click on it wakes it.
-              component ? null : (
-                <PlayButtons label="Play" onFullScreen={() => board.present(prototype)} onCanvas={() => board.play(prototype)} className="items-stretch" />
-              )
+              // A click on the cover around the buttons plays it on the canvas, as it always has.
+              <PlayButtons label="Play" onFullScreen={() => board.present(prototype)} onCanvas={() => board.play(prototype)} className="items-stretch" />
             }
           />
         ) : null}
@@ -686,7 +724,7 @@ export function PrototypeNodeView({ data, selected }: NodeProps<PrototypeNode>) 
           Playing
         </CanvasFrameCaption>
       ) : (
-        <CanvasFrameCaption meta={component ? `Click to try it · ${board.versionLabel}` : `Live build · ${board.versionLabel}`} className="board-label-below board-label-span h-4" />
+        <CanvasFrameCaption meta={`Live build · ${board.versionLabel}`} className="board-label-below board-label-span h-4" />
       )}
     </CanvasFrame>
   );
@@ -694,13 +732,10 @@ export function PrototypeNodeView({ data, selected }: NodeProps<PrototypeNode>) 
 
 export function SectionNodeView({ data }: NodeProps<SectionNode>) {
   const { section } = data;
-  // A component's row is its states, side by side; a page's is a flow, one step after another.
-  const component = section.frame !== null;
-  const [one, many] = component ? ["state", "states"] : ["step", "steps"];
-  const count = section.flow ? `${section.flow.steps.length} ${section.flow.steps.length === 1 ? one : many}` : section.file;
+  const count = section.flow ? `${section.flow.steps.length} ${section.flow.steps.length === 1 ? "step" : "steps"}` : section.file;
   return (
     <div className="board-label-above flex items-center gap-2 whitespace-nowrap">
-      <CanvasFrameLabel icon={component ? <SquaresFour /> : <FlowArrow />} title={section.title} meta={count} />
+      <CanvasFrameLabel icon={<FlowArrow />} title={section.title} meta={count} />
       {section.note ? <span className="min-w-0 truncate text-label-12 text-tertiary">{section.note}</span> : null}
     </div>
   );
@@ -708,11 +743,9 @@ export function SectionNodeView({ data }: NodeProps<SectionNode>) {
 
 export function StepNodeView({ data, selected }: NodeProps<StepNode>) {
   const board = useBoard();
-  const { step, section, prototype, box } = data;
+  const { step, section, prototype } = data;
   const id = step.nodeId;
   const awake = board.awake === id;
-  // One state of a component: no arrow from the one before, and nothing to play on from it.
-  const component = section.frame !== null;
   const here = prototype ? board.current[prototype.frameKey] : undefined;
   const marked = Boolean(prototype && board.awake === prototype.nodeId && here?.flow === section.file && here.step === step.key);
   const [blocked, setBlocked] = useState(false);
@@ -736,16 +769,16 @@ export function StepNodeView({ data, selected }: NodeProps<StepNode>) {
   );
 
   return (
-    <CanvasFrame className="group pointer-events-auto relative" style={{ width: box.width, gap: SIZES.captionGap, ["--label-gap" as string]: `${SIZES.captionGap}px` }}>
-      {step.index > 0 && !component ? (
-        <span aria-hidden className="absolute top-0 flex items-center justify-center text-disabled" style={{ left: -SIZES.stepGap, width: SIZES.stepGap, height: box.height }}>
+    <CanvasFrame className="group pointer-events-auto relative" style={{ width: FRAME.width, gap: SIZES.captionGap, ["--label-gap" as string]: `${SIZES.captionGap}px` }}>
+      {step.index > 0 ? (
+        <span aria-hidden className="absolute top-0 flex items-center justify-center text-disabled" style={{ left: -SIZES.stepGap, width: SIZES.stepGap, height: FRAME.height }}>
           <svg width="12" height="8" viewBox="0 0 12 8" fill="none" className="stroke-current">
             <path d="M0 4H10.5M7.5 1L10.5 4L7.5 7" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </span>
       ) : null}
-      <Handle type="target" position={Position.Left} id="in" isConnectable={false} style={{ ...hidden, top: HANDLE_TOP.step(box) }} />
-      <FrameSlot id={id} awake={awake} selected={selected} onWake={() => board.wake(id)} overlay={<FrameComments frameKey={step.frameKey} takesPins />} size={section.frame}>
+      <Handle type="target" position={Position.Left} id="in" isConnectable={false} style={{ ...hidden, top: HANDLE_TOP.step }} />
+      <FrameSlot id={id} awake={awake} selected={selected} onWake={() => board.wake(id)} overlay={<FrameComments frameKey={step.frameKey} takesPins />}>
         {board.source ? (
           <PrototypeFrame
             source={board.source}
@@ -756,10 +789,9 @@ export function StepNodeView({ data, selected }: NodeProps<StepNode>) {
             onWake={() => board.wake(id)}
             onMessage={handle}
             width={awake ? view.width : DEFAULT_WIDTH}
-            stage={section.frame ?? undefined}
             theme={awake && view.dark ? "dark" : "light"}
             cover={
-              prototype && !component ? (
+              prototype ? (
                 <PlayButtons
                   label="Play from here"
                   onFullScreen={() => board.present(prototype, { flow: section.file, step: step.key })}
@@ -780,7 +812,7 @@ export function StepNodeView({ data, selected }: NodeProps<StepNode>) {
         actions={
           awake ? (
             <span className="board-actions nodrag nopan contents">
-              <ViewControls id={id} component={component} />
+              <ViewControls id={id} />
               <IconButton size="xs" icon={<ArrowCounterClockwise />} label="Reset" onClick={() => board.restart(id)} />
             </span>
           ) : null
@@ -802,11 +834,6 @@ export function WaitingNodeView({ data }: NodeProps<WaitingNode>) {
 }
 
 // ---- Connectors ------------------------------------------------------------------------------
-
-/** On a components page's tree: from a part's panel to the panel of a part inside it. */
-export function BranchEdgeView({ sourceX, sourceY, targetX, targetY }: EdgeProps<BranchEdge>) {
-  return <CanvasConnector from={{ x: sourceX, y: sourceY }} to={{ x: targetX, y: targetY }} />;
-}
 
 /** From the Prototype to a flow section: strong for the flow the Prototype plays. */
 export function ConnectorEdgeView({ sourceX, sourceY, targetX, targetY, data }: EdgeProps<ConnectorEdge>) {

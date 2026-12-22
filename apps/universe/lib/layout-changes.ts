@@ -3,7 +3,7 @@
 // nothing themselves, so they run anywhere, tests included. A refusal is a DraftProblem, whose
 // message tells Claude or the person what to change.
 
-import type { Structure, StructureDirection, StructurePage, StructureSection, StructureVariant } from "@/db/schema";
+import type { Structure, StructureDirection, StructurePage, StructureSection, StructureVariant, TopicSpec } from "@/db/schema";
 import { componentFrame, DEFAULT_PAGE, pagesOf, withPages } from "./structure";
 
 /** A refusal whose message is for Claude or the person: what to change. */
@@ -79,6 +79,7 @@ const asScreens = (topics: StructurePage["topics"]) =>
     delete topic.variant;
     delete topic.block;
     delete topic.base;
+    delete topic.spec;
     return topic;
   });
 
@@ -110,6 +111,7 @@ export function withTopicsSet(structure: Structure, topics: TopicInput[], pageKe
     return { key: t.key, title: t.title, ...(t.note ? { note: t.note } : {}), ...(t.parent ? { parent: t.parent } : {}),
       ...(t.variant ? { variant: { ...(t.variant.of ? { of: t.variant.of } : {}), title: t.variant.title, ...(t.variant.note ? { note: t.variant.note } : {}) } } : {}),
       ...(t.block ? { block: t.block } : {}), ...(t.base ? { base: t.base } : {}),
+      ...(was?.spec ? { spec: was.spec } : {}),
       ...(was?.directions?.length ? { directions: was.directions } : {}), sections: was?.sections ?? [] };
   });
   // A topic that moved from a components page leaves its frame sizes and parent behind: screens run in a window, in a column.
@@ -168,6 +170,60 @@ function checkVariants(topics: TopicInput[], kind: StructurePage["kind"]) {
   for (const [first, count] of counts) {
     if (count > DIRECTION_LIMIT) throw new DraftProblem(`${first} has ${count} variants; ${DIRECTION_LIMIT} at most.`);
   }
+}
+
+/**
+ * Sets one component's spec: its playground's settings, its parts, its anatomy and its behavior. What's
+ * passed replaces that part of the spec, and what's left out stays, so each can be written on its own.
+ * Links between them are checked here; what's still missing is componentProblems' to say.
+ */
+export function withSpecSet(structure: Structure, topicKey: string, spec: TopicSpec): Structure {
+  const pages = pagesOf(structure).map((p) => ({ ...p, topics: p.topics.map((t) => ({ ...t })) }));
+  const page = pages.find((p) => p.topics.some((t) => t.key === topicKey));
+  const topic = page?.topics.find((t) => t.key === topicKey);
+  if (!page || !topic) throw new DraftProblem(`No topic has the key ${topicKey}. Topics: ${listKeys(pages.flatMap((p) => p.topics))}.`);
+  if (page.kind !== "components") throw new DraftProblem(`${topicKey} is on ${page.key}, a page of screens; only a component on a components page has a spec.`);
+
+  const props = new Map<string, NonNullable<TopicSpec["controls"]>[number]>();
+  for (const c of spec.controls ?? []) {
+    if (props.has(c.prop)) throw new DraftProblem(`Two controls set ${c.prop}; each prop has one.`);
+    props.set(c.prop, c);
+    if (c.type === "enum") {
+      if (!c.options || c.options.length < 2) throw new DraftProblem(`The control ${c.prop} is an enum, so it needs two options or more.`);
+      if (c.default !== undefined && !c.options.includes(String(c.default))) throw new DraftProblem(`The control ${c.prop} starts at ${c.default}, which isn't one of its options: ${c.options.join(", ")}.`);
+    } else if (c.options) throw new DraftProblem(`The control ${c.prop} is ${c.type}, so it takes no options; make it an enum.`);
+    if (c.default !== undefined && (typeof c.default === "boolean") !== (c.type === "boolean")) throw new DraftProblem(`The control ${c.prop} is ${c.type}, but its default is ${JSON.stringify(c.default)}.`);
+  }
+  for (const c of props.values()) {
+    if (c.under === undefined) {
+      if (c.is) throw new DraftProblem(`The control ${c.prop} has is without under. Name the enum control it's under.`);
+      continue;
+    }
+    const over = props.get(c.under);
+    if (!over || over.type === "text") throw new DraftProblem(`The control ${c.prop} is under ${c.under}, which isn't one of these boolean or enum controls.`);
+    if (over.type === "enum" && !c.is?.length) throw new DraftProblem(`The control ${c.prop} is under the enum ${c.under}. Say which of its values it shows for with is.`);
+    if (over.type === "boolean" && c.is) throw new DraftProblem(`The control ${c.prop} is under the switch ${c.under}, so it takes no is: it shows while that's on.`);
+    const unknown = c.is?.find((v) => !over.options?.includes(v));
+    if (unknown !== undefined) throw new DraftProblem(`The control ${c.prop} shows for ${unknown}, which isn't one of ${c.under}'s options.`);
+    if (over.under !== undefined) throw new DraftProblem(`The control ${c.prop} is under ${c.under}, which is under ${over.under}; one level at most.`);
+  }
+  for (const p of spec.parts ?? []) {
+    if (p.topic === undefined) continue;
+    if (p.topic === topicKey) throw new DraftProblem(`The part ${p.name} points at ${topicKey}, the component it's in.`);
+    if (!page.topics.some((t) => t.key === p.topic)) throw new DraftProblem(`The part ${p.name} points at the topic ${p.topic}, which isn't on ${page.key}. Topics: ${listKeys(page.topics)}.`);
+  }
+  if (spec.anatomy) {
+    const marked = spec.anatomy.items.flatMap((i) => (i.part ? [i.part] : []));
+    const twice = marked.find((m, i) => marked.indexOf(m) !== i);
+    if (twice) throw new DraftProblem(`Two anatomy items point at data-part ${twice}; each number points at its own part.`);
+    for (const ref of spec.anatomy.states ?? []) {
+      const [section, step, ...more] = ref.split("/");
+      if (!step || more.length) throw new DraftProblem(`The anatomy state ${ref} isn't <section>/<step>.`);
+      if (!topic.sections.some((s) => s.key === section && s.kind === "flow")) throw new DraftProblem(`The anatomy state ${ref} names ${section}, which isn't a Flow section of ${topicKey}. Sections: ${listKeys(topic.sections)}. Set them first with sections_set.`);
+    }
+  }
+  topic.spec = { ...topic.spec, ...spec };
+  return withPages(structure, pages);
 }
 
 /**

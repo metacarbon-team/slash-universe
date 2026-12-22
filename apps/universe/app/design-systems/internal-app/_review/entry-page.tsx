@@ -17,6 +17,7 @@ const excerpt = buttonYaml.split("\n").slice(4, 24).join("\n");
 const PLAYGROUNDS = new Set(["button", "icon-button", "avatar", "badge", "breadcrumbs","input", "field", "select", "combobox", "calendar", "date-picker", "menu", "popover", "dialog", "drawer", "hover-card", "accordion", "kbd", "link-chip", "filter", "tooltip", "tabs", "switch", "segmented-control", "table", "pagination", "sidebar","code-block", "empty-state", "alert", "page-header", "checkbox", "slider", "progress", "meter"]);
 // The canvas's components.
 PLAYGROUNDS.add("canvas-frame");
+PLAYGROUNDS.add("canvas-spec");
 PLAYGROUNDS.add("layers");
 PLAYGROUNDS.add("page-list");
 PLAYGROUNDS.add("property-list");

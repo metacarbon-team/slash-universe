@@ -1,0 +1,164 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: canvas-spec
+    name: Canvas spec
+    description: The spec page of one proposed component on a canvas's components page. A fixed 1080px wide and as tall as what's in it, with a playground, parts, states, anatomy and behavior. Pages sit on the board as a tree, left to right.
+    metadata:
+      status: { status: experimental }
+      since: 2.2.0
+      group: display
+      tags: [component, canvas]
+      origin:
+        method: generated
+        author: generated
+        note: Made for canvases that propose components, in place of loose frames for each state. Its playground shares its controls and code with Playground, and its sections follow the design system's own entry pages, so a proposed component reads like one that exists.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/canvas-spec.tsx
+    imports:
+      - platform: react
+        code: import { CanvasSpec, CanvasSpecBehavior, CanvasSpecCallouts, CanvasSpecConnector, CanvasSpecHeader, CanvasSpecMeasures, CanvasSpecPart, CanvasSpecParts, CanvasSpecPlayground, CanvasSpecSection, CanvasSpecSettings, CanvasSpecStage, CanvasSpecStates } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: path
+        name: Path
+        description: The components this one sits in, before its name in the title, muted, like "Chat / Composer".
+      - kind: boolean
+        traitType: variant
+        id: base
+        name: Changes a system component
+        description: A badge that names the design system component it changes and links to it, in place of "New component".
+      - kind: boolean
+        traitType: variant
+        id: groups
+        name: State groups
+        description: Small headings in the states list, for a component with many states.
+      - kind: boolean
+        traitType: state
+        id: empty
+        name: Not written yet
+        description: A section with nothing in it. Its title stays, over a quiet line that says so.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        description: Everything Canvas spec has to support. Each case links to the example that shows it; a case without one is a gap.
+        items:
+          - label: Header
+            items:
+              - { label: "New component: a black badge that does nothing on click", example: sections }
+              - { label: Path, example: sections }
+              - { label: Changes a system component, example: header }
+          - label: Sections
+            items:
+              - { label: "Playground: the component beside its settings, and its code under them", example: sections }
+              - { label: "Settings in groups; the ones a switch turns on are indented under it", example: sections }
+              - { label: "Parts: a black New badge, or a grey one that links to the design system", example: sections }
+              - { label: "Parts: an arrow to a part's own page", example: sections }
+              - { label: "States: a list, one drawn at a time, its name and note above it", example: sections }
+              - { label: State groups, example: sections }
+              - { label: "States: a count of open comments", example: sections }
+              - { label: "Anatomy: numbers outside the component, each with a line to its part", example: sections }
+              - { label: "Anatomy: numbers next to each other move apart", example: sections }
+              - { label: "Behavior: keys and words on the left, what happens on the right", example: sections }
+              - { label: Not written yet, example: header }
+          - label: Tree
+            items:
+              - { label: "A component's parts to its right, one level lower, each with a line to its top", example: tree }
+          - label: Keyboard
+            items:
+              - { label: "States: one Tab stop, at the picked state", example: sections }
+              - { label: "States: Up and Down step through the list; Home and End go to its ends", example: sections }
+          - label: Errors
+            items:
+              - { label: "A component that doesn't draw: its frame says why, on the stage", none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: CanvasSpec
+            definition: "Part. The page: 1080px wide (`w-270`), 40px padding, `rounded-lg`, `material-small`. Its sections are 48px apart. The height follows what's in it."
+          - term: CanvasSpecHeader
+            definition: "Part. The badge, then the path and name in `text-heading-28-semibold`, then the description in `text-body-16`, secondary, at most 680px wide."
+          - term: CanvasSpecSection
+            definition: "Part. A title in `text-heading-18-semibold`, a note in `text-body-14`, secondary, and actions at the right end. With `empty`, it says the section isn't written yet."
+          - term: CanvasSpecStage
+            definition: "Part. The dot grid a component is drawn on, 16px apart, in its middle."
+          - term: CanvasSpecSettings
+            definition: "Part. The settings in their groups, 16px of padding each, a line between groups. In CanvasSpecPlayground on the page, and on its own in the `panel` of a CanvasFrameFullScreen."
+          - term: CanvasSpecPlayground
+            definition: "Part. A card: the stage, a 320px settings panel (`w-panel`) in groups, and a Code row that opens at the bottom. The code follows the settings, from the component's `name`."
+          - term: CanvasSpecParts
+            definition: "Part. The rows of CanvasSpecPart, with a divider between them."
+          - term: CanvasSpecPart
+            definition: "Part. A name, what it is, and one status: New, or the design system component it is, linked. An arrow at the end goes to the part's own page."
+          - term: CanvasSpecStates
+            definition: "Part. A card: a 220px list of states on the left, the picked one on the right, its name and note above the stage."
+          - term: CanvasSpecCallouts
+            definition: "Part. Over a stage: a 20px number for each part, 40px outside the component, with a straight line to the part's edge. A line that has to turn turns square. They sit at its sides; over or under it for a part with another in the way, or when it's wide and thin."
+          - term: CanvasSpecMeasures
+            definition: "Part. The table under the drawing: the number and part, what it measures, and the token or component it uses."
+          - term: CanvasSpecBehavior
+            definition: "Part. A row for each thing people do: keys or words on the left, what happens on the right."
+          - term: CanvasSpecConnector
+            definition: "Part. A 2px line in `border-primary`, from a component's page to a part's. It leaves the right edge level with the title and arrives on the top edge, with a square corner."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: order
+            level: must
+            statement: Give every page the same sections in the same order. Playground, Parts, States, Anatomy, Behavior.
+          - id: one-component
+            level: must
+            statement: Spec one component per page. Give a new part a page of its own, to the right of the component it's in.
+          - level: must
+            statement: Keep the page 1080px wide, and let its height follow what's in it.
+          - level: must
+            statement: Stack a component's variants, one tree under another. Start each with a CanvasDirection on its left, with the variant's letter, title and what's different.
+          - level: should
+            statement: Show a section that isn't written yet with `empty`, so people see what's missing.
+          - level: should
+            statement: Link a part to the design system when it's a component there, and mark it New when it isn't.
+          - level: should
+            statement: Write a note for each state that says when it happens, or what's different.
+          - level: should
+            statement: Group the states once a list has more than about ten.
+          - level: should-not
+            statement: Use Canvas spec for a component that's already in the design system. Its entry page is its spec.
+          - id: names
+            level: must
+            statement: Name the states list after the component, like "Composer's states". Screen readers hear it as a list box, with the picked state.
+            tags: [accessibility]
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: canvas-spec#order
+            statement: "Put `CanvasSpecHeader` first in `CanvasSpec`, then one `CanvasSpecSection` per section. Draw the component yourself, in a `CanvasSpecStage`."
+          - level: must
+            statement: "Keep the playground's `values` in state and change them in `onValueChange`. Start them at `canvasSpecDefaults`, and go back to it on reset. Build each control with `control`, as for Playground, and pass `under` to nest it under a boolean one, or `under` with `is` to nest it under some values of an enum."
+          - level: must
+            statement: "Pass `CanvasSpecCallouts` each part's box in px from the stage's top left, and the stage's own size. Number the parts from 1 in the order `CanvasSpecMeasures` lists them."
+          - level: should
+            statement: "Place pages with `CANVAS_SPEC_WIDTH`, and a `CanvasSpecConnector`'s ends with `CANVAS_SPEC_ANCHOR`."
+    uses:
+      - to: playground
+      - to: kbd
+      - to: icon-button
+      - to: collapsible
+      - to: code-block
+      - to: canvas-frame
+      - to: radius.lg
+      - to: color.bg.primary
+      - to: color.bg.muted
+      - to: color.content.secondary
+      - to: color.content.tertiary
