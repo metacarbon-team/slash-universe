@@ -2,6 +2,12 @@
 
 One version line for the whole system. Tags look like `internal-app@0.1.0`. Each change adds a changeset, and `pnpm ds:version` writes them here as a release with its date. Every line starts with the entries it changes.
 
+## 2.3.0 (2026-12-22)
+
+### Minor Changes
+
+- 2e8f4e0: Canvas spec: CanvasSpecStateList shows every state one under another, all the same height, with the name and note in a narrow column.
+
 ## 2.2.1 (2026-12-22)
 
 ### Patch Changes
