@@ -2,8 +2,8 @@
   "system": "@slash-universe/internal-app",
   "version": "2.2.0",
   "unreleased": {
-    "next": "2.2.1",
-    "bump": "patch",
+    "next": "2.3.0",
+    "bump": "minor",
     "changes": [
       {
         "bump": "patch",
@@ -11,6 +11,13 @@
           "Meter"
         ],
         "text": "Its entry says the neutral tone is the one you get with tone left out."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Canvas spec"
+        ],
+        "text": "CanvasSpecStateList shows every state one under another, all the same height, with the name and note in a narrow column."
       }
     ]
   },

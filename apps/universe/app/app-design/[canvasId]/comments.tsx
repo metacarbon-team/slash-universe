@@ -120,12 +120,6 @@ function pinned(threads: ThreadView[] | undefined, c: CommentsState) {
   return (threads ?? []).filter((t) => !t.resolved || c.filter === "resolved" || (c.open?.kind === "thread" && c.open.id === t.id));
 }
 
-/** How many open threads a frame has, by its key. */
-export function useOpenThreads() {
-  const { byFrame } = useComments();
-  return (key: FrameKey) => (byFrame.get(key) ?? []).filter((t) => !t.resolved).length;
-}
-
 /** Where on an element a click landed, as fractions of it. */
 function spotIn(event: MouseEvent<HTMLElement>) {
   const box = event.currentTarget.getBoundingClientRect();

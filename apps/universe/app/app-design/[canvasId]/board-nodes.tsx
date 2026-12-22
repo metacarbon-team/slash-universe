@@ -91,9 +91,6 @@ export type BoardState = {
   /** How each frame runs while it's awake, by node id: its width on the canvas, and its theme there and full screen, where the window is its width. Asleep, every frame is 1440 and light. */
   views: Record<string, FrameView>;
   setView: (nodeId: string, view: Partial<FrameView>) => void;
-  /** The state each spec page's list shows, by the list (statesId); its first when it isn't here. */
-  states: Record<string, FrameKey>;
-  showState: (list: string, key: FrameKey) => void;
   /** What people set in each component's playground, by its Prototype's node id. Full screen has them too. */
   settings: Record<string, ControlValues>;
   setSettings: (nodeId: string, values: ControlValues) => void;

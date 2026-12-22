@@ -20,7 +20,7 @@ entries:
         file: ../../src/components/canvas-spec.tsx
     imports:
       - platform: react
-        code: import { CanvasSpec, CanvasSpecBehavior, CanvasSpecCallouts, CanvasSpecConnector, CanvasSpecHeader, CanvasSpecMeasures, CanvasSpecPart, CanvasSpecParts, CanvasSpecPlayground, CanvasSpecSection, CanvasSpecSettings, CanvasSpecStage, CanvasSpecStates } from "@slash-universe/internal-app";
+        code: import { CanvasSpec, CanvasSpecBehavior, CanvasSpecCallouts, CanvasSpecConnector, CanvasSpecHeader, CanvasSpecMeasures, CanvasSpecPart, CanvasSpecParts, CanvasSpecPlayground, CanvasSpecSection, CanvasSpecSettings, CanvasSpecStage, CanvasSpecStateItem, CanvasSpecStateList, CanvasSpecStates } from "@slash-universe/internal-app";
         package: "@slash-universe/internal-app"
     traits:
       - kind: boolean
@@ -37,7 +37,7 @@ entries:
         traitType: variant
         id: groups
         name: State groups
-        description: Small headings in the states list, for a component with many states.
+        description: Headings over groups of states, for a component with many.
       - kind: boolean
         traitType: state
         id: empty
@@ -60,9 +60,9 @@ entries:
               - { label: "Settings in groups; the ones a switch turns on are indented under it", example: sections }
               - { label: "Parts: a black New badge, or a grey one that links to the design system", example: sections }
               - { label: "Parts: an arrow to a part's own page", example: sections }
-              - { label: "States: a list, one drawn at a time, its name and note above it", example: sections }
+              - { label: "States: every one in a list, its name and note beside it, all the same height", example: sections }
               - { label: State groups, example: sections }
-              - { label: "States: a count of open comments", example: sections }
+              - { label: "Anatomy: several states to switch between, with a count of open comments", example: picker }
               - { label: "Anatomy: numbers outside the component, each with a line to its part", example: sections }
               - { label: "Anatomy: numbers next to each other move apart", example: sections }
               - { label: "Behavior: keys and words on the left, what happens on the right", example: sections }
@@ -72,8 +72,8 @@ entries:
               - { label: "A component's parts to its right, one level lower, each with a line to its top", example: tree }
           - label: Keyboard
             items:
-              - { label: "States: one Tab stop, at the picked state", example: sections }
-              - { label: "States: Up and Down step through the list; Home and End go to its ends", example: sections }
+              - { label: "Anatomy in several states: one Tab stop, at the picked state", example: picker }
+              - { label: "Anatomy in several states: Up and Down step through them; Home and End go to the ends", example: picker }
           - label: Errors
             items:
               - { label: "A component that doesn't draw: its frame says why, on the stage", none: true }
@@ -98,8 +98,12 @@ entries:
             definition: "Part. The rows of CanvasSpecPart, with a divider between them."
           - term: CanvasSpecPart
             definition: "Part. A name, what it is, and one status: New, or the design system component it is, linked. An arrow at the end goes to the part's own page."
+          - term: CanvasSpecStateList
+            definition: "Part. Every state, one under another, 24px apart and all as tall as the tallest. A `title` in `text-heading-16-semibold` names a group."
+          - term: CanvasSpecStateItem
+            definition: "Part. One state: its name and note in a narrow column (`w-44`), and its stage in the rest of the width."
           - term: CanvasSpecStates
-            definition: "Part. A card: a 220px list of states on the left, the picked one on the right, its name and note above the stage."
+            definition: "Part. For an anatomy in several states. A card: a 220px list of states on the left, the picked one on the right, its name and note above the stage."
           - term: CanvasSpecCallouts
             definition: "Part. Over a stage: a 20px number for each part, 40px outside the component, with a straight line to the part's edge. A line that has to turn turns square. They sit at its sides; over or under it for a part with another in the way, or when it's wide and thin."
           - term: CanvasSpecMeasures
@@ -129,12 +133,16 @@ entries:
           - level: should
             statement: Write a note for each state that says when it happens, or what's different.
           - level: should
+            statement: Show every state in a CanvasSpecStateList, so people can compare them by scrolling. Keep CanvasSpecStates for an anatomy whose parts are never all there at once.
+          - level: should
+            statement: Put states that need more height, like open menus, in a group of their own. A list is as tall per state as its tallest, so one tall state adds empty space to every other.
+          - level: should
             statement: Group the states once a list has more than about ten.
           - level: should-not
             statement: Use Canvas spec for a component that's already in the design system. Its entry page is its spec.
           - id: names
             level: must
-            statement: Name the states list after the component, like "Composer's states". Screen readers hear it as a list box, with the picked state.
+            statement: Name the states list after the component, like "Composer's states". Screen readers read the name before the states.
             tags: [accessibility]
       - kind: guidelines
         for: agent
