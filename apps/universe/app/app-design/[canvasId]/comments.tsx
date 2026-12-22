@@ -14,7 +14,7 @@
 // A click on the board outside any frame pins a thread to the board itself, for a comment about
 // the work as a whole. Those pins are in board units, and show only on the page they were left on.
 
-import { createContext, useContext, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { ViewportPortal } from "@xyflow/react";
 import { ArrowCounterClockwise, ChatCircle, CheckCircle, Cursor, Hand, PaperPlaneRight, X } from "@phosphor-icons/react";
 import {
@@ -318,13 +318,23 @@ function NewComment({ frameKey, x, y }: { frameKey: FrameKey | null; x: number; 
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  // Closed while it posts, by Escape or a page change: the thread is saved, but doesn't open.
+  const closed = useRef(false);
+  useEffect(() => {
+    closed.current = false;
+    return () => {
+      closed.current = true;
+    };
+  }, []);
   const where = frameKey === null ? "Canvas" : (c.frames.get(frameKey)?.short ?? "this frame");
 
   const post = async () => {
     if (!text.trim() || busy) return;
     setBusy(true);
     setProblem(null);
-    const result = await addThread({ canvasId: c.canvasId, version: c.version, frameKey, page: frameKey === null ? c.page : null, x, y, body: text });
+    const page = frameKey === null ? (c.model.pages.find((p) => p.key === c.page)?.id ?? null) : null;
+    const result = await addThread({ canvasId: c.canvasId, version: c.version, frameKey, page, x, y, body: text });
+    if (closed.current) return;
     setBusy(false);
     if (result.ok) c.setOpen({ kind: "thread", id: result.id, where: "board" });
     else setProblem(result.problem);

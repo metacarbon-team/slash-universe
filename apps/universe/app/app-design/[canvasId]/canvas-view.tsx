@@ -115,7 +115,7 @@ export type ThreadView = CommentView & {
   number: number;
   /** The frame it's pinned to; null for a thread on the board, about the whole piece of work. */
   frameKey: FrameKey | null;
-  /** The page a board thread is on, by key; null on a frame's, and on one from before pages were saved. */
+  /** The page a board thread is on, by its id; null on a frame's, and on one from before pages were saved. */
   page: string | null;
   /** The pin: on a frame, fractions of the 1440x900 page; on the board, board units. */
   x: number;
@@ -454,7 +454,8 @@ function useCanvasComments(data: CanvasData, shown: ShownVersion, model: BoardMo
     setOpen((o) => (o?.kind === "new" ? null : o));
   }, []);
 
-  // Another page picked by hand: what's open by a pin on this one closes.
+  // Another page picked by hand: what's open by a pin on this one closes. A thread open in the panel
+  // has no pin on any page, so it stays.
   const leavePage = useCallback(() => {
     if (open && !(open.kind === "thread" && open.where === "panel")) changeOpen(null);
   }, [open, changeOpen]);

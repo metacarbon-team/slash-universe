@@ -22,7 +22,8 @@ const newThread = z.object({
   canvasId: z.uuid(),
   version: z.union([z.literal("draft"), z.number().int().positive()]),
   frameKey: z.string().min(3).max(260).nullable(),
-  page: z.string().max(40).nullable(),
+  // A page's id: its first key, at times with ~ and a number (lib/layout-changes.ts).
+  page: z.string().regex(/^[a-z0-9][a-z0-9-]{0,47}(~\d{1,4})?$/).nullable(),
   x: z.number().finite(),
   y: z.number().finite(),
   body: z.string().max(COMMENT_LIMITS.body),

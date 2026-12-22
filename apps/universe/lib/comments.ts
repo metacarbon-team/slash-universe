@@ -24,7 +24,7 @@ import type { Comment, Structure } from "@/db/schema";
 import type { Actor } from "./canvases";
 import { activityRow } from "./drafts";
 import { parseFrameKey, type FrameKey } from "./frame-keys";
-import { hasLayout, pagesOf, topicsOf } from "./structure";
+import { hasLayout, pageId, pagesOf, topicsOf } from "./structure";
 
 const { activity, canvases, canvasVersions, commentReads, comments } = schema;
 
@@ -164,7 +164,7 @@ async function openCanvas(canvasId: string) {
 
 /**
  * A frame key for a pin on a frame (x and y from 0 to 1); null for one on the board (x and y in board
- * units), with the key of the page it's on. A frame's own page is worked out from its key.
+ * units), with the id of the page it's on. A frame's own page is worked out from its key.
  */
 export type NewThread = { canvasId: string; version: "draft" | number; frameKey: FrameKey | null; page: string | null; x: number; y: number; body: string };
 
@@ -192,9 +192,10 @@ export async function startThread(input: NewThread, actor: Actor): Promise<Comme
   }
   const frameProblem = input.frameKey === null ? null : frameKeyProblem(version.structure, input.frameKey);
   if (frameProblem) throw new CommentProblem(frameProblem);
-  // Without a layout there's one page, which has no key of its own yet.
-  const page = input.frameKey === null && hasLayout(version.structure) ? input.page : null;
-  if (page !== null && !pagesOf(version.structure).some((p) => p.key === page)) {
+  // Without a layout there's one page, which isn't in the structure yet.
+  const pages = pagesOf(version.structure);
+  const page = input.frameKey === null && pages.length ? input.page : null;
+  if (page !== null && !pages.some((p) => pageId(p) === page)) {
     throw new CommentProblem("That page isn't on this version any more. Reload the canvas and try again.");
   }
 

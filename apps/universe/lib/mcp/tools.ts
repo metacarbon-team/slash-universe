@@ -754,11 +754,13 @@ async function threadDescriber(canvas: CanvasWithVersions, version: NonNullable<
   /** A board thread: outside any frame, on one of the canvas's pages. */
   const onBoard = (root: Comment) => {
     const page = boardThreadPage(model, root.page);
-    const several = model.pages.length > 1;
+    // From before pages were saved: which page it was left on isn't known.
+    if (root.page === null) return { frame: null, where: "On the canvas, outside any frame: about the work as a whole" };
+    if (page) return { frame: null, where: `On the ${page.title} page, outside any frame: about the page as a whole`, page: page.key };
     return {
       frame: null,
-      where: page && several ? `On the ${page.title} page, outside any frame: about the page as a whole` : "On the canvas, outside any frame: about the work as a whole",
-      ...(root.page !== null && !page ? { note: "Its page isn't in this version: the thread shows in the comments list only." } : {}),
+      where: `On a page that isn't in this version, first keyed ${root.page.split("~")[0]}, outside any frame`,
+      note: "Its page isn't in this version: the thread shows in the comments list only.",
     };
   };
 
@@ -769,7 +771,7 @@ async function threadDescriber(canvas: CanvasWithVersions, version: NonNullable<
       ...comment(root),
       number: t.number,
       status: root.resolvedAt ? "resolved" : "open",
-      // A thread on the board itself is about the whole piece of work, not one screen.
+      // A thread on the board itself is about its page, or the whole piece of work, not one screen.
       ...(root.frameKey === null ? onBoard(root) : onFrame(root, root.frameKey)),
       on_version: on ? (on.status === "draft" ? `draft v${on.number}` : `v${on.number}`) : null,
       replies: t.replies.map(comment),
