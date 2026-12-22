@@ -754,8 +754,15 @@ async function threadDescriber(canvas: CanvasWithVersions, version: NonNullable<
   /** A board thread: outside any frame, on one of the canvas's pages. */
   const onBoard = (root: Comment) => {
     const page = boardThreadPage(model, root.page);
-    // From before pages were saved: which page it was left on isn't known.
-    if (root.page === null) return { frame: null, where: "On the canvas, outside any frame: about the work as a whole" };
+    // From before pages were saved: it shows on the first page, but may have been left on another.
+    if (root.page === null) {
+      return {
+        frame: null,
+        where: "On the canvas, outside any frame: about the work as a whole",
+        ...(page ? { page: page.key } : {}),
+        ...(page && model.pages.length > 1 ? { note: `It shows on the ${page.title} page, the first; the page it was left on wasn't saved.` } : {}),
+      };
+    }
     if (page) return { frame: null, where: `On the ${page.title} page, outside any frame: about the page as a whole`, page: page.key };
     return {
       frame: null,
