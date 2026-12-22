@@ -1,6 +1,6 @@
 {
   "name": "@slash-universe/prototype-kit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "What prototypes on a canvas run on: flows, steps and scenarios, a mock database and API, a router, a fixed clock and seeded ids.",
   "type": "module",
