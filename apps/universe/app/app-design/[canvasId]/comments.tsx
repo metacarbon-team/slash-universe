@@ -141,6 +141,9 @@ export function usePlacePin(frameKey: FrameKey) {
   const c = useComments();
   if (c.tool !== "comment" || !c.canStart) return undefined;
   return (event: MouseEvent<HTMLElement>) => {
+    // Enter or Space on one of its buttons is a click too, with no pointer to pin at. Pointer clicks
+    // go through the buttons while the tool is on (board.css).
+    if (event.detail === 0) return;
     event.stopPropagation();
     if (c.open) return c.setOpen(null);
     c.setOpen({ kind: "new", frameKey, ...spotIn(event) });

@@ -32,7 +32,8 @@ const report = z.object({
         steps: z.array(z.object({ key: z.string().max(100), title: z.string().max(200), route: z.string().max(300), note: z.string().max(500).optional() })).max(50),
       }),
     )
-    .max(30),
+    // As many as recordRenderReport keeps: a components page has two or more for each component.
+    .max(120),
 });
 
 export async function reportRender(canvas: string, revision: string, found: z.infer<typeof report>): Promise<boolean> {

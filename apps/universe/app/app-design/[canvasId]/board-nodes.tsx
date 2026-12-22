@@ -366,12 +366,12 @@ export type PrototypePlayerProps = {
   topic: TopicModel;
   prototype: PrototypeModel;
   from?: { flow: string; step: string };
-  /** A component's playground: its settings, in a panel beside it. They build every state, so there are no flows to step through. */
-  settings?: ReactNode;
+  /** A component's playground: the settings of the one that's shown, in a panel beside it. They build every state, so there are no flows to step through. */
+  settings?: (prototype: PrototypeModel) => ReactNode;
   /** What those settings start as. */
   defaults?: ControlValues;
-  /** Restart, on top of starting over, like putting the settings back. */
-  onRestart?: () => void;
+  /** Restart, on top of starting the one that's shown over, like putting its settings back. */
+  onRestart?: (prototype: PrototypeModel) => void;
   onClose: () => void;
 };
 
@@ -384,11 +384,12 @@ export type PrototypePlayerProps = {
  * direction has one with the same key. A component stands on dots, in a slot people drag to any
  * width; it fills the slot.
  */
-export function PrototypePlayer({ topic, prototype: first, from, settings: panel, defaults, onRestart, onClose }: PrototypePlayerProps) {
+export function PrototypePlayer({ topic, prototype: first, from, settings: settingsOf, defaults, onRestart, onClose }: PrototypePlayerProps) {
   const { source, views, setView, settings, setSettings, onMessage } = useBoard();
   const pageDark = usePageTheme() === "dark";
   const [shown, setShown] = useState<{ prototype: PrototypeModel; flow: string; step?: string }>({ prototype: first, flow: from?.flow ?? first.flow, step: from?.step });
   const prototype = shown.prototype;
+  const panel = settingsOf?.(prototype);
   // A component starts in the page's theme, as on its spec page.
   const view = views[prototype.nodeId] ?? { ...DEFAULT_VIEW, dark: Boolean(prototype.frame) && pageDark };
   const [resets, setResets] = useState(0);
@@ -584,7 +585,7 @@ export function PrototypePlayer({ topic, prototype: first, from, settings: panel
           <IconButton size="sm" icon={<Moon />} label="Dark theme" pressed={view.dark} onPressedChange={(dark) => setView(prototype.nodeId, { dark })} />
           <IconButton size="sm" icon={<ArrowCounterClockwise />} label={panel ? "Reset" : "Restart"}
             onClick={() => {
-              onRestart?.();
+              onRestart?.(prototype);
               if (panel) setWidths({});
               go({ flow: shown.flow, step: shown.step });
             }}

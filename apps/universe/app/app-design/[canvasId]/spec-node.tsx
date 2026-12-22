@@ -235,7 +235,7 @@ function PlaygroundSection({ topic }: { topic: TopicModel }) {
       actions={single ? <PlaygroundActions topic={topic} prototype={single} /> : undefined}
     >
       {rows.map((row) => (
-        <div key={row.prototype.nodeId} className="flex flex-col gap-3">
+        <div key={row.prototype.nodeId} data-board-id={row.direction ? nodeIds.specWay(topic.key, "playground", row.direction.key) : undefined} className="flex flex-col gap-3">
           <Way row={row} actions={<PlaygroundActions topic={topic} prototype={row.prototype} />} />
           <Playground topic={topic} prototype={row.prototype} />
         </div>
@@ -322,7 +322,7 @@ function StatesSection({ topic }: { topic: TopicModel }) {
   return (
     <Section topic={topic} part="states" note="Pick a state to see it. Arrow keys step through them." empty={!rows.length}>
       {rows.map((row) => (
-        <div key={row.direction?.key ?? ""} className="flex flex-col gap-3">
+        <div key={row.direction?.key ?? ""} data-board-id={row.direction ? nodeIds.specWay(topic.key, "states", row.direction.key) : undefined} className="flex flex-col gap-3">
           <Way row={row} />
           <States topic={topic} row={row} />
         </div>

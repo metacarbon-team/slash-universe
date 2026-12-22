@@ -332,11 +332,16 @@ function measureParts({ parts, all }: NonNullable<BootConfig["measure"]>, file: 
   let timer: ReturnType<typeof setTimeout> | undefined;
   let last = "";
   const find = (part: string) => document.querySelector(`[data-part="${CSS.escape(part)}"]`);
+  // Where a part is drawn; null when it's missing, hidden or has no size, so no number can point at it.
+  const boxOf = (part: string) => {
+    const box = find(part)?.getBoundingClientRect();
+    return box && (box.width || box.height) ? box : null;
+  };
   const measure = () => {
     timer = undefined;
     const found = parts.flatMap((part): PartBox[] => {
-      const box = find(part)?.getBoundingClientRect();
-      return box && (box.width || box.height) ? [{ part, x: box.x, y: box.y, width: box.width, height: box.height }] : [];
+      const box = boxOf(part);
+      return box ? [{ part, x: box.x, y: box.y, width: box.width, height: box.height }] : [];
     });
     const next = JSON.stringify(found);
     if (next === last) return;
@@ -355,7 +360,9 @@ function measureParts({ parts, all }: NonNullable<BootConfig["measure"]>, file: 
     clearInterval(settling);
     if (!all) return;
     for (const part of parts) {
-      if (!find(part)) report({ type: "error", phase: "render", file, message: `The anatomy points at data-part="${part}", which isn't on the page. Mark the element with it in the block, or change the item's part.` });
+      if (boxOf(part)) continue;
+      const what = find(part) ? "which is on the page but hidden or has no size. Mark an element people can see" : "which isn't on the page. Mark the element with it in the block";
+      report({ type: "error", phase: "render", file, message: `The anatomy points at data-part="${part}", ${what}, or change the item's part.` });
     }
   }, PARTS_WITHIN);
 }

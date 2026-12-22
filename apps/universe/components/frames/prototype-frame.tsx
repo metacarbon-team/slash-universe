@@ -86,6 +86,8 @@ function asMessage(data: unknown): FrameMessage | null {
 const SLOT_SIDES = { fill: 48, stage: 16 };
 /** Kept clear over and under a slot. */
 const SLOT_ENDS = 24;
+/** The narrowest a slot can be dragged, in px: a small component, like an avatar, has a small slot. */
+const SLOT_MIN = 24;
 
 function sendSlot(to: Window | null | undefined, box: FrameSlotBox | null) {
   if (box) to?.postMessage({ source: "universe", type: "slot", box }, "*");
@@ -174,7 +176,8 @@ export type PrototypeFrameProps = {
   screen?: number;
   /**
    * With `screen`: a handle on each edge of the window, which drags its width out from the middle,
-   * between `screenLimits`. A double-click on one, or `onScreenReset`, puts it back.
+   * between `screenLimits`; a slot goes narrower, as small as an icon. A double-click on one, or
+   * `onScreenReset`, puts it back.
    */
   onScreenChange?: (width: number) => void;
   onScreenReset?: () => void;
@@ -329,9 +332,9 @@ export function PrototypeFrame({ source, boot, interactive, title, onMessage, re
   // the pointer's move, in its own px.
   const drag =
     slotWidth !== null && fill && size.width
-      ? { value: slotWidth, left: (size.width - slotWidth) / 2, shown: slotWidth, scale: 0.5, max: slotRoom }
+      ? { value: slotWidth, left: (size.width - slotWidth) / 2, shown: slotWidth, scale: 0.5, min: SLOT_MIN, max: slotRoom }
       : sized && scale > 0
-        ? { value: screen, left, shown: viewport.width * scale, scale: scale / 2, max: Math.max(Math.floor(size.width - 48), stage?.width ?? 0) }
+        ? { value: screen, left, shown: viewport.width * scale, scale: scale / 2, min: screenLimits.min, max: Math.max(Math.floor(size.width - 48), stage?.width ?? 0) }
         : null;
 
   return (
@@ -368,9 +371,9 @@ export function PrototypeFrame({ source, boot, interactive, title, onMessage, re
               side={side}
               label="Width"
               value={drag.value}
-              min={screenLimits.min}
+              min={drag.min}
               // No wider than there's room for, so the handles stay in the box.
-              max={Math.max(screenLimits.min, Math.min(screenLimits.max, drag.max))}
+              max={Math.max(drag.min, Math.min(screenLimits.max, drag.max))}
               scale={drag.scale}
               onChange={onScreenChange}
               onReset={onScreenReset}

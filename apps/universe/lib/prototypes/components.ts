@@ -17,7 +17,7 @@
 
 import "server-only";
 import { parse } from "acorn";
-import type { FileComponents, Structure, StructureTopic } from "@/db/schema";
+import type { FileComponents, RenderReport, Structure, StructureTopic } from "@/db/schema";
 import { pagesOf } from "../structure";
 
 // ---- Classes --------------------------------------------------------------------------
@@ -275,7 +275,8 @@ function playgroundProblems(t: StructureTopic, topics: StructureTopic[], files: 
   if (block && screens.every((f) => f.components?.reads !== undefined)) {
     const stem = stemOf(block.path);
     const playgrounds = screens.filter((f) => f.components!.reads && (f.imports ?? []).some((i) => i === stem));
-    if (!playgrounds.length) problems.push(`${t.key} has settings, but no screen that imports ${t.block} reads them. Its playground's screen takes them from useControls() and passes them to the component.`);
+    // width sets the slot, not the component, so no screen reads it.
+    if (!playgrounds.length && controls.some((c) => c.prop !== "width")) problems.push(`${t.key} has settings, but no screen that imports ${t.block} reads them. Its playground's screen takes them from useControls() and passes them to the component.`);
     for (const f of playgrounds) {
       const pickers = (f.components!.uses ?? []).filter((u) => PICKERS.has(u));
       if (pickers.length) problems.push(`${f.path} is a playground's screen and draws its own ${pickers.join(" and ")}. Everything people can choose is a setting: add it to ${t.key}'s controls (specs_set) and read it with useControls().`);
@@ -303,12 +304,28 @@ function playgroundProblems(t: StructureTopic, topics: StructureTopic[], files: 
   return problems;
 }
 
+/** What a report keeps of a flow, by recordRenderReport: a longer one's later steps can't be checked. */
+const REPORT_STEPS = 30;
+const REPORT_KEY = 60;
+
+/** The states a component's anatomy names that its flows don't have, so another would be drawn instead. */
+function anatomyProblems(t: StructureTopic, flows: RenderReport["flows"] | null): string[] {
+  return (t.spec?.anatomy?.states ?? []).flatMap((ref) => {
+    const [key, step] = ref.split("/");
+    const section = t.sections.find((s) => s.key === key && s.kind === "flow");
+    if (!section) return [`${t.key}'s anatomy names the state ${ref}, but it has no Flow section ${key} now. Change the state (specs_set) or bring the section back (sections_set).`];
+    const steps = flows?.find((f) => f.file === section.flow)?.steps;
+    if (!steps || steps.length >= REPORT_STEPS || steps.some((s) => s.key === step.slice(0, REPORT_KEY))) return [];
+    return [`${t.key}'s anatomy names the state ${ref}, but ${section.flow} has no step ${step}. Steps: ${steps.map((s) => s.key).join(", ") || "none"}.`];
+  });
+}
+
 /**
  * What each component's spec page is missing. Every section is there on every component: a playground
  * with settings, its parts, its states, its anatomy and its behavior. A part named as a system
  * component has to be one the block uses, so reviewers can trust what's new and what isn't.
  */
-function specProblems(topics: StructureTopic[], files: DraftFileFacts[], system: string): string[] {
+function specProblems(topics: StructureTopic[], files: DraftFileFacts[], system: string, flows: RenderReport["flows"] | null): string[] {
   const problems: string[] = [];
   for (const t of topics) {
     const missing = [
@@ -320,7 +337,7 @@ function specProblems(topics: StructureTopic[], files: DraftFileFacts[], system:
       t.spec?.behavior?.length ? null : "behavior (specs_set)",
     ].filter(Boolean);
     if (missing.length) problems.push(`${t.key}'s spec page is missing ${missing.join("; ")}. Every component's page has them all.`);
-    problems.push(...playgroundProblems(t, topics, files));
+    problems.push(...playgroundProblems(t, topics, files), ...anatomyProblems(t, flows));
 
     const file = files.find((f) => f.path === t.block);
     if (!file?.components?.uses) continue;
@@ -339,9 +356,10 @@ function specProblems(topics: StructureTopic[], files: DraftFileFacts[], system:
 
 /**
  * Where the draft breaks the rule, as lines Claude can act on. `files` need their findings; a file
- * written before they were kept has none, and the caller reads it first.
+ * written before they were kept has none, and the caller reads it first. `flows` is what the frames
+ * found in these same files, when they've rendered: the steps each flow has.
  */
-export function componentProblems(files: DraftFileFacts[], structure: Structure, system: string): string[] {
+export function componentProblems(files: DraftFileFacts[], structure: Structure, system: string, flows: RenderReport["flows"] | null = null): string[] {
   const problems: string[] = [];
   const paths = new Set(files.map((f) => f.path));
   const topics = componentTopics(structure);
@@ -353,7 +371,7 @@ export function componentProblems(files: DraftFileFacts[], structure: Structure,
     else if (!paths.has(t.block)) problems.push(`Topic ${t.key} names ${t.block} as its block, which isn't in the draft. Write it, or change the topic's block.`);
   }
 
-  problems.push(...specProblems(topics, files, system));
+  problems.push(...specProblems(topics, files, system, flows));
 
   for (const file of files) {
     const facts = file.components;

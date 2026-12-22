@@ -207,6 +207,12 @@ export function withSpecSet(structure: Structure, topicKey: string, spec: TopicS
       if (c.default !== undefined && !c.options.includes(String(c.default))) throw new DraftProblem(`The control ${c.prop} starts at ${c.default}, which isn't one of its options: ${c.options.join(", ")}.`);
     } else if (c.options) throw new DraftProblem(`The control ${c.prop} is ${c.type}, so it takes no options; make it an enum.`);
     if (c.default !== undefined && (typeof c.default === "boolean") !== (c.type === "boolean")) throw new DraftProblem(`The control ${c.prop} is ${c.type}, but its default is ${JSON.stringify(c.default)}.`);
+    // width sets the playground's slot, so what it can be has to be a number of px.
+    if (c.prop === "width") {
+      if (c.type === "boolean") throw new DraftProblem(`The control width is a switch, but it sets the playground's slot, in px. Make it an enum of widths, like 320, 400 and 560, or name the prop something else.`);
+      const wrong = [...(c.options ?? []), ...(c.default === undefined || c.default === "" ? [] : [String(c.default)])].find((v) => !(Number(v) > 0 && Number.isFinite(Number(v))));
+      if (wrong !== undefined) throw new DraftProblem(`The control width sets the playground's slot, in px, so it can't be ${JSON.stringify(wrong)}. Use plain numbers, like "400", or name the prop something else.`);
+    }
   }
   for (const c of props.values()) {
     if (c.under === undefined) {

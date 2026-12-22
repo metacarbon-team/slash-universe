@@ -964,9 +964,9 @@ function Board({ canvasId, model, page, source, versionLabel, system, onMessage,
           topic={presentingTopic}
           prototype={presenting.prototype}
           from={presenting.from}
-          settings={presentingTopic.spec.controls?.length ? <PlaygroundSettings topic={presentingTopic} prototype={presenting.prototype} /> : undefined}
+          settings={presentingTopic.spec.controls?.length ? (prototype) => <PlaygroundSettings topic={presentingTopic} prototype={prototype} /> : undefined}
           defaults={presentingTopic.spec.controls?.length ? specDefaults(presentingTopic.spec) : undefined}
-          onRestart={presentingTopic.spec.controls?.length ? () => setSettings(presenting.prototype.nodeId, specDefaults(presentingTopic.spec)) : undefined}
+          onRestart={presentingTopic.spec.controls?.length ? (prototype) => setSettings(prototype.nodeId, specDefaults(presentingTopic.spec)) : undefined}
           onClose={() => setPresenting(null)}
         />
       ) : null}

@@ -832,10 +832,14 @@ async function threadDescriber(canvas: CanvasWithVersions, version: NonNullable<
   const shownAs = version.status === "draft" ? ("draft" as const) : version.number;
   const comment = (c: Comment) => ({ id: c.id, author: personRef(c.authorId, people), via: c.via, at: c.createdAt.toISOString(), body: c.body });
 
-  /** A frame's thread: where the frame is, or that it's gone, and where on its page (1440x900, or a component's own size) the pin sits. */
+  /**
+   * A frame's thread: where the frame is, or that it's gone, and where on its page (1440x900, or a
+   * component's own size) the pin sits. A spec page's section is as tall as what's in it, so its pin
+   * has no px.
+   */
   const onFrame = (root: Comment, key: string) => {
     const presence = framePresence(model, frames, key);
-    const size = frameSizeOf(model, key) ?? { width: 1440, height: 900 };
+    const size = key.includes("/~") ? null : (frameSizeOf(model, key) ?? { width: 1440, height: 900 });
     return {
       frame: {
         key,
@@ -843,7 +847,7 @@ async function threadDescriber(canvas: CanvasWithVersions, version: NonNullable<
         ...(presence === "removed" ? { removed: true, note: "Not in this version: the thread shows in the comments list only." } : {}),
         ...(presence === "unknown" ? { note: "Its flow's steps haven't been reported yet; open the canvas to render it." } : {}),
       },
-      pin: root.x !== null && root.y !== null ? { x: root.x, y: root.y, px: [Math.round(root.x * size.width), Math.round(root.y * size.height)] } : null,
+      pin: root.x !== null && root.y !== null ? { x: root.x, y: root.y, ...(size ? { px: [Math.round(root.x * size.width), Math.round(root.y * size.height)] } : {}) } : null,
     };
   };
 

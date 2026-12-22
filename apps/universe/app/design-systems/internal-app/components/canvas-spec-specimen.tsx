@@ -35,10 +35,11 @@ type ComposerProps = { placeholder?: string; attach?: boolean; attachLabel?: str
 
 /** The component the examples spec. Its parts are marked, so the anatomy can find them. */
 function Composer({ placeholder = "Reply to Rosa", attach = true, attachLabel = "Attach", tone = "white", text = "", disabled = false }: ComposerProps) {
+  const [typed, setTyped] = useState(text);
   return (
     <div data-part="frame" className={`flex w-80 flex-col gap-2 rounded-md p-2 material-small ${tone === "grey" ? "bg-tertiary" : "bg-primary"}`}>
       <div data-part="text">
-        <Textarea key={text} aria-label="Message" rows={2} placeholder={placeholder} defaultValue={text} disabled={disabled} />
+        <Textarea aria-label="Message" rows={2} placeholder={placeholder} value={typed} onChange={(event) => setTyped(event.target.value)} disabled={disabled} />
       </div>
       <div className="flex justify-end gap-2">
         {attach ? (
@@ -49,7 +50,7 @@ function Composer({ placeholder = "Reply to Rosa", attach = true, attachLabel = 
           </span>
         ) : null}
         <span data-part="send">
-          <Button size="sm" variant="cta" disabled={disabled || !text}>
+          <Button size="sm" variant="cta" disabled={disabled || !typed.trim()}>
             Send
           </Button>
         </span>
@@ -105,7 +106,7 @@ function PartsSection() {
     <CanvasSpecSection title="Parts" note="What it renders, top to bottom. Existing parts link to the design system.">
       <CanvasSpecParts>
         <CanvasSpecPart name="Text area" note="Where people write" component={{ name: "Textarea", href: `${DS}/textarea` }} />
-        <CanvasSpecPart name="Shortcuts menu" note="Opens on a slash" onOpen={() => {}} />
+        <CanvasSpecPart name="Shortcuts menu" note="Opens on a slash" />
         <CanvasSpecPart name="Send" note="Sends the message" component={{ name: "Button", href: `${DS}/button` }} />
       </CanvasSpecParts>
     </CanvasSpecSection>
@@ -119,7 +120,8 @@ function StatesSection({ groups }: { groups: boolean }) {
     <CanvasSpecSection title="States" note="Pick a state to see it. Arrow keys step through them.">
       <CanvasSpecStates groups={groups ? GROUPS : [{ states: STATES }]} value={id} onValueChange={setId} label="Composer's states" title={state.title} note={state.note}>
         <CanvasSpecStage className="min-h-60 p-8">
-          <Composer {...state.props} />
+          {/* Each state starts from its own text, not what was typed in the last one. */}
+          <Composer key={state.id} {...state.props} />
         </CanvasSpecStage>
       </CanvasSpecStates>
     </CanvasSpecSection>
@@ -179,6 +181,9 @@ const SPEC_CONTROLS = {
   empty: control.boolean({ label: "Behavior not written yet" }),
 };
 
+/** Typed text as a prop's value: an expression when a quote in it would end the string. */
+const quoted = (text: string) => (/["&\\\n]/.test(text) ? `{${JSON.stringify(text)}}` : `"${text}"`);
+
 export function SpecPlayground() {
   return (
     <Playground
@@ -187,7 +192,7 @@ export function SpecPlayground() {
       code={(p) =>
         [
           `<CanvasSpec>`,
-          `  <CanvasSpecHeader title="${p.title}"${p.path ? ` path={["Chat"]}` : ""}${p.base ? ` base={{ name: "Textarea", href }}` : ""} description="${p.description}" />`,
+          `  <CanvasSpecHeader title=${quoted(p.title)}${p.path ? ` path={["Chat"]}` : ""}${p.base ? ` base={{ name: "Textarea", href }}` : ""} description=${quoted(p.description)} />`,
           `  <CanvasSpecSection title="Playground">…</CanvasSpecSection>`,
           `  <CanvasSpecSection title="Parts">…</CanvasSpecSection>`,
           `  <CanvasSpecSection title="States">…</CanvasSpecSection>`,

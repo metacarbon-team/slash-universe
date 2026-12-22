@@ -72,6 +72,8 @@ export const nodeIds = {
   /** A component's spec page: one node on the board, with its frames and sections inside. */
   spec: (topic: string) => `spec:${topic}`,
   specPart: (topic: string, part: SpecPartKey) => `frame:${specFrameKey(topic, part)}`,
+  /** One direction's row in a spec page's playground or states. */
+  specWay: (topic: string, part: "playground" | "states", direction: string) => `frame:${specFrameKey(topic, part)}/${direction}`,
   waiting: (topic: string, section: string) => `waiting:${topic}/${section}`,
 };
 

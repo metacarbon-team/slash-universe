@@ -155,6 +155,10 @@ const STAGE = "#root { display: flex; padding: 32px; box-sizing: border-box; } #
  * and none wires that up itself. The transform makes the slot what `fixed` is measured from, so a
  * screen that is `fixed inset-0` fills the slot, not the window; it isn't clipped there, so menus
  * and shadows go past it. A lone button or link keeps its own width.
+ *
+ * A dialog or drawer opens in a portal, outside #root. Its backdrop there has data-overlay, so that
+ * portal is the slot's box too, and what's in it fills the slot. Menus and popovers have none, and
+ * place themselves by what opened them.
  */
 const SLOT = [
   "body { display: flow-root; }",
@@ -162,6 +166,7 @@ const SLOT = [
   "#root > * { width: 100%; margin-block: auto; justify-self: center; }",
   "#root > :is(button, a, span, svg, img) { width: auto; }",
   "#root > .fixed.inset-0 { margin: 0; overflow: visible !important; }",
+  "body > :has(> [data-overlay]) { position: fixed; z-index: 50; top: var(--slot-top); bottom: var(--slot-bottom); left: calc(50% - var(--slot) / 2); width: var(--slot); transform: translateX(0); }",
 ].join(" ");
 
 /** A slot's width, and the room kept clear over and under it, in px. */

@@ -300,7 +300,10 @@ export async function draftComponentProblems(canvasId: string, draft: CanvasVers
       return { path: f.path, components, imports };
     }),
   );
-  return componentProblems(facts, draft.structure ?? {}, draft.system);
+  // The flows' steps are only known once these files have rendered.
+  const report = draft.renderReport;
+  const flows = report && report.revision === revisionOf(files, latestPins(draft.system)) ? report.flows : null;
+  return componentProblems(facts, draft.structure ?? {}, draft.system, flows);
 }
 
 // ---- What frames report --------------------------------------------------------------------

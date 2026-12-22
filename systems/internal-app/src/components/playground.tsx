@@ -105,6 +105,10 @@ export const initialOf = (c: PlaygroundControl) => (c.type === "enum" ? (c.defau
 const labelOf = (key: string, c: PlaygroundControl) =>
   c.label ?? (key === "children" ? "Label" : key.replace(/([A-Z])/g, " $1").toLowerCase().replace(/^./, (s) => s.toUpperCase()));
 
+/** Text as a prop's value, and as children: an expression when plain JSX would read it as code. */
+const attr = (key: string, text: string) => (/["&\\\n]/.test(text) ? `${key}={${JSON.stringify(text)}}` : `${key}="${text}"`);
+const child = (text: string) => (/[<>{}&\n]|^\s|\s$/.test(text) ? `{${JSON.stringify(text)}}` : text);
+
 /** The JSX for the current values. Defaults are left out, as they would be in real code. */
 export function jsx(name: string, controls: Record<string, PlaygroundControl>, values: Record<string, unknown>) {
   const attrs: string[] = [];
@@ -118,12 +122,12 @@ export function jsx(name: string, controls: Record<string, PlaygroundControl>, v
       continue;
     }
     if (key === "children") {
-      children = String(v);
+      children = child(String(v));
       continue;
     }
     if (v === initialOf(c)) continue;
     if (c.type === "boolean") attrs.push(v ? key : `${key}={false}`);
-    else attrs.push(`${key}="${v}"`);
+    else attrs.push(attr(key, String(v)));
   }
   const open = [name, ...attrs].join(" ");
   return children ? `<${open}>${children}</${name}>` : `<${open} />`;

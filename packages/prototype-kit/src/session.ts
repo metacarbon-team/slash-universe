@@ -55,7 +55,8 @@ export class Session {
 
   /**
    * A component's playground settings, by prop, as the spec page has them. They have listeners of
-   * their own: a setting isn't data, so changing one doesn't ask the mock API again.
+   * their own: a setting isn't data, so changing one doesn't ask the mock API again. `width` is
+   * left out: it sets the slot, which the page does, and the component fills it.
    */
   controls: ControlValues = {};
   private controlListeners = new Set<() => void>();
@@ -70,7 +71,7 @@ export class Session {
   getControls = () => this.controls;
 
   setControls(values: ControlValues) {
-    this.controls = values;
+    this.controls = Object.fromEntries(Object.entries(values).filter(([prop]) => prop !== "width"));
     for (const listener of this.controlListeners) listener();
   }
 

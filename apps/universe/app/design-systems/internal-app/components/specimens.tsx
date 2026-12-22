@@ -4430,7 +4430,7 @@ const STEP_ACTIONS_CODE = [
 ];
 
 /** A mock page at a window's size, for the full screen example: a top bar, a title, a few lines and a button. */
-function FullScreenPage() {
+function FullScreenPage({ title = "Add a photo", size = "Medium" }: { title?: string; size?: string }) {
   return (
     <div className="flex size-full flex-col bg-primary" aria-hidden>
       <div className="flex h-14 shrink-0 items-center gap-3 border-b border-divider-secondary px-6">
@@ -4438,11 +4438,11 @@ function FullScreenPage() {
         <span className="h-2.5 w-32 rounded-xs bg-muted" />
       </div>
       <div className="flex w-full max-w-180 flex-col gap-4 self-center p-10">
-        <span className="text-heading-24-semibold text-primary">Add a photo</span>
+        <span className={cn(size === "Small" ? "text-heading-18-semibold" : "text-heading-24-semibold", "text-primary")}>{title}</span>
         {["w-4/5", "w-3/5", "w-2/3"].map((w) => (
           <span key={w} className={cn("h-2.5 rounded-xs bg-tertiary", w)} />
         ))}
-        <span className="mt-6 h-9 w-32 self-end rounded-sm bg-inverse-primary" />
+        <span className={cn("mt-6 self-end rounded-sm bg-inverse-primary", size === "Small" ? "h-7 w-24" : "h-9 w-32")} />
       </div>
     </div>
   );
@@ -4453,16 +4453,12 @@ const FULL_SCREEN_CONTROLS: CanvasSpecControl[] = [
   { prop: "title", group: "Content", control: control.text("Add a photo", { label: "Title" }) },
 ];
 
-/** A component's settings, for the full screen example's panel. */
-function FullScreenSettings() {
-  const [values, setValues] = useState(() => canvasSpecDefaults(FULL_SCREEN_CONTROLS));
-  return <CanvasSpecSettings controls={FULL_SCREEN_CONTROLS} values={values} onValueChange={(prop, value) => setValues((all) => ({ ...all, [prop]: value }))} />;
-}
-
 /** A frame full screen, from a button: the page fills the window, its controls in a pill people move to the top or bottom. */
 function FrameFullScreenDemo({ panel = false }: { panel?: boolean }) {
   const [open, setOpen] = useState(false);
   const [placement, setPlacement] = useState<"top" | "bottom">("bottom");
+  // The component's settings, which the panel changes and the page shows.
+  const [values, setValues] = useState(() => canvasSpecDefaults(FULL_SCREEN_CONTROLS));
   return (
     <>
       <Button icon={<CornersOut />} onClick={() => setOpen(true)}>
@@ -4474,7 +4470,7 @@ function FrameFullScreenDemo({ panel = false }: { panel?: boolean }) {
         title="Prototype, full screen"
         placement={placement}
         onPlacementChange={setPlacement}
-        panel={panel ? <FullScreenSettings /> : undefined}
+        panel={panel ? <CanvasSpecSettings controls={FULL_SCREEN_CONTROLS} values={values} onValueChange={(prop, value) => setValues((all) => ({ ...all, [prop]: value }))} /> : undefined}
         actions={
           <>
             <Button variant="ghost" size="sm" icon={<FlowArrow />}>
@@ -4486,7 +4482,7 @@ function FrameFullScreenDemo({ panel = false }: { panel?: boolean }) {
           </>
         }
       >
-        <FullScreenPage />
+        <FullScreenPage title={String(values.title)} size={String(values.size)} />
       </CanvasFrameFullScreen>
     </>
   );

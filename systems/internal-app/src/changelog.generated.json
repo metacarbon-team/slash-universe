@@ -20,6 +20,13 @@
         "text": "Full screen takes a panel beside the page, like a component's settings, and shows a component on dots in a slot people drag to any width."
       },
       {
+        "bump": "patch",
+        "names": [
+          "Playground"
+        ],
+        "text": "Code stays valid when typed text has quotes or tags."
+      },
+      {
         "bump": "minor",
         "names": [
           "Canvas frame"

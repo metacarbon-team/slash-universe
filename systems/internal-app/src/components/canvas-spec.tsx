@@ -104,7 +104,7 @@ export type CanvasSpecSectionProps = Omit<ComponentProps<"section">, "title"> & 
   note?: ReactNode;
   /** Buttons at the right end of the title. */
   actions?: ReactNode;
-  /** Nothing's written yet: a quiet line says so. */
+  /** Nothing's written yet: a quiet line says so. Children still show, like the section's comment pins. */
   empty?: boolean;
 };
 

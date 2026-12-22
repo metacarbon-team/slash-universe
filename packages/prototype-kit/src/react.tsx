@@ -65,7 +65,8 @@ export function useViewAs(): string | null {
 /**
  * A component's playground settings, by prop, as people set them on its spec page. The playground's
  * screen spreads them on the component: <Composer {...useControls<ComposerProps>()} />. Empty
- * anywhere else, so the component's own defaults apply.
+ * anywhere else, so the component's own defaults apply. A `width` setting isn't in them: it sets the
+ * slot the component fills.
  */
 export function useControls<T extends object = Record<string, string | boolean>>(): Partial<T> {
   return useSyncExternalStore(session.subscribeControls, session.getControls, session.getControls) as Partial<T>;

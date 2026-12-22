@@ -106,11 +106,12 @@ export const canvasFrameStyles = tv({
     actions: "ml-auto flex h-6 shrink-0 items-center rounded-sm bg-primary material-small",
     // Full screen: the page fills the window, and the buttons float over it in a small pill.
     fullScreen:
-      "fixed inset-0 z-50 flex bg-primary outline-none transition-opacity duration-(--duration-base) data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none",
-    // The page and the pill over it, beside the panel when there is one.
-    fullScreenPage: "relative min-w-0 flex-1",
+      "fixed inset-0 z-50 flex flex-col bg-primary outline-none transition-opacity sm:flex-row duration-(--duration-base) data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none",
+    // The page and the pill over it, beside the panel when there is one. On a phone there's no room
+    // beside it, so the panel goes under the page.
+    fullScreenPage: "relative min-h-0 min-w-0 flex-1",
     stage: "absolute inset-0",
-    panel: "w-panel shrink-0 overflow-y-auto border-l border-divider-secondary",
+    panel: "h-2/5 w-full shrink-0 overflow-y-auto border-t border-divider-secondary sm:h-auto sm:w-panel sm:border-t-0 sm:border-l",
     pill: "absolute left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-md bg-primary p-1 material-popover",
     pillDivider: "mx-0.5 h-5 shrink-0 border-l border-divider-secondary",
     // A grip on a window's edge that drags its width: a 12px target, the grip 6 by 40 in its middle.
